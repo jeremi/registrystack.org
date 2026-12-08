@@ -12,7 +12,7 @@ import { askQuestionHref } from '../../data/contact';
     <section class="hero hero-cover" aria-labelledby="studio-title"><div class="hero-inner"><div class="hero-copy">
       <p class="eyebrow">Registry Studio · Preview</p>
       <h1 id="studio-title">Programme teams and implementers review and configure a register service together.</h1>
-      <p class="hero-lead">Registry Studio is an authoring workspace for programme teams and implementers. Use it to understand the records and steps of a service. You can review proposed changes. You can then prepare a version for the technical team that runs the service.</p>
+      <p class="hero-lead">Registry Studio is an authoring workspace for programme teams and implementers. Use it to understand the records and steps of a service. You can review proposed changes. You can then save the configuration files that the technical team runs.</p>
       <div class="hero-actions"><a class="button button-primary" href={askQuestionHref('Registry Studio')}>Ask about Studio</a><a class="button button-secondary" href="#workspace">Explore the workspace</a></div>
     </div></div></section>
 
@@ -27,8 +27,14 @@ import { askQuestionHref } from '../../data/contact';
     </div></section>
 
     <section class="section section-muted" id="fit" aria-labelledby="review-title"><div class="section-inner approach-split">
-      <div class="section-heading"><h2 id="review-title">Review each change before you hand it over.</h2><p>Studio checks proposed edits against the product’s checks. Then you can save a version. Studio prepares the product files and handover information for the team that runs the service.</p><p>Studio authors the configuration. The operating team stays responsible for deploying and operating the service.</p></div>
-      <div class="editorial-callout"><h3>Start a draft from your existing documents</h3><p>Studio includes AI-assisted drafting. Your team uses source documents to prepare a draft brief. The brief contains questions and findings. Your team reviews them and confirms what the service should do.</p><p>The draft is a starting point for review. It is not an approved service definition.</p><a class="inline-cta" href="/ai/service-design/">Read about the service design approach <span aria-hidden="true">→</span></a></div>
+      <div class="section-heading"><h2 id="review-title">Review each change before you save it.</h2><p>Studio checks proposed edits against the product’s checks. Then you can save. Studio writes the product’s configuration files for the team that runs the service.</p><p>Studio authors the configuration. The operating team stays responsible for deploying and operating the service.</p></div>
+      <div class="editorial-callout"><h3>What Studio shows before you save</h3><p>Before you save, Studio shows:</p>
+        <ul class="prose-list">
+          <li>each change, with its value before and after</li>
+          <li>for a change to your register, who will be able to see more or less information</li>
+          <li>anything the product’s own checks refuse</li>
+        </ul>
+        <p>You can make smaller changes yourself in Studio. For example, you can correct a label, change whether a field is required or adjust the stages of a staff review. You can also print a sign-off page.</p><a class="inline-cta" href="/customization/">Read how each change is tested before release <span aria-hidden="true">→</span></a></div>
     </div></section>
 
     <section class="final-cta" aria-labelledby="access-title"><div class="section-inner"><h2 id="access-title">Talk to Aubex about Studio.</h2><p>Studio is available as a Preview. Contact Aubex about access. Studio is a commercial authoring tool with separate licensing terms. The Apache-2.0 licence of the core runtime software does not cover Studio. Your service does not need Studio to run or to change. Studio writes the same configuration files that your team can review and edit without it.</p><div class="section-links"><a class="button button-primary" href={askQuestionHref('Registry Studio')}>Ask about Studio</a><a class="button button-secondary" href="/customization/">Explore implementation support</a></div></div></section>
