@@ -57,6 +57,7 @@ const paths = [
   '/ai/citizen-access/',
   '/customization/',
   '/architecture/headless/',
+  '/architecture/configuration-and-code/',
   '/digital-public-infrastructure/',
   '/data-spaces/',
   '/solutions/local-government/',

@@ -1,0 +1,216 @@
+---
+// French twin of src/pages/architecture/configuration-and-code.astro. The
+// styles repeat the English page's. Reader: an architect or technical lead
+// deciding how much of a new service is configuration, how much is code and
+// what the team must run.
+import Base from '../../../layouts/Base.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import DocsHandoff from '../../../components/DocsHandoff.astro';
+
+const pageTitle = 'Configuration et code dans un service Registry Stack | Registry Stack';
+const pageDescription =
+  'La majeure partie d’un service Registry Stack se compose de fichiers de configuration. Certaines parties, comme les écrans et les connexions à vos systèmes, sont du code. Voyez ce que vous configurez, ce que vous codez et ce qui fait fonctionner le service.';
+const adoptionDocsHref = 'https://docs.registrystack.org/start/adopt/';
+const localRunDocsHref = 'https://docs.registrystack.org/configure/run-a-project-with-rstack-dev/';
+---
+
+<Base title={pageTitle} description={pageDescription}>
+  <SiteHeader current="configuration-and-code" />
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero hero-cover" aria-labelledby="page-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Configuration et code</p>
+          <h1 id="page-title">Configurez la majeure partie de votre service et codez le reste.</h1>
+          <p class="hero-lead">
+            Votre équipe conserve les fichiers d’un service Registry Stack dans un dossier de projet versionné. La majeure partie se compose de fichiers de configuration. Ils décrivent vos fiches et les modifications que vous autorisez. Ils précisent qui a accès à quoi et qui examine les modifications. Votre équipe code certaines parties du service, comme les écrans et les connexions à vos systèmes. Les produits Registry Stack chargent la configuration. Un environnement d’hébergement met vos écrans à disposition et exécute vos fonctions.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href={adoptionDocsHref} hreflang="en">Consultez les parcours d’adoption (en anglais)</a>
+            <a class="button button-secondary" href="/fr/pricing/#process">Planifiez votre mise en œuvre</a>
+          </div>
+          <p class="hero-note">Vous exploitez déjà un portail ? Voyez comment <a href="/fr/architecture/headless/">le connecter aux produits Registry Stack</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="parts-title">
+      <div class="section-inner">
+        <div class="section-heading">
+          <p class="eyebrow">Un projet, trois volets</p>
+          <h2 id="parts-title">Voyez ce que vous configurez, ce que vous codez et ce qui fait fonctionner le service.</h2>
+          <p>
+            Votre institution fixe les règles d’accès et d’examen dans la configuration. Votre équipe écrit du code là où le service a besoin de ses propres écrans, de sa propre logique ou de ses propres connexions. Chaque produit applique ses propres règles d’accès à chaque requête protégée.
+          </p>
+        </div>
+
+        <figure class="parts-map" aria-labelledby="parts-map-title parts-map-caption">
+          <h3 id="parts-map-title">Les parties d’un service</h3>
+          <div class="parts-map-grid">
+            <section aria-labelledby="configure-title">
+              <p class="map-label">Fichiers de configuration</p>
+              <h4 id="configure-title">Ce que vous configurez</h4>
+              <ul>
+                <li>Les types de fiches de votre registre</li>
+                <li>Les actions qui peuvent modifier une fiche et les conditions à remplir</li>
+                <li>Qui peut lire et modifier quoi</li>
+                <li>Quelles modifications sont examinées, par qui et à quelles étapes</li>
+                <li>Les étapes d’un flux de travail qui attendent une décision ou une date, si vous utilisez Registry Coordinator</li>
+              </ul>
+            </section>
+            <section aria-labelledby="code-title">
+              <p class="map-label">Code</p>
+              <h4 id="code-title">Ce que vous codez</h4>
+              <ul>
+                <li>Les écrans dont les demandeurs et vos agents ont besoin</li>
+                <li>De petites fonctions pour les tâches que le service effectue en une seule requête</li>
+                <li>Les intégrations avec les systèmes que vous exploitez déjà</li>
+              </ul>
+            </section>
+            <section aria-labelledby="runs-title">
+              <p class="map-label">Registry Stack</p>
+              <h4 id="runs-title">Ce qui fait fonctionner le service</h4>
+              <ul>
+                <li>Base Registry Engine conserve les fiches et applique les modifications autorisées</li>
+                <li>Registry Casework organise les examens et consigne chaque décision</li>
+                <li>Registry Coordinator exécute les flux de travail comportant des étapes d’attente, si vous l’utilisez</li>
+                <li>Votre fournisseur d’identité authentifie les utilisateurs, et le service de gestion des sessions conserve leurs jetons d’accès côté serveur</li>
+                <li>Une passerelle regroupe vos écrans, vos fonctions et les routes d’API des produits sous une même adresse web</li>
+              </ul>
+            </section>
+          </div>
+          <figcaption id="parts-map-caption">
+            Votre code n’a aucun droit particulier. Une fonction demande au produit qui tient la fiche de la modifier. Le produit vérifie les droits de la personne ou du service avant d’enregistrer la modification.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-muted" aria-labelledby="authority-title">
+      <div class="section-inner">
+        <div class="section-heading center">
+          <p class="eyebrow">Où vous définissez les règles du service</p>
+          <h2 id="authority-title">Conservez les règles d’accès et d’examen dans des fichiers que votre institution peut relire.</h2>
+          <p>La configuration dit qui peut faire quoi. Les produits exécutent ce que vous configurez. Votre code ajoute la logique propre à votre service. Les fichiers de configuration et de code sont versionnés. Votre équipe peut donc comparer une modification proposée avec la version en usage.</p>
+        </div>
+        <div class="value-grid">
+          <article>
+            <h3>La configuration porte les règles d’accès et d’examen</h3>
+            <p>Les fichiers disent qui peut lire une fiche et qui peut la modifier. Ils disent quelles conditions une action doit remplir et qui l’examine. Si une configuration de départ convient à votre registre, vous adaptez ces fichiers sans écrire de code.</p>
+          </article>
+          <article>
+            <h3>Le code ajoute les écrans et votre propre logique</h3>
+            <p>Votre équipe développe les écrans. Elle écrit une fonction en TypeScript lorsque le service doit préparer ou vérifier quelque chose en une seule requête. Pour les règles qui nécessitent une logique particulière, elle écrit en général de petits scripts dans le projet.</p>
+            <p>Vous pouvez aussi développer votre propre application dans le langage que votre équipe utilise. Cette application gère ses propres informations d’authentification. Elle prend aussi en charge les erreurs.</p>
+          </article>
+          <article>
+            <h3>Registry Coordinator exécute les flux de travail avec des étapes d’attente</h3>
+            <p>Un service doit parfois attendre la décision à l’issue d’un examen avant d’envoyer une notification. Vous décrivez ces étapes sous la forme d’un flux de travail, dans un fichier de configuration. Registry Coordinator est un produit facultatif. Il exécute le flux et garde une trace de chaque étape.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="run-title">
+      <div class="section-inner approach-split">
+        <div class="section-heading">
+          <p class="eyebrow">De votre poste à vos serveurs</p>
+          <h2 id="run-title">Essayez d’abord votre service sur un seul poste.</h2>
+          <p>Votre équipe installe les composants. Une seule commande démarre ensuite les produits déclarés dans votre projet. Vous vous connectez sous une identité de test. Vous utilisez ensuite le service dans un navigateur, avec des fiches fictives.</p>
+          <p>Pour exploiter le service en production, votre équipe déploie :</p>
+          <ul class="prose-list">
+            <li>les produits que vous utilisez et leurs bases de données</li>
+            <li>un environnement d’hébergement pour vos écrans et vos fonctions</li>
+            <li>une passerelle et le service de gestion des sessions</li>
+            <li>une connexion à votre fournisseur d’identité</li>
+          </ul>
+          <p>Le code source public comprend un exemple de déploiement pour un service d’immatriculation d’entreprises. Votre équipe ou un prestataire de votre choix peut exploiter le service. Nous pouvons aussi l’exploiter pour vous.</p>
+          <a class="inline-cta" href={localRunDocsHref} hreflang="en">Voir comment lancer un projet sur votre poste (en anglais) <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="editorial-callout" aria-labelledby="who-codes-title">
+          <h3 id="who-codes-title">Qui écrit le code ?</h3>
+          <p>Votre équipe ou un partenaire de réalisation peut faire ce travail. Vous pouvez aussi nous le confier. Convenez des écrans, des fonctions et des intégrations à inclure dans le périmètre de mise en œuvre.</p>
+          <p>Registry Studio, disponible en préversion, présente la configuration en termes simples. <a href="/fr/products/studio/">Découvrir Registry Studio</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <DocsHandoff
+      eyebrow="Pour votre équipe technique"
+      heading="Choisissez comment adopter Registry Stack."
+      body="Vous pouvez configurer un registre, ajouter une petite extension, développer votre propre application ou exploiter votre propre service distinct. Vous pouvez combiner ces parcours. Ne retenez que ce qui est nécessaire."
+      primaryLabel="Consultez les parcours d’adoption (en anglais)"
+      primaryHref={adoptionDocsHref}
+      emphasis="docs"
+    />
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  .parts-map {
+    background: var(--registry-paper);
+    border: 1px solid var(--registry-paper-rule);
+    margin: 0;
+    padding: clamp(24px, 5vw, 48px);
+  }
+
+  .parts-map > h3 {
+    font-size: var(--type-2xl);
+    line-height: 1.35;
+    margin-bottom: 28px;
+  }
+
+  .parts-map-grid {
+    align-items: stretch;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .parts-map-grid section {
+    background: var(--registry-white);
+    border-top: 3px solid var(--registry-blue);
+    padding: 24px;
+  }
+
+  .parts-map-grid h4 {
+    font-size: var(--type-xl);
+    line-height: 1.35;
+    margin: 6px 0 14px;
+  }
+
+  .map-label {
+    color: var(--registry-blue);
+    font: 700 var(--type-2xs)/1.5 var(--registry-mono);
+    letter-spacing: 0.08em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .parts-map-grid ul {
+    line-height: 1.6;
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+  }
+
+  .parts-map-grid li + li {
+    margin-top: 8px;
+  }
+
+  .parts-map figcaption {
+    color: var(--registry-muted);
+    font-size: var(--type-sm);
+    line-height: 1.6;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 920px) {
+    .parts-map-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
