@@ -34,6 +34,7 @@ const pageDescription = emailUpdates
             The <a href="https://docs.registrystack.org/privacy/">documentation privacy policy</a>
             describes its other processing. The hosted lab at lab.registrystack.org is a separate
             service with its own policy and is outside this shared tracking choice.
+            This page also covers govtech.studio, described in its own section below.
           </p>
         </div>
       </div>
@@ -177,6 +178,37 @@ const pageDescription = emailUpdates
             tracker start only after you accept tracking.
           </p>
 
+          <h2 id="privacy-govtech-title">govtech.studio</h2>
+          <p>
+            Aubex Consulting LLC also operates govtech.studio, a test and demonstration service
+            that is open by invitation. It runs on servers we operate.
+          </p>
+          <p>
+            Our servers record requests to govtech.studio and its subdomains in access logs: the
+            network address, the time, the address requested and the browser&rsquo;s user agent.
+            We use the logs to operate and secure the service. The log at the service&rsquo;s
+            public entry point is kept for 14 days. Sign-in codes and tokens are removed from
+            that log before it is written, and cookies are not recorded in it.
+          </p>
+          <p>
+            If you are invited, we hold an account for you: your name, your email address, a
+            password hash and your role in each project. Sign-in is handled by an identity server
+            we operate. We also keep records of your use of the service: your sign-in sessions
+            and their times, the jobs you start, the actions an AI assistant takes for you
+            through the service, and your working copy of each project. Changes you commit are
+            stored in the project&rsquo;s Git history with your name and email address as author.
+          </p>
+          <p>
+            The service sets the cookies needed to sign you in and keep you signed in. Its Git
+            pages also set a language preference cookie and a cookie that remembers the page to
+            return to. The editor keeps two layout preferences in your browser&rsquo;s storage.
+            The service runs no analytics. Its public page shows one film in a frame served from
+            youtube-nocookie.com, so your browser contacts YouTube when you open that page.
+          </p>
+          <p>
+            The service is for synthetic data. Do not enter information about real people.
+          </p>
+
           <h2 id="privacy-not-title">What this site does not do</h2>
           <ul class="check-list">
             <li>It does not require tracking consent to send an enquiry or request access to a starting configuration.</li>
@@ -193,6 +225,8 @@ const pageDescription = emailUpdates
             Optional Mautic visit tracking relies on your consent, which you can withdraw at any time. If
             you submit a website enquiry or starter access request, that exchange proceeds on the basis
             that you chose to contact us and provided your information for that purpose.
+            We keep the govtech.studio access logs on the basis of our legitimate interest in
+            operating and securing that service.
             {emailUpdates && ' If you sign up for email updates, we send the notes on the basis of your consent, which you give by confirming your address and can withdraw at any time through the unsubscribe link.'}
           </p>
 
@@ -236,7 +270,7 @@ const pageDescription = emailUpdates
           {changedDate ? (
             <p class="legal-effective">Effective date: {changedDate}.</p>
           ) : (
-            <p class="legal-effective">Effective date: November 12, 2026.</p>
+            <p class="legal-effective">Effective date: December 9, 2026.</p>
           )}
         </div>
       </div>

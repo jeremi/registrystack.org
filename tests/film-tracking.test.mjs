@@ -154,5 +154,5 @@ test('privacy policy covers interaction events in Umami and Mautic without listi
   // the policy must not read as if it did.
   assert.match(privacy, /For this optional tracking, we also respect browser Do Not\s+Track and Global\s+Privacy Control signals\./);
   assert.doesNotMatch(privacy, /(^|[.>]\s*)We also respect browser Do Not Track/m);
-  assert.match(privacy, /Effective date: November 12, 2026\./);
+  assert.match(privacy, /Effective date: December 9, 2026\./);
 });

@@ -79,7 +79,7 @@ assert.deepEqual(outsideContent('<script type="module" src="https://cdn.example/
   const privacy = textOf(await page$(dist, 'privacy'));
   assert.doesNotMatch(privacy, /email updates/i, 'the privacy page says nothing of email updates with no episodes, even with the setting present');
   assert.equal(await page$(dist, 'privacy').then((html) => html.includes('privacy-email-updates')), false);
-  assert.ok(privacy.includes('Effective date: November 12, 2026.'), 'the privacy date is unchanged with no addition on');
+  assert.ok(privacy.includes('Effective date: December 9, 2026.'), 'the privacy date is unchanged with no addition on');
   assert.doesNotMatch(privacy, /video (channel|service)/i, 'the privacy page says nothing of a video service with no addition on');
   assert.doesNotMatch(output, /warn/i, 'a build with no episodes logs no warning');
 }
