@@ -45,9 +45,10 @@ const expectedPaths = [
   '/digital-public-infrastructure/',
   '/data-spaces/',
   '/architecture/headless/',
+  '/architecture/configuration-and-code/',
 ];
 
-test('the French page list is exactly the 32 agreed pages, each with an English source', () => {
+test('the French page list is exactly the 33 agreed pages, each with an English source', () => {
   assert.deepEqual([...frenchPagePaths].sort(), [...expectedPaths].sort());
   assert.equal(new Set(frenchPagePaths).size, frenchPagePaths.length);
   for (const path of frenchPagePaths) {

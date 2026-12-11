@@ -175,6 +175,7 @@ for (const route of [
   '/ai/',
   '/customization/',
   '/architecture/headless/',
+  '/architecture/configuration-and-code/',
   '/digital-public-infrastructure/',
   '/data-spaces/',
   'https://marketplace.registrystack.org/',
@@ -237,7 +238,7 @@ if (!footerSource.includes('href: describeServiceHref(undefined, locale)') || !f
 if (/mailto:|contactEmail/.test(footerSource)) {
   failures.push('footer must not bypass the contact form with a direct email link');
 }
-for (const route of ['/solutions/', '/ai/', '/customization/', '/architecture/headless/', '/digital-public-infrastructure/', '/data-spaces/', 'https://marketplace.registrystack.org/', '/blog/', '/security/', '/faq/']) {
+for (const route of ['/solutions/', '/ai/', '/customization/', '/architecture/headless/', '/architecture/configuration-and-code/', '/digital-public-infrastructure/', '/data-spaces/', 'https://marketplace.registrystack.org/', '/blog/', '/security/', '/faq/']) {
   if (!footerSource.includes(`href: '${route}'`)) failures.push(`footer is missing ${route}`);
 }
 

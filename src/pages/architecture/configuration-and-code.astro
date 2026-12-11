@@ -1,0 +1,214 @@
+---
+// Reader: an architect or technical lead deciding how much of a new service
+// is configuration, how much is code and what the team must run.
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import DocsHandoff from '../../components/DocsHandoff.astro';
+
+const pageTitle = 'Configuration and code in a Registry Stack service | Registry Stack';
+const pageDescription =
+  'Most of a Registry Stack service is configuration files. Some parts, such as screens and connections to your systems, are code. See what you configure, what you code and what runs it.';
+const adoptionDocsHref = 'https://docs.registrystack.org/start/adopt/';
+const localRunDocsHref = 'https://docs.registrystack.org/configure/run-a-project-with-rstack-dev/';
+---
+
+<Base title={pageTitle} description={pageDescription}>
+  <SiteHeader current="configuration-and-code" />
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero hero-cover" aria-labelledby="page-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Configuration and code</p>
+          <h1 id="page-title">Configure most of your service and code the rest.</h1>
+          <p class="hero-lead">
+            Your team keeps a Registry Stack service as a project folder in version control. Most of it is configuration files. They describe your records, the changes you allow, who has access and who reviews. Some parts are code that your team writes, such as the screens and the connections to your systems. The Registry Stack products load the configuration. A host runs your screens and functions.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href={adoptionDocsHref}>Review the adoption paths</a>
+            <a class="button button-secondary" href="/pricing/#process">Plan the work with us</a>
+          </div>
+          <p class="hero-note">If you already run a portal, read how to <a href="/architecture/headless/">use Registry Stack behind it</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="parts-title">
+      <div class="section-inner">
+        <div class="section-heading">
+          <p class="eyebrow">One project, three kinds of work</p>
+          <h2 id="parts-title">See what you configure, what you code and what runs it.</h2>
+          <p>
+            Your institution sets access and review rules in configuration. Your team writes code where the service needs its own screens, logic or connections. Each product applies its own access rules to every protected request.
+          </p>
+        </div>
+
+        <figure class="parts-map" aria-labelledby="parts-map-title parts-map-caption">
+          <h3 id="parts-map-title">The parts of one service</h3>
+          <div class="parts-map-grid">
+            <section aria-labelledby="configure-title">
+              <p class="map-label">Configuration files</p>
+              <h4 id="configure-title">What you configure</h4>
+              <ul>
+                <li>The kinds of record your register keeps</li>
+                <li>The actions that can change a record, and their conditions</li>
+                <li>Who can read and change what</li>
+                <li>Who reviews which changes, and in which stages</li>
+                <li>Workflow steps that wait for a decision or a date, if you use Registry Coordinator</li>
+              </ul>
+            </section>
+            <section aria-labelledby="code-title">
+              <p class="map-label">Code</p>
+              <h4 id="code-title">What you code</h4>
+              <ul>
+                <li>The screens your applicants and staff need</li>
+                <li>Small functions for work the service finishes in one request</li>
+                <li>Integrations with the systems you already run</li>
+              </ul>
+            </section>
+            <section aria-labelledby="runs-title">
+              <p class="map-label">Registry Stack</p>
+              <h4 id="runs-title">What runs it</h4>
+              <ul>
+                <li>Base Registry Engine keeps the records and applies authorised changes</li>
+                <li>Registry Casework runs the reviews and records each decision</li>
+                <li>Registry Coordinator runs workflows that wait, if you use it</li>
+                <li>Your identity provider signs people in, and the session service keeps their access tokens on the server</li>
+                <li>A gateway puts your screens, your functions and the product routes behind one web address</li>
+              </ul>
+            </section>
+          </div>
+          <figcaption id="parts-map-caption">
+            Your code gets no special rights. A function asks the product that owns a record to change it. The product checks what the person or the service is allowed to do before it writes.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-muted" aria-labelledby="authority-title">
+      <div class="section-inner">
+        <div class="section-heading center">
+          <p class="eyebrow">Where each decision lives</p>
+          <h2 id="authority-title">Keep access and review rules in files your institution can review.</h2>
+          <p>Configuration says who may do what. The products carry out what you configure. Your code adds the logic that is specific to your service. Both are files in version control, so your team can compare a proposed change with the version in use.</p>
+        </div>
+        <div class="value-grid">
+          <article>
+            <h3>Configuration holds access and review rules</h3>
+            <p>The files say who can read a record and who can change it. They say which conditions an action must meet and who reviews it. When a ready-made configuration fits your register, you change these files and write no code.</p>
+          </article>
+          <article>
+            <h3>Code adds screens and your own logic</h3>
+            <p>Your team builds the screens. It writes a function in TypeScript when the service must prepare or check something in one request. A rule that needs logic of its own is usually a small script in the project.</p>
+            <p>You can also build your own application in the language your team uses. That application manages its own credentials and handles failures.</p>
+          </article>
+          <article>
+            <h3>Registry Coordinator runs work that must wait</h3>
+            <p>A service may need to wait for a review decision before it sends a notice. You describe those steps as a workflow in a configuration file. Registry Coordinator is an optional product. It runs the workflow and keeps a record of each step.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="run-title">
+      <div class="section-inner approach-split">
+        <div class="section-heading">
+          <p class="eyebrow">From your machine to your servers</p>
+          <h2 id="run-title">Preview your service on one machine first.</h2>
+          <p>After your team installs the components, one command starts the products that your project lists. You sign in as a test person and use the service in a browser, with made-up records.</p>
+          <p>To run the service for real, your team deploys:</p>
+          <ul class="prose-list">
+            <li>the products you use and their databases</li>
+            <li>a host for your screens and functions</li>
+            <li>a gateway and the session service</li>
+            <li>a connection to your identity provider</li>
+          </ul>
+          <p>The public source code includes a deployment example for a business registration service. Your own team or a provider you choose runs the service, or we run it for you.</p>
+          <a class="inline-cta" href={localRunDocsHref}>Read how to run a project on your machine <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="editorial-callout" aria-labelledby="who-codes-title">
+          <h3 id="who-codes-title">Who writes the code?</h3>
+          <p>Your own team or a delivery partner can do this work, or we can do it for you. Agree the screens, the functions and the integrations in the implementation scope.</p>
+          <p>Registry Studio, available as a Preview, shows the configuration in plain words. <a href="/products/studio/">Read about Registry Studio</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <DocsHandoff
+      eyebrow="For your technical team"
+      heading="Choose how to adopt Registry Stack."
+      body="You can configure a register, add a small extension, build your own application or run a separate service of your own. You can combine them. Use the smallest set that does the job."
+      primaryLabel="Review the adoption paths"
+      primaryHref={adoptionDocsHref}
+      emphasis="docs"
+    />
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  .parts-map {
+    background: var(--registry-paper);
+    border: 1px solid var(--registry-paper-rule);
+    margin: 0;
+    padding: clamp(24px, 5vw, 48px);
+  }
+
+  .parts-map > h3 {
+    font-size: var(--type-2xl);
+    line-height: 1.35;
+    margin-bottom: 28px;
+  }
+
+  .parts-map-grid {
+    align-items: stretch;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .parts-map-grid section {
+    background: var(--registry-white);
+    border-top: 3px solid var(--registry-blue);
+    padding: 24px;
+  }
+
+  .parts-map-grid h4 {
+    font-size: var(--type-xl);
+    line-height: 1.35;
+    margin: 6px 0 14px;
+  }
+
+  .map-label {
+    color: var(--registry-blue);
+    font: 700 var(--type-2xs)/1.5 var(--registry-mono);
+    letter-spacing: 0.08em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .parts-map-grid ul {
+    line-height: 1.6;
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+  }
+
+  .parts-map-grid li + li {
+    margin-top: 8px;
+  }
+
+  .parts-map figcaption {
+    color: var(--registry-muted);
+    font-size: var(--type-sm);
+    line-height: 1.6;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 920px) {
+    .parts-map-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

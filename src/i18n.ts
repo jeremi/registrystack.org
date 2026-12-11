@@ -39,6 +39,7 @@ export const frenchPagePaths = [
   '/digital-public-infrastructure/',
   '/data-spaces/',
   '/architecture/headless/',
+  '/architecture/configuration-and-code/',
 ] as const;
 
 // The episodes page exists in both languages, but only while at least one

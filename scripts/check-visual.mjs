@@ -80,6 +80,7 @@ const routes = [
   { name: 'ai-citizen-access', path: '/ai/citizen-access/' },
   { name: 'customization', path: '/customization/' },
   { name: 'headless', path: '/architecture/headless/' },
+  { name: 'configuration-and-code', path: '/architecture/configuration-and-code/' },
   { name: 'digital-public-infrastructure', path: '/digital-public-infrastructure/' },
   { name: 'data-spaces', path: '/data-spaces/' },
   { name: 'solutions-local-government', path: '/solutions/local-government/' },

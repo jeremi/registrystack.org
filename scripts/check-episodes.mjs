@@ -154,9 +154,9 @@ async function frenchCheck(name, pairs) {
   assert.equal(run.status, 0, `${name}: ${run.stderr || run.stdout}`);
   assert.match(run.stdout, new RegExp(`French check passed \\(${pairs} reciprocal page pairs\\)`));
 }
-await frenchCheck('zero', 32);
-await frenchCheck('fixtures', 33);
-await frenchCheck('signup', 33);
+await frenchCheck('zero', 33);
+await frenchCheck('fixtures', 34);
+await frenchCheck('signup', 34);
 
 // ---- sign-up: wording, placement, submission, failure, honeypot, no tracking.
 const serve = (dist) => createServer(async (request, response) => {
@@ -335,7 +335,7 @@ try {
   assert.equal(await plain.locator('[data-email-signup-no-script]').isVisible(), true);
   assert.equal(await plain.locator('[data-email-signup-no-script]').textContent(), 'The sign-up form needs JavaScript.');
   await noJs.close();
-  console.log('Episodes checks passed: zero-episode build is silent and has no trace; both pages, order, drafts, footer, channel link, alternates, French pairs (32 then 33), no embedded content, privacy wording, sign-up submission, failure, honeypot, no tracking, accessibility, mobile and no-JS.');
+  console.log('Episodes checks passed: zero-episode build is silent and has no trace; both pages, order, drafts, footer, channel link, alternates, French pairs (33 then 34), no embedded content, privacy wording, sign-up submission, failure, honeypot, no tracking, accessibility, mobile and no-JS.');
 } finally {
   await browser.close();
   server.closeAllConnections();
