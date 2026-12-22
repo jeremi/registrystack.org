@@ -7,13 +7,14 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { registerFamilies, startersData } from './marketplace-inputs.mjs';
-import { MARKETPLACE_ORIGIN, marketplaceCollectionHref, marketplacePackHref } from '../src/lib/marketplace-routes.mjs';
+import { MARKETPLACE_ORIGIN, marketplaceCollectionHref, marketplacePackHref, marketplaceRedirects } from '../src/lib/marketplace-routes.mjs';
 
 const dist = process.argv[2];
 if (!dist) throw new Error('Usage: node scripts/check-marketplace-journey.mjs DIST');
 const marketplaceDist = process.env.MARKETPLACE_TRACKING_DIST || process.argv[3];
 const websiteOrigin = 'https://registrystack.org';
-const allowedDestinations = new Set([`${MARKETPLACE_ORIGIN}/`, ...registerFamilies.map((area) => marketplaceCollectionHref(area.key)), ...startersData.starters.map((starter) => marketplacePackHref(starter.id))]);
+const redirects = marketplaceRedirects(startersData.starters.map((starter) => starter.id));
+const allowedDestinations = new Set([...Object.values(redirects), ...registerFamilies.map((area) => marketplaceCollectionHref(area.key))]);
 const destinationHtml = new Map();
 const marketplaceHtml = async (url) => {
   const href = `${url.origin}${url.pathname}`;
@@ -57,14 +58,14 @@ try {
     await page.waitForURL(`${MARKETPLACE_ORIGIN}/`);
   }
   for (const starter of startersData.starters) {
-    await page.goto(`${websiteOrigin}/starters/${starter.id}/`);
-    await page.waitForURL(marketplacePackHref(starter.id));
-  }
-  for (const starter of startersData.starters) {
+    const source = `/starters/${starter.id}/`;
+    const destination = redirects[source] ?? `${websiteOrigin}${source}`;
+    await page.goto(`${websiteOrigin}${source}`);
+    await page.waitForURL(destination);
     for (const id of ['starter-title', 'records-title', 'actions-title', 'access-title', 'whats-inside']) {
-      await page.goto(`${websiteOrigin}/starters/${starter.id}/#${id}`);
-      await page.waitForURL(`${marketplacePackHref(starter.id)}#${id}`);
-      assert.equal(await page.locator(`[id="${id}"]`).count(), 1, `${starter.id}: actual marketplace fragment ${id}`);
+      await page.goto(`${websiteOrigin}${source}#${id}`);
+      await page.waitForURL(`${destination}#${id}`);
+      assert.equal(await page.locator(`[id="${id}"]`).count(), 1, `${starter.id}: destination fragment ${id}`);
     }
   }
   await context.close();
@@ -75,6 +76,10 @@ try {
   await fallback.waitForURL(`${MARKETPLACE_ORIGIN}/`);
   await fallback.goto(`${websiteOrigin}/starters/professional-licensing/`);
   await fallback.waitForURL(marketplacePackHref('professional-licensing'));
+  const archived = `${websiteOrigin}/starters/firearms-possessors/#whats-inside`;
+  await fallback.goto(archived);
+  assert.equal(fallback.url(), archived);
+  assert.equal(await fallback.locator('#whats-inside').count(), 1);
   await noScript.close();
-  console.log(`Verified cutover browser journeys: seven family bookmarks, unknown hashes, all84 exact packs, all420 section-fragment targets and no-JavaScript fallback; all browser requests intercepted; marketplace HTML from ${marketplaceDist ? 'actual local build' : 'read-only live HTML fetch'}.`);
+  console.log(`Verified cutover browser journeys: seven family bookmarks, unknown hashes, 83 exact packs, one retained archive, 420 section-fragment targets and no-JavaScript fallback; all browser requests intercepted; marketplace HTML from ${marketplaceDist ? 'actual local build' : 'read-only live HTML fetch'}.`);
 } finally { await browser.close(); }

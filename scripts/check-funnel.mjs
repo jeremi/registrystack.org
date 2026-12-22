@@ -63,10 +63,10 @@ const server = createServer(async (request, response) => {
 
 await new Promise((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
 const { port } = server.address();
-// The homepage gives one designed service illustration,
+// The institutional overview gives one designed service illustration,
 // then links to product details and technical evaluation. The detailed service-answer figure
 // remains on its own page.
-const homeUrl = `http://127.0.0.1:${port}/`;
+const institutionUrl = `http://127.0.0.1:${port}/for-institutions/`;
 const figureUrl = (route) => `http://127.0.0.1:${port}${route}`;
 
 const browser = await chromium.launch();
@@ -170,27 +170,27 @@ for (const { route, captionPatterns, privateLabels } of figureVersions) {
   await context.close();
 }
 
-// The homepage routes readers through its three product cards.
+// The institutional overview routes readers through its three product cards.
 {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
   const page = await context.newPage();
-  await page.goto(homeUrl);
+  await page.goto(institutionUrl);
 
   const homeFigureCount = await page.locator('figure.service-answers, figure.funnel').count();
   if (homeFigureCount !== 0) {
-    failures.push(`expected no service-answer figure on the homepage, found ${homeFigureCount}`);
+    failures.push(`expected no service-answer figure on the institutional overview, found ${homeFigureCount}`);
   }
 
   const homeUseCaseCards = await page.locator('.use-case, .scenario-card').count();
   if (homeUseCaseCards !== 0) {
-    failures.push(`expected no full use-case cards on the homepage, found ${homeUseCaseCards}`);
+    failures.push(`expected no full use-case cards on the institutional overview, found ${homeUseCaseCards}`);
   }
 
   const homeOverviewFailures = await page.evaluate(() => {
     const issues = [];
     const mockup = document.querySelector('figure.home-service-mockup');
     if (!mockup || document.querySelectorAll('figure.home-service-mockup').length !== 1) {
-      issues.push('expected exactly one designed service illustration on the homepage');
+      issues.push('expected exactly one designed service illustration on the institutional overview');
     } else {
       for (const attribute of ['aria-labelledby', 'aria-describedby']) {
         const references = mockup.getAttribute(attribute)?.split(/\s+/) ?? [];
@@ -209,7 +209,7 @@ for (const { route, captionPatterns, privateLabels } of figureVersions) {
       }
     }
     if (document.querySelector('figure.register-week')) {
-      issues.push('homepage repeats the service illustration with a second animated journey');
+      issues.push('institutional overview repeats the service illustration with a second animated journey');
     }
     return issues;
   });
@@ -217,7 +217,7 @@ for (const { route, captionPatterns, privateLabels } of figureVersions) {
 
   const solutionCards = await page.locator('.home-product-links a').count();
   if (solutionCards !== 5) {
-    failures.push(`expected 5 homepage product detail links, found ${solutionCards}`);
+    failures.push(`expected 5 institutional overview product detail links, found ${solutionCards}`);
   }
 
   await context.close();

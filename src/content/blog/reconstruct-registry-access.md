@@ -12,7 +12,7 @@ featured: true
 status: published
 ---
 
-> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. The Relay-specific audit fields and the illustrated review views below are historical and must not be used as current implementation guidance. Audit formats have also changed since publication. Use the operating documentation for the version you deploy. Evidence Gateway continues, and the general reconstruction method still applies.
+> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. The Relay-specific audit fields and the illustrated review views below are historical and must not be used as current implementation guidance. Audit formats have also changed since publication. Use the operating documentation for the version you deploy. This article uses the former name Evidence Gateway for [Registry Evidence](/products/evidence-gateway/). The general reconstruction method still applies.
 
 “Every request is logged” sounds reassuring. It is not yet a review method.
 

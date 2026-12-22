@@ -1,0 +1,45 @@
+---
+import { localeForPath, translator } from '../../i18n';
+import Icon from '../Icon.astro';
+interface Props { label: string; text?: boolean }
+const t = translator(localeForPath(Astro.url.pathname));
+const { label, text = false } = Astro.props;
+---
+<button type="button" class="copy" data-copy hidden aria-label={label} title={label}
+  data-done={t('Copied', 'Copié')} data-select={t('Select and copy', 'Sélectionner et copier')}>
+  <Icon name="copy" size={17} />
+  {text && <span>{t('Copy', 'Copier')}</span>}
+  <span class="feedback" role="status"></span>
+</button>
+<style>
+  .copy { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 40px; min-height: 40px; padding: 4px 9px; color: var(--dev-muted); font: 400 .8rem var(--dev-mono); }
+  .copy:hover { color: #fff; background: #192544; }
+  .feedback:not(:empty) { position: absolute; z-index: 1; right: 0; bottom: 100%; background: #21375f; color: #fff; white-space: nowrap; padding: 5px 12px; }
+</style>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const target = button.closest('[data-pane]')?.querySelector<HTMLElement>('[data-copy-text]');
+    const feedback = button.querySelector<HTMLElement>('[role=status]');
+    if (!target || !feedback) continue;
+    let timer: number;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(target.textContent ?? '');
+        feedback.textContent = button.dataset.done!;
+      } catch {
+        const details = target.closest('details');
+        if (details) details.open = true;
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        feedback.textContent = button.dataset.select!;
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { feedback.textContent = ''; }, 2400);
+    });
+    button.hidden = false;
+  }
+</script>

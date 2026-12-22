@@ -1,10 +1,11 @@
 // Schema.org JSON-LD for the site layout. Kept here so the markup can be
 // tested without building the site.
 import { authorFor } from '../data/authors.ts';
+import { repository } from '../data/developer.ts';
 
 const SITE_URL = 'https://registrystack.org';
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
-// Google expects a square logo; the 1200x630 social card is not one.
+// Registry Stack uses the square brand mark here. The social card is 1200x630.
 export const SITE_LOGO_URL = `${SITE_URL}/icon-512.png`;
 
 export function organizationLd() {
@@ -12,10 +13,9 @@ export function organizationLd() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
-    name: 'Registry Stack',
+    name: 'Aubex',
     legalName: 'Aubex Consulting LLC',
-    url: SITE_URL,
-    logo: SITE_LOGO_URL,
+    url: `${SITE_URL}/about/`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: '28 Geary St, Ste 650 #189',
@@ -29,7 +29,6 @@ export function organizationLd() {
       email: 'contact@registrystack.org',
       contactType: 'customer support',
     },
-    sameAs: ['https://github.com/registrystack'],
   };
 }
 
@@ -39,9 +38,19 @@ export function websiteLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
     name: 'Registry Stack',
     url: `${SITE_URL}/`,
     publisher: { '@id': ORGANIZATION_ID },
+    about: {
+      '@type': 'SoftwareSourceCode',
+      '@id': `${SITE_URL}/#software`,
+      name: 'Registry Stack',
+      image: SITE_LOGO_URL,
+      codeRepository: repository,
+      sameAs: ['https://github.com/registrystack'],
+      publisher: { '@id': ORGANIZATION_ID },
+    },
   };
 }
 
@@ -69,12 +78,7 @@ export function articleLd({ headline, description, url, image, publishedAt, upda
       name: byline.name,
       url: byline.url,
     },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Registry Stack',
-      url: SITE_URL,
-      logo: { '@type': 'ImageObject', url: SITE_LOGO_URL },
-    },
+    publisher: { '@id': ORGANIZATION_ID },
     mainEntityOfPage: url,
     image,
   };

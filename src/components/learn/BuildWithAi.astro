@@ -1,0 +1,464 @@
+---
+import { skillHref, districtSkillHref, licensing, modelBrief } from '../../data/home';
+import { districtResponses } from '../../data/developer';
+import { launcher } from '../../data/launcher';
+import { districtBrief, districtPatchHref, guides, quickstart } from '../../data/quickstart';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import Icon from '../Icon.astro';
+import ExploreLink from '../explore/ExploreLink.astro';
+import CodeBlock from './CodeBlock.astro';
+import PatchPreview from './PatchPreview.astro';
+import StopRun from './StopRun.astro';
+import './guide.css';
+
+const locale = localeForPath(Astro.url.pathname);
+const active = locale === 'en' && launcher;
+const approval = licensing.steps.find(step => step.key === 'approval');
+const journey = licensing.steps.find(step => step.key === 'tests');
+if (!approval || !journey) throw new Error('The AI guide needs the licensing approval rule and test.');
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+---
+
+<div class="learn-guide">
+  <header class="guide-hero">
+    <div class="dev-wrap dev-section guide-intro">
+      <div>
+        <p class="dev-kicker">{t('Build with AI', 'Créer avec l’IA')} / {quickstart.release}</p>
+        <h1 id="ai-title">{t('Design and test a register', 'Concevez un registre')} <span>{t('with AI.', 'avec l’IA.')}</span></h1>
+        <p class="dev-lead">{t(
+          'Can a reviewer approve a licence request they started? Ask your coding assistant to propose tests. Check them against the rule with the registry owner. The running service needs no AI model.',
+          'Demandez à votre assistant de programmation de proposer les fiches, les relations et les droits d’accès. Validez le modèle avec les responsables du registre. Le service fonctionne sans modèle d’IA.',
+        )}</p>
+        {locale === 'en' ? (
+          <p>Open the <a href={licensing.source}>licensing example</a> in your editor. Use the sample data. This prompt works without {active ? <a href="#skills">installing coding skills</a> : 'installing coding skills'}.</p>
+        ) : (
+          <div class="guide-actions">
+            <a class="dev-button" href="#model">Utiliser le skill <Icon name="down" /></a>
+            <a class="dev-link" href="#worked-example">Voir un exemple <Icon name="arrow" /></a>
+          </div>
+        )}
+      </div>
+      {locale === 'en' ? (
+        <div id="approval">
+          <CodeBlock brief label="Licensing prompt" text={approval.prompt} />
+          <div class="guide-actions">
+            <a class="dev-button" href="#review-tests">Check the proposed tests <Icon name="down" /></a>
+            <a class="dev-link" href="#model">Plan a register model <Icon name="arrow" /></a>
+          </div>
+        </div>
+      ) : (
+        <CodeBlock brief label="Consigne de modélisation" text={modelBrief(locale)} />
+      )}
+    </div>
+  </header>
+
+  {locale === 'en' && (
+    <section id="review-tests" class="dev-wrap guide-step" aria-labelledby="review-tests-title">
+      <div>
+        <p class="dev-kicker">Licensing example</p>
+        <h2 id="review-tests-title">Who can approve the request?</h2>
+        <p>The <a href={approval.href}>Casework rule in <code>{approval.file}</code></a> requires one reviewer.
+          With <code>excludeInitiator: true</code>, the person who started the request cannot approve it.</p>
+        <p>In this example <code>intake</code> sends the request on behalf of <code>applicant</code>.
+          The request names <code>applicant</code> as the initiator.</p>
+      </div>
+      <div class="guide-stack">
+        <div>
+          <h3>Existing test · Independent reviewer</h3>
+          <p>In <a href={journey.href}>{journey.file}</a>, a different person approves the request.
+            The <code>read-approval</code> step checks that the approval refers to the original application ID.
+            The example stops before anyone issues a licence.</p>
+        </div>
+        <div>
+          <h3>Proposed test · Self-approval</h3>
+          <p>For a new request, name the same <code>reviewer</code> as the initiator. Keep their role and queue membership.
+            Expect Casework to prevent them from approving it. If the test removes their reviewer role, a refusal tells you nothing about self-approval.</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {active && (
+    <section id="skills" class="dev-wrap guide-step" aria-labelledby="skills-title">
+      <div>
+        <p class="dev-kicker">Coding agents</p>
+        <h2 id="skills-title">Install six coding skills.</h2>
+        <p>Start with a <a href="/get-started/#try-breg">contact register</a> or try a <a href="/get-started/#try-evidence">signed age check</a> without Docker. You can also try two standalone exercises without these skills.
+          <a href="#model">Plan a model</a> or <a href="#worked-example">add a phone extension</a>.</p>
+        <p>Use synthetic records and keep credentials out of prompts.</p>
+        <p>Check the <a href="/get-started/#trials">launcher requirements</a> first. You need Git. The contact register trial also needs local Docker.</p>
+        {active.preview && <p>This preview requires GitHub read access to both <code>registrystack/skills</code> and <code>registrystack/cli</code>.</p>}
+        <h3>Choose one installation method</h3>
+        <div class="guide-stack">
+          <CodeBlock label="Claude Code" text={active.claude} />
+          <CodeBlock label="Codex" text={active.codex} />
+          {active.preview && <p>Using SSH for GitHub? In the first Codex command, replace <code>registrystack/skills</code> with <code>ssh://git@github.com/registrystack/skills.git</code>.</p>}
+          <CodeBlock label="Skills CLI" text={active.skills}>
+            <p>Run this in your project. Choose your agent and the skills you want.</p>
+          </CodeBlock>
+        </div>
+      </div>
+      <div>
+        <h3>Start a new session</h3>
+        <p>Try one of these prompts in your coding agent.</p>
+        <dl class="agent-prompts">
+          {active.tools.map(({ id, prompt }) => (
+            <div><dt><code>{id}</code></dt><dd>{prompt}</dd></div>
+          ))}
+        </dl>
+        <h3>Keep the launcher path</h3>
+        <p>To build or connect a project, give your agent the absolute <code>Launcher</code> path printed by the install or trial for that product. Evidence and BReg use separate launchers.</p>
+        <p>Trials stop after 30 minutes. Use the printed <code>Stop</code> command to finish earlier. The project and local keys stay on disk. Keep them private.</p>
+      </div>
+    </section>
+  )}
+
+  <section class="dev-wrap guide-step" id="model" aria-labelledby="model-title">
+    <div>
+      <p class="dev-kicker">{t('Standalone exercise', 'Skill du projet')}</p>
+      <h2 id="model-title">{t('Plan a register model.', 'Commencez par une question.')}</h2>
+      <p>{t('What does one record represent? Describe it in your own words. Use synthetic examples and keep real data and credentials out of the conversation.',
+        'Que représente une fiche ? Décrivez-la avec vos mots. Utilisez des exemples fictifs, sans données réelles ni identifiants de connexion.')}</p>
+      <p><a href={skillHref} hreflang="en">{t('Read registry-model/SKILL.md', 'Lire registry-model/SKILL.md (en anglais)')}</a></p>
+      {locale === 'en' && <CodeBlock brief label="Model design prompt" text={modelBrief(locale)} />}
+    </div>
+    <div class="guide-stack">
+      {locale === 'en' ? (
+        <>
+          {active ? (
+            <p>Use the prompt on its own or add <code>registry-model</code> to your project. This skill is separate from the six skills above. It proposes a design and tests for review without changing your files.</p>
+          ) : (
+            <p>Use the prompt on its own or install the skill. If you used the homepage command for Claude Code or Codex, open <code>my-register/</code> in that tool. The skill is already there.</p>
+          )}
+          <p>{active ? 'To install it, ' : 'Otherwise, '}<a href="/get-started/#model">create a local project</a> or work on a copy of a <a href="/get-started/#marketplace">Marketplace model</a>. Keep its attribution. Save the reviewed <code>SKILL.md</code> at the path for your tool below, starting from the project root.</p>
+        </>
+      ) : (
+        <>
+          <p>Utilisez la consigne seule ou installez le skill dans le projet. Si vous avez lancé la commande de l’accueil pour Claude Code ou Codex, ouvrez <code>my-register/</code> dans cet outil.</p>
+          <p>Vous partez d’un <a href={l('/get-started/#marketplace')}>modèle du catalogue</a> ? Après relecture, enregistrez le fichier dans votre copie de travail. Conservez les fichiers d’origine et les mentions de source.</p>
+        </>
+      )}
+      <ul class="skill-paths">
+        <li><strong>Claude Code</strong> <code>/registry-model</code><br /><code>.claude/skills/registry-model/SKILL.md</code></li>
+        <li><strong>Codex</strong> <code>$registry-model</code><br /><code>.agents/skills/registry-model/SKILL.md</code></li>
+      </ul>
+      <p>{t('Review which fields each role can read and write. Decide on an allowed and a denied case before you',
+        'Vérifiez les champs que chaque rôle peut lire et modifier. Précisez un cas autorisé et un refus avant de')}
+        <a href={l('/get-started/#customize')}>{t('edit the model', 'modifier le modèle')}</a>.</p>
+    </div>
+  </section>
+
+  <section id="worked-example" class="guide-band" aria-labelledby="worked-example-title">
+    <div class="dev-wrap guide-step">
+      <div>
+        <p class="dev-kicker">{t('Optional standalone exercise', 'Exemple pratique')}</p>
+        <h2 id="worked-example-title">{t('Add a phone extension.', 'Ajoutez un numéro de poste.')}</h2>
+        <p>{t('Try this change in a separate sample project. The same contact should be visible to an editor in district A and hidden from one in district B.',
+          'Testez cette modification dans un projet d’exemple distinct. Un agent du district A doit pouvoir consulter la fiche. Un agent du district B ne doit pas la trouver.')}</p>
+        <div class="guide-actions">
+          <a class="dev-button" href="#directory">{t('Start exercise', 'Commencer')} <Icon name="down" /></a>
+          <a class="dev-link" href="#patch">{t('View patch', 'Voir le diff')} <Icon name="file" /></a>
+        </div>
+      </div>
+      <figure class="guide-display" id="expected">
+        <figcaption>{t('One ID, two expected results', 'Un identifiant, deux résultats')}</figcaption>
+        <dl class="reads">
+          {districtResponses.map(({ caller, id, status, body }) => (
+            <div>
+              <dt><span>zone-{id}</span><code>{caller}</code></dt>
+              <dd><strong lang="en">{status}</strong><code>{body}</code></dd>
+            </div>
+          ))}
+        </dl>
+        <div class="guide-caption">{t(
+          'The contact belongs to district A. An officer in district B should see no record at all.',
+          'La fiche relève du district A. L’agent du district B ne doit voir aucune trace de cette fiche.',
+        )}</div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="dev-wrap guide-step" id="directory" aria-labelledby="directory-title">
+    <div>
+      <p class="dev-kicker">01 / {t('Local setup', 'Préparation')}</p>
+      <h2 id="directory-title">{t('Create a fresh directory.', 'Créez un nouvel annuaire.')}</h2>
+      {active && <p>This exercise uses the native <code>rstack</code> command. The trial launcher leaves your <code>PATH</code> unchanged. Keep the trial project separate.</p>}
+      <p>{t('You need Docker running locally and Base Registry Engine (BReg)', 'Il vous faut Docker en cours d’exécution et Base Registry Engine (BReg)')} {quickstart.release}.
+        <a href={l('/get-started/#install')}>{t('Install BReg', 'Installez BReg')}</a>
+        {t('and return here after the version check.', 'et revenez ici après avoir vérifié la version.')}
+      </p>
+      <p>{t(
+        'If you tried the first tutorial, keep that project intact. Start this one in a new folder outside any Git repository.',
+        'Si vous avez suivi le premier tutoriel, gardez ce projet intact. Ouvrez un nouveau dossier en dehors de tout dépôt Git.',
+      )}</p>
+    </div>
+    <div class="guide-stack">
+      <CodeBlock label={t('New project', 'Nouveau projet')} text={quickstart.initExtension}>
+        <p><strong>{t('Leave the service stopped.', 'Ne démarrez pas encore le service.')}</strong>
+          {t('If the folder already exists, stop and start again in a different empty folder.',
+            'Si le dossier existe déjà, arrêtez-vous et recommencez dans un autre dossier vide.')}
+        </p>
+      </CodeBlock>
+      <CodeBlock label={t('After successful creation', 'Après la création du projet')} text={quickstart.enterExtension} />
+      <p>{t('Agree on the', 'Convenez des')} <a href="#expected">{t('expected reads', 'résultats attendus')}</a>
+        {t(
+          'with the registry owner. Keep a separate copy so you can check the proposed tests against it.',
+          'avec la personne responsable du registre. Gardez-en une copie à part pour vérifier les tests proposés.',
+        )}
+      </p>
+    </div>
+  </section>
+
+  <div class="guide-band">
+    <section class="dev-wrap guide-step" id="brief" aria-labelledby="brief-title">
+      <div>
+        <p class="dev-kicker">02 A / {t('With AI', 'Avec l’IA')}</p>
+        <h2 id="brief-title">{t('Give your assistant a brief.', 'Donnez une consigne à votre assistant.')}</h2>
+        <p>{t('Use only the two sample files from the', 'Utilisez uniquement les deux fichiers d’exemple du')}
+          <a href="#directory">{t('unstarted project', 'projet encore jamais démarré')}</a>.
+          {t('Keep real records, credentials and logs out of the prompt.', 'Écartez les données réelles, les identifiants de connexion et les journaux.')}
+        </p>
+        <p id="skill">
+          {t('For this example only, you can also read the', 'Pour cet exemple uniquement, vous pouvez aussi consulter les')}
+          <a href={districtSkillHref} hreflang="en">{t('district skill instructions', 'instructions du skill registry-district (en anglais)')}</a>.
+          {t('Keep this exercise separate from your own model.', 'Gardez cet exercice séparé de votre propre modèle.')}
+        </p>
+        <p>{t('Compare the proposal with the', 'Comparez la proposition au')} <a href="#patch">{t('reference patch', 'correctif de référence')}</a>.
+          {t('Save the approved edits, then', 'Enregistrez les modifications approuvées, puis')}
+          <a href="#check">{t('run the checks', 'lancez les vérifications')}</a>.
+        </p>
+      </div>
+      <CodeBlock brief label={t('Assistant brief', 'Consigne')} text={districtBrief(locale)} />
+    </section>
+
+    <section class="dev-wrap guide-step" id="patch" aria-labelledby="patch-title">
+      <div>
+        <p class="dev-kicker">02 B / {t('By hand', 'À la main')}</p>
+        <h2 id="patch-title">{t('Apply the same change.', 'Appliquez la même modification.')}</h2>
+        <p>{t('Use the original', 'Partez des')} <a href="#directory">{t('project files', 'fichiers d’origine')}</a>.
+          {t('If you already made the edits, skip this step.', 'Si vous les avez déjà modifiés, passez à l’étape suivante.')}
+        </p>
+        <p>{t(
+          'You can edit both files in your editor. To use Git instead, save extension.patch next to the district folder. Run the commands from inside district.',
+          'Modifiez les deux fichiers dans votre éditeur. Pour utiliser Git, enregistrez extension.patch à côté du dossier district. Lancez les commandes depuis le dossier district.',
+        )}</p>
+        <div class="guide-actions">
+          <a class="dev-button secondary" href={districtPatchHref} download="extension.patch">
+            <Icon name="down" /> {t('Download extension.patch', 'Télécharger extension.patch')}
+          </a>
+        </div>
+      </div>
+      <div class="guide-stack">
+        <ul class="file-changes">
+          <li>
+            <code>registry.yaml</code>
+            {t('An optional text field keeps the leading zero in “042”. Both field lists change. The district rule stays in place.', 'Un champ texte facultatif conserve le zéro initial de « 042 ». Les deux listes de champs changent. La règle du district reste en place.')}
+          </li>
+          <li>
+            <code>dev-journeys.yaml</code>
+            {t('The startup test creates the contact with the extension. Both officers then request the same contact ID.', 'Le test de démarrage crée la fiche avec le numéro de poste. Les deux agents demandent ensuite la fiche avec le même identifiant.')}
+          </li>
+        </ul>
+        <PatchPreview />
+        <CodeBlock label="district/" text={quickstart.apply} />
+        <p>{t(
+          'If the patch does not apply, check the version and compare your files with the',
+          'Si le correctif échoue, vérifiez la version et comparez vos fichiers avec ceux du',
+        )} <ExploreLink href={guides.starter}>{t('released example', 'projet publié')}</ExploreLink>.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="dev-wrap guide-step" id="check" aria-labelledby="control-title">
+    <div>
+      <p class="dev-kicker">03 / {t('Review', 'Relecture')}</p>
+      <h2 id="control-title">{t('Check the permissions.', 'Vérifiez les droits.')}</h2>
+      <p>{t(
+        'The registry owner decides who can see a contact. Check that the permissions match that decision before you start.',
+        'La personne responsable du registre décide qui peut consulter une fiche. Vérifiez que les droits correspondent à sa décision avant de démarrer.',
+      )}</p>
+      <p><ExploreLink href={guides.access}>{t('How BReg checks access', 'Comment BReg contrôle les accès')}</ExploreLink></p>
+    </div>
+    <div class="guide-stack">
+      <CodeBlock label={t('Before startup', 'Avant le démarrage')} text={quickstart.check} />
+      <p>{t('Under record type', 'Pour le type de fiche')} <code>contact</code>, {t('find the profile', 'repérez le profil')} <code>directory-editor</code>.
+        {t('Look for', 'Cherchez')} <code>extension</code> {t('in both field lists. Check that', 'dans les deux listes de champs. Vérifiez que')}
+        <code>rowBoundaries</code> {t('still matches the officer’s district to the contact’s', 'compare toujours le district de l’agent au champ')}
+        <code>jurisdiction</code>{t('.', ' de la fiche.')}
+      </p>
+      <p>{t('If you see', 'Si vous obtenez')} <code>breg.access-profile.field-unknown</code>,
+        {t('correct the field name in the permission and repeat these checks.', 'corrigez le nom du champ dans les droits d’accès et relancez ces vérifications.')}
+      </p>
+    </div>
+  </section>
+
+  <section class="guide-band" id="test" aria-labelledby="test-title">
+    <div class="dev-wrap dev-section">
+      <p class="dev-kicker">04 / {t('First run', 'Premier démarrage')}</p>
+      <h2 id="test-title">{t('Test both officers.', 'Testez les deux comptes.')}</h2>
+      <div class="run-tests">
+        <div class="guide-stack">
+          <CodeBlock label="district/" text={quickstart.startExtension} />
+          <p>{t('Look for', 'Cherchez')} <code>ready</code>.
+            {t('In', 'Dans')} <code>scenarios</code>, {t('check that', 'vérifiez que')} <code>directory-contact</code>
+            {t('reports', 'indique')} <code>passed</code>.
+            {t('The report shows the status of each step. Open', 'Le rapport indique le statut de chaque étape. Ouvrez')} <code>dev-journeys.yaml</code>
+            {t('to check the expected field value and error code.', 'pour retrouver la valeur du champ et le code d’erreur attendus.')}
+          </p>
+          <p>{t('These names come from the example patch. If your assistant chose different names, compare each action and its expected status.', 'Ces noms viennent du correctif fourni. Si votre assistant emploie d’autres noms, comparez chaque action et le statut attendu.')}</p>
+        </div>
+        <ol class="statuses">
+          <li>
+            <strong>201</strong>
+            <div><code>create-contact</code>{t('The editor creates the contact with extension “042”.', 'L’agent crée la fiche avec le numéro de poste « 042 ».')}</div>
+          </li>
+          <li>
+            <strong>200</strong>
+            <div><code>read-contact</code>{t('The test checks that the same officer reads back “042”.', 'Le test vérifie que le même agent retrouve « 042 » sur la fiche.')}</div>
+          </li>
+          <li>
+            <strong>404</strong>
+            <div><code>other-district-read</code>{t('The other officer gets resource.not-found for that ID. The whole record is hidden.', 'L’autre agent obtient resource.not-found pour le même identifiant. Toute la fiche lui est masquée.')}</div>
+          </li>
+        </ol>
+      </div>
+      <div class="run-tests list-check">
+        <CodeBlock label={t('Compare lists', 'Comparer les listes')} text={quickstart.list} />
+        <p>{t('Now check the lists yourself.', 'Vérifiez ensuite les listes vous-même.')}
+          <code>editor</code> {t('finds', 'trouve')} <span lang="en">Example contact</span>.
+          <code>foreign-editor</code> {t('sees an empty list. This exercise does not test writes from another district.', 'obtient une liste vide. Cet exercice ne teste pas les modifications depuis un autre district.')}
+          <a href="#stop">{t('If a result differs, stop the run.', 'Si un résultat diffère, arrêtez le service.')}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <StopRun step="05">
+    <p>{t(
+      'If creation returns 400, check that the extension in the request matches the field you declared. If the second officer can read the contact, correct the district rule. Keep the expected 404.',
+      'Si la création renvoie 400, comparez le champ envoyé au champ déclaré. Si le second agent peut lire la fiche, corrigez la règle du district. Gardez le résultat attendu de 404.',
+    )}</p>
+    <p>{t(
+      'A previous run can leave data that prevents a changed project from starting. Keep that project. In a new folder, repeat step 1 and copy over only the reviewed',
+      'Les données conservées après un démarrage peuvent bloquer le projet modifié. Gardez ce projet. Reprenez la première étape dans un nouveau dossier et copiez uniquement les fichiers relus',
+    )} <code>registry.yaml</code> {t('and', 'et')} <code>dev-journeys.yaml</code>.
+      <a href="#check">{t('Repeat the checks before starting.', 'Refaites les vérifications avant de démarrer.')}</a>
+    </p>
+  </StopRun>
+
+  <section class="guide-band" aria-labelledby="uses-title">
+    <div class="dev-wrap dev-section next-steps">
+      <div>
+        <p class="dev-kicker">{t('Next exercise', 'Exercice suivant')}</p>
+        <h2 id="uses-title">{t('Whose midnight counts?', 'Minuit dans quel fuseau horaire ?')}</h2>
+        <p>{t(
+          'Test what happens when a benefits office and its age check use different clocks.',
+          'Voyez comment un décalage horaire peut changer le résultat d’une vérification d’âge pour un service de prestations.',
+        )}</p>
+        <div class="guide-actions">
+          <a class="dev-button" href={l('/examples/#midnight')}>{t('Try the age check', 'Tester la vérification d’âge')} <Icon name="arrow" /></a>
+        </div>
+      </div>
+      <div id="uses">
+        <h3>{t('Other uses of AI', 'Autres usages de l’IA')}</h3>
+        <ul class="more-links">
+          <li><a href={l('/ai/service-design/')}>{t('Service design with a delivery partner (paid)', 'Concevoir un service avec un partenaire')}</a></li>
+          <li><a href={l('/customization/')}>{t('How GovTech Studio uses AI in a paid pilot', 'Comment Aubex utilise l’IA lors de la mise en œuvre')}</a></li>
+          <li><a href={l('/products/studio/')}>{t('Review a project in Registry Studio (Preview)', 'Examiner un projet dans Registry Studio (préversion)')}</a></li>
+          <li id="citizen-access">
+            <a href={l('/ai/citizen-access/')}>{t('Citizen access with an assistant', 'Accès des citoyens avec un assistant')}</a>
+            <p>{t(
+              'This separate preview needs a configured service. An approved assistant can draft a request. The person checks and submits it on the official website.',
+              'Cette fonctionnalité en préversion nécessite un service configuré. Un assistant autorisé peut préparer une demande. La personne la vérifie et l’envoie sur le site officiel.',
+            )}</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .learn-guide :is(h1,h2,h3) { font-family: var(--registry-font); }
+  .learn-guide .dev-button, .learn-guide .dev-link { font-family: var(--registry-font); }
+  .learn-guide .dev-button { border-radius: 8px; }
+  .learn-guide .dev-button:not(.secondary) { color: #fff; background: #285ce0; border-color: #698df3; }
+  .learn-guide .dev-button:not(.secondary):hover { background: #315dc8; }
+  .learn-guide .dev-kicker { color: var(--dev-blue); }
+  .learn-guide .guide-hero { background: radial-gradient(ellipse at 70% 20%, #103166,#070f21 80%); }
+  .learn-guide .guide-display, .learn-guide :global([data-learn-code]) { border-radius: 12px; overflow: clip; box-shadow: none; }
+  .skill-paths { padding: 0; margin: 0; list-style: none; }
+  .skill-paths li { padding-block: 13px; border-block-start: 1px solid var(--dev-line); }
+  .skill-paths li code:last-child { color: #a7bce1; font-size: .84em; }
+  @media (min-width: 851px) {
+    #skills { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  }
+  #skills :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .agent-prompts { margin: 1rem 0 0; }
+  .agent-prompts div { display: grid; gap: .25rem 1rem; border-top: 1px solid var(--dev-line); padding-block: .8rem; }
+  .agent-prompts dt { overflow-wrap: anywhere; color: var(--dev-blue); font: 500 .88rem/1.5 var(--dev-mono); }
+  .agent-prompts dd { margin: 0; color: var(--dev-text); font-size: .975rem; line-height: 1.5; }
+  .reads { margin: 0; padding-inline: clamp(1rem, 2vw, 1.4rem); }
+  .reads > div {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 1rem;
+    padding-block: 1.3rem;
+    font: 400 clamp(0.8rem, 1.18vw, 0.95rem)/1.5 var(--dev-mono);
+  }
+  .reads > div + div { border-top: 1px solid var(--dev-line); }
+  .reads dt, .reads dd { display: grid; margin: 0; gap: 0.32rem; }
+  .reads dt span { color: var(--dev-muted); }
+  .reads dd strong { color: var(--dev-green); }
+  .reads > div + div strong { color: var(--dev-accent); }
+  .reads code { letter-spacing: -0.02em; }
+  .guide-stack strong { color: var(--dev-text); }
+  .file-changes, .statuses, .more-links { margin: 0; padding: 0; list-style: none; }
+  .file-changes li, .statuses li { color: var(--dev-muted); line-height: 1.55; }
+  .file-changes li + li { margin-top: 1.1rem; }
+  .guide-intro p a { text-decoration: underline; text-underline-offset: 0.2em; }
+  #review-tests h3 { margin-top: 0; }
+  #model :global([data-learn-code]) { margin-top: 1rem; }
+  .learn-guide :is(.file-changes, .statuses) code {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--dev-blue);
+    font-weight: 600;
+  }
+  .next-steps, .run-tests {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem var(--guide-gap);
+  }
+  .run-tests { align-items: center; }
+  .run-tests p, .next-steps h3 { margin: 0; }
+  .run-tests p a { text-decoration: underline; }
+  .statuses li {
+    padding-block: 1rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+  .statuses li + li { border-top: 1px dashed #3a4c70; }
+  .statuses strong { color: var(--dev-green); font: 600 1.45rem/1.25 var(--dev-mono); }
+  .statuses li:last-child strong { color: var(--dev-accent); }
+  .list-check {
+    padding-top: 2rem;
+    margin-top: 2rem;
+    border-top: 1px solid #344a74;
+  }
+  .next-steps h2 { max-width: 17ch; }
+  .more-links { margin-top: 1rem; }
+  .more-links li { border-top: 1px solid var(--dev-line); }
+  .more-links a { display: inline-block; padding-block: 0.8rem; font-weight: 600; }
+  .more-links p { font-size: 0.96rem; margin: 0; }
+  @media (max-width: 850px) {
+    .run-tests, .next-steps { grid-template-columns: minmax(0, 1fr); }
+    .run-tests { gap: 1rem; }
+  }
+  @media (max-width: 400px) {
+    .reads > div { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+    .reads dt, .reads dd { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  }
+</style>

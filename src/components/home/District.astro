@@ -1,0 +1,145 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { districtResponses, repository } from '../../data/developer';
+import { quickstart } from '../../data/quickstart';
+import Icon from '../Icon.astro';
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const source = repository + '/blob/' + quickstart.release + '/products/breg/examples/minimal/registry.yaml';
+---
+<section class="dev-section district" id="example" aria-labelledby="district-title">
+  <div class="dev-wrap">
+    <div class="question">
+      <p class="dev-kicker">{t('Try the access rule', 'Testez la règle d’accès')}</p>
+      <h2 id="district-title">{t('One record.', 'Une fiche.')} <span>{t('Two districts.', 'Deux districts.')}</span></h2>
+      <p>{t(
+        'Two editors have the same role. Why can only one read this contact? Switch districts to see the response for the same record ID.',
+        'Deux agents ont le même rôle. Pourquoi un seul peut-il lire cette fiche ? Changez de district et comparez les réponses pour le même identifiant.',
+      )}</p>
+    </div>
+    <div class="flow" data-switch>
+      <div class="request">
+        <div class="label">{t('Request from', 'Demande de')}</div>
+        <div data-controls hidden role="group" aria-label={t('Choose an editor', 'Choisir un agent')}>
+          {districtResponses.map(({id,caller}) => <button type="button" data-choice={caller} aria-controls={'response-' + id}>
+            <span aria-hidden="true">{id.toUpperCase()}</span>District {id.toUpperCase()}<i></i>
+          </button>)}
+        </div>
+        <noscript>District A / District B</noscript>
+      </div>
+      <div class="pipe" aria-hidden="true"></div>
+      <div class="rule">
+        <div><Icon name="stack" size={34} /></div>
+        <strong>{t('District rule', 'Règle du district')}</strong>
+        <code>contacts</code>
+      </div>
+      <div class="pipe response" aria-hidden="true"></div>
+      <div class="receipts" data-output role="status" aria-atomic="true">
+        {districtResponses.map(({id, caller, status, body}) => (
+          <div class="receipt" data-pane={caller} id={'response-' + id}>
+            <div><span class="label">{t('Response', 'Réponse')}</span><b>{status}</b></div>
+            <code>{body}</code>
+            <p>{id === 'a'
+              ? t('District A can read this contact.', 'Le district A peut lire la fiche.')
+              : t('District B cannot see this contact.', 'Le district B ne voit pas la fiche.')}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="below">
+      <p>{t('Illustration based on a local test with synthetic data.', 'Illustration d’un test local sur des données fictives.')}</p>
+      <a class="dev-link" href={localizedPath('/ai/#worked-example', locale)}>{t('Run this test yourself', 'Reproduire le test')} <Icon name="arrow" /></a>
+    </div>
+    <details>
+      <summary><Icon name="file" size={17} />{t('Inspect the rule', 'Examiner la règle')} <span>registry.yaml</span></summary>
+      <div class="explain">
+        <pre><code><span>rowBoundaries</span>:
+  - field: jurisdiction
+    claim: jurisdiction
+    operator: equals</code></pre>
+        <div>
+          <p>{t(
+            'The register compares the editor’s district with the one on the record. A lookup by ID returns 404 outside that district. A search returns no matching records. The rule applies to the whole contact.',
+            'Le registre compare le district de l’agent à celui de la fiche. Hors du district, une lecture par identifiant renvoie 404. Une recherche ne renvoie aucune fiche. La règle porte sur la fiche entière.',
+          )}</p>
+          <a href={source} hreflang={locale === 'fr' ? 'en' : undefined}>{t('See the original file', 'Consulter le fichier d’origine (en anglais)')} ↗</a>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<style>
+  .district { background: #0b101b; border-block: 1px dashed var(--dev-line); }
+  .question { text-align: center; max-width: 1100px; margin: 0 auto 42px; }
+  .question .dev-kicker { justify-content: center; }
+  h2 { font-size: clamp(2.1rem,4.25vw,3.75rem); letter-spacing: -.048em; }
+  h2 span { color: #779dff; letter-spacing: inherit; }
+  .question p:last-child { max-width: 620px; margin: 0 auto; text-wrap: pretty; }
+  .flow {
+    --state: var(--dev-green);
+    display: grid; grid-template-columns: 1fr minmax(32px,.5fr) 165px minmax(32px,.5fr) minmax(270px,1.42fr);
+    align-items: center; padding: clamp(36px,4.2vw,66px) clamp(28px,5vw,76px);
+    background: radial-gradient(#1a3576 .85px, transparent 1px) center / 17px 17px, radial-gradient(ellipse 30% 92% at 45% 50%,#11357880,transparent), #070b14;
+    border: 1px solid #304c7b; border-radius: 16px; font-family: var(--dev-mono);
+  }
+  .flow[data-active=foreign-editor], #response-b { --state: var(--dev-accent); }
+  .label { text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; color: #a7b8d7; }
+  .request button {
+    border-radius: 8px; display: flex; gap: 11px; align-items: center; width: 100%; margin-top: 11px; padding: 11px;
+    border: 1px solid var(--dev-line); background: #0d1422; font-size: .92rem;
+  }
+  .request button[aria-pressed=true] { background: #183571; border-color: var(--dev-blue); }
+  .request button:hover { border-color: var(--dev-blue); }
+  button span { background: #20314e; width: 27px; line-height: 27px; font-weight: 600; }
+  button[aria-pressed=true] span { background: #2758eb; }
+  button i { margin-left: auto; width: 11px; height: 11px; border-radius: 50%; border: 1px solid #aec5ff; }
+  button[aria-pressed=true] i { background: white; box-shadow: inset 0 0 0 2px #183571; }
+  .pipe { position: relative; color: var(--dev-blue); background: currentColor; height: 1px; }
+  .pipe::after, .pipe::before { content: ''; position: absolute; top: -3px; width: 7px; height: 7px; right: 0; background: currentColor; }
+  .pipe::before { left: 0; }
+  .response { color: var(--state); }
+  [data-active=foreign-editor] .response { background: repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 12px); }
+  .rule { text-align: center; font-size: .88rem; }
+  .rule div { margin: 0 auto 16px; display: grid; place-items: center; width: 65px; height: 65px; background: #194099; border: 1px solid #83abff; border-radius: 12px; box-shadow: var(--offset-md); }
+  .rule code { display: block; font-size: .78rem; color: #a7b8d7; }
+  .receipt { padding: 22px; border-radius: 10px; border: 1px solid var(--dev-line); background: var(--dev-panel); }
+  .receipt > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .receipt b { color: var(--state); font-size: .85rem; }
+  .receipt code { display: block; padding: 22px 0 10px; font-size: clamp(1rem,1.48vw,1.28rem); }
+  .receipt p { margin: 0; font: 400 .95rem/1.5 var(--registry-font); }
+  .below { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding-block: 13px; gap: 4px 18px; }
+  .below p { font-size: .85rem; color: #a5b5d3; margin: 0; }
+  details { border-block: 1px solid var(--dev-line); }
+  summary { display: flex; gap: 12px; align-items: center; padding-block: 17px; cursor: pointer; font: 600 .9rem/1.4 var(--dev-mono); }
+  summary::-webkit-details-marker { display: none; }
+  summary span { color: #a5b5d3; font-size: .8rem; font-weight: 400; }
+  summary::after { content: '+' / ''; margin-left: auto; color: var(--dev-blue); font-size: 1.4rem; }
+  details[open] summary::after { content: '−' / ''; }
+  .explain { display: grid; grid-template-columns: 42% 1fr; gap: 36px; align-items: center; padding: 6px 0 32px; }
+  .explain pre { color: #c0d4ff; padding: 18px; background: #060a12; white-space: pre-wrap; }
+  .explain pre span { color: var(--dev-accent); }
+  .explain p, .explain a { font-size: 1rem; }
+  @media (max-width: 940px) {
+    .flow { padding-inline: 22px; grid-template-columns: 1fr 32px 135px 32px 1.3fr; }
+    .receipt { padding: 16px; }
+  }
+  @media (max-width: 750px) {
+    .question { margin-bottom: 26px; }
+    .flow { grid-template-columns: 1fr; justify-items: center; padding: 22px 15px; }
+    .request { width: 100%; text-align: center; }
+    .request [data-controls] { display: flex; gap: 8px; }
+    .request button { justify-content: center; font-size: .85rem; padding: 9px 6px; }
+    button span { display: none; }
+    button i { margin-left: 2px; }
+    .pipe { height: 36px; width: 1px; }
+    .pipe::before,.pipe::after { left: -3px; top: 0; }
+    .pipe::after { bottom: 0; top: auto; }
+    .rule { display: flex; gap: 13px; align-items: center; padding-block: 10px; font-size: .8rem; }
+    .rule div { width: 43px; height: 43px; margin: 0; }
+    .rule code { display: none; }
+    .receipts { width: 100%; }
+    .below { padding-block: 20px 8px; }
+    .explain { grid-template-columns: 1fr; gap: 18px; }
+    summary span { display: none; }
+  }
+</style>

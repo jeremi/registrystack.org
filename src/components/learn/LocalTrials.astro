@@ -1,0 +1,59 @@
+---
+import type { Launcher } from '../../data/launcher';
+import { quickstart } from '../../data/quickstart';
+import { docs } from '../../data/explore';
+import CodeBlock from './CodeBlock.astro';
+
+interface Props { active: Launcher }
+const { active } = Astro.props;
+---
+
+<section id="trials" class="guide-band" aria-labelledby="trials-title">
+  <div class="dev-wrap guide-step">
+    <div>
+      <p class="dev-kicker">Local trials / {quickstart.release}</p>
+      <h2 id="trials-title">Try a contact register.</h2>
+      <p>Compare what two district editors can see. If you don’t have Docker, <a href="#try-evidence">try a signed age check</a> instead.</p>
+      <p>Run either command in a trusted folder. The launcher downloads the tools on the first run and creates a new project with fictional records each time.</p>
+      <h3>Before you start</h3>
+      <p>Use Node.js 22.20+ with npm and Git on an Apple silicon Mac or Linux (x64 or Arm64, glibc 2.34+). You’ll also need Bash, curl, tar and either shasum or sha256sum.</p>
+      <p>To build your own project, <a href="#install">install the native CLI</a>. The trial launcher leaves your <code>PATH</code> unchanged.</p>
+    </div>
+    <div class="guide-stack">
+      <div id="try-breg" class="guide-stack">
+        <h3>Start a contact register</h3>
+        <p>Check the <a href="#trials">launcher requirements</a> for Node.js 22.20+ with npm and Git. Start Docker on a local Unix socket.</p>
+        {active.preview && (
+          <p>This preview needs read access to the private GitHub repository <code>registrystack/cli</code>.
+            Without access, <a href="#model">create the directory with the native CLI</a>.</p>
+        )}
+        <p>Two editors have the same role in different districts. If one creates a contact, can the other see it?</p>
+        <CodeBlock label="Contact register" text={active.breg}>
+          <p>Base Registry Engine (BReg) starts a writable directory. The first editor sees <strong>Example contact</strong>.</p>
+          <p>Run the printed <code>Other district</code> command. The second editor sees an empty list because the contact belongs to the first editor’s district.</p>
+        </CodeBlock>
+      </div>
+      <div id="try-evidence" class="guide-stack">
+        <h3>Check an applicant’s age without Docker</h3>
+        <p>Check the <a href="#trials">launcher requirements</a> for Node.js 22.20+ with npm and Git. This example runs independently of the contact register.</p>
+        {active.preview && (
+          <p>This preview needs read access to the private GitHub repository <code>registrystack/cli</code>.
+            Without access, <a href={docs + '/tutorials/first-evidence-assertion/'}>run the same age check with the native CLI</a>.</p>
+        )}
+        <CodeBlock label="Signed age check" text={active.evidence}>
+          <p>Is the applicant 18 or older? Registry Evidence returns a signed <strong>yes</strong> for an adult. The office verifies the answer without seeing the birth date.</p>
+          <p>Run the printed <code>Try</code> command for a minor. Expect <strong>no</strong>. The <code>Missing</code> command returns <strong>Evidence unavailable</strong> and exits with code 1. The applicant’s age is unknown.</p>
+          <p>What if the applicant turns 18 today? <a href="/examples/#midnight">Compare midnight in Manila and Bangkok</a> in a separate offline exercise with the native CLI.</p>
+        </CodeBlock>
+      </div>
+      <p>Trials stop after 30 minutes. Use the printed <code>Stop</code> command to finish early. Keep the project, keys and state in <code>~/.registrystack-trials</code> private. They stay on disk, as does any PostgreSQL volume.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  #trials, #try-evidence, #try-breg { scroll-margin-top: 5rem; }
+  #trials .guide-stack h3 { margin: 0; }
+  #try-evidence { padding-top: 2rem; border-top: 1px solid var(--dev-line); }
+  #trials :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>

@@ -1,0 +1,240 @@
+---
+import Developer from '../../layouts/Developer.astro';
+import { apiReferences, contactOutput, contactPrograms, docs, sdkChoices } from '../../data/explore';
+import { guides, quickstart } from '../../data/quickstart';
+import { localeForPath, translator } from '../../i18n';
+import CodeBlock from '../learn/CodeBlock.astro';
+import ExploreLink from './ExploreLink.astro';
+
+const t = translator(localeForPath(Astro.url.pathname));
+const guide = docs + '/tutorials/query-breg-client/';
+const programs = [
+  { value: 'node', text: 'Node.js' },
+  { value: 'python', text: 'Python' },
+  { value: 'output', text: t('Output', 'Résultat') },
+];
+const notes = {
+  python: t('Install with uv. Import each product from registry_client. Calls are synchronous.',
+    'Installez le paquet avec uv. Importez chaque produit depuis registry_client. Les appels sont synchrones.'),
+  node: t('Use the native package in a Node.js service or CLI. Network calls return promises.',
+    'Utilisez le paquet natif côté serveur ou en ligne de commande. Les appels réseau renvoient des promesses.'),
+  rust: t('Add this crate from the release tag for a register. For several products, use registry-stack-client.',
+    'Pour un registre, utilisez cette bibliothèque à la version Git du serveur. Pour plusieurs produits, choisissez registry-stack-client.'),
+  typescript: t('Generate a client for your register. Behind Registry Session, the browser uses a same-origin cookie. Keep access tokens on the server.',
+    'Générez le client de votre registre. Derrière Registry Session, le navigateur utilise un cookie de même origine. Les jetons d’accès restent sur le serveur.'),
+};
+const typescript = {
+  generate: t('Generate per register', 'À générer par registre'),
+  module: t('Included', 'Inclus'),
+  server: t('Server only', 'Côté serveur'),
+  sample: t('DHIS2 example', 'Exemple DHIS2'),
+};
+---
+
+<Developer
+  title={t('Client SDKs and API references | Registry Stack', 'SDK et références des API | Registry Stack')}
+  description={t('Read contacts in Node.js or Python. Compare the Rust, Python, Node.js and TypeScript clients and find the HTTP contract for each Registry Stack service.',
+    'Lisez un annuaire en Node.js ou Python. Comparez les clients Rust, Python, Node.js et TypeScript et consultez les API HTTP de Registry Stack.')}
+>
+  <section class="dev-wrap dev-section intro" aria-labelledby="client-heading">
+    <div>
+      <p class="dev-kicker">{t('Clients and APIs', 'Clients et API')} / {quickstart.release}</p>
+      <h1 id="client-heading">{t('Query records', 'Interrogez le registre')} <span>{t('from your app.', 'depuis votre application.')}</span></h1>
+      <p class="dev-lead">{t(
+        'Read a contact directory with Base Registry Engine (BReg). The client asks for the editor’s access profile. BReg returns only the contacts that editor can see.',
+        'Consultez un annuaire avec Base Registry Engine (BReg). Le client demande le profil de l’agent qui tient l’annuaire. BReg ne renvoie que les fiches que cet agent peut consulter.',
+      )}</p>
+      <div class="actions">
+        <ExploreLink href={guide} class="dev-button">{t('Set up the example', 'Préparer l’exemple')}</ExploreLink>
+        <a href="#api" class="dev-link">{t('Find an API ↓', 'Trouver une API ↓')}</a>
+      </div>
+    </div>
+
+    <div class="sample">
+      <nav aria-label={t('Show code or expected output', 'Afficher le code ou le résultat attendu')}>
+        {programs.map(({value, text}) => <a href={'#' + value + '-example'}>{text}</a>)}
+      </nav>
+      <div class="program node" id="node-example" tabindex="-1"><CodeBlock label="read.mjs" text={contactPrograms.node} /></div>
+      <div class="program python" id="python-example" tabindex="-1"><CodeBlock label="read.py" text={contactPrograms.python} /></div>
+      <div class="program output" id="output-example" tabindex="-1">
+        <p>{t('Expected output with the three test contacts', 'Résultat attendu avec les trois fiches fictives')}</p>
+        <pre><code>{contactOutput}</code></pre>
+      </div>
+      <p class="sample-note">{t('The samples use three test contacts and a connection file', 'Fichier de connexion du tutoriel')} · <code>registry.mjs</code> {t('or', 'ou')} <code>registry.py</code></p>
+    </div>
+  </section>
+
+  <section class="preparation" aria-labelledby="setup-heading">
+    <div class="dev-wrap setup">
+      <h2 id="setup-heading">{t('Where do the three contacts come from?', 'D’où viennent les trois fiches ?')}</h2>
+      <div>
+        <p>
+          {t('Start with the original', 'Commencez par')}
+          <ExploreLink href="/get-started/#start">{t('local directory', 'l’annuaire local d’origine')}</ExploreLink>.
+          {t('Follow the', 'Suivez ensuite le')}
+          <ExploreLink href={guides.changeEmail}>{t('Action tutorial', 'tutoriel sur les actions')}</ExploreLink>
+          {t('to add two more contacts. Keep that project running.', 'pour ajouter deux fiches. Laissez le projet en cours d’exécution.')}
+        </p>
+        <p>
+          {t('The', 'Le')} <ExploreLink href={guide + '#set-the-registry-address-and-editor-file'}>{t('client tutorial', 'tutoriel du client')}</ExploreLink>
+          {t('sets up the connection module and a short-lived editor token. Keep the token file private. Pass only its path in',
+            'explique comment créer le module de connexion et obtenir un jeton temporaire. Protégez le fichier du jeton. Indiquez uniquement son chemin dans')}
+          <code>EDITOR_FILE</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sdks" class="dev-wrap dev-section sdks" aria-labelledby="sdk-heading">
+    <div>
+      <p class="dev-kicker">SDK</p>
+      <h2 id="sdk-heading">{t('Choose a client.', 'Choisissez un client.')}</h2>
+      <p>{t('Match the client to the release of the service you call. For the directory, check',
+        'Prenez la même version que celle du service appelé. Pour l’annuaire, vérifiez la version avec')} <code>rstack breg --version</code>.</p>
+      <p>{t(
+        'Prebuilt Python and Node.js packages are available for Linux x86-64 and Arm64 with glibc, and for macOS on Apple silicon.',
+        'Les paquets Python et Node.js sont précompilés pour Linux x86-64 et Arm64 avec glibc, ainsi que pour macOS sur puce Apple.',
+      )}</p>
+      <div class="references">
+        <ExploreLink href={docs + '/reference/client-api/'} class="dev-link">{t('Native SDK reference', 'Référence des SDK natifs')}</ExploreLink>
+        <ExploreLink href={docs + '/reference/typescript-clients/'} class="dev-link">{t('TypeScript for browsers and edge functions', 'TypeScript pour navigateurs et fonctions en périphérie')}</ExploreLink>
+      </div>
+    </div>
+
+    <ul class="languages" role="list">
+      {sdkChoices.map(({ id, name, version, pkg }) => (
+        <li id={id}>
+          <h3>{name} <span>{version}</span></h3>
+          <code>{pkg}</code>
+          <p>{notes[id]}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="api" class="coverage" aria-labelledby="api-heading">
+    <div class="dev-wrap dev-section">
+      <p class="dev-kicker">{t('Product coverage', 'Produits couverts')} / {quickstart.release}</p>
+      <h2 id="api-heading">{t('Which API do you need?', 'Quelle API vous faut-il ?')}</h2>
+      <p class="dev-lead">{t(
+        'Choose a product to open its API reference. For the routes your register exposes to a specific caller, request',
+        'Cliquez sur un produit pour ouvrir sa référence. Pour connaître les routes du registre accessibles à un appelant précis, demandez',
+      )} <code>/openapi.json</code> {t('as that caller.', 'avec les droits de cet appelant.')}</p>
+      <table aria-labelledby="api-heading">
+        <thead>
+          <tr>
+            <th scope="col">{t('API reference', 'Référence de l’API')}</th>
+            <th scope="col">{t('Unified native SDK', 'SDK natif unifié')}</th>
+            <th scope="col">TypeScript</th>
+          </tr>
+        </thead>
+        <tbody>
+          {apiReferences.map(({ name, path, native, typescript: mode }) => (
+            <tr>
+              <th scope="row"><ExploreLink href={docs + '/reference/' + path + '/'}>{name}</ExploreLink></th>
+              <td>{native ? t('Included', 'Inclus') : t('No', 'Non')}</td>
+              <td>{typescript[mode]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="table-note">{t('Registry Document Store also has its own Rust crate,', 'Registry Document Store propose aussi une bibliothèque Rust distincte,')} <code>registry-documents-client</code>.</p>
+    </div>
+  </section>
+
+  <section class="dev-wrap dev-section next" aria-labelledby="next-heading">
+    <div>
+      <p class="dev-kicker">{t('Next steps', 'Pour aller plus loin')}</p>
+      <h2 id="next-heading">{t('What if a write times out?', 'Et si l’écriture dépasse le délai ?')}</h2>
+    </div>
+    <div>
+      <p>{t(
+        'A lost response can hide a successful change. Read the contact again. If you need to recover the BReg request, keep its original inputs and conditions and reuse the same idempotency key.',
+        'Le contact a pu être modifié malgré la perte de la réponse. Relisez sa fiche. Pour reprendre la requête BReg, gardez les données et les conditions initiales ainsi que la même clé d’idempotence.',
+      )}</p>
+      <div class="references">
+        <ExploreLink href={docs + '/reference/breg-client-capabilities/#recovery-after-a-restart'} class="dev-link">{t('Recover a saved request', 'Reprendre une requête enregistrée')}</ExploreLink>
+        <ExploreLink href={docs + '/configure/request-an-access-token/'} class="dev-link">{t('Set up credentials for a deployed service', 'Configurer les accès au service déployé')}</ExploreLink>
+        <ExploreLink href={docs + '/tutorials/request-evidence-from-an-application/'} class="dev-link">{t('Request a signed age check', 'Demander une preuve d’âge signée')}</ExploreLink>
+      </div>
+    </div>
+  </section>
+</Developer>
+
+<style>
+  .intro, .setup, .sdks, .next {
+    display: grid;
+    grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+    gap: clamp(2.25rem, 5vw, 4.6rem);
+  }
+  .intro { align-items: center; }
+  .intro h1 { font-size: clamp(2.12rem, 4.1vw, 3.8rem); }
+  .intro h1 span { display: block; color: var(--dev-blue); }
+  .actions { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 1.8rem; }
+  .sample {
+    border: 1px solid #455e8b;
+    box-shadow: var(--offset-md);
+    background: #070b13;
+  }
+  .sample nav { display: flex; gap: 1px; background: var(--dev-line); }
+  .sample nav a {
+    flex: 1; background: var(--dev-bg); color: var(--dev-muted); padding: .85rem .4rem;
+    text-align: center; font: 500 .84rem/1.35 var(--dev-mono); text-decoration: none;
+  }
+  .sample nav a:hover { text-decoration: underline; color: var(--dev-text); }
+  .program { scroll-margin-top: 76px; }
+  .sample:not(:has(.program:target)) .program:not(.node),
+  .sample:has(.program:target) .program:not(:target) { display: none; }
+  .sample:not(:has(.program:target)) a[href="#node-example"],
+  .sample:has(.node:target) a[href="#node-example"],
+  .sample:has(.python:target) a[href="#python-example"],
+  .sample:has(.output:target) a[href="#output-example"] {
+    color: var(--dev-text); background: #142851; box-shadow: inset 0 -3px var(--dev-accent);
+  }
+  .program :global(figure pre) { font-size: 0.875rem; line-height: 1.6; }
+  .program :global(figure) { border: none; border-block-start: 1px solid var(--dev-line); }
+  .sample-note, .output p {
+    margin: 0;
+    padding: 0.8rem 1.25rem;
+    border-top: 1px dashed var(--dev-line);
+    color: var(--dev-muted);
+    font-size: 0.9rem;
+  }
+  .sample-note code { color: var(--dev-text); }
+  .output p { background: var(--dev-panel); }
+  .output pre { padding: 1.45rem; white-space: pre-wrap; color: var(--dev-green); }
+  .preparation, .coverage { background: #0b101b; border-block: 1px dashed var(--dev-line); }
+  .setup { padding-block: 2.5rem; }
+  .setup h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); line-height: 1.3; max-width: 22ch; }
+  .setup p:last-child, .setup h2 { margin-bottom: 0; }
+  .references { display: flex; flex-direction: column; align-items: flex-start; }
+  .languages { padding: 0; margin: 0; list-style: none; border-bottom: 1px solid var(--dev-line); }
+  .languages li { border-top: 1px solid var(--dev-line); padding: 1.45rem 1.15rem; }
+  .languages li:target { box-shadow: inset 3px 0 var(--dev-accent); background: linear-gradient(90deg, #163067, transparent); }
+  .languages h3 { margin-bottom: 0.55rem; }
+  .languages h3 span { font-size: 0.87rem; color: var(--dev-muted); letter-spacing: 0; font-weight: 400; }
+  .languages code { color: var(--dev-accent); }
+  .languages p { font-size: 1rem; margin: 0.5rem 0 0; }
+  table { table-layout: fixed; border-collapse: collapse; width: 100%; margin-top: 2rem; text-align: left; }
+  th, td { border-bottom: 1px solid var(--dev-line); padding: 0.9rem 1rem; }
+  thead th { color: var(--dev-text); background: #14254c; font-family: var(--dev-mono); font-size: 0.91rem; }
+  thead th:first-child { width: 41%; }
+  tbody th { font-weight: 600; }
+  tbody td, .table-note { color: var(--dev-muted); font-size: 1rem; }
+  tbody tr:focus-within, tbody tr:hover { background: #121d35; }
+  .table-note { margin-top: 1.1rem; }
+  @media (min-width: 58rem) {
+    .program { min-height: 24rem; }
+  }
+  @media (max-width: 58rem) {
+    .intro, .setup, .sdks, .next { grid-template-columns: minmax(0, 1fr); }
+    .setup, .sdks, .next { gap: 1.35rem; }
+    .setup h2 { max-width: none; }
+  }
+  @media (max-width: 36rem) {
+    th, td { padding: 0.8rem 0.35rem; line-height: 1.45; }
+    thead th, tbody th, tbody td { font-size: 0.85rem; }
+    .languages li { padding-inline: 0.75rem; }
+    .output pre { padding-inline: 1rem; }
+  }
+</style>

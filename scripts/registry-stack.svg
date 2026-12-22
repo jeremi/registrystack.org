@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 500" fill="none" aria-hidden="true">
+  <defs>
+    <path id="sheet" d="M-192 -6Q-204 0 -192 6L-14 97Q0 104 14 97L192 6Q204 0 192 -6L14 -97Q0 -104 -14 -97Z" stroke-width="1.5"/>
+    <path id="edge" d="M-198 0V12Q-198 15 -192 18L-14 109Q0 116 14 109L192 18Q198 15 198 12V0Q198 3 192 6L14 97Q0 104 -14 97L-192 6Q-198 3 -198 0Z" stroke-width=".65"/>
+    <filter id="blur" x="-50%" y="-70%" width="200%" height="250%">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <filter id="ground" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <use id="shade" href="#sheet" transform="translate(0 -39) scale(.94)" filter="url(#blur)" fill="#031534" opacity=".86"/>
+    <linearGradient id="base" x1=".25" y1=".03" x2=".74" y2=".94">
+      <stop stop-color="#3975d7"/>
+      <stop offset=".35" stop-color="#164997"/>
+      <stop offset=".8" stop-color="#0f337c"/>
+      <stop offset="1" stop-color="#3470c6"/>
+    </linearGradient>
+    <linearGradient id="middle" x1=".25" y1=".03" x2=".74" y2=".94">
+      <stop stop-color="#539cff"/>
+      <stop offset=".35" stop-color="#2663d3"/>
+      <stop offset=".8" stop-color="#1748bd"/>
+      <stop offset="1" stop-color="#337de6"/>
+    </linearGradient>
+    <linearGradient id="top" x1=".25" y1=".03" x2=".74" y2=".94">
+      <stop stop-color="#8cc7ff"/>
+      <stop offset=".35" stop-color="#478fff"/>
+      <stop offset=".8" stop-color="#2768fa"/>
+      <stop offset="1" stop-color="#1a50dd"/>
+    </linearGradient>
+    <linearGradient id="base-rim">
+      <stop stop-color="#4c8fef"/>
+      <stop offset=".47" stop-color="#2e64ba"/>
+      <stop offset=".495" stop-color="#5489ea"/>
+      <stop offset=".52" stop-color="#1a3d8d"/>
+      <stop offset="1" stop-color="#295dbb"/>
+    </linearGradient>
+    <linearGradient id="middle-rim">
+      <stop stop-color="#669df9"/>
+      <stop offset=".47" stop-color="#346ddd"/>
+      <stop offset=".495" stop-color="#81b5ff"/>
+      <stop offset=".52" stop-color="#224fb4"/>
+      <stop offset="1" stop-color="#387ee1"/>
+    </linearGradient>
+    <linearGradient id="top-rim">
+      <stop stop-color="#94d2ff"/>
+      <stop offset=".47" stop-color="#538eef"/>
+      <stop offset=".495" stop-color="#a3d1ff"/>
+      <stop offset=".52" stop-color="#2560cd"/>
+      <stop offset="1" stop-color="#438ef8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(255 173)">
+    <ellipse cy="221" rx="155" ry="44" fill="#02091d" opacity=".52" filter="url(#ground)"/>
+    <g transform="translate(0 135)">
+      <use href="#edge" fill="url(#base-rim)" stroke="url(#base-rim)"/>
+      <use href="#sheet" fill="url(#base)" stroke="#6294e1"/>
+      <use href="#shade"/>
+    </g>
+    <g transform="translate(0 69)">
+      <use href="#edge" fill="url(#middle-rim)" stroke="url(#middle-rim)"/>
+      <use href="#sheet" fill="url(#middle)" stroke="#91c4ff"/>
+      <use href="#shade"/>
+    </g>
+    <use href="#edge" fill="url(#top-rim)" stroke="url(#top-rim)"/>
+    <use href="#sheet" fill="url(#top)" stroke="#b8dcff"/>
+    <g transform="matrix(1 .51 -1 .51 -9 -39)" fill="#eff8ff">
+      <rect width="92" height="13" rx="6.5"/>
+      <rect y="29" width="92" height="13" rx="6.5" opacity=".84"/>
+      <rect y="58" width="57" height="13" rx="6.5" opacity=".68"/>
+    </g>
+  </g>
+</svg>

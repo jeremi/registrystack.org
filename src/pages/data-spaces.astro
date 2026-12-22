@@ -5,8 +5,11 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Illustration from '../components/Illustration.astro';
 import { describeServiceHref } from '../data/contact';
+import { repository } from '../data/developer';
+import { dspCatalogue } from '../data/interoperability';
+import { quickstart } from '../data/quickstart';
 
-const releaseSource = 'https://github.com/registrystack/registry-stack/tree/v0.46.0/products';
+const releaseSource = `${repository}/tree/${quickstart.release}/products`;
 const adapterExample = `${releaseSource}/adapter/examples/dhis2-consultation`;
 const evidenceExample = `${releaseSource}/evidence/examples/standalone`;
 const registryEvidenceExample = `${releaseSource}/breg/evidence`;
@@ -57,10 +60,10 @@ const registryEvidenceExample = `${releaseSource}/breg/evidence`;
         </div>
         <ol class="delivery-steps exchange-steps">
           <li><h3>Describe the offer</h3><p>The licensing authority describes the licence status check. It states which organisations can request it. It also describes the terms for using the answer.</p></li>
-          <li><h3>Answer an approved request</h3><p>The procurement service supplies the licence reference through the agreed exchange channel. Evidence Gateway is the product that answers a predefined question from an approved source. It checks the request and reads the approved source. Then it returns a signed status.</p></li>
+          <li><h3>Answer an approved request</h3><p>The procurement service supplies the licence reference through the agreed exchange channel. Registry Evidence is the product that answers a predefined question from an approved source. It checks the request and reads the approved source. Then it returns a signed status.</p></li>
           <li><h3>Use the answer</h3><p>The procurement service can verify the signature. This shows who issued the answer and whether it was altered. It does not show that the source information is true. The procurement service can then apply its own rules. The licensing authority keeps the underlying file and controls access to the source.</p></li>
         </ol>
-        <p class="section-note">See <a href={evidenceExample}>the released Evidence Gateway licence status example</a>. It holds the configuration and synthetic cases. Then see <a href={registryEvidenceExample}>the Base Registry Engine and Evidence Gateway example</a>. It shows how a register can provide the source. Base Registry Engine is the product that maintains records.</p>
+        <p class="section-note">See the <a href={evidenceExample}>Registry Evidence licence status example</a> in {quickstart.release}. Its tests cover active, suspended and expired licences. The <a href={registryEvidenceExample}>Base Registry Engine and Registry Evidence example</a> shows how to use a register as the source.</p>
       </div>
     </section>
 
@@ -78,13 +81,14 @@ const registryEvidenceExample = `${releaseSource}/breg/evidence`;
           </article>
           <article>
             <h3>Connect a system you already use</h3>
-            <p>Registry Adapter exposes an agreed interface (API) over an existing system. It checks who can call each operation. It maps the request and returns the fields the project defines. The source system applies its own access rules and keeps its records. DHIS2 is an open-source health information system. The DHIS2 example shows different views over the same source.</p>
+            <p>Registry Adapter gives trusted machine clients an API to your existing system. It checks which operations each client can call. An authorised client can reach every record the Adapter’s source credential can access through that operation.</p>
+            <p>To share fewer records, <a href="https://docs.registrystack.org/security/adapter/">limit the source credential or use a restricted view</a>. The DHIS2 health information example shows how to choose which fields to return.</p>
             <a class="inline-cta" href={adapterExample}>Inspect how Adapter maps a DHIS2 source <span aria-hidden="true">↗</span></a>
           </article>
           <article>
             <h3>Share an answer instead of a record</h3>
-            <p>Evidence Gateway answers a predefined question using an approved source. The receiving service can verify who issued the answer and whether it was altered.</p>
-            <a class="inline-cta" href="/products/evidence-gateway/">Explore Evidence Gateway <span aria-hidden="true">→</span></a>
+            <p>Registry Evidence answers a predefined question using an approved source. The receiving service can verify who issued the answer and whether it was altered.</p>
+            <a class="inline-cta" href="/products/evidence-gateway/">Explore Registry Evidence <span aria-hidden="true">→</span></a>
           </article>
           <article>
             <h3>Describe what others can request</h3>
@@ -100,13 +104,8 @@ const registryEvidenceExample = `${releaseSource}/breg/evidence`;
         <div class="section-heading compact">
           <p class="eyebrow">Taking part and connecting</p>
           <h2 id="exchange-integration-title">Connect your service to the exchange infrastructure of the data space.</h2>
-          <p>The data space sets its own rules for:</p>
-          <ul class="prose-list">
-            <li>membership</li>
-            <li>identity</li>
-            <li>agreements</li>
-            <li>use of data</li>
-          </ul>
+          <p>Registry Discovery can index public catalogue metadata using <a href={dspCatalogue}>Eclipse Dataspace Protocol 2025-1</a>. This feature is experimental. The data space connector handles agreements and transfers.</p>
+          <p>Each data space sets its own rules for membership, identity, agreements and data use.</p>
           <p>Your integration team connects the participant’s API to the connector or exchange network that the data space requires. You agree how the provider will verify the caller’s identity. The provider’s service enforces its access rules on each request.</p>
         </div>
       </div>

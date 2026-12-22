@@ -1,0 +1,218 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { setup, skillHref } from '../../data/home';
+import { launcher } from '../../data/launcher';
+import { docs } from '../../data/developer';
+import Icon from '../Icon.astro';
+import Copy from './Copy.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const installing = locale === 'en';
+const active = installing ? launcher : null;
+const choices = setup(locale, active);
+const skillUrl = 'https://registrystack.org' + skillHref;
+// Use the same text for display and copy. Let long release URLs wrap at slashes.
+const commandParts = installing ? /(^ *(?:rstack|curl|bash|export|npx|claude|codex)(?= )|try breg|registrystack-skills@registrystack|https:\/\/\S+)/m : /(^rstack|https:\/\/\S+)/;
+---
+<div id="developers" class:list={['dock', { installing, trials: active }]} data-switch>
+  <script is:inline>
+    // Reserve the enhanced layout until the deferred scripts finish. If a
+    // module fails to load, restore the complete static version at DOM ready.
+    {
+      const dock = document.currentScript.parentElement;
+      dock.setAttribute('data-loading', '');
+      document.addEventListener('DOMContentLoaded', () => dock.removeAttribute('data-loading'), { once: true });
+    }
+  </script>
+  <div id="start-testing">
+    <div class="tool-heading">
+      <h2>{active ? 'Try Registry Stack' : t('Install Registry Stack', 'Créez votre modèle de registre')}</h2>
+      {active?.preview && <span class="access">Private GitHub access for npx and skills</span>}
+    </div>
+    <div class="switches" data-controls hidden role="group" aria-label={t('Choose your tool', 'Choisir un outil')}>
+      {choices.map(item => <button type="button" data-choice={item.id} aria-controls={'quick-' + item.id}>
+        {item.id === 'npx' && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <path d="m10 1.3 7.8 4.3v8.8L10 18.7l-7.8-4.3V5.6zM2.2 5.6 10 10l7.8-4.4M10 10v8.7M6 3.5l7.8 4.4v3.6"/>
+        </svg>}
+        {item.id === 'cli' && <Icon name="terminal" size={17} />}
+        {item.id === 'schema' && <Icon name="stack" size={16} />}
+        {item.id === 'claude' && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.3">
+          {Array.from({length: 7}, (_,i) => <path d="M10 .6V19.4" transform={'rotate(' + i * 180/7 + ' 10 10)'} />)}
+        </svg>}
+        {item.id === 'codex' && <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round">
+          <path d="m10 1.4 7.8 4.3v8.6L10 18.6l-7.8-4.3V5.7zm-4 6 3 2.7-3 2.6M10 13h4"/>
+        </svg>}
+        {item.id === 'ai' && <Icon name="spark" size={16} />}
+        {item.label}
+      </button>)}
+    </div>
+    <div data-output>
+      {choices.map(item => (
+        <div data-pane={item.id} id={'quick-' + item.id}>
+          <strong class="fallback">{item.label}</strong>
+          {item.id === 'ai' && !active ? (
+            <>
+              <div class="line brief">
+                <Icon name="spark" />
+                <details>
+                  <summary>{t('Read the model design prompt', 'Lire la consigne de modélisation')}</summary>
+                  <code data-copy-text>{item.code}</code>
+                </details>
+                <Copy label={t('Copy the full prompt', 'Copier la consigne complète')} text />
+              </div>
+              <div class="next">
+                <a href={skillHref} download hreflang="en"><Icon name="down" size={15} />{t('Download SKILL.md', 'SKILL.md (en anglais)')}</a>
+                <a href={l('/ai/#model')}>{t('Use the skill', 'Utiliser le skill')} <Icon name="arrow" size={15} /></a>
+              </div>
+            </>
+          ) : (
+            <>
+              {installing && item.id === 'cli' && (
+                <p class="hint">In an empty folder, install the CLI and Base Registry Engine.</p>
+              )}
+              {item.id === 'npx' && <p class="hint">Start a local contact register. See what two editors in different districts can read.</p>}
+              {active && (item.id === 'claude' || item.id === 'codex') && (
+                <p class="hint">Install six Registry Stack skills for {item.label}. Then start a new session.</p>
+              )}
+              {active && item.id === 'ai' && (
+                <p class="hint">Choose your coding agent and the skills to add to your project.</p>
+              )}
+              {installing && !active && (item.id === 'claude' || item.id === 'codex') && (
+                <p class="hint"><a href="/get-started/#install">Install the CLI and BReg</a> first. Then create a project with the {item.label} skill.</p>
+              )}
+              <div class="line">
+                <span class="prompt" aria-hidden="true">$</span>
+                {installing && item.id === 'cli' && <Copy label="Copy installation command" text />}
+                <code data-copy-text lang="en">{item.code.split(commandParts).map((part, index) => {
+                  if (index % 2 === 0) return part;
+                  if (part === 'try breg' || part.includes('@registrystack')) return <span class="argument">{part}</span>;
+                  if (part === skillUrl) return <span data-skill-url>{part}</span>;
+                  if (part.startsWith('https://')) {
+                    return part.match(/https:\/\/[^/]+\/|[^/]+\/?/g)?.map(segment => <span class="path">{segment}</span>);
+                  }
+                  return <b>{part}</b>;
+                })}</code>
+                {(!installing || item.id !== 'cli') && <Copy label={t('Copy command for ', 'Copier la commande pour ') + item.label} text />}
+              </div>
+              {item.id === 'npx' && <div class="next">
+                <a href="/get-started/#trials"><Icon name="terminal" size={16} />Node.js 22.20+, Git and Docker</a>
+                <a href="/get-started/#try-evidence">No Docker? Try an age check <Icon name="arrow" size={15} /></a>
+              </div>}
+              {active && (item.id === 'claude' || item.id === 'codex' || item.id === 'ai') && <div class="next">
+                <a href="/get-started/#trials">Requirements</a>
+                <a href="/ai/#skills">Explore all six skills <Icon name="arrow" size={15} /></a>
+              </div>}
+              {installing && item.id === 'cli' && <div class="next">
+                <a href="/get-started/#install"><Icon name="terminal" size={16} />Installation guide</a>
+                <a href="/get-started/#model">Build your first register <Icon name="arrow" size={15} /></a>
+              </div>}
+              {!installing && item.id === 'cli' && <div class="next">
+                <a href={l('/get-started/#install')}><Icon name="down" size={15} />{t('Install rstack + BReg', 'Installer rstack et BReg')}</a>
+                <a href={l('/get-started/#customize')}>{t('Edit your model', 'Modifier le modèle')} <Icon name="arrow" size={15} /></a>
+              </div>}
+              {item.id === 'schema' && <div class="next">
+                <a href={l('/get-started/#install')}><Icon name="down" size={15} />{t('Install rstack + BReg', 'Installer rstack et BReg')}</a>
+                <a href={docs + 'tutorials/derive-a-registry-from-publicschema/'} hreflang="en">Concepts (en anglais) <Icon name="out" size={15}/></a>
+              </div>}
+              {!active && (item.id === 'claude' || item.id === 'codex') && <div class="next">
+                {!installing && <a href={l('/get-started/#install')}>Prérequis : rstack et BReg</a>}
+                <a href={skillHref} hreflang="en">{t('Inspect skill', 'Lire le skill (en anglais)')} <Icon name="file" size={14}/></a>
+                <a href={l('/ai/#model')}>{t('Open my-register/ in ', 'Ouvrez my-register/ dans ') + item.label} <Icon name="arrow" size={15} /></a>
+              </div>}
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+<style>
+  .dock { min-width: 0; container-type: inline-size; }
+  .tool-heading { display: flex; justify-content: space-between; gap: 4px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 15px; }
+  .dock h2 { font: 600 1.12rem/1.4 var(--registry-font); letter-spacing: -.025em; margin: 0; }
+  .access { font-size: .79rem; color: #ffcc8f; }
+  .dock[data-active="cli"] .access { visibility: hidden; }
+  [data-choice=npx] svg { color: var(--dev-green); }
+  .trials .switches button { padding-inline: 6px; }
+  .trials #quick-npx .line, .trials #quick-ai .line {
+    font-size: clamp(.8rem, 2.85cqi, .925rem); align-content: center; align-items: start;
+  }
+  .argument { display: inline-block; max-width: 100%; vertical-align: top; }
+  .trials[data-loading] .line :global(.copy[hidden]) { display: inline-flex !important; visibility: hidden; }
+  .dock[data-loading]:not([data-active]) [data-pane]:not(:first-child) { display: none; }
+  .dock[data-loading] .switches[hidden] { display: flex !important; visibility: hidden; }
+  .dock:is([data-loading],[data-active]) .fallback { display: none; }
+  .fallback { display: block; margin: 22px 0 10px; font-weight: 600; }
+  .switches { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; margin: 0 0 14px; }
+  .switches button {
+    flex: 1 0 auto; display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 42px;
+    background: #0a1c3999; color: #b9cbea; border: 1px solid #35517a; border-radius: 8px;
+    font: 500 .8625rem/1.4 var(--registry-font); padding: 6px 9px; letter-spacing: -.015em;
+  }
+  [data-choice=schema] :global(svg) { color: #67c9ff; }
+  [data-choice=claude] svg { color: #f39975; }
+  [data-choice=codex] svg { color: #b4adff; }
+  .switches button:hover { background: #173565; color: white; }
+  .switches button[aria-pressed=true] { background: #12366b; color: white; border-color: #569dff; box-shadow: inset 0 0 0 1px #5c95fe1c; }
+  .line {
+    display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) 82px; gap: 10px;
+    padding: 19px 14px 19px 21px; min-height: 86px; color: #ebf2ff;
+    border: 1px solid #304978; border-radius: 12px; background: #060e1f; box-shadow: var(--offset-md);
+    font: 400 clamp(.86rem,3.05cqi,1.06rem)/1.65 var(--dev-mono);
+  }
+  .line code { font-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .line b { font-weight: 600; color: var(--dev-green); }
+  .hint { color: #c2d3ef; font-size: .9rem; margin: 0 0 12px; line-height: 1.5; }
+  .installing #quick-cli .line { position: relative; display: flow-root; padding-left: 40px; font-size: .86rem; }
+  .installing #quick-cli .prompt { position: absolute; left: 19px; }
+  .installing #quick-cli .line :global(.copy) { float: right; margin-left: 8px; }
+  .installing[data-loading] #quick-cli :global(.copy[hidden]) { display: inline-flex !important; visibility: hidden; }
+  .installing #quick-cli code { display: block; color: #e1edff; }
+  .path { display: inline-block; white-space: nowrap; color: #a8ccff; }
+  .installing .line:not(.brief) :global(.copy) { min-height: 34px; margin-top: -4px; }
+  .installing .next a:last-child { color: #e1edff; }
+  .installing .next a:hover { color: white; }
+  .prompt { color: #87a4ce; }
+  .line :global(.copy) {
+    justify-self: end; min-height: 38px;
+    font: 500 .82rem/1.4 var(--registry-font); background: #121d33; border: 1px solid #324565; border-radius: 7px;
+  }
+  .line :global(.copy:hover) { background: #1c3255; border-color: #688dcc; }
+  #quick-claude .line, #quick-codex .line { align-items: start; font-size: .85rem; }
+  #quick-claude [data-skill-url], #quick-codex [data-skill-url] { color: #a2c6ff; }
+  .brief { font: 500 .95rem/1.45 var(--registry-font); }
+  .brief details code { display: block; padding: 18px 0 8px; font: 400 .85rem/1.5 var(--dev-mono); }
+  .brief:has([open]) { align-items: start; }
+  .brief :global(> svg) { color: var(--dev-blue); }
+  .next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-top: 7px; }
+  .next a { display: inline-flex; align-items: center; gap: 6px; min-height: 37px; color: #a9ccff; font-size: .855rem; font-weight: 500; }
+  @container (max-width: 506px) {
+    .switches { gap: 5px; }
+    .switches button { font-size: .81rem; padding-inline: 6px; gap: 4px; }
+    .next a { font-size: .815rem; }
+  }
+  @container (max-width: 449px) {
+    .installing #quick-cli .line { padding-left: 28px; }
+    .installing #quick-cli .prompt { left: 12px; }
+    .switches button { flex-flow: column; padding-inline: 5px; font-size: .75rem; min-height: 58px; }
+    .line { padding: 13px 10px 13px 14px; min-height: 74px; gap: 7px; grid-template-columns: auto minmax(0,1fr) 41px; }
+    .line :global(.copy > span:not(.feedback)) { display: none; }
+  }
+  @container (max-width: 358px) {
+    .switches button, .trials .switches button { font-size: .7rem; padding-inline: 3px; }
+    .next a { font-size: .775rem; }
+    .line { font-size: .8rem; }
+  }
+  @container (max-width: 390px) {
+    .installing #quick-cli .line { font-size: .8rem; }
+    .installing .hint { font-size: .84rem; }
+  }
+  @container (max-width: 314px) {
+    .switches button { flex: 1 0 28%; min-height: 50px; font-size: .72rem; }
+    .installing .switches button { flex-basis: auto; }
+    .installing #quick-cli .line, #quick-cli .line { font-size: .75rem; }
+    .line { grid-template-columns: auto minmax(0,1fr) 40px; padding-left: 10px; gap: 5px; }
+  }
+</style>

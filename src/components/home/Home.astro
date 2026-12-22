@@ -1,0 +1,130 @@
+---
+import Developer from '../../layouts/Developer.astro';
+import Icon from '../Icon.astro';
+import StartPanel from './StartPanel.astro';
+import Standards from './Standards.astro';
+import Solmara from './Solmara.astro';
+import Principles from './Principles.astro';
+import Foundations from './Foundations.astro';
+import District from './District.astro';
+import Workshop from './Workshop.astro';
+import Clients from './Clients.astro';
+import Integrations from './Integrations.astro';
+import Clock from './Clock.astro';
+import Catalogue from './Catalogue.astro';
+import Pillars from './Pillars.astro';
+import DeveloperExperience from './DeveloperExperience.astro';
+import Ownership from './Ownership.astro';
+import { localeForPath, localizedPath, englishHreflang, translator } from '../../i18n';
+import { guides, quickstart } from '../../data/quickstart';
+import { repository } from '../../data/developer';
+import { MARKETPLACE_ORIGIN } from '../../lib/marketplace-routes.mjs';
+import { homepage, notes } from '../../data/home';
+import '../../styles/home.css';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const { headline, description } = homepage(locale);
+const facts = [
+  { href: repository + '/blob/' + quickstart.release + '/LICENSE', label: t('Apache 2.0 core', 'Cœur sous Apache 2.0') },
+  { href: l('/self-hosting/'), label: t('Self-hosted', 'Auto-hébergement') },
+  { href: guides.verify, label: t('Verify release', 'Vérifier la version') },
+];
+const community = [
+  { href: l('/community/'), label: t('Join the community', 'Rejoindre la communauté'), icon: 'git' },
+  { href: repository + '/issues', label: t('GitHub issues', 'Tickets GitHub'), icon: 'github' },
+  { href: repository + '/releases', label: t('Releases', 'Versions'), icon: 'stack' },
+] as const;
+---
+<Developer title={'Registry Stack | ' + headline} description={description}>
+  <div class:list={['landing', { 'product-home': locale === 'en' }]}>
+    <section class="mast" aria-labelledby="hero-title" id="get-started">
+      <div class="dev-wrap opening">
+        <div class="pitch">
+          <a class="release" href={notes} hreflang="en">
+            {quickstart.release} {t('Beta', 'Bêta')}
+            <span>{t('Release notes', 'Notes de version (en anglais)')} <Icon name="arrow" size={14} /></span>
+          </a>
+          {locale === 'en' && (
+            <a class="watch-film" href="#film" aria-label="Watch demo of Registry Stack, 58 seconds">
+              <Icon name="play" size={15} /> Watch <span class="demo">demo</span> <time datetime="PT58S">58s</time>
+            </a>
+          )}
+          <h1 id="hero-title">{locale === 'fr' ? (
+            <>Infrastructure <span><em>open source</em> pour</span> les <em>registres publics.</em></>
+          ) : (
+            <><em>Build public services</em> <span>and the registers</span> behind them.</>
+          )}</h1>
+          <p class="dev-lead">{description}</p>
+          <div class="actions">
+            <a class="dev-button" href={l('/get-started/')}>{t('Get started', 'Démarrer')} <Icon name="arrow" /></a>
+            <a class="dev-button secondary" href={repository} hreflang="en"><Icon name={locale === 'en' ? 'github' : 'star'} size={18} />{t('View on GitHub', 'Étoile sur GitHub')}</a>
+          </div>
+          <div class="facts" id="project-status">
+            {facts.map(({href,label}) => <a href={href} hreflang={englishHreflang(href, locale)}>
+              <Icon name="check" size={15} />{label}
+            </a>)}
+          </div>
+        </div>
+        <div class="start">
+          <StartPanel />
+          <div class="or">{t('or', 'ou')}</div>
+          {locale === 'en' ? (
+            <a class="alternative" href="#example">
+              <Icon name="file" size={19} /> Explore the licensing example <Icon name="down" size={16} />
+            </a>
+          ) : (
+            <a class="alternative" href={MARKETPLACE_ORIGIN + '/'} hreflang="en">
+              <Icon name="stack" size={20} /> Modèles du catalogue (en anglais) <Icon name="out" size={16} />
+            </a>
+          )}
+        </div>
+      </div>
+      {locale === 'fr' && (
+        <picture class="skyline" aria-hidden="true">
+          <source media="(max-width: 610px)" srcset="/illustrations/city-small.png" />
+          <source media="(max-width: 1050px)" srcset="/illustrations/city-medium.png" />
+          <img src="/illustrations/city.png" alt="" width="569" height="152" fetchpriority="high" />
+        </picture>
+      )}
+    </section>
+    {locale === 'en' && <Solmara />}
+    <Standards />
+    {locale === 'en' ? (
+      <>
+        <DeveloperExperience />
+        <Pillars />
+        <Catalogue />
+        <Integrations />
+      </>
+    ) : (
+      <>
+        <Principles />
+        <Foundations />
+        <District />
+        <Workshop />
+        <Clients />
+        <Integrations />
+        <Clock />
+        <Catalogue />
+      </>
+    )}
+    <Ownership />
+    <section class="dev-section community" id="community" aria-labelledby="community-title">
+      <div class="dev-wrap">
+        <Icon name="github" size={39} />
+        <h2 id="community-title">{t('Build in the open.', 'Contribuez au projet.')}</h2>
+        <p>{t('Tried a release? Share what worked, report a bug or help another team reproduce your result.', 'Vous avez testé une version ? Partagez votre expérience, signalez une anomalie ou aidez une autre équipe à reproduire votre résultat.')}</p>
+        <div class="community-links">
+          {community.map(({href,label,icon}) => <a href={href} hreflang={englishHreflang(href,locale)}>
+            <Icon name={icon} size={21}/>{label}<Icon name={href.startsWith('/') ? 'arrow' : 'out'} size={16} />
+          </a>)}
+        </div>
+      </div>
+    </section>
+  </div>
+</Developer>
+<script>
+  import './interactions';
+</script>

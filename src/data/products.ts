@@ -1,56 +1,55 @@
 // Shared names and evaluation destinations. The tutorials own install details.
 // `name` is the product and the label the Products menu, footer, and page
 // title use. `solution` is a shorter outcome label for the developer tutorial
-// headings; the solution areas the site leads with live in solutions.ts.
+// headings. Service areas live in solutions.ts.
 // `description` is the product page's search snippet, under 155 characters.
-// `featured` marks the two flagship products, which lead the menus and the
-// homepage developer section. The Products menu lists every product, so
-// `menu` is not read by the site.
+// `featured` selects the two tutorials in the institutional overview.
+// The Products menu lists all five guides and ignores the legacy `menu` flag.
 export const products = [
   {
     key: 'base-registry', name: 'Base Registry Engine', solution: 'Base registry', shortName: 'Base Registry Engine', featured: true, menu: true,
-    intent: 'Keep your register’s records and history',
+    intent: 'Define records and control access',
     description: 'Base Registry Engine keeps your register and its history of changes. It applies your access rules. It is open source and connects to your public services.',
     href: '/products/base-registry/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-breg/',
-    tutorialLabel: 'Run the registry tutorial',
-    firstResult: 'You create a local contact registry, add one contact and read it back, then confirm a caller from another jurisdiction cannot list it.',
+    tutorialLabel: 'Try the district directory',
+    firstResult: 'Start a directory with one contact. Search as two officers from different districts and see which one finds it.',
   },
   {
-    key: 'evidence-gateway', name: 'Evidence Gateway', solution: 'Evidence Gateway', shortName: 'Evidence', featured: true, menu: true,
-    intent: 'Let services you authorise check your register',
-    description: 'Evidence Gateway lets services you authorise check your register. They get the agreed answer, not the whole record. A digital signature shows the issuer.',
+    key: 'evidence-gateway', name: 'Registry Evidence', solution: 'Signed answers', shortName: 'Evidence', featured: true, menu: true,
+    intent: 'Answer a question from an existing register',
+    description: 'Registry Evidence returns a signed answer to an authorised question. Verify an age check without receiving the applicant’s date of birth.',
     href: '/products/evidence-gateway/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-evidence-assertion/',
-    tutorialLabel: 'Run the evidence tutorial',
-    firstResult: 'You inspect the predefined adult-status project, request its signed answer from a synthetic source and verify the JWS response.',
+    tutorialLabel: 'Try the age check',
+    firstResult: 'Ask whether a test applicant is at least 18. Verify the signed answer, then try a record the source cannot find.',
   },
   {
     key: 'casework', name: 'Registry Casework', solution: 'Casework', shortName: 'Casework', featured: false, menu: true,
-    intent: 'Assign reviews to staff and record decisions',
+    intent: 'Route a request to a reviewer',
     description: 'Registry Casework assigns requests to staff for review, tracks due dates and records decisions. It is open source and connects to your public services.',
     href: '/products/casework/',
-    tutorialHref: 'https://docs.registrystack.org/tutorials/review-breg-changes-in-casework/',
-    tutorialLabel: 'Read the review integration tutorial',
-    firstResult: 'Prepare and validate configuration for a proposed register change that requires staff review.',
+    tutorialHref: 'https://docs.registrystack.org/tutorials/first-casework/',
+    tutorialLabel: 'Run a standalone review',
+    firstResult: 'Submit a licence batch for review. Confirm it as a staff member, then read the decision as the requesting application.',
   },
   {
     key: 'render', name: 'Registry Render', solution: 'Licence documents', shortName: 'Render', featured: false, menu: true,
-    intent: 'Generate and digitally sign PDF documents',
+    intent: 'Generate and digitally seal a PDF',
     description: 'Registry Render makes PDF licences and certificates from data you send and templates you approve. It can add your digital seal and an optional timestamp.',
     href: '/products/render/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-render-document/',
-    tutorialLabel: 'Run the document tutorial',
-    firstResult: 'Generate a sample letter locally, then request the document over HTTP.',
+    tutorialLabel: 'Compare the two PDFs',
+    firstResult: 'Generate a sample letter offline and over HTTP. Compare the two unsigned files byte for byte.',
   },
   {
     key: 'messaging', name: 'Registry Messaging', solution: 'Service notices', shortName: 'Messaging', featured: false, menu: true,
-    intent: 'Send approved email and SMS notices',
+    intent: 'Send an email or SMS from a template',
     description: 'Registry Messaging sends approved email or SMS notices through the provider you configure. It records each request. Staff can follow the dispatch status.',
     href: '/products/messaging/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-messaging/',
-    tutorialLabel: 'Run the messaging tutorial',
-    firstResult: 'Send a template-based notice through a local mock provider and inspect its status.',
+    tutorialLabel: 'Send two test reminders',
+    firstResult: 'Send an appointment reminder by SMS and email using the local test providers. Compare the two message statuses.',
   },
 ] as const;
 
@@ -59,14 +58,40 @@ export const products = [
 export const companionServices = [
   {
     key: 'scheduling', name: 'Registry Scheduling',
-    job: 'defines capacity, holds and appointment-booking rules',
+    job: 'Offer time slots, hold a place and book an appointment.',
     href: 'https://docs.registrystack.org/start/scheduling/',
     status: 'released',
   },
   {
     key: 'manifest', name: 'Registry Manifest',
-    job: 'publishes what the register holds as a catalogue other services can read',
+    job: 'Publish a machine-readable description of your register.',
     href: 'https://docs.registrystack.org/products/registry-manifest/',
     status: 'released',
   },
+  {
+    key: 'documents', name: 'Registry Document Store',
+    job: 'Give a named recipient access to one verified version of a file.',
+    href: 'https://docs.registrystack.org/start/documents/',
+    status: 'released',
+  },
+  {
+    key: 'coordinator', name: 'Registry Coordinator',
+    job: 'Resume a sequence of API calls when a review finishes.',
+    href: 'https://docs.registrystack.org/start/coordinator/',
+    status: 'released',
+  },
+  {
+    key: 'adapter', name: 'Registry Adapter',
+    job: 'Expose selected operations over an existing system through an HTTP API.',
+    href: 'https://docs.registrystack.org/configure/adapter/',
+    status: 'released',
+  },
+  {
+    key: 'discovery', name: 'Registry Discovery',
+    job: 'Find providers in an index of public service descriptions.',
+    href: 'https://docs.registrystack.org/start/discovery/',
+    status: 'released',
+  },
 ] as const;
+
+export const caseworkIntegrationHref = 'https://docs.registrystack.org/tutorials/review-breg-changes-in-casework/';

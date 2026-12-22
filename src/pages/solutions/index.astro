@@ -17,14 +17,14 @@ const crossCutting = solutionAreas.filter((area) => area.kind === 'cross-cutting
     <section class="hero directory-hero" aria-labelledby="solutions-title">
       <div class="hero-inner"><div class="hero-copy">
         <p class="eyebrow">Solutions</p>
-        <h1 id="solutions-title">Find the registers and services that Registry Stack supports.</h1>
-        <p class="hero-lead">You can browse by register area. You can also see how to connect services, review requests and issue credentials.</p>
+        <h1 id="solutions-title">Find a register by service area.</h1>
+        <p class="hero-lead">Choose an example close to your work. You can also explore how to check information, review requests or issue credentials.</p>
       </div></div>
     </section>
 
     <section id="registers" class="section directory-section" aria-labelledby="registers-title">
       <div class="section-inner">
-        <h2 id="registers-title" class="directory-label">Browse registers by area of service.</h2>
+        <h2 id="registers-title" class="directory-label">Choose a register.</h2>
         <ul class="solution-area-grid">
           {registerFamilies.map((area) => (
             <li>
@@ -35,7 +35,8 @@ const crossCutting = solutionAreas.filter((area) => area.kind === 'cross-cutting
             </li>
           ))}
         </ul>
-        <p class="directory-note">If you want a model to start from, you can browse <a href="https://marketplace.registrystack.org/">starting configurations</a> in the marketplace.</p>
+        <p class="directory-note">For local permits and registrations, <a href="/solutions/local-government/">compare three council services</a>.</p>
+        <p>To start from an existing model, browse <a href="https://marketplace.registrystack.org/">starting configurations</a> in the marketplace.</p>
       </div>
     </section>
 
@@ -60,15 +61,19 @@ const crossCutting = solutionAreas.filter((area) => area.kind === 'cross-cutting
 
     <section class="section technical-handoff" id="products" aria-labelledby="products-title">
       <div class="section-inner">
-        <h2 id="products-title">Evaluate Registry Stack with your technical team.</h2>
-        <p>The <a href="/#developers">technical evaluation guide on the home page</a> has component details and tutorials that run on your own computer. You can adopt the open-source components with your own team or another provider. Or we can run them for you. We charge for hosting separately.</p>
+        <h2 id="products-title">Try a rule from your service.</h2>
+        <p>Can staff approve a request they started? Who can see the records from another district? Compare the examples with your own rules using fictional records.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/examples/#catalogue">Run a local example</a>
+          <a class="button button-secondary" href="/#example">Inspect the licensing rules</a>
+        </div>
       </div>
     </section>
 
     <DocsHandoff
       eyebrow="Discuss your service"
       heading="Talk to us about your register or service."
-      body="Tell us which records, staff tasks or information checks you need. Name the systems that must connect. We can help you check whether Registry Stack fits. We can also help you scope the work. You can start from a new mandate with no form or register yet."
+      body="Your team or a provider you choose can run Registry Stack. For paid help from GovTech Studio by Aubex, tell us which records, staff tasks and systems your service needs. We quote production hosting and operations separately."
       primaryLabel="Discuss your service"
       primaryHref={describeServiceHref()}
     />
@@ -84,6 +89,7 @@ const crossCutting = solutionAreas.filter((area) => area.kind === 'cross-cutting
   .directory-label { font-size: var(--type-base); font-family: var(--registry-mono); font-weight: 500; color: var(--registry-body); margin: 0 0 20px; }
   .directory-note { margin: 28px 0 0; font-size: var(--type-base); }
   .technical-handoff .section-inner { padding-top: 40px; padding-bottom: 40px; }
+  .technical-handoff .hero-actions { justify-content: flex-start; margin-top: 20px; }
   .technical-handoff h2 { font-size: var(--type-subhead); margin-bottom: 12px; }
   .technical-handoff p { font-size: var(--type-body-sm); margin-bottom: 0; max-width: 760px; }
 

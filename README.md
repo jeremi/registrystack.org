@@ -29,8 +29,9 @@ handoffs are covered by tests.
 
 ### Website enquiries
 
-The shared inline form covers website contact invitations. Current configuration
-access requests belong to the marketplace; archived reference pages link there. Set this public build variable to the exact HTTPS route for the unlinked
+The shared inline form covers website contact invitations. The marketplace
+handles access requests for active configurations.
+Set this public build variable to the exact HTTPS route for the unlinked
 native Mautic form:
 
 ```sh
@@ -42,19 +43,21 @@ works without accepting visit tracking and records the canonical source page,
 a bounded request type and short page-specific context. The current contact
 form leaves `starter_id` blank. Legacy starter-type invitations can retain
 catalogue context; this compatibility is not permission to restore archive
-forms. Archived detail pages send configuration access to the exact marketplace
-pack. See [server/README.md](server/README.md) for the two Mautic forms, narrow
+forms. See [server/README.md](server/README.md) for the two Mautic forms, narrow
 proxy routes, deployment and verification setup.
 
 All general contact links use `src/data/contact.ts`. `describeServiceHref`
 invites the service, its users and the result needed. `askQuestionHref` supports
 a lighter question. The pricing inquiry includes optional budget and timing.
 Print the email address beside mailto buttons so readers without an email app
-can still contact the team. The header Contact link opens the general contact page.
+can still contact the team. The footer links to the service and question forms.
 
 The old `/starters/` index offers seven collection handoffs. Its 84 detail pages
-remain indexable reference snapshots, labelled with their catalogue version and
-linked to the exact current marketplace configuration. They do not collect
+remain indexable reference snapshots labelled with their catalogue version.
+The 83 models with active listings link to their exact marketplace configurations.
+The `firearms-possessors` snapshot explains that there is no current listing.
+See `isArchiveOnlyStarter` in `src/lib/marketplace-routes.mjs` for that distinction.
+The pages do not collect
 requests for the archived model. Do not change live marketplace indexing as
 part of website content work. Preserve no-JavaScript and reduced-motion access.
 
@@ -168,9 +171,67 @@ only when `SITE_TEST_FIXTURES=episodes` is set, a switch for tests alone.
 
 ## Pages
 
-Routes, navigation and solution and product memberships live in
-`src/data/solutions.ts`, `src/data/products.ts`, `src/components/SiteHeader.astro`
-and `src/components/SiteFooter.astro`. Redirects live in `astro.config.mjs`.
+`src/components/home/Home.astro` chooses the section order by language.
+The English installer, pillars and licensing example use `src/data/home.ts`.
+The CLI tab uses the pinned command from `src/data/quickstart.ts` and adds
+the default executable directory to the current session. The default project
+skill commands expect that installation. Keep each licensing excerpt and its
+first line in sync with the linked file in the matching release. The standards banner
+and directory use the scoped entries in `src/data/interoperability.ts`.
+The header, product pages, self-hosting guide, examples and community share
+the developer theme in `src/layouts/Developer.astro`. The service overview
+for institutions lives at `/for-institutions/` and `/fr/for-institutions/`.
+The footer links to that overview, solutions, implementation support and pricing.
+
+The English launcher and agent commands live in `src/data/launcher.ts`.
+The homepage, Get started, Build with AI, Examples, search results and
+`/llms.txt` share the build setting `REGISTRY_STACK_SETUP`. Leave it unset
+for the native installer and standalone skills. Set it to `preview` when
+running `npm run dev` or `npm run check` to show the GitHub commands with an
+access notice. Use `github` to check the same paths without the notice.
+
+Enable the Pages variable `REGISTRY_STACK_GITHUB_SETUP_LIVE=true` only once
+both repositories support anonymous use. Verify both trials and all three
+skill installation methods from a clean account first. Unset the variable
+and rebuild to return to the native installer. These choices leave French
+onboarding unchanged. Keep the two trials and six prompts aligned with the
+corresponding tools when updating the release.
+
+For a joint English preview, set `PUBLIC_GOVTECH_STUDIO_URL` to the local
+GovTech Studio base URL, including its trailing slash, when building and
+running the checks. For example, use `http://127.0.0.1:8080/govtech/`.
+The homepage and deployment guide link to `services/#running`, product
+pages to `services/` and `registry-studio/`, delivery partners to
+`partners/` and project enquiries to `contact/`. No form values or tracking parameters travel in these links.
+Keep this setting empty until those destinations are live at
+`https://govtech.studio/`. An unset value retains the local pricing,
+operator and enquiry paths. Existing bookmarks and French routes work
+in either mode. In the Pages build, the repository variable
+`GOVTECH_STUDIO_LIVE` must be `true` to enable the public origin. Leave it
+unset while testing. This switch does not change the Marketplace migration.
+
+The 58-second Solmara film is available from the English release row and
+at `/#film`. It has English text in the picture, a sound caption track
+and downloadable timed text. Keep these in sync with the on-demand
+720p file in `public/films/`. An open player should stop when closed.
+The existing explainer films are separate.
+
+The model guide and the tool selector use `src/data/home.ts`. The
+Marketplace owns the models, their access terms and version information.
+The optional project skills in `public/skills/` are readable Markdown.
+`registry-model` helps a developer draft a model and plan tests before
+editing. `registry-district` covers a separate example with synthetic data.
+During loopback preview, the standalone skill commands fetch from that preview.
+
+Navigation and component listings use `src/data/developer.ts` and
+`src/data/products.ts`. The product examples, operating guides and licence
+renewal sequence use `src/data/product-guides.ts`. Keep the two-file patch
+in `public/examples/district/extension.patch` in sync with the published
+starter when updating `src/data/quickstart.ts`. Both the downloadable file
+and the visible excerpts use this patch. Verify the command sequence in
+a fresh project, compare the lists for both editors, then stop the run.
+The clock fixtures and client examples live in `src/data/explore.ts`.
+Redirects live in `astro.config.mjs`.
 
 ## Commands
 
@@ -192,7 +253,9 @@ built pages in `dist/`; run it after a build. It only reports and is not part of
 
 When the homepage headline or branding changes, update `scripts/build-og.mjs`
 and run `npm run build:og` before the final build. Commit the generated social
-image with its source. Fonts are bundled, so the image render works offline.
+images with their source. The generator uses bundled fonts and local artwork.
+The English homepage card uses `scripts/registry-stack.svg`. The other cards
+use the skyline in `public/illustrations/city.png`.
 
 Optional analytics distinguishes tutorial and inquiry link clicks. A click is
 not proof of tutorial completion or a submitted, qualified inquiry.
@@ -277,8 +340,9 @@ The default build retains indexable legacy references. Set neither migration
 variable for this publication mode. `npm run check:marketplace` verifies every
 legacy route, its individual catalogue content, and seven collection handoffs.
 
-The optional cutover replaces the index and all 84 details with exact destination
-documents. It requires both `PUBLIC_MARKETPLACE_MIGRATION_ENABLED=true` and an
+The optional cutover redirects the index and the 83 models with active listings.
+The archived-only page stays at its original URL with all its section bookmarks
+and remains in the sitemap. Cutover requires both `PUBLIC_MARKETPLACE_MIGRATION_ENABLED=true` and an
 explicit `MARKETPLACE_INDEXING_DECISION`:
 
 - `require-indexable`: audit all destination responses, canonicals and indexing

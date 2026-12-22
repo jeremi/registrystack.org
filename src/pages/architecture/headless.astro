@@ -6,13 +6,15 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import DocsHandoff from '../../components/DocsHandoff.astro';
 import Illustration from '../../components/Illustration.astro';
+import { repository } from '../../data/developer';
+import { quickstart } from '../../data/quickstart';
 
 const pageTitle = 'Headless architecture for public services | Registry Stack';
 const pageDescription =
   'Connect your portal or staff application to Registry Stack through documented interfaces. Each product enforces your institution’s access rules.';
 const adoptionDocsHref = 'https://docs.registrystack.org/start/adopt/';
 const pythonExampleHref =
-  'https://github.com/registrystack/registry-stack/tree/v0.46.0/products/platform/examples/python-composition';
+  `${repository}/tree/${quickstart.release}/products/platform/examples/python-composition`;
 ---
 
 <Base title={pageTitle} description={pageDescription}>
@@ -42,7 +44,7 @@ const pythonExampleHref =
           <p class="eyebrow">Interfaces around the products that hold the rules</p>
           <h2 id="channels-title">Offer the service where people already work.</h2>
           <p>
-            A portal or staff application can call the products it needs. You can also connect an approved assistant to a configured registry task. Each product checks access when it receives a request.
+            A portal or staff application can call the products it needs. The <a href="/ai/citizen-access/">citizen access Preview</a> also lets an approved assistant prepare a draft. Each product checks access when it receives a request.
           </p>
         </div>
 
@@ -75,7 +77,7 @@ const pythonExampleHref =
               <ul>
                 <li>Base Registry Engine owns the records</li>
                 <li>Registry Casework owns the decisions</li>
-                <li>Evidence Gateway owns the answers</li>
+                <li>Registry Evidence owns the answers</li>
               </ul>
             </section>
           </div>
@@ -102,7 +104,7 @@ const pythonExampleHref =
         <div class="value-grid">
           <article>
             <h3>Call the public product APIs</h3>
-            <p>Your application can use the public product APIs. It can also use the released Node.js and Python clients, or the Rust client built from source. Your team manages sign-in. Your team also follows each request through its steps and handles failures.</p>
+            <p>Your application can call the APIs directly or <a href="/clients/">use a client library</a>. Check which products your language supports. Your team manages sign-in, tracks each request and handles failures.</p>
           </article>
           <article>
             <h3>Connect an approved assistant</h3>
@@ -121,7 +123,7 @@ const pythonExampleHref =
         <div class="section-heading">
           <p class="eyebrow">Public source code example</p>
           <h2 id="python-example-title">See how an application coordinates a record change.</h2>
-          <p>In the Python example from release v0.46.0:</p>
+          <p>In the Python example from release {quickstart.release}:</p>
           <ul class="prose-list">
             <li>the application submits a proposal to Base Registry Engine</li>
             <li>the application gives staff the commands to review the proposal in Registry Casework</li>
@@ -129,7 +131,7 @@ const pythonExampleHref =
             <li>the application can also submit a notice through Registry Messaging, which asks a provider to send a message</li>
           </ul>
           <p>The application tracks the steps and handles retries. Each product checks the credentials presented to it. Each product also applies its own rules.</p>
-          <a class="inline-cta" href={pythonExampleHref}>Inspect the v0.46.0 Python reference application <span aria-hidden="true">&rarr;</span></a>
+          <a class="inline-cta" href={pythonExampleHref}>Inspect the Python reference application <span aria-hidden="true">&rarr;</span></a>
         </div>
         <div class="editorial-callout" aria-labelledby="proof-limit-title">
           <h3 id="proof-limit-title">Who builds the interface?</h3>

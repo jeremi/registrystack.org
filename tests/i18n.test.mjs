@@ -14,6 +14,12 @@ import {
 
 const expectedPaths = [
   '/',
+  '/get-started/',
+  '/examples/',
+  '/clients/',
+  '/community/',
+  '/self-hosting/',
+  '/for-institutions/',
   '/solutions/',
   '/solutions/agriculture-food-and-environment/',
   '/solutions/business-and-tax/',
@@ -47,7 +53,7 @@ const expectedPaths = [
   '/architecture/headless/',
 ];
 
-test('the French page list is exactly the 32 agreed pages, each with an English source', () => {
+test('the French page list is exactly the agreed pages, each with an English source', () => {
   assert.deepEqual([...frenchPagePaths].sort(), [...expectedPaths].sort());
   assert.equal(new Set(frenchPagePaths).size, frenchPagePaths.length);
   for (const path of frenchPagePaths) {

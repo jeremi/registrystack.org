@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { govTechLinks } from '../data/govtech';
 import { askQuestionHref, proposalHref } from '../data/contact';
 
 // Timing and budget are optional so a reader without a budget or date can
@@ -14,6 +15,7 @@ const brief = [
   'Budget: your budget range and currency, if you can share it (optional)',
 ];
 const proposalRoute = proposalHref();
+const studio = govTechLinks('en');
 ---
 
 <Base title="Implementation and pricing | Registry Stack" description="See how implementation works. Compare starting prices for pilot register implementation and annual support. Discuss your service and request a proposal.">
@@ -24,10 +26,10 @@ const proposalRoute = proposalHref();
         <div class="hero-copy">
           <p class="eyebrow">Implementation and pricing</p>
           <h1 id="pricing-title">Implementation and support for your service.</h1>
-          <p class="hero-lead">We can configure and test your service with you. Or your own team can lead the implementation and get annual technical support from us.</p>
+          <p class="hero-lead">GovTech Studio by Aubex can help you build and test your service. You can buy annual technical support separately, whether your team or your chosen operator runs the service.</p>
           <div class="hero-actions" aria-label="Primary actions">
-            <a class="button button-primary" href="#scope">Compare the two paid options</a>
-            <a class="button button-secondary" href="#self-service">Use the software with your own team</a>
+            <a class="button button-primary" href="#scope">Compare implementation and support</a>
+            <a class="button button-secondary" href="/self-hosting/">See what self-hosting requires</a>
           </div>
         </div>
       </div>
@@ -36,9 +38,9 @@ const proposalRoute = proposalHref();
     <section class="section" id="scope" aria-labelledby="options-title">
       <div class="section-inner">
         <div class="section-heading">
-          <p class="eyebrow">Two kinds of paid help</p>
-          <h2 id="options-title">Compare the starting price of each option.</h2>
-          <p>We agree the work, who does what and a fixed fee with you. We do this in writing before work starts.</p>
+          <p class="eyebrow">Help from GovTech Studio</p>
+          <h2 id="options-title">How much does each option cost?</h2>
+          <p>You can buy either service on its own. We agree the scope, responsibilities and fee in writing before work starts.</p>
         </div>
         <div class="service-options">
           <article id="pilot" aria-labelledby="implementation-title">
@@ -46,21 +48,27 @@ const proposalRoute = proposalHref();
             <h3 id="implementation-title">Pilot register implementation</h3>
             <p class="starting-fee"><span>From</span> <strong>US$20,000</strong></p>
             <p class="fee-basis">Per register, with an agreed scope</p>
-            <p>We implement one register and its service together with your own team. We configure it to your rules. We test it with your staff. The proposal states whether your pilot register runs with test data or live records.</p>
+            <p>We configure one register with your team and test the service with your staff. Your institution decides whether to go live. The proposal sets out any work needed to move from testing to live records.</p>
+            <p>Check the <a href="https://docs.registrystack.org/explanation/known-limitations/">known limitations</a> of the release you plan to run. Agree who will test upgrades before you go live.</p>
             <h4>What we agree before work starts</h4>
-            <p>We agree the screens, sign-in and integrations. We agree the data preparation, hosting and handover. We also agree who does each part and how your own team will evaluate the result. The written scope lists what you receive: the configuration, tests, instructions and service-specific code. It also states the licensing and maintenance terms.</p>
+            <p>We agree who builds the screens, connects sign-in and integrates your systems. We agree who prepares the data and how your team will evaluate the service. The proposal lists the configuration, tests, instructions and service-specific code you receive at handover. It sets out the licensing and maintenance terms.</p>
             <p>The fee depends on the steps in your service and its connections. It also depends on the data preparation and the deployment work. Read <a href="#process">how implementation works</a>.</p>
           </article>
           <article id="support" aria-labelledby="support-title">
-            <p class="option-label">Your own team leads</p>
+            <p class="option-label">Ongoing technical help</p>
             <h3 id="support-title">Annual support</h3>
             <p class="starting-fee"><span>From</span> <strong>US$7,500</strong> <span>/ year</span></p>
-            <p class="fee-basis">For teams that implement and operate Registry Stack</p>
-            <p>Your own team implements and operates the service. Support can cover technical questions, upgrade planning and troubleshooting for the Registry Stack products and versions you run. The contract states what support covers and who is responsible for what.</p>
-            <p>The proposal lists the deployments covered and how to contact support. It also lists when support is available and the agreed response times.</p>
+            <p class="fee-basis">For the deployments listed in your proposal</p>
+            <p>Your team or your chosen operator runs the service. Aubex can answer technical questions, help plan upgrades and troubleshoot the Registry Stack products and versions you run.</p>
+            <p>The proposal sets out how to contact support, when it is available and the agreed response times. If you need us to maintain service-specific code, agree that scope in writing.</p>
           </article>
         </div>
-        <p class="hosting-note">We can also host and operate the service for you. We price hosting separately in the proposal.</p>
+        <section id="hosting" class="hosting-note" aria-labelledby="hosting-title">
+          <h3 id="hosting-title">Who will run your service?</h3>
+          <p>GovTech Studio can host a development and test environment. Use synthetic data only. Keep real applications and personal records out of it.</p>
+          <p>Your team can <a href="/self-hosting/">run Registry Stack</a> or appoint an operator. GovTech Studio offers production hosting and operations by separate quote. Agree who manages backups, updates and incident response before you go live.</p>
+          {studio && <a class="inline-cta" href={studio.services}>Compare services at GovTech Studio <span aria-hidden="true">↗</span></a>}
+        </section>
         <p class="options-next"><a class="inline-cta" href="#inquiry">Discuss your needs <span aria-hidden="true">→</span></a></p>
       </div>
     </section>
@@ -95,8 +103,8 @@ const proposalRoute = proposalHref();
           <ol class="next-steps">
             <li>We discuss your needs. We review your service and follow up with any questions.</li>
             <li>We agree the scope, who does what and a fixed fee in writing. Your procurement team can review this proposal.</li>
-            <li>We configure and test the service with your own team. We use AI to draft configuration and test cases. That team reviews and approves each change. The configured service needs no AI model to run. <a href="/customization/">See how we use AI</a>.</li>
-            <li>We hand over the service. Your own team or a provider you appoint runs it. Or we run it for you. <a href="#support">Annual support</a> is available when your own team runs it.</li>
+            <li>Most of your service is configuration. Some parts, such as screens and connections to your systems, are code. We use AI to draft configuration and test cases. Your team reviews and approves each change. The configured service needs no AI model to run. <a href="/customization/">See how we use AI</a>.</li>
+            <li>We hand the agreed files and instructions to <a href="#hosting">your chosen operator</a>. You can add <a href="#support">annual support</a> separately.</li>
           </ol>
         </div>
       </div>
@@ -107,8 +115,8 @@ const proposalRoute = proposalHref();
         <div class="section-heading compact">
           <p class="eyebrow">Open-source self-service</p>
           <h2 id="self-service-title">Use Registry Stack with your own team.</h2>
-          <p>The core software is open source under the Apache-2.0 licence. There is no software licence fee. Your own team can evaluate, implement and operate it using the documentation and the source code.</p>
-          <a class="button button-secondary" href="/#developers">See the developer tutorials</a>
+          <p>The core software is open source under the Apache-2.0 licence. There is no software licence fee. You can evaluate and run it without buying implementation or support. Read the <a href="/self-hosting/">self-hosting guide</a> to plan for deployment, backups and upgrades.</p>
+          <a class="button button-secondary" href="/examples/#catalogue">See the developer tutorials</a>
         </div>
       </div>
     </section>
@@ -126,7 +134,9 @@ const proposalRoute = proposalHref();
   .starting-fee span { font-size: var(--type-md); }
   .starting-fee strong { font-size: var(--type-2xl); line-height: 1.2; }
   .fee-basis { color: var(--registry-muted); font-size: var(--type-sm); line-height: 1.5; min-height: 40px; margin: 8px 0 18px; }
-  .hosting-note { font-size: var(--type-md); line-height: 1.6; margin: 24px 0 0; }
+  .hosting-note { margin-top: 32px; border-left: 3px solid var(--registry-blue); padding-left: 22px; scroll-margin-top: 6rem; }
+  .hosting-note p { max-width: 74ch; font-size: var(--type-md); line-height: 1.6; margin: 8px 0; }
+  .hosting-note p a { text-decoration: underline; }
   .options-next { margin: 24px 0 0; }
   .pilot-brief { background: var(--registry-white); border-top: 3px solid var(--registry-blue); padding: clamp(20px, 3vw, 28px); }
   .pilot-brief h3 { font-size: var(--type-2xl); }

@@ -9,8 +9,16 @@ const requireRouteKey = (value) => {
   return value;
 };
 
-export const marketplacePackHref = (starterId) =>
-  `${MARKETPLACE_ORIGIN}/packs/${requireRouteKey(starterId)}/`;
+// The historical catalogue includes one model retired from the Marketplace.
+// Availability is an editorial decision, never inferred from an HTTP failure.
+export const isArchiveOnlyStarter = (starterId) => starterId === 'firearms-possessors';
+
+export const marketplacePackHref = (starterId) => {
+  if (isArchiveOnlyStarter(starterId)) throw new Error(`Archive-only starter has no marketplace pack: ${starterId}`);
+  // The snapshot keeps its historical name. Link directly to the renamed listing.
+  const listing = starterId === 'social-registry' ? 'programme-enrollment' : requireRouteKey(starterId);
+  return `${MARKETPLACE_ORIGIN}/packs/${listing}/`;
+};
 
 export const marketplaceCollectionHref = (collectionKey) =>
   `${MARKETPLACE_ORIGIN}/collections/${requireRouteKey(collectionKey)}/`;
@@ -26,9 +34,10 @@ export const marketplaceMigrationEnabled = (value, indexingDecision) => {
 
 export const marketplaceRedirects = (starterIds) => {
   const redirects = { '/starters/': `${MARKETPLACE_ORIGIN}/` };
+  if (new Set(starterIds).size !== starterIds.length) throw new Error('Duplicate starter redirect source.');
   for (const id of starterIds) {
+    if (isArchiveOnlyStarter(id)) continue;
     const source = `/starters/${requireRouteKey(id)}/`;
-    if (source in redirects) throw new Error(`Duplicate starter redirect source: ${source}`);
     redirects[source] = marketplacePackHref(id);
   }
   return redirects;
@@ -52,7 +61,7 @@ export const marketplacePageMetadata = (html) => {
 // Indexable mode conservatively rejects any robots Disallow rule; nontrivial
 // crawl policies need a deliberate decision instead of an incomplete parser.
 export const inspectMarketplace = async ({ starterIds, collectionKeys, fetchImpl = fetch }) => {
-  const destinations = [`${MARKETPLACE_ORIGIN}/`, ...collectionKeys.map(marketplaceCollectionHref), ...starterIds.map(marketplacePackHref)];
+  const destinations = [...Object.values(marketplaceRedirects(starterIds)), ...collectionKeys.map(marketplaceCollectionHref)];
   if (new Set(destinations).size !== destinations.length) throw new Error('Duplicate marketplace destination.');
   const robotsResponse = await fetchImpl(`${MARKETPLACE_ORIGIN}/robots.txt`, { signal: AbortSignal.timeout(15000) });
   if (robotsResponse.status !== 200) throw new Error(`Marketplace robots.txt returned ${robotsResponse.status}.`);

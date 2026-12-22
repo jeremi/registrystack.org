@@ -238,6 +238,13 @@ try {
     );
     assert.match(await page.locator('.starter-hero-terms').textContent(), /0\.42\.0.*snapshot/);
   }
+  await page.goto(`${origin}/starters/firearms-possessors/#records-title`);
+  assert.match(await page.locator('.starter-hero-terms').textContent(), /The Marketplace has no current configuration for this model\./);
+  assert.equal(await page.locator('[data-starter-request-form], [data-journey="marketplace-current-configuration"], a[href*="/packs/firearms-possessors/"]').count(), 0);
+  assert.equal(await page.locator('#records-title:target').count(), 1);
+  await page.goto(`${origin}/starters/public-transport-stops/`);
+  assert.match(await page.locator('#actions-title').textContent(), /none defined/);
+  assert.match(await page.locator('#whats-inside').textContent(), /The core configuration defines records and access\./);
 
   // A same-origin contact link records its path explicitly because the site's
   // strict referrer policy intentionally omits it.

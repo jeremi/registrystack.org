@@ -237,4 +237,35 @@ const t = translator(locale);
       grid-template-columns: 1fr;
     }
   }
+
+  /* Keep the first commands usable while the optional choice is open. */
+  :global(.terminal-page) .tracking-preferences {
+    position: static;
+    transform: none;
+    box-shadow: none;
+    margin: 0;
+    max-width: none;
+    border: none;
+    border-bottom: 1px solid var(--dev-line);
+    background: var(--dev-panel);
+    color: var(--dev-muted);
+    padding: 18px max(var(--dev-gutter), (100% - 1200px) / 2);
+    align-items: center;
+  }
+  :global(.terminal-page) .tracking-preferences-copy h2 { color: var(--dev-text); }
+  :global(.terminal-page) .tracking-preferences-copy p { color: var(--dev-muted); }
+  :global(.terminal-page) .tracking-preferences-copy a { color: var(--dev-blue); }
+  :global(.terminal-page) .tracking-preferences-copy .tracking-preferences-error { color: var(--dev-accent); }
+  :global(.terminal-page) .tracking-choice {
+    background: var(--dev-bg);
+    color: var(--dev-text);
+    border: 1px solid #7996c1;
+    font-size: .875rem;
+  }
+  :global(.terminal-page) .tracking-choice:hover:not(:disabled) { background: #183479; }
+  :global(.terminal-page) .tracking-preferences :focus-visible { outline-color: var(--dev-accent); }
+  @media (max-width: 980px) {
+    :global(.terminal-page) .tracking-preferences { grid-template-columns: 1fr; gap: 12px; }
+    :global(.terminal-page) .tracking-preferences-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>

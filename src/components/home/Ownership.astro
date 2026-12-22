@@ -1,0 +1,41 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { govTechLinks } from '../../data/govtech';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const studio = govTechLinks(locale);
+const l = (href: string) => localizedPath(href, locale);
+---
+<section class="ownership" id="open-source" aria-labelledby="ownership-title">
+  <div class="dev-wrap">
+    <div>
+      <p class="dev-kicker">{t('Self-hosted · Apache 2.0 core', 'Auto-hébergement · Cœur sous Apache 2.0')}</p>
+      <h2 id="ownership-title">{t('Run it on your infrastructure.', 'Hébergez le service chez vous.')}</h2>
+      <p>{t(
+        'Choose where your pilot runs and where the data lives. You supply the screens and sign-in. Your team or an operator you choose manages deployment, backups and updates.',
+        'Choisissez où héberger le pilote et ses données. Votre équipe ou l’opérateur de votre choix assure le déploiement, les sauvegardes et les mises à jour.',
+      )}</p>
+    </div>
+    <div class="actions">
+      <a class="dev-button" href={l('/self-hosting/')}>{t('Explore self-hosting', 'Préparer l’hébergement')} <Icon name="arrow" /></a>
+      <a class="dev-link" href={studio?.operations ?? t('/pricing/#hosting', l('/for-institutions/#open-source'))}>{t('Who can operate it for us?', 'Qui peut l’exploiter pour nous ?')} <Icon name={studio ? 'out' : 'arrow'} /></a>
+    </div>
+  </div>
+</section>
+<style>
+  .ownership {
+    padding-block: clamp(52px, 5vw, 80px);
+    background: radial-gradient(ellipse at 88% 120%, #183c7b80, transparent 65%), var(--dev-panel);
+    border-block: 1px solid var(--dev-line);
+  }
+  .ownership .dev-wrap { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+  .ownership h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
+  .ownership p:last-child { max-width: 63ch; margin: 0; }
+  .actions { display: grid; gap: 10px; min-width: 246px; }
+  @media (max-width: 760px) {
+    .ownership .dev-wrap { flex-direction: column; align-items: start; gap: 24px; }
+    .actions { min-width: 0; }
+  }
+</style>

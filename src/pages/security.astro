@@ -7,7 +7,7 @@ import { askQuestionHref } from '../data/contact';
 const pageTitle = 'Security | Registry Stack';
 const pageDescription =
   'Read about the Registry Stack controls for governed changes, limited disclosure, signed answers and accountable review. See who owns each operating duty.';
-const securityDocsHref = 'https://docs.registrystack.org/spec/rs-sec-g/';
+const securityDocsHref = 'https://docs.registrystack.org/security/';
 const securityReportHref =
   'https://github.com/registrystack/registry-stack/security/advisories/new';
 const releaseVerifyHref = 'https://github.com/registrystack/registry-stack/blob/main/release/VERIFY.md';
@@ -21,11 +21,11 @@ const properties = [
   },
   {
     title: 'Check permission before each answer',
-    body: 'Evidence Gateway checks permission for a predefined question before it consults the source. It records the authorised source access and the disclosure before it releases the answer. You define the permitted recipient, purpose, source and answer.',
+    body: 'Registry Evidence checks permission for a predefined question before it consults the source. It records the authorised source access and the disclosure before it releases the answer. You define the permitted recipient, purpose, source and answer.',
   },
   {
-    title: 'Sign each answer',
-    body: 'Evidence Gateway signs its answers. A receiving service can verify who issued the answer and whether it was altered. It can also verify the intended use and whether the answer is valid. The source owner stays responsible for the accuracy of the information. The receiving service makes its own decision.',
+    title: 'Verify a signed answer',
+    body: 'Registry Evidence can sign an answer so the receiving service can check who issued it and whether it was altered. The service can also check the intended use and validity period. The source owner stays responsible for the accuracy of the information. The receiving service makes its own decision.',
   },
   {
     title: 'Record who reviews and who decides',
@@ -40,7 +40,7 @@ const responsibilities = [
   },
   {
     title: 'Run and protect the deployment',
-    body: 'Your institution or an operator it appoints runs the software in an environment it controls. Or we run it for you. The operator manages database access, source access and credentials. It also manages audit logs, monitoring and updates. It manages backups and incident response too. Your institution’s team controls the systems the deployment connects to.',
+    body: 'Your institution can run the software or appoint an operator. GovTech Studio by Aubex offers production hosting and operations by separate quote. The operator manages database access, source access and credentials. It also manages audit logs, monitoring and updates. It handles backups and incident response. Your institution’s team controls the systems the deployment connects to.',
   },
 ];
 
@@ -51,9 +51,9 @@ const evidence = [
     description: 'The trust boundaries, the checks on each request and the controls your operator supplies.',
   },
   {
-    label: 'Security self-assessment',
-    href: 'https://docs.registrystack.org/security/self-assessment/',
-    description: 'Questions on each control for your evaluators, with references to the implementation.',
+    label: 'Product security models',
+    href: 'https://docs.registrystack.org/security/#product-security-models',
+    description: 'Check which controls each product provides, what your operator must do and which risks remain.',
   },
   {
     label: 'Release verification',
@@ -92,7 +92,7 @@ const evidence = [
         <div class="section-heading center">
           <p class="eyebrow">What the software does</p>
           <h2 id="security-properties-title">You can trace each change and each disclosure to a person or service.</h2>
-          <p><a href="/products/base-registry/">Base Registry Engine</a>, <a href="/products/evidence-gateway/">Evidence Gateway</a> and <a href="/products/casework/">Registry Casework</a> have separate responsibilities. You can use them independently. Each one enforces its own access boundary.</p>
+          <p><a href="/products/base-registry/">Base Registry Engine</a>, <a href="/products/evidence-gateway/">Registry Evidence</a> and <a href="/products/casework/">Registry Casework</a> have separate responsibilities. You can use them independently. Each one enforces its own access boundary.</p>
         </div>
         <div class="security-properties">
           {properties.map((item) => (

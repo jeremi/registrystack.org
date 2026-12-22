@@ -1,0 +1,89 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { Code } from 'astro:components';
+import { directoryReads } from '../../data/explore';
+import Icon from '../Icon.astro';
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const clients = [
+  ['typescript', 'TS', 'TypeScript'], ['python', 'PY', 'Python'],
+  ['node', 'JS', 'Node.js'], ['rust', 'R', 'Rust'],
+];
+---
+<section class="ribbon" aria-labelledby="clients-title">
+  <div class="dev-wrap intro">
+    <div>
+      <h2 id="clients-title">{t('Connect your application.', 'Reliez votre application.')}</h2>
+      <a href={l('/clients/')}>{t('Compare SDKs and API coverage', 'Comparer les SDK et les API')} →</a>
+    </div>
+    <ul>
+      {clients.map(([id,symbol,label]) => <li>
+        <a href={l('/clients/#' + id + (id === 'node' || id === 'python' ? '-example' : ''))}><span class={id} aria-hidden="true">{symbol}</span>{label}<Icon name="arrow" size={15}/></a>
+      </li>)}
+    </ul>
+  </div>
+  {locale === 'fr' && <details class="dev-wrap" id="compare-reads">
+    <summary>
+      <span><Icon name="terminal" size={18} />{t('Compare a query in Python and Node.js', 'Comparer une requête en Python et en Node.js')}</span>
+    </summary>
+    <p>{t(
+      'Both calls ask for the contacts the signed-in editor can see. The complete examples load the client and access profile from the tutorial’s connection file.',
+      'Les deux appels demandent les fiches accessibles à l’agent connecté. Les exemples complets chargent le client et le profil d’accès depuis le fichier de connexion du tutoriel.',
+    )}</p>
+    <div class="snippets">
+      <div>
+        <a class="dev-link" href={l('/clients/#python-example')}>Python <Icon name="arrow" size={16} /></a>
+        <Code code={directoryReads.python} lang="python" theme="github-dark" />
+      </div>
+      <div>
+        <a class="dev-link" href={l('/clients/#node-example')}>Node.js <Icon name="arrow" size={16} /></a>
+        <Code code={directoryReads.node} lang="javascript" theme="github-dark" />
+      </div>
+    </div>
+  </details>}
+</section>
+<style>
+  .ribbon { background: #0e1524; border-top: 1px dashed #344563; }
+  :global(.product-home) .ribbon { background: #0b173595; border-top: 1px solid #365186; }
+  :global(.product-home) .intro { padding-block: 34px; }
+  .intro, ul, li a { display: flex; align-items: center; }
+  .intro { justify-content: space-between; gap: 30px; padding-block: 40px 24px; }
+  details { padding-bottom: 22px; }
+  summary {
+    border-top: 1px solid var(--dev-line); padding-block: 17px 6px; list-style: none;
+    display: flex; gap: 12px; align-items: center; justify-content: space-between;
+    font: 500 .88rem/1.4 var(--dev-mono); color: var(--dev-text);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary span { display: flex; align-items: center; gap: 12px; }
+  summary :global(svg) { flex-shrink: 0; color: var(--dev-accent); }
+  summary::after { content: '+' / ''; font-size: 1.25rem; }
+  details[open] summary::after { content: '−' / ''; }
+  summary:hover { color: var(--dev-blue); }
+  details p { font-size: .98rem; max-width: 80ch; margin: 15px 0; }
+  .snippets { display: grid; grid-template-columns: 1.17fr 1fr; gap: 1.25rem; }
+  .snippets div { min-width: 0; }
+  .snippets :global(pre) { padding: 18px; min-height: 106px; font-size: .84rem; border: 1px solid #354260; }
+  .snippets :global(code) { font-size: inherit; }
+  @media (max-width: 1080px) { .snippets { grid-template-columns: 1fr; } }
+  h2 { font-size: clamp(1.22rem,1.75vw,1.65rem); margin: 0 0 8px; }
+  a { font-size: .95rem; }
+  ul { list-style: none; margin: 0; padding: 0; gap: clamp(20px,3vw,52px); }
+  li a { min-height: 46px; gap: 9px; font: 600 1rem var(--dev-mono); letter-spacing: -.04em; color: var(--dev-text); }
+  li a :global(svg) { color: var(--dev-blue); }
+  li span { font-size: .85rem; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #95a8cb; color: #bdcbe7; }
+  li .typescript { color: #0d1422; background: #aec9ff; border: none; align-items: end; }
+  li .node { clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: #bdd1f6; color: #0e1524; }
+  .python { border-radius: 9px 2px; }
+  .rust { border-radius: 50%; border-width: 2px; }
+  @media (max-width: 1000px) {
+    .intro { flex-direction: column; align-items: start; gap: 20px; }
+    ul { justify-content: space-between; width: 100%; }
+  }
+  @media (max-width: 670px) {
+    ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    li a { font-size: .86rem; gap: 6px; }
+  }
+  @media (max-width: 380px) { li a :global(svg) { display: none; } }
+</style>

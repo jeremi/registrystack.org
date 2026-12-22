@@ -1,0 +1,78 @@
+# Registry Stack
+
+> Build public services and the registers behind them. Create a register with a REST API, set access and approval rules, or connect an existing register to return signed answers.
+
+Registry Stack v0.60.0 Beta provides self-hosted software for public services. The open-source core uses the Apache-2.0 licence. Your institution owns the records and sets the rules. Your team supplies the screens, sign-in and integrations. You can run the service yourself or appoint an operator. You can design the model by hand or with a coding assistant. The register runs without an AI model.
+
+GovTech Studio by Aubex offers paid implementation and annual support. Its managed development and test environment uses synthetic data only. Production hosting and operations require a separate quote.
+
+## Choose a starting point
+
+- [Home](https://registrystack.org/): Install Registry Stack or [inspect the rule](https://registrystack.org/#example) that prevents an applicant from approving their own licence application.
+- [Get started](https://registrystack.org/get-started/): Build a contact register with district access rules or verify a signed age answer without receiving the applicant’s birth date.
+- [Install the CLI and Base Registry Engine](https://registrystack.org/get-started/#install): Use BReg v0.60.0 for a new project. The local server needs Docker. Use an Apple silicon Mac or Linux on x86-64 or Arm64 with glibc 2.34 or later. The installer needs Bash, curl and either shasum or sha256sum.
+- [Create a register](https://registrystack.org/get-started/#model): Run `rstack breg init my-register` in an empty folder for a sample contact directory. Alternatively, choose fields from PublicSchema. The household example starts with one test account and a read-only startup test.
+- [Adapt a Marketplace model](https://registrystack.org/get-started/#marketplace): [Driver licensing](https://marketplace.registrystack.org/packs/driver-licensing/), [Business registration](https://marketplace.registrystack.org/packs/business-register/) and [Education providers](https://marketplace.registrystack.org/packs/education-institutions/) are free on request. Request access on the model’s page. These three packs target Registry Stack v0.59.0. Edit a copy, retain the attribution and follow its `README.md` for setup and checks.
+- [Connect an existing API](https://docs.registrystack.org/tutorials/connect-an-institution-source/): Use Registry Evidence to answer a question from a FHIR API without installing BReg. The tutorial uses a synthetic server and needs internet access. [Markdown](https://docs.registrystack.org/tutorials/connect-an-institution-source.md)
+- [Try an offline age check](https://registrystack.org/examples/#midnight): Use Registry Evidence v0.60.0 in a fresh folder. Test the time zone rule with fictional records without Docker.
+
+## Work with a coding assistant
+
+- [Build with AI](https://registrystack.org/ai/): Ask a coding assistant to [review the licensing rule](https://registrystack.org/ai/#approval) and propose tests for independent review and self-approval. The released example checks the approved application ID. The refusal test is a proposal. Keep real data and secrets out of prompts. The phone extension exercise is a separate sample.
+- [Model design skill](https://registrystack.org/skills/registry-model/SKILL.md): Ask for a proposal covering records, permissions and tests for owner review. This skill leaves files unchanged and tests unrun.
+- [District exercise skill](https://registrystack.org/skills/registry-district/SKILL.md): Start with a fresh, unstarted `district` project from `rstack breg init district`. Ask for a two-file diff to review. Compare it with the [sample patch](https://registrystack.org/examples/district/extension.patch) before applying either change.
+- [Test both officers](https://registrystack.org/ai/#test): The local editor reads extension `"042"`. The other district’s editor gets `404` by ID and an empty list when searching.
+
+## Check a project and run tests
+
+- [Validate the files](https://registrystack.org/get-started/#check): From the parent folder, run `rstack breg check my-register` for the model and `rstack dev check my-register` for the development plan. Neither command runs the tests.
+- [Run startup tests](https://registrystack.org/get-started/#run): Start Docker. The first `rstack dev start my-register` runs the startup tests in `dev-journeys.yaml`, selected by `journeyFile` in `dev.yaml`. Check the journey result as well as the server status. `rstack dev stop my-register` keeps local data.
+- [Run a schema test](https://docs.registrystack.org/configure/breg-journeys/#run-a-schema-test): Run `tests/journeys.yaml` separately with `rstack breg test`. Prepare an empty PostgreSQL test database and a runtime file. A passing run writes a receipt. [Markdown](https://docs.registrystack.org/configure/breg-journeys.md)
+- [Run several products together](https://docs.registrystack.org/configure/run-a-project-with-rstack-dev/#run-several-products-together): The licence example needs Docker, BReg, Registry Casework and a source checkout matching the installed release. The startup test ends at staff approval. Issuing a licence requires a separate step. [Markdown](https://docs.registrystack.org/configure/run-a-project-with-rstack-dev.md)
+- [Base Registry Engine tutorial](https://docs.registrystack.org/tutorials/first-breg/): Search for one sample contact as two officers with the same role. Only the officer in the contact’s district finds it. [Markdown](https://docs.registrystack.org/tutorials/first-breg.md)
+- [Registry Evidence tutorial](https://docs.registrystack.org/tutorials/first-evidence-assertion/): A matching record can yield yes or no. No match means `unavailable`. The signature identifies the issuer and protects the answer against alteration. It cannot establish that the record is correct or current. The receiving service decides eligibility. [Markdown](https://docs.registrystack.org/tutorials/first-evidence-assertion.md)
+- [Examples](https://registrystack.org/examples/): Follow a staff review through to an email request or compare access across districts.
+- [Set up the SDK project](https://registrystack.org/get-started/#start): Run a separate, unchanged `contacts` directory with Docker. Leave it running for the client tutorial.
+- [SDKs and APIs](https://registrystack.org/clients/): Query the directory from Node.js or Python and compare client coverage by product.
+
+## Integrate and operate Registry Stack
+
+- [Standards and profiles](https://registrystack.org/#standards): Use the [GovStack Digital Registries draft read operations](https://docs.registrystack.org/configure/adapter-consultation/#reads) or explore [Eclipse Dataspace Protocol 2025-1](https://docs.registrystack.org/configure/discovery/#add-a-dcat-or-dsp-catalogue) for experimental discovery of public catalogue metadata.
+- [Integration examples](https://registrystack.org/#integrations): Inspect read examples for OpenSPP, OpenCRVS and DHIS2, the MOSIP eSignet provider and Inji Wallet request tests.
+- [OpenFn Lightning pilot](https://github.com/registrystack/openfn-language-registry-stack): Submit a farm name correction for staff review in Casework. Applying the change is a separate step.
+- [Mifos Payment Hub EE](https://docs.registrystack.org/configure/adapter/#typed-payment-hosting): Submit approved payments and check the status reported by Mifos. Your operator supplies the provider pack.
+- [Self-hosting](https://registrystack.org/self-hosting/): Plan a Base Registry Engine deployment, assign operating responsibilities and prepare for recovery.
+- [Community](https://registrystack.org/community/): Find releases, ask questions, contribute changes or report a security concern privately.
+- [Documentation](https://docs.registrystack.org/): Maintained tutorials, technical contracts, release status and operational guidance.
+- [Source and releases](https://github.com/registrystack/registry-stack): Public source code and released software.
+
+## Products and technical guides
+
+- [Products](https://registrystack.org/products/): Trace a licence renewal from a signed status check through staff review to an authorised register update, a document and a notice. Integration choices link to Coordinator, Adapter, Scheduling and Discovery documentation.
+- [Base Registry Engine](https://registrystack.org/products/base-registry/): Manage records, permissions and change history behind your applications.
+- [Registry Evidence](https://registrystack.org/products/evidence-gateway/): Return a signed answer to an approved question without sharing the full source record.
+- [Registry Casework](https://registrystack.org/products/casework/): Assign requests to staff and record their decisions. The service that asked receives the decision. The register separately authorises each change. Connecting a register other than Base Registry Engine requires integration work.
+- [Registry Render](https://registrystack.org/products/render/): Generate PDF documents from supplied data and reviewed templates, with an institutional digital seal and optional timestamping. The calling service decides issuance and retains the result.
+- [Registry Messaging](https://registrystack.org/products/messaging/): Send approved email or SMS notices through a configured provider. The caller chooses the recipient and timing. Provider acceptance does not confirm delivery.
+- [Registry Casework overview](https://docs.registrystack.org/start/casework/): What runs where, how work reaches the inbox from a registry or a requesting service, and which guide to open next.
+- [Headless architecture](https://registrystack.org/architecture/headless/): Connect your own portal, staff interface or other software to independently deployed Registry Stack products through documented interfaces.
+- [Security](https://registrystack.org/security/): Check access controls and decide who is responsible for operating the service.
+- [Blog](https://registrystack.org/blog/): Field guides for registry owners and reviewers, such as defining the question before connecting a registry and reconstructing who accessed what. RSS at https://registrystack.org/rss.xml.
+
+## Services and implementation
+
+- [For institutions](https://registrystack.org/for-institutions/): What you can build, what implementation involves and who runs the service.
+- [Solutions](https://registrystack.org/solutions/): Find examples by service area, including licensing, tax, education and social programmes.
+- [Configuration marketplace](https://marketplace.registrystack.org/): Compare starting configurations and request access on each listing. Check the model’s release and licence. Older starter pages are reference snapshots.
+- [Local government](https://registrystack.org/solutions/local-government/): Local permit and registration services, from applications and staff review to record updates, notices and renewals.
+- [Verifiable credentials](https://registrystack.org/solutions/verifiable-credentials/): Verify who issued a credential and whether it changed. Registry Evidence v0.60.0 does not publish a credential status list or support suspension or revocation. Check the register for current licence status.
+- [Digital public infrastructure](https://registrystack.org/digital-public-infrastructure/): Connect an existing source or establish a register for a programme service, using the open-source components with your own team or paid implementation and support from Aubex.
+- [Data spaces](https://registrystack.org/data-spaces/): Offer or consume agreed data. The implementation connects the participant’s API to the data space’s chosen connector or exchange network.
+- [Design a public service](https://registrystack.org/ai/service-design/): Turn research, forms and open policy questions into a reviewed service brief. The example uses fictional school enrolment. Aubex offers this work mainly through partners.
+- [Implement and adapt a service](https://registrystack.org/customization/): Aubex uses AI to draft configuration, test cases and guidance. The institution reviews, tests and approves changes before release.
+- [AI assistants for citizen services](https://registrystack.org/ai/citizen-access/): A separate Preview integration uses Model Context Protocol (MCP). An approved assistant can help a signed-in person prepare a request. The person checks and submits it on the institution’s website. The assistant cannot submit, approve or change records.
+- [Registry Studio](https://registrystack.org/products/studio/): Programme staff and developers review the record model and service steps together. This optional commercial Preview is by invitation with fictional data.
+- [Implementation and pricing](https://registrystack.org/pricing/): Compare pilot register implementation and annual support. Production hosting and operations are quoted separately.
+- [FAQ](https://registrystack.org/faq/): Product fit, adoption, evaluation and licensing questions.
+- [About Aubex](https://registrystack.org/about/): The company that builds and supports Registry Stack.
+- [Contact](https://registrystack.org/contact/): Ask about implementation, support or a proposal. Budget and timing are optional.

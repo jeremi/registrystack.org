@@ -1,0 +1,135 @@
+---
+import { capabilityGroups, capabilityRows } from '../../data/developer';
+import { englishHreflang, localeForPath, localizedPath, translator } from '../../i18n';
+import Icon from '../Icon.astro';
+import CapabilityArt from './CapabilityArt.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+---
+<section class="dev-section catalogue" id="products" aria-labelledby="products-title">
+  <div class="dev-wrap">
+    <div class="intro">
+      <div>
+        <p class="dev-kicker">{t('Products and tools', 'Produits et outils')}</p>
+        <h2 id="products-title">{t('What are you building?', 'Quel service créer ?')}</h2>
+      </div>
+      <a class="dev-link" href={l('/products/')}>{t('See how the products fit together', 'Voir les produits en action')} <Icon name="arrow" /></a>
+    </div>
+    <div class="filters" data-filters hidden role="group" aria-label={t('Filter by task', 'Filtrer par tâche')}>
+      {Object.entries(capabilityGroups).map(([key, labels]) => (
+        <button type="button" data-filter={key} aria-pressed={key === 'all'} aria-controls="capabilities">{t(labels[0], labels[1])}</button>
+      ))}
+      <span role="status" aria-atomic="true"><span data-count>{capabilityRows.length}</span> / {capabilityRows.length}</span>
+    </div>
+    <ul id="capabilities" class="capability-list">
+      {capabilityRows.map(row => (
+        <li data-capability={row.group} class={row.href.startsWith('/') ? 'guide' : 'reference'}>
+          <a href={l(row.href)} hreflang={englishHreflang(row.href, locale)}>
+            {row.href.startsWith('/') && <CapabilityArt product={row.key} />}
+            <div class="caption">
+              <div>
+                <h3>{row[locale]}</h3>
+                <span>{row.name}{englishHreflang(row.href, locale) && <small> (en anglais)</small>}</span>
+              </div>
+              <Icon name={row.href.startsWith('https:') ? 'out' : 'arrow'} size={20} />
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {locale === 'en' ? (
+      <p id="shared-work">
+        How do these components work together?
+        <a href="/products/#service-example" class="dev-link">Follow a shop licence renewal across five APIs <Icon name="arrow" size={16} /></a>
+      </p>
+    ) : (
+    <p id="shared-work">
+      {t('See how these parts fit ', 'Voyez comment les associer pour ')}
+      <a href={l('/solutions/licensing/')}>{t('licensing', 'les licences')}</a>,
+      {' '}<a href={l('/solutions/business-and-tax/')}>{t('business registers', 'les entreprises')}</a>
+      {t(' and ', ' ou ')}<a href={l('/solutions/agriculture-food-and-environment/')}>{t('agricultural registers', 'les registres agricoles')}</a>.
+    </p>
+    )}
+  </div>
+</section>
+<style>
+  .intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 32px; margin-bottom: 32px; }
+  .intro h2 { margin: 0; }
+  .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .filters button {
+    min-height: 42px; padding: 8px 17px; border: 1px solid var(--dev-line); border-radius: 24px;
+    font: 600 .9rem/1.35 var(--registry-font); color: var(--dev-muted);
+  }
+  .filters button:hover { border-color: var(--dev-blue); color: var(--dev-text); }
+  .filters button[aria-pressed=true] { background: #224790; border-color: #6a9eff; color: #fff; }
+  .filters > span { font: .82rem var(--dev-mono); margin-left: auto; color: var(--dev-muted); }
+
+  .capability-list {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px;
+    margin: 0; padding: 0; list-style: none;
+  }
+  li { grid-column: span 3; }
+  li a { display: grid; height: 100%; color: var(--dev-text); }
+  li a:hover { text-decoration: none; }
+  .caption { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+  .caption h3 { margin: 0 0 6px; font: 600 1.15rem/1.3 var(--registry-font); letter-spacing: -.025em; }
+  .caption span { display: block; font-size: .92rem; line-height: 1.4; color: var(--dev-muted); }
+  .caption small { font-size: .9em; }
+  .caption :global(svg) { flex-shrink: 0; color: var(--dev-blue); }
+  li a:is(:hover, :focus-visible) h3 { color: #b0ccff; }
+
+  .guide { --art-height: 192px; }
+  .guide a {
+    grid-template-rows: 1fr auto; padding-top: 18px;
+    border: 1px solid #304366; border-radius: 15px;
+    background: linear-gradient(155deg, #11213d, var(--dev-panel) 70%);
+  }
+  .guide a:is(:hover, :focus-visible) { border-color: #709dfa; }
+  .guide .caption { padding: 20px clamp(18px, 2.15vw, 32px) 26px; }
+  .guide h3 { font-size: clamp(1.2rem, 1.75vw, 1.5rem); }
+  .guide[data-capability="services"] { grid-column: span 2; --art-height: 152px; }
+  .guide[data-capability="services"] h3 { font-size: clamp(1.12rem, 1.5vw, 1.32rem); }
+  .guide .caption :global(svg) {
+    box-sizing: content-box; padding: 8px; border: 1px solid #375080; border-radius: 50%;
+  }
+  .guide a:is(:hover, :focus-visible) .caption :global(svg) { background: #2454b3; border-color: #659bff; color: #fff; }
+  .reference a { border-bottom: 1px solid var(--dev-line); padding: 12px 12px 22px; }
+  .reference a:is(:hover, :focus-visible) { border-color: var(--dev-blue); }
+
+  /* When a filter leaves one illustrated guide, put the related docs beside it. */
+  @media (min-width: 761px) {
+    .capability-list:has([hidden]) .guide[data-capability="records"] { grid-row: span 2; }
+    .capability-list:has([hidden]) .guide[data-capability="connect"] { grid-row: span 3; }
+    .capability-list:has([hidden]) .reference[data-capability="services"] { grid-column: 1 / -1; }
+  }
+  #shared-work { margin: 30px 0 0; font-size: 1rem; }
+  #shared-work .dev-link { margin-left: 5px; gap: 6px; }
+  @media (max-width: 1020px) {
+    .capability-list { gap: 14px; }
+    .guide[data-capability="services"] { grid-column: 1 / -1; }
+    .guide[data-capability="services"] a { grid-template: auto / 32% 1fr; padding-top: 0; }
+    .guide .caption { padding: 18px; }
+    .guide { --art-height: 160px; }
+    .reference a { padding-inline: 4px; }
+  }
+  @media (max-width: 760px) {
+    .intro { margin-bottom: 20px; }
+    .filters { gap: 6px; }
+    .filters button { font-size: .84rem; padding-inline: 12px; }
+    li { grid-column: 1 / -1; }
+    .guide[data-capability="services"] a { grid-template-columns: 30% 1fr; }
+    .guide[data-capability="services"] .caption { gap: 8px; padding-left: 8px; }
+    .guide[data-capability="services"] .caption :global(svg) { padding: 0; border: 0; }
+    .reference a { padding-block: 8px 18px; }
+  }
+  @media (max-width: 500px) {
+    .filters { display: grid; grid-template-columns: 1fr 1fr; }
+    .filters > span { grid-column: 1 / -1; }
+    .guide .caption { padding: 16px; }
+    .caption h3, .guide[data-capability="services"] h3 { font-size: 1.05rem; }
+    .guide[data-capability="services"] a { grid-template-columns: 29% 1fr; }
+    .caption span { font-size: .875rem; }
+  }
+</style>

@@ -29,7 +29,7 @@ test('website enquiry prompts use contextual contact routes', async () => {
     assert.doesNotMatch(source, /mailto:contact@registrystack\.org|\bcontactEmail\b/, `${file} bypasses the contact form`);
   }
 
-  assert.match(sources.get('src/pages/index.astro'), /describeServiceHref\(\)/);
+  assert.match(sources.get('src/pages/for-institutions.astro'), /describeServiceHref\(\)/);
   assert.match(sources.get('src/pages/pricing.astro'), /askQuestionHref\(\)/);
   assert.match(sources.get('src/pages/pricing.astro'), /proposalHref\(\)/);
   assert.match(sources.get('src/pages/faq.astro'), /askQuestionHref\(\)/);
@@ -42,7 +42,7 @@ test('website enquiry prompts use contextual contact routes', async () => {
   }
 });
 
-test('shared navigation and product calls to action use forms while legal and security routes stay distinct', async () => {
+test('developers can get started, and contact, legal and security routes stay distinct', async () => {
   const [header, footer, product, imprint, security] = await Promise.all([
     readFile(new URL('src/components/SiteHeader.astro', root), 'utf8'),
     readFile(new URL('src/components/SiteFooter.astro', root), 'utf8'),
@@ -51,12 +51,12 @@ test('shared navigation and product calls to action use forms while legal and se
     readFile(new URL('src/pages/security.astro', root), 'utf8'),
   ]);
 
-  // The shared frame passes the page's locale so French pages reach /fr/contact/.
-  assert.match(header, /href=\{contactHref\(undefined, undefined, locale\)\}/);
-  assert.match(header, /aria-current=\{current === 'contact' \? 'page' : undefined\}/);
+  assert.match(header, /href=\{l\('\/get-started\/'\)\}/);
+  assert.doesNotMatch(header, /mailto:|contactEmail/);
   assert.match(footer, /askQuestionHref\(undefined, locale\)/);
   assert.doesNotMatch(footer, /mailto:|contactEmail/);
-  assert.match(product, /describeServiceHref\(product\.name, locale\)/);
+  assert.match(product, /href=\{product\.tutorialHref\}/);
+  assert.match(product, /href=\{guide\.operations\}/);
   assert.doesNotMatch(product, /contactEmail|email/i);
   assert.match(imprint, /mailto:contact@registrystack\.org/);
   assert.match(security, /github\.com\/registrystack\/registry-stack\/security\/advisories\/new/);

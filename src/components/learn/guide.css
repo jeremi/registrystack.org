@@ -1,0 +1,114 @@
+.learn-guide {
+  overflow-wrap: anywhere;
+  --guide-gap: clamp(2rem, 6vw, 6rem);
+}
+
+.learn-guide .guide-hero {
+  background: radial-gradient(#5b85ac24 0.7px, transparent 0.8px) 0 0 / 13px 13px;
+  border-bottom: 1px solid var(--dev-line);
+}
+
+.learn-guide .guide-intro,
+.learn-guide .guide-step {
+  display: grid;
+  gap: 1.8rem var(--guide-gap);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+.learn-guide .guide-intro h1 {
+  margin-block: 1.4rem;
+  font-size: clamp(2.6rem, 5.5vw, 4.9rem);
+  text-wrap: balance;
+}
+
+.learn-guide .guide-intro h1 span { letter-spacing: inherit; color: var(--dev-blue); }
+.learn-guide .guide-intro .dev-lead { max-width: 52ch; }
+.learn-guide .guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-top: 1.8rem;
+}
+
+.learn-guide .guide-display {
+  margin: 0 0.45rem 0.45rem 0;
+  border: 1px solid #59698b;
+  box-shadow: var(--offset-md);
+  background: #0a0e19;
+}
+
+.learn-guide .guide-display figcaption {
+  text-wrap: balance;
+  padding: 1rem 1.3rem;
+  color: var(--dev-text);
+  border-bottom: 1px solid #354561;
+  background: #112042;
+  font: 600 0.9rem/1.45 var(--dev-mono);
+}
+
+.learn-guide .guide-display figcaption::before {
+  content: '//';
+  color: var(--dev-accent);
+  margin-right: 0.75em;
+}
+
+.learn-guide .guide-display .guide-caption {
+  padding: 1rem 1.3rem;
+  border-top: 1px dashed #354561;
+  color: var(--dev-muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.learn-guide .guide-step {
+  padding-block: clamp(2.6rem, 5vw, 4.4rem);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: start;
+}
+
+.learn-guide .guide-step + .guide-step { border-top: 1px dashed var(--dev-line); }
+.learn-guide .guide-step h2 {
+  margin: 0.8rem 0 1.2rem;
+  font-size: clamp(1.9rem, 2.8vw, 2.7rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.learn-guide .guide-step h3 { font-size: 1.3rem; margin-block: 1.6rem 0.7rem; }
+.learn-guide .guide-step p:not(.dev-kicker) { margin: 0; line-height: 1.65; }
+.learn-guide .guide-step :not(.guide-stack) > p + p:not(.dev-kicker) { margin-top: 1rem; }
+.learn-guide .guide-step p a { text-decoration: underline; text-underline-offset: 0.2em; }
+.learn-guide :is(p, li, dd) code {
+  color: var(--dev-text);
+  font: 400 0.93em/1.5 var(--dev-mono);
+  background: none;
+  padding: 0;
+}
+
+.learn-guide .guide-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+.learn-guide .guide-stack p { font-size: 0.975rem; }
+.learn-guide .guide-step details { border-block: 1px solid var(--dev-line); }
+.learn-guide .guide-step summary {
+  padding-block: 1rem;
+  color: var(--dev-blue);
+  font: 600 0.95rem/1.45 var(--dev-mono);
+  cursor: pointer;
+}
+
+.learn-guide .guide-step details[open] { padding-bottom: 1.2rem; }
+.learn-guide .guide-step summary:hover { color: var(--dev-text); }
+.learn-guide .guide-band {
+  background: #0b1326;
+  border-block: 1px solid #263960;
+}
+
+@media (max-width: 850px) {
+  .learn-guide .guide-intro,
+  .learn-guide .guide-step { grid-template-columns: minmax(0, 1fr); }
+  .learn-guide .guide-intro h1 { font-size: clamp(2.18rem, 8.8vw, 3.7rem); }
+  .learn-guide .guide-actions { gap: 0.9rem; }
+  .learn-guide .guide-display figcaption,
+  .learn-guide .guide-display .guide-caption { padding: 0.85rem 1rem; }
+}

@@ -1,0 +1,119 @@
+/* Developer pages share the civic typefaces. The API examples and their
+   explanations stay readable at the same size as the surrounding copy. */
+:root {
+  --dev-bg: #07090f;
+  --dev-panel: #0d1422;
+  --dev-text: #eff4fd;
+  --dev-muted: #bbc9e5;
+  --dev-line: #303b54;
+  --dev-blue: #85a9ff;
+  --dev-accent: #ffba68;
+  --dev-mono: var(--registry-mono);
+  --dev-green: #71ebc0;
+  --dev-gutter: clamp(20px, 6.25vw, 88px);
+}
+
+.terminal-page { color-scheme: dark; background: var(--dev-bg); }
+.terminal-page body { background: var(--dev-bg); }
+.developer {
+  color: var(--dev-text);
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+.developer :where(h1,h2,h3,h4) {
+  color: var(--dev-text);
+  font-family: var(--dev-mono);
+  font-weight: 600;
+  letter-spacing: -.047em;
+  text-wrap: balance;
+  max-width: none;
+}
+.developer :where(h1) { font-size: clamp(2.15rem, 5.1vw, 4.625rem); line-height: 1.07; letter-spacing: -.065em; }
+.developer :where(h2) { font-size: clamp(1.8rem, 3.55vw, 3.25rem); line-height: 1.12; }
+.developer :where(h3) { font-size: clamp(1.18rem, 1.8vw, 1.55rem); line-height: 1.25; }
+.developer :where(h4) { font-size: 1.05rem; }
+.developer :where(p) { color: var(--dev-muted); line-height: 1.6; }
+.developer :where(a) { color: var(--dev-blue); }
+.developer :where(a:hover) { color: var(--dev-text); }
+.developer :where(button,summary) { cursor: pointer; color: inherit; }
+.developer :where(button) { font-family: var(--dev-mono); border: 0; background: transparent; }
+.developer :where(pre,code,kbd,samp) {
+  font-family: var(--dev-mono);
+  color: inherit;
+  background: none;
+}
+.developer :where(pre) {
+  max-width: 100%; margin: 0; overflow: auto;
+  font-size: .9rem; line-height: 1.65; tab-size: 2;
+}
+.developer :where(code) {
+  display: inline; padding: 0; white-space: inherit;
+  font-size: .93em; line-height: inherit; word-break: normal;
+}
+.developer :where(pre code) { font-size: inherit; }
+.developer :focus-visible { outline-color: var(--dev-accent); outline-offset: 4px; }
+.developer :where([hidden]) { display: none !important; }
+.developer :where(img,svg) { max-width: 100%; }
+.developer section[id] { scroll-margin-top: 16px; }
+.dev-wrap {
+  width: min(1200px, 100% - var(--dev-gutter) * 2);
+  margin-inline: auto;
+}
+.dev-section { padding-block: clamp(52px, 7.2vw, 108px); }
+.dev-kicker {
+  display: flex; align-items: baseline; gap: .65em;
+  font: 600 .78rem/1.5 var(--dev-mono);
+  text-transform: uppercase; letter-spacing: .075em;
+  margin: 0 0 20px; color: var(--dev-accent);
+}
+.dev-kicker::before { content: '//' / ''; letter-spacing: -.1em; }
+.dev-lead { font-size: clamp(1.04rem, 1.45vw, 1.25rem); max-width: 62ch; line-height: 1.55; }
+.developer .dev-button, .developer .dev-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 44px; max-width: 100%;
+  font: 600 .92rem/1.45 var(--dev-mono); letter-spacing: -.035em;
+  text-decoration: none;
+}
+.developer .dev-button {
+  background: var(--dev-accent); border: 1px solid var(--dev-accent);
+  color: #090b10; min-height: 50px; padding: 12px 22px;
+  text-align: center; transition: background-color .16s, border-color .16s;
+}
+.developer .dev-button:hover { background: #ffd398; border-color: #ffd398; }
+.developer .dev-button.secondary { background: var(--dev-bg); color: var(--dev-text); border-color: #526489; }
+.developer .dev-button.secondary:hover { background: #132242; border-color: var(--dev-blue); }
+.developer .dev-link:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+/* Keep commands, output and section labels in Plex Mono. */
+.developer-guide :where(h1,h2,h3,h4) {
+  font-family: var(--registry-font);
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+.developer-guide .dev-kicker { color: var(--dev-blue); }
+.developer-guide .dev-kicker::before { color: #5685db; }
+.developer-guide :is(.dev-button, .dev-link) {
+  font-family: var(--registry-font);
+  font-size: 1rem;
+  letter-spacing: -.012em;
+}
+.developer-guide .dev-button { border-radius: 8px; }
+.developer-guide .dev-button:not(.secondary) {
+  background: #285ce0;
+  border-color: #698df3;
+  color: white;
+}
+.developer-guide .dev-button:not(.secondary):hover { background: #1e4bbf; }
+
+.dev-code { background: #070b14; color: #d5e3ff; border: 1px solid #425679; padding: clamp(16px, 2.4vw, 30px); }
+@media (max-width: 620px) {
+  :root { --dev-gutter: clamp(18px, 5vw, 28px); }
+  .developer { font-size: 1rem; }
+  .developer .dev-button { padding-inline: 16px; font-size: .86rem; }
+  .dev-kicker { font-size: .73rem; margin-bottom: 15px; }
+  .developer :where(pre) { font-size: .82rem; }
+}
+@media (forced-colors: active) {
+  .developer button[aria-pressed=true] { border: 2px solid Highlight; }
+}

@@ -48,16 +48,17 @@ const steps: WeekStep[] = [
     ] },
   },
   {
-    when: 'Company notified',
+    when: 'Email submitted',
     ...weekProduct('messaging'),
-    title: 'The company is told about the change',
-    text: 'After the company record is updated, your filing service asks Registry Messaging to send the reviewed email template. Registry Messaging sends only when an authorised service asks it to. It returns the delivery result to your filing service.',
-    card: { kind: 'notice', channel: 'Email', to: 'Company secretary', subject: 'Change of address recorded, BR-20417', status: 'Delivered' },
+    title: 'The filing service requests an email',
+    text: 'After the update, your filing service asks Registry Messaging to email the company secretary using an approved template. The SMTP server accepts the email for sending. This does not confirm delivery.',
+    card: { kind: 'notice', channel: 'Email', to: 'Company secretary', subject: 'Change of address recorded, BR-20417', status: 'Submitted' },
   },
 ];
 ---
 <Solution
   area={area}
+  primary={{ href: '#example', label: 'Follow a change of address' }}
   heading="Manage business registrations and changes."
   description="Businesses submit registrations and changes. Your registrars review each filing and record the approved information in your business register. A bank, a procurement system or another approved service can check a permitted fact without receiving the filing documents."
 >
@@ -71,7 +72,7 @@ const steps: WeekStep[] = [
         id="business-week"
         kicker="Fictional business BR-20417, one request"
         heading="Follow the address change step by step"
-        caption="This company’s change of address goes from the filing through the registrar’s review to the updated entry and the notice to the company. The records are fictional."
+        caption="The registrar records the new address in revision 23. The filing service then requests an email notice. The records are fictional."
         steps={steps}
       />
     </div>
@@ -85,7 +86,7 @@ const steps: WeekStep[] = [
       <div class="product-facts">
         <article><h3>Link a business to its registrations</h3><p>Staff can record company registrations, tax registrations and authorisations against a business entry. When another institution holds a registration, the implementation must agree how to identify the business. It must also agree how to connect that information.</p><a class="inline-cta" href="/products/base-registry/">Read how the register holds an entry <span aria-hidden="true">→</span></a></article>
         <article><h3>Check a registration without the full file</h3><p>A bank or a procurement team receives only the answer your office permits, for example whether the business is registered. Filing history, addresses and owners stay in the register.</p><a class="inline-cta" href="/solutions/check-a-fact/">Read how a service checks a fact <span aria-hidden="true">→</span></a></article>
-        <article><h3>Reproduce a certificate when another copy is needed</h3><p>When it is given the same issue details, Registry Render reproduces the certificate. A later copy then matches the original. Your application software decides when a certificate or an extract may be issued.</p><a class="inline-cta" href="https://docs.registrystack.org/explanation/render-determinism/">Read how Registry Render reproduces a document <span aria-hidden="true">↗</span></a></article>
+        <article><h3>Keep a copy of an issued certificate</h3><p>Your application decides when to issue a certificate or extract. Registry Render can add your office’s digital seal. Save the sealed file if you need to supply an exact copy later.</p><a class="inline-cta" href="/products/render/">See how to seal a certificate <span aria-hidden="true">→</span></a></article>
       </div>
     </div>
   </section>
@@ -114,8 +115,7 @@ const steps: WeekStep[] = [
       },
       {
         q: 'Can we still sell certificates and extracts?',
-        a: 'Yes. You set the fees and the rules for issuing certificates and extracts. Your service applies those rules before it issues a certificate or an extract. Your service applies those rules before it issues a certificate or an extract.',
-        link: { href: 'https://docs.registrystack.org/explanation/render-determinism/', label: 'Read how a later copy matches the original' },
+        a: 'Yes. You set the fees and the rules for issuing certificates and extracts. Your service applies those rules before it issues a certificate or an extract.',
       },
       ...sharedFamilyFaq,
     ]}

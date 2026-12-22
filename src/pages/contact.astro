@@ -7,7 +7,7 @@ import { starterRequestEndpoint as parseStarterRequestEndpoint } from '../lib/st
 
 const pageTitle = 'Contact Registry Stack';
 const pageDescription =
-  'Ask about a public register service, implementation or support. Request a proposal or access to a starting configuration. Ask about privacy or website terms.';
+  'Ask about implementation, support, privacy or website terms. Request a proposal here. Request free access to a model on its Marketplace page.';
 const endpoint = parseStarterRequestEndpoint(import.meta.env.PUBLIC_STARTER_REQUEST_ENDPOINT, 'kiosk');
 const trackedEndpoint = parseStarterRequestEndpoint(import.meta.env.PUBLIC_STARTER_REQUEST_TRACKED_ENDPOINT, 'consented');
 if (trackedEndpoint && !endpoint) {
@@ -32,8 +32,9 @@ if (endpoint && trackedEndpoint) {
           <p class="eyebrow">Contact</p>
           <h1 id="contact-title">Tell us what you need.</h1>
           <p class="hero-lead">
-            You can ask a question or describe a service. You can also request a proposal or access to a starting configuration. Do not include confidential records or personal case information.
+            Ask a question, describe a service or request a proposal. Do not include confidential records or personal case information.
           </p>
+          <p class="hero-note">For a starting configuration, <a href="https://marketplace.registrystack.org/">find the model in the Marketplace</a> and request free access on its page.</p>
           <p class="hero-note" data-contact-context hidden></p>
         </div>
       </div>

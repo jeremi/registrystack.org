@@ -1,0 +1,68 @@
+---
+interface Props { type: 'records' | 'answers' | 'review' | 'operate' }
+const { type } = Astro.props;
+const range = (count: number) => Array.from({ length: count }, (_, index) => index);
+const nodes = [[55,92], [170,33], [283,92], [170,154]];
+---
+<svg viewBox="0 0 340 206" class="diagram" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  {type === 'records' && (
+    <g>
+      <path d="M170 5V197M48 112l119 66 122-65M58 51l115 65 114-65" class="beam" stroke-dasharray="2 6"/>
+      {[2,1,0].map(layer => (
+        <g transform={'translate(0 '+ layer * 28 +')'}>
+          {range(4).map(i => <path d={'M75 ' + (80-2*i) + 'l94 49 96-49'} class:list={[{ beam: layer }]} />)}
+          <path d="M75 72L171 23 265 72 169 121Z" class:list={['surface',{beam:layer}]} stroke-width="1.5"/>
+          {!layer && <g transform="matrix(.94 .49 -.96 .49 171 23)">
+            <path d="M9 9H91V91H9Z" class="beam"/>
+            {[44,30,51,35].map((width,i) => <g transform={'translate(19 ' + (21+i*18) + ')'}><path class="point" d="M0 0h7" stroke-width="4"/><path d={'M13 0h' + width} stroke-width="3"/></g>)}
+          </g>}
+        </g>
+      ))}
+      <path d="M75 72v65M265 72v65M169 121v61" class="beam" stroke-dasharray="2 4"/>
+      <g class="point"><circle cx="75" cy="72" r="3"/><circle cx="265" cy="128" r="3"/><circle cx="169" cy="177" r="3"/></g>
+    </g>
+  )}
+  {type === 'answers' && (
+    <g transform="translate(170 101)">
+      {range(26).map(i => <ellipse rx="89" ry="48" transform={'rotate(' + i*180/26 + ')'} class:list={[{beam:i%4}]}/>)}
+      <circle r="45" class="surface"/><circle r="38" class="beam"/>
+      <path d="M-18 1l13 13L19 -13" stroke-width="5"/>
+      {range(4).map(i => <g transform={'rotate(' + 90*i + ')'}><path d="M0 76V97"/><circle cy="88" r="3" class="point"/></g>)}
+    </g>
+  )}
+  {type === 'review' && (
+    <g stroke-width="1.4">
+      <path d="M55 92L170 33 283 92 170 154Z" class="beam" />
+      <path d="M55 92V103L170 165 283 103V92M170 33V154" stroke-dasharray="3 5"/>
+      <path d="M55 92L170 33 283 92" class="line"/>
+      {nodes.map(([x,y],index) => <g transform={'translate('+x+' '+y+')'}>
+        <path d="M-29 0V11L0 28 29 11V0 M-29 5l29 17 29-17" class="beam surface"/>
+        <path d="M-29 0L0-17 29 0 0 17Z" class:list={['surface',{line:index===1}]}/>
+        <circle r="4" class={index===1?'point':'beam'}/>
+      </g>)}
+      <circle cx="112" cy="62" r="3" class="point"/><circle cx="227" cy="62" r="3" class="point"/>
+    </g>
+  )}
+  {type === 'operate' && (
+    <g transform="translate(170 76)" stroke-width="1.5">
+      <path d="M-135 65L0 4 135 65 0 126Z M-100 48V-3M100 48V-3" stroke-dasharray="3 6" class="beam"/>
+      {[2,1,0].map(i => <g transform={'translate(0 ' + i*33 + ')'}>
+        <path d="M-74 -16L0 -51 74 -16 0 19Z" class="surface" />
+        <path d="M-74 -16L0 19 74 -16V3L0 39 -74 3Z" class="beam surface" />
+        <path d="M0 19V39M11 25L65 0" class="beam"/>
+        <g class="point"><circle cx="-63" cy="-1" r="2"/><circle cx="-54" cy="3" r="2"/></g>
+      </g>)}
+      <path d="M-44 -16L0 -37 44 -16 0 5Z" class="beam"/>
+    </g>
+  )}
+</svg>
+<style>
+  .diagram {
+    width: 100%; max-width: 310px; display: block; color: #a7c4ff;
+    background: radial-gradient(#203765 1px,transparent 1px) center / 30px 30px;
+  }
+  .beam { stroke: #356aff; }
+  .surface { fill: #070c1e; }
+  .line { stroke: var(--dev-accent); }
+  .point { fill: var(--dev-accent); stroke: var(--dev-accent); }
+</style>

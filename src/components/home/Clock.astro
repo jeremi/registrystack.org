@@ -1,0 +1,89 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { midnightCases } from '../../data/developer';
+import Icon from '../Icon.astro';
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const labels = {
+  before: t('1 second before', '1 seconde avant'),
+  after: t('Midnight', 'Minuit'),
+  missing: t('No record', 'Fiche absente'),
+};
+---
+<section class="dev-section clock-band" id="midnight" aria-labelledby="clock-title">
+  <div class="dev-wrap">
+    <div>
+      <p class="dev-kicker">{t('Already have a register?', 'Vous avez déjà un registre ?')}</p>
+      <h2 id="clock-title">{t('Check an age. ', 'Vérifiez un âge. ')}<em>{t('Keep the date private.', 'Gardez la date confidentielle.')}</em></h2>
+      <p>{t(
+        'A benefits office needs to know if someone has turned 18 in Manila. Registry Evidence reads the date of birth and region from a test source. The office gets a signed yes or no.',
+        'Un service veut savoir si une personne a 18 ans révolus à Manille. Registry Evidence lit la date de naissance et la région dans une source de test. Le service reçoit une réponse signée, oui ou non.',
+      )}</p>
+      <a class="dev-link" href={localizedPath('/examples/#midnight',locale)}>{t('Whose midnight counts?', 'Quel fuseau fait foi ?')} <Icon name="arrow" /></a>
+    </div>
+    <div class="instrument" data-switch>
+      <div data-output aria-live="polite" aria-atomic="true">
+        {midnightCases.map(({day,time,id,answer}) => (
+          <div class="clock" data-pane={id} id={'clock-' + id}>
+            <div class="city"><Icon name="clock" size={16}/>{t('Manila', 'Manille')} · {day} {t('Oct', 'oct.')} 2026 · {t('Example', 'Exemple')}</div>
+            <time>{time}</time>
+            <div class="verdict">
+              {t('Aged 18 or over?', '18 ans ou plus ?')}
+              <strong>{answer === null ? t('Unavailable', 'Indisponible') : answer ? t('Yes', 'Oui') : t('No', 'Non')}</strong>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="times" role="group" aria-label={t('Try a different observation', 'Changer d’observation')} data-controls hidden>
+        {midnightCases.map(({id}) => <button type="button" data-choice={id} aria-controls={'clock-' + id}>{labels[id]}</button>)}
+      </div>
+      <p class="missing">{t('No record means the office needs to follow up.', 'Sans fiche, le service doit poursuivre les vérifications.')}</p>
+    </div>
+  </div>
+</section>
+<style>
+  .clock-band { background: #122f77; position: relative; isolation: isolate; overflow: hidden; }
+  .clock-band::before, .clock-band::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: repeating-radial-gradient(circle at 74% 50%,transparent 0 14px,#9cc1ff36 15px,transparent 16px);
+    mask-image: linear-gradient(90deg,transparent 20%,#000 65%,#000);
+  }
+  .clock-band::after {
+    background: repeating-conic-gradient(from 0deg at 74% 50%,#acd5ff88 0 .28deg,transparent .3deg 3deg);
+    mask-image: radial-gradient(circle at 74% 50%,transparent 0 268px,#000 270px 281px,transparent 283px);
+  }
+  .dev-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; align-items: center; }
+  .clock-band .dev-kicker, .clock-band h2, .clock-band a { color: white; }
+  .clock-band h2 { font-size: clamp(2.1rem,3.8vw,3.45rem); letter-spacing: -.05em; }
+  em { color: #b2d2ff; font-style: normal; letter-spacing: inherit; display: block; }
+  p { color: #e1eaff; }
+  .clock-band a { border-bottom: 1px solid #8cacf5; }
+  .instrument, .clock { display: flex; align-items: center; flex-direction: column; text-align: center; }
+  .clock { gap: 13px; margin-block: 14px; }
+  .city, .verdict { display: flex; gap: 10px; align-items: center; justify-content: center; }
+  .city { font: 400 .77rem/1.4 var(--dev-mono); text-transform: uppercase; letter-spacing: .055em; }
+  time { font: 600 clamp(3.3rem,6.9vw,6.2rem)/1.08 var(--dev-mono); color: #f3f7ff; letter-spacing: -.06em; }
+  .verdict { font-size: 1rem; }
+  .verdict strong { border-radius: 5px; padding: 4px 12px; color: #0b2260; background: #ecf3ff; font: 600 .92rem/1.35 var(--dev-mono); }
+  .times { border-radius: 10px; display: flex; padding: 4px; border: 1px solid #7f9ddf; background: #091d50; margin-top: 18px; }
+  button { border-radius: 6px; min-height: 44px; padding: 9px 14px; font: 400 .84rem/1.25 var(--dev-mono); letter-spacing: -.045em; }
+  button:hover { color: var(--dev-accent); }
+  button[aria-pressed=true] { background: white; color: #091d50; }
+  .missing { margin: 14px 0 0; font-size: .88rem; max-width: 42ch; }
+  .instrument[data-active]:not([data-active=missing]) .missing { visibility: hidden; }
+  @media (max-width: 1000px) {
+    .dev-wrap { gap: 4%; }
+    button { font-size: .78rem; padding-inline: 9px; }
+  }
+  @media (max-width: 760px) {
+    .dev-wrap { grid-template-columns: 1fr; gap: 28px; }
+    .clock-band::before { background: repeating-radial-gradient(circle at 50% 73%,transparent 0 14px,#9cc1ff36 15px,transparent 16px); mask-image: linear-gradient(transparent 30%,black); }
+    .clock-band::after { display: none; }
+    time { font-size: clamp(3.2rem,16vw,5.5rem); }
+    .instrument { min-width: 0; }
+    .city { font-size: .72rem; }
+    .times { margin-top: 12px; }
+    button { font-size: .75rem; padding-inline: 9px; }
+    .missing { margin-bottom: -18px; }
+  }
+</style>

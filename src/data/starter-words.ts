@@ -88,6 +88,31 @@ export const firstSentence = (text: string): string => text.split(/(?<=[.!?])\s+
 export const starterLead = (starter: { summary?: string; task: string }): string =>
   starter.summary?.trim() ? starter.summary : firstSentence(starter.task);
 
+// These catalogue titles or summaries describe more than the archived model.
+// The catalogue release, records, roles and actions are pinned in starters.test.mjs.
+const snapshotScopes = new Map<string, { title: string; lead: string; recordDescription?: string }>([
+  ['environmental-enforcement', {
+    title: 'Environmental enforcement records',
+    lead: 'Staff record an enforcement action that the environmental authority has already decided. This snapshot keeps the record for staff and does not publish it.',
+    recordDescription: 'The record identifies the subject, the authority, the measure and its legal basis, dates and recorded status.',
+  }],
+  ['planning-register', {
+    title: 'Planning decisions',
+    lead: 'Staff record a planning decision the authority has already made. This snapshot does not publish decisions or record planning obligations or development plans.',
+    recordDescription: 'The staff record links the decision to an application and the land it concerns. It includes the authority, outcome, date and recorded status.',
+  }],
+  ['immigration-status', {
+    title: 'Issued visas',
+    lead: 'This snapshot covers issued visas only. Staff record the permitted stay and number of entries. It excludes residence and international protection status.',
+  }],
+  ['industrial-property-rights', {
+    title: 'Granted industrial property rights',
+    lead: 'This snapshot covers granted industrial property rights, including patents, trade marks and designs. It excludes geographical indications.',
+  }],
+]);
+
+export const starterSnapshotScope = (id: string) => snapshotScopes.get(id);
+
 // The technical task paragraph shown under "What it holds", without the
 // sentence the lead already says, so a page does not open twice with the
 // same line. Empty when the task says nothing more than the lead.

@@ -2,9 +2,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 // Structural invariant checks only. Marketing copy is intentionally reviewed
-// by people, not pinned in this script. These checks protect the buyer-first
-// information architecture (services, customization, then products),
-// redirects, required components, and site wiring.
+// by people. Preserve both the developer entry points and the institutional
+// guide, along with redirects, required components and site wiring.
 
 const failures = [];
 const warnings = [];
@@ -96,60 +95,58 @@ for (const relativePath of ['src/data/products.ts', ...markdownLinkFiles]) {
   }
 }
 
-// 2. Homepage orientation: service choices and adoption/ownership precede
+// 2. Institutional guide: service choices and adoption/ownership precede
 // technical evaluation. Section IDs separately preserve inbound destinations.
-const homeSource = readSource('src/pages/index.astro');
+const homeSource = readSource('src/pages/for-institutions.astro');
 const productSource = readSource('src/data/products.ts');
 const heroMatch = homeSource.match(/<section class="hero[^"]*"[\s\S]*?<\/section>/);
 if (!homeSource.includes('<HomeServiceMockup')) {
-  failures.push('homepage is missing its illustrative configured-service mockup');
+  failures.push('institutional guide is missing its illustrative configured-service mockup');
 }
 if (!heroMatch || !heroMatch[0].includes('href="/solutions/"') ||
-    !heroMatch[0].includes('href={describeServiceHref()}') ||
+    !heroMatch[0].includes('href={studio?.project ?? describeServiceHref()}') ||
     !heroMatch[0].includes('data-journey="service-inquiry"')) {
-  failures.push('homepage hero is missing its solution route or needs-first service inquiry');
+  failures.push('institutional guide hero is missing its solution route or needs-first service inquiry');
 }
 // `how-it-works`, `start-testing` and `customization` preserve older inbound
 // destinations. The last now holds the AI entry; its name is not a content claim.
 for (const anchor of ['registers', 'customization', 'how-a-register-runs', 'shared-work', 'open-source', 'products', 'how-it-works', 'get-started', 'developers', 'start-testing', 'project-status']) {
-  if (!homeSource.includes(`id="${anchor}"`)) failures.push(`homepage is missing the ${anchor} destination`);
+  if (!homeSource.includes(`id="${anchor}"`)) failures.push(`institutional guide is missing the ${anchor} destination`);
 }
 const buyerEntryIndexes = ['registers', 'open-source'].map((id) => homeSource.indexOf(`id="${id}"`));
 const evaluationIndexes = ['products', 'developers'].map((id) => homeSource.indexOf(`id="${id}"`));
 if (buyerEntryIndexes.some((index) => index < 0) || evaluationIndexes.some((index) => index < 0) ||
     Math.max(...buyerEntryIndexes) > Math.min(...evaluationIndexes)) {
-  failures.push('homepage must introduce service choices and adoption before technical evaluation');
+  failures.push('institutional guide must introduce service choices and adoption before technical evaluation');
 }
 if (homeSource.indexOf('id="customization"') < homeSource.indexOf('id="open-source"')) {
-  failures.push('homepage must explain the core service and implementation before its AI entry');
+  failures.push('institutional guide must explain the core service and implementation before its AI entry');
 }
 const adoptionSource = homeSource.match(/<section\b[^>]*id="open-source"[\s\S]*?<\/section>/)?.[0] ?? '';
 if (!adoptionSource.includes('href="/pricing/"') || !/Apache[- ]2\.0/.test(adoptionSource)) {
-  failures.push('homepage adoption section must expose the paid delivery route and core licence');
+  failures.push('institutional guide adoption section must expose the paid delivery route and core licence');
 }
 if (!homeSource.includes('home-product-links') || !homeSource.includes('developer-tutorial')) {
-  failures.push('homepage is missing its product choices or developer tutorials');
+  failures.push('institutional guide is missing its product choices or developer tutorials');
 }
 // Product details remain reachable without repeating the capability inventory.
 if (!homeSource.includes('products.map') || !homeSource.includes('href={product.href}')) {
-  failures.push('homepage must link each maintained product in its technical evaluation section');
+  failures.push('institutional guide must link each maintained product in its technical evaluation section');
 }
-if (!homeSource.includes('registerFamilies') || !readSource('src/components/SiteHeader.astro').includes("'https://marketplace.registrystack.org/'") || !homeSource.includes('area.audience')) {
-  failures.push('homepage is missing its register families, their audience lines, or the marketplace evaluation route');
+if (!homeSource.includes('registerFamilies') || !readSource('src/components/SiteFooter.astro').includes("'https://marketplace.registrystack.org/'") || !homeSource.includes('area.audience')) {
+  failures.push('institutional guide is missing its register families, their audience lines, or the marketplace evaluation route');
 }
-if (/US\$/.test(homeSource)) failures.push('homepage repeats a price; prices belong on the pricing page');
-// The homepage headline, the default page title, and the social image agree.
-const homeHeadline = homeSource.match(/<h1 id="hero-title">([^<]+)<\/h1>/)?.[1]?.trim() ?? '';
-const ogSource = readSource('scripts/build-og.mjs');
-const ogCardHeadline = (file) => (ogSource.match(new RegExp(`file: '${file}',[\\s\\S]*?headline: '([^']*)'`))?.[1] ?? '')
-  .replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ').trim();
-const ogHeadline = ogCardHeadline('public/og-image.png');
-if (!homeHeadline || homeHeadline !== ogHeadline) {
-  failures.push(`homepage H1 "${homeHeadline}" and scripts/build-og.mjs headline "${ogHeadline}" differ (update the script and run npm run build:og)`);
+if (/US\$/.test(homeSource)) failures.push('institutional guide repeats a price; prices belong on the pricing page');
+// Both languages share the same developer homepage. Check the built headline
+// and social metadata in the browser, where inline emphasis has been resolved.
+const developerSource = listAstroFiles('src/components/home').map(readSource).join('\n');
+for (const route of ['/get-started/', '/ai/', '/examples/#midnight', '/clients/', '/self-hosting/', '/community/']) {
+  if (!developerSource.includes(`'${route}'`)) failures.push(`developer homepage is missing ${route}`);
 }
-if (!readSource('src/layouts/Base.astro').includes(`'Registry Stack | ${homeHeadline.replace(/\.$/, '')}'`)) {
-  failures.push('the default page title in Base.astro does not match the homepage H1');
+for (const page of ['src/pages/index.astro', 'src/pages/fr/index.astro']) {
+  if (!readSource(page).includes('<Home')) failures.push(`${page} must render the developer homepage`);
 }
+if (/US\$/.test(developerSource)) failures.push('developer homepage repeats a price');
 for (const { route } of productPages) {
   if (!productSource.includes(`'${route}'`)) failures.push('product data is missing ' + route);
 }
@@ -164,7 +161,8 @@ for (const route of [
 // 3. Site wiring: shared navigation reaches the general marketing routes;
 // scoped service examples are reached through the solutions overview.
 const navigationSource = [
-  homeSource,
+  homeSource, developerSource,
+  readSource('src/data/developer.ts'),
   readSource('src/components/SiteHeader.astro'),
   readSource('src/components/SiteFooter.astro'),
   productSource,
@@ -182,7 +180,7 @@ for (const route of [
   '/security/',
   '/faq/',
   '/pricing/',
-  '/#developers',
+  '/for-institutions/', '/get-started/', '/clients/', '/community/', '/self-hosting/', '/examples/',
 ]) {
   // The nav and footer build their links from data arrays (single-quoted
   // route strings) as well as literal href attributes (double-quoted), so a
@@ -192,44 +190,20 @@ for (const route of [
   }
 }
 
-// The header and footer build their solution and product entries from the
-// shared data, so every solution area and product page is reachable.
+// Keep direct links to developer tasks. The institutional guide and solutions
+// directory carry the register families and the three shared capabilities.
 const footerSource = readSource('src/components/SiteFooter.astro');
 const headerSource = readSource('src/components/SiteHeader.astro');
 for (const [label, source] of [['header', headerSource], ['footer', footerSource]]) {
-  if (!source.includes("from '../data/solutions'") || !source.includes('area.slug')) {
-    failures.push(`${label} does not build its solution entries from solutions.ts`);
-  }
   if (!source.includes("from '../data/products'") || !source.includes('product.href') || !source.includes('product.name')) {
-    failures.push(`${label} does not build its product entries from products.ts by product name`);
-  }
-  if (!source.includes("'https://marketplace.registrystack.org/'")) failures.push(`${label} is missing the starting configurations`);
-  if (!source.includes('Shared capabilities')) {
-    failures.push(`${label} does not group the cross-cutting solution areas under "Shared capabilities"`);
+    failures.push(`${label} must take its product names and routes from shared data`);
   }
 }
-// Header and footer hrefs pass through `l()` (localizedPath) so French pages
-// link to French pages; the English route stays the literal argument.
-if (!headerSource.includes("href={l('/solutions/')}") || !headerSource.includes('All solutions')) {
-  failures.push('the Solutions menu must open with all solutions');
+if (!headerSource.includes('buildNavigation(locale)') || !headerSource.includes("l('/get-started/')")) {
+  failures.push('the header must use the localised developer navigation and local start');
 }
-for (const route of ['https://marketplace.registrystack.org/', '/#developers', 'https://docs.registrystack.org/']) {
-  if (!headerSource.includes(`href: '${route}'`)) failures.push(`the Products menu is missing ${route}`);
-}
-if (!headerSource.includes("href: '/pricing/'")) failures.push('header is missing its direct /pricing/ route');
-// AI for public services is a menu: its overview first, then one entry per
-// use, in the order the overview presents them.
-if (headerSource.includes("href: '/ai/'") || !headerSource.includes(">{t('AI for public services',") ||
-    !headerSource.includes("href={l('/ai/')}")) {
-  failures.push('AI for public services must be a header menu that opens with its overview');
-}
-const aiMenuRoutes = ['/ai/service-design/', '/customization/', '/ai/citizen-access/'];
-const aiMenuPositions = aiMenuRoutes.map((route) => headerSource.indexOf(`href: '${route}'`));
-if (aiMenuPositions.some((position, index) => position === -1 || (index > 0 && position < aiMenuPositions[index - 1]))) {
-  failures.push(`the AI menu must list ${aiMenuRoutes.join(', ')} in that order`);
-}
-if (!headerSource.includes('href={contactHref(undefined, undefined, locale)}') || !headerSource.includes('>Contact</a>')) {
-  failures.push('header Contact action must lead to the general contact form');
+for (const route of ['/ai/service-design/', '/customization/', '/ai/citizen-access/', '/for-institutions/']) {
+  if (!footerSource.includes(`href: '${route}'`)) failures.push(`footer is missing ${route}`);
 }
 if (!footerSource.includes('href: describeServiceHref(undefined, locale)') || !footerSource.includes('href: askQuestionHref(undefined, locale)')) {
   failures.push('footer must route service discussions and questions through the contact form');
@@ -282,17 +256,12 @@ if (!/<meta\b[^>]*http-equiv=["']refresh["']/i.test(pilotRedirect) ||
   failures.push('pilot route must be a redirect-only document with canonical pricing and a native refresh fallback');
 }
 
-// Product pages explain the product before handing developers to a tutorial.
-// Each looks its product up by key, so the order of products.ts does not matter.
-for (const { key, file: page } of productPages) {
-  const source = readSource(page);
-  if (!source.includes('<Product')) failures.push(page + ' is missing the product layout');
-  if (!source.includes(`products.find((p) => p.key === '${key}')`)) {
-    failures.push(page + ` must look up its product by key '${key}'`);
-  }
-  if (!source.includes('id="product-example"') || !source.includes('id="fit"') || !source.includes('id="developers"') ||
-      !source.includes('href={product.tutorialHref}')) {
-    failures.push(page + ' is missing its example, implementation fit, developer section, or maintained tutorial');
+// Both languages select the same product and its maintained tutorials.
+for (const { key, file } of productPages) {
+  for (const page of [file, file.replace('src/pages/', 'src/pages/fr/')]) {
+    if (!readSource(page).includes(`<Product productKey="${key}"`)) {
+      failures.push(page + ' must select the matching product guide');
+    }
   }
 }
 // The former product pages under src/pages/solutions/ moved to /products/.
@@ -312,7 +281,7 @@ const listFiles = (relativeDir, suffix) =>
     if (entry.isDirectory()) return listFiles(relativePath, suffix);
     return entry.isFile() && entry.name.endsWith(suffix) ? [relativePath] : [];
   });
-for (const file of [...sweptFiles, ...listFiles('src/data', '.ts'), ...listFiles('src/content/blog', '.md'), 'public/llms.txt', 'README.md']) {
+for (const file of [...sweptFiles, ...listFiles('src/data', '.ts'), ...listFiles('src/content/blog', '.md'), 'src/data/llms.txt', 'README.md']) {
   const source = readSource(file);
   if (!/\bRelay\b|registry-relay|protected-registry-apis/.test(source)) continue;
   if (!source.includes(relayDecision)) failures.push(`${file} mentions Registry Relay without linking its retirement decision`);
@@ -407,13 +376,13 @@ for (const starter of catalogueStarters) {
     failures.push(`starter ${starter.id} download ${downloadPath || '(none)'} is neither /downloads/starters/${starter.id}-starter.zip nor a breg-registry-starters release asset`);
   }
 }
-// Until the catalogue is published for download, a starter page asks for
-// access through the native form or shared contact route and never links the zip.
+// Archived models never link a zip. Only active packs have a current handoff.
 const starterPageSource = readSource('src/pages/starters/[id].astro');
-if (starterPageSource.includes('href={starter.download.path}')) failures.push('starter page links the zip; access to starters is available on request');
+if (starterPageSource.includes('href={starter.download.path}')) failures.push('starter page links the archived zip');
 if (!starterPageSource.includes('marketplacePackHref(starter.id)') ||
+    !starterPageSource.includes('isArchiveOnlyStarter(starter.id)') ||
     !starterPageSource.includes('data-journey="marketplace-current-configuration"')) {
-  failures.push('each archived reference must lead to its exact current marketplace configuration');
+  failures.push('each active reference must lead to its exact marketplace configuration and archive-only models must remain local');
 }
 if (starterPageSource.includes('<StarterRequestForm')) failures.push('archived references must not request access to an outdated snapshot locally');
 if (!starterPageSource.includes('startersSource.breg.version') || !starterPageSource.includes('model snapshot')) {
@@ -436,13 +405,9 @@ if (!productLayout.includes('product.name')) {
 if (!productLayout.includes('href="#product-example"') || !productLayout.includes('href="#fit"')) {
   failures.push('product layout is missing its example or implementation fit action');
 }
-const productClosing = productLayout.match(/<section class="final-cta"[\s\S]*?<\/section>/);
-const productContentIndex = productLayout.indexOf('<slot');
-if (!productClosing || !productClosing[0].includes("href={l('/pricing/')}") || productContentIndex < 0 ||
-    productClosing.index < productContentIndex) {
-  failures.push('product layout is missing a shared closing pricing CTA after its page content');
+for (const marker of ['id="product-example"', 'id="fit"', 'id="developers"', 'href={product.tutorialHref}', 'href={guide.operations}']) {
+  if (!productLayout.includes(marker)) failures.push('product guide is missing ' + marker);
 }
-
 // 4. Every non-home marketing page hands off to the docs for the "how".
 // Legal, error, and tracking service documents have no marketing handoff.
 const handoffExempt = new Set([
@@ -470,7 +435,8 @@ for (const relativePath of sweptFiles) {
       /<section class="final-cta"[\s\S]*?href="(\/fr)?\/customization\//.test(source));
   const hasSecurityHandoff = englishTwin === 'src/pages/security.astro' &&
     /href=\{securityDocsHref\}/.test(source) && /href=\{askQuestionHref\(/.test(source);
-  if (!/DocsHandoff|<Product|<Article/.test(source) && !hasBuyerHandoff && !hasSecurityHandoff) {
+  const hasDeveloperHandoff = /<(Developer|Examples|Clients|SelfHosting|Community)\b/.test(source);
+  if (!hasDeveloperHandoff && !/DocsHandoff|<Product|<Article/.test(source) && !hasBuyerHandoff && !hasSecurityHandoff) {
     failures.push(`${relativePath} is missing a docs or buyer delivery handoff`);
   }
 }
@@ -480,7 +446,7 @@ if (!readSource('src/layouts/Article.astro').includes('DocsHandoff')) {
 }
 
 const handoffSource = readSource('src/components/DocsHandoff.astro');
-if (!handoffSource.includes('/#developers') || !handoffSource.includes('/pricing/')) {
+if (!handoffSource.includes('/examples/#catalogue') || !handoffSource.includes('/pricing/')) {
   failures.push('DocsHandoff component is missing the developer chooser or pricing path');
 }
 if (handoffSource.includes('mailto:')) {
@@ -538,7 +504,7 @@ for (const text of productDescriptions) {
 if (!productLayout.includes('description={product.description}')) {
   failures.push('product layout does not use the product description as the page description');
 }
-if (!pricingSource.includes('/#developers')) {
+if (!pricingSource.includes('/examples/#catalogue')) {
   failures.push('pricing page is missing the self-service developer path');
 }
 
@@ -572,7 +538,9 @@ if (studioSection && (!/Registry Studio/i.test(studioSection) || !/\bPreview\b/.
 // label (Preview) on the product it applies to, and "pilot" describes the
 // institution's register, never the software or the offer. Interface
 // stability notes and detailed limits live in the documentation.
+const release = readSource('src/data/quickstart.ts').match(/^const release = '(v\d+\.\d+\.\d+)';/m)?.[1];
 const notReadyFraming = [
+  // Release labels belong on the developer pages that name the release.
   [/\bBeta\b/, 'Beta'],
   [/\bself-hosted pilots?\b/i, 'self-hosted pilot'],
   [/\binstitutional pilots?\b/i, 'institutional pilot'],
@@ -588,10 +556,15 @@ for (const relativePath of [
   ...listAstroFiles('src/layouts'),
   'src/data/solutions.ts',
   'src/data/products.ts',
-  'public/llms.txt',
+  'src/data/llms.txt',
 ]) {
-  const source = readSource(relativePath);
+  const raw = readSource(relativePath);
+  // The plain-text guide names the same release as the developer pages.
+  const source = relativePath === 'src/data/llms.txt' && release
+    ? raw.replace(`Registry Stack ${release} Beta`, `Registry Stack ${release}`)
+    : raw;
   for (const [pattern, phrase] of notReadyFraming) {
+    if (phrase === 'Beta' && source.includes('quickstart.release')) continue;
     if (pattern.test(source)) failures.push(`${relativePath} frames the product as not ready ("${phrase}")`);
   }
 }
@@ -608,7 +581,7 @@ for (const relativePath of [
   'src/data/team.ts',
   ...readdirSync(resolve('src/data/fr')).filter((name) => name.endsWith('.ts')).map((name) => `src/data/fr/${name}`),
   'src/lib/starter-request.ts',
-  'public/llms.txt',
+  'src/data/llms.txt',
 ]) {
   let source = readSource(relativePath);
   for (const phrase of readerVoiceTeam) source = source.replaceAll(phrase, '');
@@ -617,7 +590,7 @@ for (const relativePath of [
 }
 
 // Focus order: licensing, then business and agricultural registers, lead the
-// solution lists and the homepage selection; every register family stays.
+// solution lists and the institutional guide selection; every register family stays.
 const focusOrder = ['licensing', 'business-and-tax', 'agriculture-food-and-environment'];
 const solutionKeys = [...readSource('src/data/solutions.ts').matchAll(/^\s*key: '([^']+)'/gm)].map(([, key]) => key);
 if (focusOrder.some((key, index) => solutionKeys[index] !== key)) {
@@ -625,17 +598,13 @@ if (focusOrder.some((key, index) => solutionKeys[index] !== key)) {
 }
 const featuredSelection = homeSource.match(/const featured = [^;]*/)?.[0] ?? '';
 for (const key of focusOrder) {
-  if (!featuredSelection.includes(`'${key}'`)) failures.push(`homepage featured registers must include ${key}`);
+  if (!featuredSelection.includes(`'${key}'`)) failures.push(`institutional guide featured registers must include ${key}`);
 }
 
 // Documentation is one click from every page, and the paid route is named
 // for what it covers.
-const headerDirectLinks = headerSource.match(/const links = \[([\s\S]*?)\];/)?.[1] ?? '';
-if (!headerDirectLinks.includes("href: 'https://docs.registrystack.org/'")) {
-  failures.push('header direct links are missing the documentation');
-}
-if (!headerDirectLinks.includes("href: '/pricing/', label: 'Implementation and pricing'")) {
-  failures.push('header must name the /pricing/ route "Implementation and pricing"');
+if (!footerSource.includes("href: '/pricing/', label: 'Implementation and pricing'")) {
+  failures.push('footer must name the pricing and implementation route');
 }
 if (!/<section\b[^>]*id="process"/.test(pricingSource) || !/\btitle="Implementation and pricing\b/.test(pricingSource)) {
   failures.push('pricing page must carry its implementation process section (#process) and an "Implementation and pricing" title');
@@ -818,21 +787,14 @@ if (!layoutSource.includes('og-image.png')) {
 if (!existsSync(resolve('public/og-image.png'))) {
   failures.push('public/og-image.png is missing (run npm run build:og)');
 }
-// The AI pages share their own card, and its headline agrees with the AI
-// overview H1.
-const aiOverviewSource = readSource('src/pages/ai/index.astro');
-const aiHeadline = aiOverviewSource.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1]?.trim() ?? '';
-const aiOgHeadline = ogCardHeadline('public/og-ai.png');
-if (!aiHeadline || aiHeadline !== aiOgHeadline) {
-  failures.push(`AI overview H1 "${aiHeadline}" and scripts/build-og.mjs headline "${aiOgHeadline}" differ (update the script and run npm run build:og)`);
-}
-if (!existsSync(resolve('public/og-ai.png'))) {
-  failures.push('public/og-ai.png is missing (run npm run build:og)');
+const aiOverviewSource = readSource('src/components/learn/BuildWithAi.astro');
+for (const image of ['og-ai.png', 'og-image-fr.png', 'og-build.png', 'og-build-fr.png']) {
+  if (!existsSync(resolve('public', image))) failures.push(`${image} is missing (run npm run build:og)`);
 }
 // The overview routes distinct reader jobs; the runtime restriction belongs to
 // its citizen-access card, not a universal claim about every use of AI.
 for (const route of ['/ai/service-design/', '/customization/', '/ai/citizen-access/', '/products/studio/']) {
-  if (!aiOverviewSource.includes(`href="${route}"`)) failures.push(`AI overview is missing its ${route} path`);
+  if (!aiOverviewSource.includes(`href={l('${route}')}`)) failures.push(`AI overview is missing its ${route} path`);
 }
 // The destination protects the substantive runtime boundary above. The
 // overview's section relevance and scoped wording require editorial review;
@@ -845,12 +807,12 @@ if (!/\bPreview\b/.test(studioSource) || !/separate licensing terms/.test(studio
 // or be restated as Registry Stack deployments. It is Jeremi Joslin's own
 // record from roles before Aubex.
 const teamRecordSource = readSource('src/data/team.ts');
-for (const file of ['src/pages/ai/index.astro', 'src/pages/index.astro']) {
+for (const file of ['src/pages/for-institutions.astro']) {
   if (!/\bteamRecord(Short|Full)\b/.test(readSource(file))) {
     failures.push(`${file} must take the team track record from src/data/team.ts`);
   }
 }
-for (const file of ['src/pages/ai/index.astro', 'src/pages/index.astro', 'src/pages/about.astro']) {
+for (const file of ['src/components/learn/BuildWithAi.astro', 'src/components/home/Home.astro', 'src/pages/for-institutions.astro', 'src/pages/about.astro']) {
   if (/\b\d+\s+countries\b|\bmillion people\b/.test(readSource(file))) {
     failures.push(`${file} restates track record figures; use the wording in src/data/team.ts`);
   }
@@ -860,7 +822,7 @@ if (teamRecords.length < 2) failures.push('src/data/team.ts must export teamReco
 for (const [, name, text] of teamRecords) {
   if (!text.startsWith('Before Aubex')) failures.push(`${name} must attribute the record to Jeremi Joslin's roles before Aubex`);
 }
-for (const file of ['src/pages/ai/index.astro', 'src/pages/ai/service-design.astro', 'src/pages/ai/citizen-access.astro', 'src/pages/customization.astro']) {
+for (const file of ['src/pages/ai/service-design.astro', 'src/pages/ai/citizen-access.astro', 'src/pages/customization.astro']) {
   if (!readSource(file).includes('ogImagePath="/og-ai.png"')) {
     failures.push(`${file} does not use the AI social card`);
   }
@@ -871,9 +833,9 @@ if (!layoutSource.includes('type="application/rss+xml"')) {
 
 // Starters are sent on request while their repository and releases stay
 // private, so llms.txt must not tell agents a public download exists.
-const llmsText = readSource('public/llms.txt');
+const llmsText = readSource('src/data/llms.txt');
 if (/breg-registry-starters|\bzip\b|SHA-256|checksum/i.test(llmsText)) {
-  failures.push('public/llms.txt describes a public starter download; starters are available on request');
+  failures.push('src/data/llms.txt describes a public starter download; starters are available on request');
 }
 
 // GitHub Pages drops dot-directories from the artifact unless told to keep
@@ -891,6 +853,7 @@ if (existsSync(resolve('public/.well-known'))) {
 const shadowExempt = new Set(['src/components/HeroAnswerCard.astro']);
 for (const relativePath of [
   'src/styles/global.css',
+  'src/styles/developer.css',
   ...listAstroFiles('src/layouts'),
   ...sweptFiles,
 ]) {
@@ -915,6 +878,7 @@ if (globalStyles.includes('@fontsource/public-sans/')) {
 const brandWeights = new Set(['400', '500', '600', '700']);
 for (const relativePath of [
   'src/styles/global.css',
+  'src/styles/developer.css',
   ...listAstroFiles('src/layouts'),
   ...sweptFiles,
 ]) {

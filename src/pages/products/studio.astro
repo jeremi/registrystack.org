@@ -4,16 +4,20 @@ import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Film from '../../components/Film.astro';
+import { govTechLinks } from '../../data/govtech';
 import { askQuestionHref } from '../../data/contact';
+
+const studio = govTechLinks('en');
+const access = studio?.studio ?? askQuestionHref('Registry Studio');
 ---
 <Base title="Registry Studio | Registry Stack" description="Registry Studio is an authoring workspace available as a Preview. Programme teams and implementers can use it to define and review a register service.">
   <SiteHeader current="studio" />
   <main id="main-content" tabindex="-1">
     <section class="hero hero-cover" aria-labelledby="studio-title"><div class="hero-inner"><div class="hero-copy">
       <p class="eyebrow">Registry Studio · Preview</p>
-      <h1 id="studio-title">Programme teams and implementers review and configure a register service together.</h1>
-      <p class="hero-lead">Registry Studio is an authoring workspace for programme teams and implementers. Use it to understand the records and steps of a service. You can review proposed changes. You can then prepare a version for the technical team that runs the service.</p>
-      <div class="hero-actions"><a class="button button-primary" href={askQuestionHref('Registry Studio')}>Ask about Studio</a><a class="button button-secondary" href="#workspace">Explore the workspace</a></div>
+      <h1 id="studio-title">Design a register service together.</h1>
+      <p class="hero-lead">In Registry Studio, programme staff and developers can review the same service map and check what each step does. The Preview uses fictional data and is available by invitation.</p>
+      <div class="hero-actions"><a class="button button-primary" href={access}>{studio ? 'Preview access at GovTech Studio' : 'Ask about the Preview'}</a><a class="button button-secondary" href="#workspace">Explore the workspace</a></div>
     </div></div></section>
 
     <section class="section" id="workspace" aria-labelledby="model-title"><div class="section-inner">
@@ -22,15 +26,15 @@ import { askQuestionHref } from '../../data/contact';
       <Film
         name="registry-stack-studio-film"
         title="Building a service in Studio from the same parts"
-        caption="A fictional city council builds a market stall permit service in Studio. An approver signs before the service is handed over. A later change passes through the same checks and approval."
+        caption="A fictional council adds an inspection to a market stall permit. An external AI tool can draft a change. The council reviews it in Registry Studio."
       />
     </div></section>
 
     <section class="section section-muted" id="fit" aria-labelledby="review-title"><div class="section-inner approach-split">
-      <div class="section-heading"><h2 id="review-title">Review each change before you hand it over.</h2><p>Studio checks proposed edits against the product’s checks. Then you can save a version. Studio prepares the product files and handover information for the team that runs the service.</p><p>Studio authors the configuration. The operating team stays responsible for deploying and operating the service.</p></div>
-      <div class="editorial-callout"><h3>Start a draft from your existing documents</h3><p>Studio includes AI-assisted drafting. Your team uses source documents to prepare a draft brief. The brief contains questions and findings. Your team reviews them and confirms what the service should do.</p><p>The draft is a starting point for review. It is not an approved service definition.</p><a class="inline-cta" href="/ai/service-design/">Read about the service design approach <span aria-hidden="true">→</span></a></div>
+      <div class="section-heading"><h2 id="review-title">Review each change before you hand it over.</h2><p>Review proposed edits and check them against the product rules. Save a version to prepare the configuration files and handover instructions.</p><p>Your operator deploys the agreed version and runs the service.</p></div>
+      <div class="editorial-callout"><h3>Agree what the service should do</h3><p>If you need help defining the service, a separate design engagement can turn your source documents into a draft brief and test scenarios. Your institution reviews them and decides which rules to implement.</p><a class="inline-cta" href="/ai/service-design/">Read about the service design approach <span aria-hidden="true">→</span></a></div>
     </div></section>
 
-    <section class="final-cta" aria-labelledby="access-title"><div class="section-inner"><h2 id="access-title">Talk to Aubex about Studio.</h2><p>Studio is available as a Preview. Contact Aubex about access. Studio is a commercial authoring tool with separate licensing terms. The Apache-2.0 licence of the core runtime software does not cover Studio. Your service does not need Studio to run or to change. Studio writes the same configuration files that your team can review and edit without it.</p><div class="section-links"><a class="button button-primary" href={askQuestionHref('Registry Studio')}>Ask about Studio</a><a class="button button-secondary" href="/customization/">Explore implementation support</a></div></div></section>
+    <section class="final-cta" aria-labelledby="access-title"><div class="section-inner"><h2 id="access-title">Try Registry Studio with fictional data.</h2><p>GovTech Studio by Aubex offers a hosted demonstration by invitation. Registry Studio is a commercial tool with separate licensing terms. You can edit the same configuration files and run Registry Stack without it.</p><div class="section-links"><a class="button button-primary" href={access}>{studio ? 'Preview access at GovTech Studio' : 'Ask about the Preview'}</a><a class="button button-secondary" href="/customization/">Explore implementation support</a></div></div></section>
   </main><SiteFooter />
 </Base>

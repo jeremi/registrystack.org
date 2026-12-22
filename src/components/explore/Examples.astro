@@ -1,0 +1,244 @@
+---
+import Developer from '../../layouts/Developer.astro';
+import { clockCases, clockTest, docs } from '../../data/explore';
+import { quickstart } from '../../data/quickstart';
+import { launcher } from '../../data/launcher';
+import { localeForPath, translator } from '../../i18n';
+import CodeBlock from '../learn/CodeBlock.astro';
+import Catalogue from './Catalogue.astro';
+import Clock from './Clock.astro';
+import ExploreLink from './ExploreLink.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const active = locale === 'en' && launcher;
+const t = translator(locale);
+const source = `https://github.com/registrystack/registry-stack/blob/${quickstart.release}/products`;
+const clockStart = `rstack evidence init clock-trial &&
+  cd clock-trial`;
+const outcomes = [
+  [t('Approved, unchanged and still permitted', 'Dossier approuvé et inchangé, envoi toujours autorisé'), 'notice-accepted'],
+  [t('The application changed', 'La demande a changé'), 'application-changed'],
+  [t('Permission to send was withdrawn', 'L’autorisation d’envoi a été retirée'), 'notice-permission-gone'],
+  [t('The reviewer refused the application', 'L’agent a rejeté la demande'), 'review-rejected'],
+];
+---
+
+<Developer
+  title={t('Developer examples | Registry Stack', 'Exemples pour les développeurs | Registry Stack')}
+  description={t('Change a time zone in an age check, test which district can read a contact or follow an application review. Try each example locally with synthetic records.',
+    'Changez de fuseau horaire pour vérifier un âge, testez l’accès à un annuaire ou suivez une décision. Les exercices utilisent des données fictives en local.')}
+>
+  <section id="midnight" class="dev-wrap dev-section feature" aria-labelledby="question">
+    <div>
+      <p class="dev-kicker">{t('Examples', 'Exemples')} / Registry Evidence</p>
+      <h1 id="question">{t('Whose midnight', 'Quel minuit')} <span>{t('counts?', 'fait foi ?')}</span></h1>
+      <p class="dev-lead">{t(
+        'A fictional benefits office counts a person as 18 from midnight in Manila. Its starter project uses Bangkok time. What happens in the hour between the two midnights?',
+        'Dans cet exemple fictif, le service des prestations considère qu’on a 18 ans dès minuit à Manille. Le projet utilise l’heure de Bangkok. Que se passe-t-il pendant l’heure de décalage ?',
+      )}</p>
+      <div class="actions">
+        <a class="dev-button" href="#clock-test">{t('Run the clock test', 'Tester les deux fuseaux')}</a>
+        <a class="dev-button secondary" href="#catalogue">{t('All examples', 'Tous les exemples')}</a>
+      </div>
+      {active && (
+        <p class="trial-links">New to Registry Stack? <a href="/get-started/#try-breg">Try a contact register</a> with Docker or
+          <a href="/get-started/#try-evidence">run a signed age check</a> without it.</p>
+      )}
+    </div>
+    <Clock />
+  </section>
+
+  <section id="clock-test" class="exercise" aria-labelledby="clock-heading">
+    <div class="dev-wrap dev-section lab">
+      <div>
+        <p class="dev-kicker">{t('Offline test', 'Test hors ligne')} · {quickstart.release}</p>
+        <h2 id="clock-heading">{t('Change the test first.', 'Commencez par le test.')}</h2>
+        <p>{t(
+          'Registry Evidence checks the birth date and region in the test register. The office receives a signed yes or no without seeing either field. No match means the answer is unavailable. The signature identifies the issuer and lets the office check for changes to the answer. The office decides eligibility.',
+          'Le registre fictif fournit la date de naissance et la région à Registry Evidence. Le service reçoit un oui ou un non signé, sans ces deux données. Sans fiche, l’âge reste inconnu.',
+        )}</p>
+        {active && <p>The clock test uses a separate project and the native <code>rstack</code> command. The trial launcher leaves your <code>PATH</code> unchanged.</p>}
+        {locale === 'en' && (
+          <p>In a new terminal, if your shell can’t find <code>rstack</code> after installation, run <code>{quickstart.path}</code>.</p>
+        )}
+        <p>
+          {t('If you installed rstack for the directory, add Evidence with',
+            'Ouvrez un autre terminal. Si vous avez installé rstack pour l’annuaire, ajoutez Evidence avec')}
+          <code>rstack install evidence</code>.
+          {t('For a first installation, follow the', 'Pour une première installation, suivez le')}
+          <ExploreLink href={docs + '/tutorials/first-evidence-assertion/'}>{t('Evidence tutorial', 'tutoriel Evidence')}</ExploreLink>.
+        </p>
+        <p>{t('Check that your Evidence version matches this example before you create the project in an empty folder. These tests run without Docker.',
+          'Vérifiez que votre version correspond à celle de l’exemple. Partez d’un dossier vide. Ces tests se passent de Docker.')}</p>
+        <CodeBlock label={t('Check the version', 'Vérifier la version')} text="rstack evidence --version" />
+        <CodeBlock label={t('New project', 'Nouveau projet')} text={clockStart} />
+      </div>
+
+      <ol class="steps">
+        <li>
+          <h3>{t('Move both observations', 'Décaler les deux observations')}</h3>
+          <p>{t('Open', 'Dans')} <code>fixtures/adult-status.yaml</code>{t(
+            '. Rename the two Bangkok cases and set their observedAt times as shown. Keep the birth date and expected answers unchanged. You can ask your coding assistant to make just these edits.',
+            ', renommez les deux cas de Bangkok et changez les heures indiquées ci-dessous. Gardez la date de naissance et les réponses attendues. Vous pouvez confier ces seules modifications à votre assistant de programmation.',
+          )}</p>
+          <div class="terminal">
+            {clockCases.map(({ id, observedAt }) => (
+              <div><code>{id}</code><code>observedAt: '{observedAt}'</code></div>
+            ))}
+          </div>
+        </li>
+        <li>
+          <h3>{t('Run the test in the same terminal', 'Lancer le test dans le même terminal')}</h3>
+          <CodeBlock label="clock-trial/" text={clockTest} />
+          <p>
+            {t('The structural check passes. The test exits with code 1 because', 'La structure est valide. Le test renvoie le code 1 car')}
+            <code>boundary-at-manila-midnight</code>
+            {t('returns no when the office expects yes.', 'renvoie un non alors que le service attend un oui.')}
+          </p>
+          <p>
+            {t('The separate', 'L’avertissement distinct')}
+            <code>warning[evidence.posture.local-assurance]</code>
+            {t('message is expected. This development project uses local signing keys.',
+              'est normal. Ce projet de développement utilise des clés de signature locales.')}
+          </p>
+        </li>
+        <li>
+          <h3>{t('Change one line in', 'Modifier une ligne dans')} <code>evidence.yaml</code></h3>
+          <pre class="patch"><code><del>-    observationTimezone: Asia/Bangkok</del><ins>+    observationTimezone: Asia/Manila</ins></code></pre>
+          <p>{t(
+            'Run the same command again. All 38 cases should pass. Close this terminal when you finish. These offline checks use recorded responses. You still need to test the live source and identity provider.',
+            'Relancez la même commande. Les 38 cas doivent réussir. Fermez ce terminal une fois le test terminé. Ces contrôles reposent sur des réponses enregistrées. Il reste à tester la source réelle et le fournisseur d’identité.',
+          )}</p>
+          <ExploreLink class="dev-link" href={docs + '/tutorials/build-and-deploy-evidence-project/#test-the-age-rule'}>{t('Compare with the Bangkok test', 'Comparer avec le test de Bangkok')}</ExploreLink>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <Catalogue />
+
+  <section id="review" class="review" aria-labelledby="review-heading">
+    <div class="dev-wrap dev-section">
+      <p class="dev-kicker">{t('Worked example', 'Exemple commenté')} / reviewed-notice</p>
+      <h2 id="review-heading">{t('The reviewer said yes. Can the email go out?', 'Dossier approuvé. Le courriel peut partir ?')}</h2>
+      <div class="workflow">
+        <div>
+          <p class="dev-lead">{t(
+            'An applicant can withdraw permission to send a notice while someone reviews their file. In this example, Registry Coordinator checks the application twice.',
+            'Une personne peut retirer son accord pendant l’instruction de son dossier. Dans cet exemple, Registry Coordinator vérifie la demande à deux reprises.',
+          )}</p>
+          <ol class="path">
+            <li><strong>Base Registry Engine</strong>{t('Supplies the application for review.', 'Fournit la demande à examiner.')}</li>
+            <li><strong>Registry Casework</strong>{t('Records the staff decision. The register still controls its own records.', 'Consigne la décision de l’agent. Le registre garde la maîtrise de ses fiches.')}</li>
+            <li><strong>Registry Coordinator</strong>{t('After approval, reads the application again and checks permission to send.', 'Après approbation, relit la demande et vérifie l’autorisation d’envoi.')}</li>
+            <li><strong>Registry Messaging</strong>{t('Receives a request only if the application is unchanged and the notice is still allowed.', 'Reçoit la demande d’envoi si le dossier est inchangé et l’envoi toujours autorisé.')}</li>
+          </ol>
+        </div>
+        <div>
+          <dl class="outcomes">
+            {outcomes.map(([label, result]) => (
+              <div><dt>{label}</dt><dd>{result}</dd></div>
+            ))}
+          </dl>
+          <p>{t(
+            'The tutorial takes the first path. Look for one approval email in Mailpit, a local test inbox. Acceptance alone does not establish delivery.',
+            'Le tutoriel suit le premier scénario. Un seul courriel doit arriver dans Mailpit, la boîte de test locale. L’acceptation de l’envoi ne prouve pas sa réception.',
+          )}</p>
+          <details>
+            <summary>{t('Check the setup for all four services', 'Vérifier les prérequis des quatre services')}</summary>
+            <p>{t(
+              'Use Linux x86-64 or macOS on Apple silicon. You need Docker 24+ with host networking, PostgreSQL’s psql, Python 3.11+ with uv, OpenSSL, curl and jq. Use verified native tools, the Python client and source files from the same release.',
+              'Utilisez Linux x86-64 ou macOS sur puce Apple. Prévoyez Docker 24+ avec le réseau de l’hôte, psql de PostgreSQL, Python 3.11+ avec uv, OpenSSL, curl et jq. Prenez les outils natifs vérifiés, le client Python et les sources de la même version.',
+            )}</p>
+          </details>
+          <div class="actions">
+            <ExploreLink class="dev-button" href={docs + '/tutorials/review-an-application-and-send-a-notice/'}>{t('Run the workflow', 'Tester le circuit')}</ExploreLink>
+            <ExploreLink class="dev-link" href={source + '/coordinator/examples/reviewed-notice/workflow.yaml'}>{t('Read workflow.yaml', 'Lire workflow.yaml')}</ExploreLink>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="dev-wrap onward">
+    <ExploreLink class="dev-link" href="/clients/">{t('Connect your application', 'Connecter votre application')}</ExploreLink>
+    <ExploreLink class="dev-link" href="/self-hosting/">{t('Plan a deployment', 'Préparer le déploiement')}</ExploreLink>
+    <ExploreLink class="dev-link" href="/community/">{t('Ask a question', 'Poser une question')}</ExploreLink>
+  </div>
+</Developer>
+
+<style>
+  .feature, .lab, .workflow { display: grid; gap: clamp(2.5rem, 6vw, 5rem); }
+  .feature { grid-template-columns: 1fr 0.95fr; align-items: center; }
+  .feature h1 span { display: block; color: var(--dev-blue); }
+  .actions, .onward { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .actions { margin-top: 1.8rem; }
+  .trial-links { margin-top: 1.25rem; font-size: 1rem; line-height: 1.6; }
+  .trial-links a { text-decoration: underline; text-underline-offset: .2em; }
+  .exercise, .review { border-block: 1px dashed var(--dev-line); background: #0b101b; }
+  .lab { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); }
+  .lab p + p { margin-top: 1.25rem; }
+  .lab code { font-family: var(--dev-mono); font-size: 0.93em; overflow-wrap: anywhere; }
+  .lab pre, .terminal {
+    margin: 1rem 0;
+    background: var(--dev-bg);
+    padding: 1rem;
+    color: var(--dev-text);
+    font-size: 0.96rem;
+    border-left: 2px solid var(--dev-blue);
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .terminal { white-space: normal; }
+  .terminal code { display: block; }
+  .terminal code + code { color: var(--dev-blue); }
+  .terminal div + div { margin-top: 0.75rem; }
+  .patch del, .patch ins { display: block; text-decoration: none; }
+  .lab :global(figure) { margin-bottom: 1rem; }
+  .patch del { color: #ffabb4; }
+  .patch ins { color: var(--dev-green); }
+  .steps, .path { list-style: none; padding: 0; margin: 0; }
+  .steps { counter-reset: step; }
+  .steps li { counter-increment: step; }
+  .steps li + li { margin-top: 1.8rem; }
+  .steps h3 { font-size: clamp(1.12rem, 1.7vw, 1.35rem); line-height: 1.35; }
+  .steps h3::before { content: '0' counter(step) ' / '; color: var(--dev-accent); }
+  .steps p, .workflow p:not(.dev-lead) { font-size: 1rem; }
+  .review h2 { max-width: 26ch; }
+  .workflow { grid-template-columns: 1fr 1fr; margin-top: 2.3rem; }
+  .path { border-left: 1px dashed var(--dev-blue); margin: 1.7rem 0 0 0.45rem; }
+  .path li { padding-left: 1.5rem; line-height: 1.5; color: var(--dev-muted); position: relative; }
+  .path li::before {
+    content: '';
+    position: absolute;
+    left: -0.34rem;
+    top: 0.42rem;
+    height: 0.62rem;
+    width: 0.62rem;
+    background: var(--dev-blue);
+    outline: 5px solid #0b101b;
+  }
+  .path li:last-child::before { background: var(--dev-accent); }
+  .path li + li { margin-top: 1.2rem; }
+  .path strong { display: block; color: var(--dev-text); font-family: var(--dev-mono); }
+  .outcomes { margin: 0 0 1.6rem; border: 1px solid var(--dev-line); background: var(--dev-bg); }
+  .outcomes div { padding: 1rem 1.25rem; }
+  .outcomes div + div { border-top: 1px solid var(--dev-line); }
+  .outcomes dd { margin: 0.4rem 0 0; font: 500 0.9rem var(--dev-mono); color: var(--dev-accent); overflow-wrap: anywhere; }
+  .outcomes div:first-child { background: #11224b; }
+  .outcomes div:first-child dd { color: var(--dev-green); }
+  details { margin-top: 1.2rem; }
+  summary { cursor: pointer; color: var(--dev-blue); font-weight: 600; padding-block: 0.65rem; }
+  .onward { justify-content: space-between; padding-block: 2.5rem; }
+  @media (max-width: 55rem) {
+    .feature, .lab, .workflow { grid-template-columns: minmax(0, 1fr); }
+    .feature > :global(figure) { width: 100%; max-width: 34rem; justify-self: center; }
+    .workflow { gap: 1.7rem; }
+  }
+  @media (max-width: 30rem) {
+    .lab pre, .terminal { font-size: 0.85rem; padding: 0.8rem; }
+    .actions { gap: 0.75rem; }
+    .onward { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  }
+</style>

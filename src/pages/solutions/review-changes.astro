@@ -12,6 +12,7 @@ const casework = products.find((p) => p.key === 'casework')!;
 ---
 <Solution
   area={area}
+  primary={{ href: '#example', label: 'Follow a licence correction' }}
   heading="Let staff review requests to change your register and record each decision."
   description="You can assign correction requests, objections and other proposed changes to staff. Your team can track due dates and record each decision. After approval, a staff member or connected service with permission applies the change to the register."
 >
@@ -25,7 +26,7 @@ const casework = products.find((p) => p.key === 'casework')!;
       { term: 'Review and decide', body: 'If information is missing, the officer ends the review by requesting changes. The holder revises the application and submits it for a new review. After approval, a staff member or connected service with permission applies the correction.' },
       { term: 'Keep the decision and history', body: 'The application service keeps the holder’s current submission. Registry Casework is the product that coordinates staff review. It records each review assignment and decision. The register keeps the corrected licence and the history of its changes.' },
     ]}
-    link={{ href: '/products/casework/#product-example', label: 'See the correction step by step' }}
+    link={{ href: '/products/casework/#fit', label: 'How to apply a correction after review' }}
   />
   <section class="section" aria-labelledby="review-change-title">
     <div class="section-inner">

@@ -1,0 +1,18 @@
+---
+import { englishHreflang, localeForPath, localizedPath } from '../../i18n';
+
+interface Props {
+  href: string;
+  class?: string;
+}
+
+const locale = localeForPath(Astro.url.pathname);
+const href = localizedPath(Astro.props.href, locale);
+const hreflang = englishHreflang(href, locale);
+---
+
+<a class={Astro.props.class} href={href} hreflang={hreflang}><span><slot />{hreflang === 'en' && <span class="language"> (en anglais)</span>}</span></a>
+
+<style>
+  .language { font-size: 0.85em; white-space: nowrap; font-weight: 400; }
+</style>

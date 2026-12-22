@@ -16,6 +16,7 @@ import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { frenchPagePaths } from '../src/i18n.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cache = join(root, 'node_modules/.cache');
@@ -142,7 +143,12 @@ async function* htmlFiles(folder) {
 }
 if (existsSync(join(root, 'dist'))) {
   for await (const file of htmlFiles(join(root, 'dist'))) {
-    assert.doesNotMatch(await readFile(file, 'utf8'), /example\.test/, `${file} holds sample test content`);
+    // The published directory exercise deliberately uses three synthetic
+    // contacts in the patch and SDK output. Only allow those inside code.
+    const html = await readFile(file, 'utf8');
+    const withoutContacts = html.replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, code =>
+      code.replace(/\b(?:contact|new|registered)@example\.test\b/g, ''));
+    assert.doesNotMatch(withoutContacts, /example\.test|Fixture episode|Épisode fixture/, `${file} holds sample test content`);
   }
 }
 
@@ -154,9 +160,9 @@ async function frenchCheck(name, pairs) {
   assert.equal(run.status, 0, `${name}: ${run.stderr || run.stdout}`);
   assert.match(run.stdout, new RegExp(`French check passed \\(${pairs} reciprocal page pairs\\)`));
 }
-await frenchCheck('zero', 32);
-await frenchCheck('fixtures', 33);
-await frenchCheck('signup', 33);
+await frenchCheck('zero', frenchPagePaths.length);
+await frenchCheck('fixtures', frenchPagePaths.length + 1);
+await frenchCheck('signup', frenchPagePaths.length + 1);
 
 // ---- sign-up: wording, placement, submission, failure, honeypot, no tracking.
 const serve = (dist) => createServer(async (request, response) => {
@@ -335,7 +341,7 @@ try {
   assert.equal(await plain.locator('[data-email-signup-no-script]').isVisible(), true);
   assert.equal(await plain.locator('[data-email-signup-no-script]').textContent(), 'The sign-up form needs JavaScript.');
   await noJs.close();
-  console.log('Episodes checks passed: zero-episode build is silent and has no trace; both pages, order, drafts, footer, channel link, alternates, French pairs (32 then 33), no embedded content, privacy wording, sign-up submission, failure, honeypot, no tracking, accessibility, mobile and no-JS.');
+  console.log('Episodes checks passed: zero-episode build is silent and has no trace; both pages, order, drafts, footer, channel link, alternates, French pairs with and without episodes, no embedded content, privacy wording, sign-up submission, failure, honeypot, no tracking, accessibility, mobile and no-JS.');
 } finally {
   await browser.close();
   server.closeAllConnections();

@@ -12,8 +12,9 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
 ---
 <Solution
   area={area}
+  primary={{ href: '#example', label: 'Compare three permitted answers' }}
   heading="Let other services check information in your register."
-  description="Services that you authorise get an answer to a specific question, for example whether an applicant meets an age requirement. They do not receive the full record. Each answer is digitally signed. The receiving system can check who issued it and whether it was altered."
+  description="Services you authorise can get a signed answer to a specific question, for example whether an applicant meets an age requirement. They do not receive the full record. The receiving service can check who issued the answer and whether it was altered."
 >
   <section id="example" class="section section-muted" aria-labelledby="check-example-title">
     <div class="section-inner">
@@ -23,6 +24,7 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
         <p>A pension service asks whether a person is recorded as alive. A licensing service asks whether an applicant meets an age requirement. The civil-registration authority decides which question each service may ask. Neither service receives the person’s full record.</p>
       </div>
       <MinimizationFunnel />
+      <p><a class="inline-cta" href={evidence.tutorialHref}>{evidence.tutorialLabel} <span aria-hidden="true">↗</span></a> with sample data. Verify the reply without seeing the applicant’s date of birth.</p>
     </div>
   </section>
   <section class="section" aria-labelledby="check-change-title">
@@ -40,12 +42,12 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
   </section>
   <SolutionFit
     area={area}
-    heading="Connect Evidence Gateway to the register you already use."
+    heading="Connect Registry Evidence to the register you already use."
     jobs={{
-      'evidence-gateway': 'It answers a question using information from your register. Then it digitally signs the result. The answer can be yes or no, or a value from a list you define.',
+      'evidence-gateway': 'It can return a signed answer using information from your register. The answer can be yes or no, or a value from a list you define.',
     }}
     extra={[
-      { term: 'Staff keep using your register', body: 'Your technical team connects Evidence Gateway to your existing system or to a read-only extract. Staff keep maintaining records in that system. Base Registry Engine is optional. It is the product that keeps a register’s records, permissions and history.' },
+      { term: 'Staff keep using your register', body: 'Your technical team connects Registry Evidence to your existing system or to a read-only extract. Staff keep maintaining records in that system. Base Registry Engine is optional. It is the product that keeps a register’s records, permissions and history.' },
     ]}
   >
     <p>Start with a question your team answers often. Agree who may ask it and what information the answer can contain. Agree how recent that information must be.</p>
@@ -55,7 +57,7 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
     items={[
       {
         q: 'Do we have to move our register?',
-        a: 'No. Your technical team connects Evidence Gateway to your existing register or to an extract from it. Answers reflect the information available through that connection. If you use an extract, the implementation must account for any delay in updating it.',
+        a: 'No. Your technical team connects Registry Evidence to your existing register or to an extract from it. Answers reflect the information available through that connection. If you use an extract, the implementation must account for any delay in updating it.',
         link: { href: 'https://docs.registrystack.org/start/concepts/', label: 'Read how Registry Stack sits beside existing systems' },
       },
       {
@@ -69,17 +71,17 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
       },
       {
         q: 'How recent is the information?',
-        a: 'The answer says when Evidence Gateway made the check and when the answer expires. Those dates do not show when the source record was last updated. If the connection uses an extract, its publication time and refresh schedule affect how recent the information is. You and the receiving service agree how recent the information must be for the check.',
+        a: 'The answer says when Registry Evidence made the check and when the answer expires. Those dates do not show when the source record was last updated. If the connection uses an extract, its publication time and refresh schedule affect how recent the information is. You and the receiving service agree how recent the information must be for the check.',
       },
       {
-        q: 'Where does our technical team start?',
-        a: `The ${evidence.name} tutorial shows how to answer a yes-or-no question from sample data. It also shows how to verify the result on a laptop.`,
-        link: { href: evidence.tutorialHref, label: evidence.tutorialLabel },
+        q: 'Can we check the current licence status after someone presents a credential?',
+        a: 'Yes, if the licensing authority has authorised your service to ask. A licence can change before the credential expires. Request a fresh check against the register. If the answer comes from an extract, check when it was last updated.',
+        link: { href: '/solutions/verifiable-credentials/', label: 'See what a licence credential proves' },
       },
       {
         q: 'Can the answer be a status or a category?',
         a: 'Yes. It can be a value from a list you define, for example a registration status or a region. Each predefined question states the information you agree to return. It also states which services may ask for it.',
-        link: { href: 'https://docs.registrystack.org/tutorials/return-a-governed-value/', label: 'Run the governed value tutorial' },
+        link: { href: 'https://docs.registrystack.org/tutorials/control-who-can-request-evidence/', label: 'Check which service can see the region' },
       },
     ]}
   />

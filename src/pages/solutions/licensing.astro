@@ -56,6 +56,7 @@ const steps: WeekStep[] = [
 ---
 <Solution
   area={area}
+  primary={{ href: '#example', label: 'Follow a licence renewal' }}
   heading="Manage licence applications and renewals."
   description="Each application stays connected to its staff decision and the licence record. The register keeps the history of renewals and suspensions. Approved services can check a licence status without receiving the application file. You can adapt the service to your authority’s rules."
 >
@@ -72,6 +73,7 @@ const steps: WeekStep[] = [
         caption="This licence renewal goes from the application through review to the new term and an employer’s status check. The records are fictional."
         steps={steps}
       />
+      <p><a href="/products/#service-example">See which components handle a shop licence renewal</a> or <a href="/#example">inspect the rules for a new licence application</a>.</p>
       <p>If you run local permit services, see <a href="/solutions/local-government/">examples of market permits, food premises and rented-housing registration</a>.</p>
     </div>
   </section>
@@ -103,7 +105,7 @@ const steps: WeekStep[] = [
       },
       {
         q: 'Can a professional receive a credential in a digital wallet?',
-        a: 'Yes, as part of an implementation with a compatible wallet and receiving service. Evidence Gateway can issue a verifiable credential that holds the licence status recorded by the register. The implementation must test the complete journey. It must also define how long the credential is valid and when a fresh one is needed.',
+        a: 'Yes, as part of an implementation with a compatible wallet and receiving service. Registry Evidence can issue a verifiable credential that holds the licence status recorded by the register. The implementation must test the complete journey. It must also define how long the credential is valid and when a fresh one is needed.',
         link: { href: '/solutions/verifiable-credentials/', label: 'Explore verifiable credentials' },
       },
       {
@@ -118,7 +120,7 @@ const steps: WeekStep[] = [
       {
         q: 'How can our technical team evaluate the software?',
         a: 'Start with the component tutorials. They use sample data to test core behaviour. They are not a complete licensing application. The implementation must connect the application service, staff review and register update. It must also test the complete journey.',
-        link: { href: '/#developers', label: 'Read how to evaluate the software' },
+        link: { href: '/examples/#catalogue', label: 'Choose a tutorial' },
       },
     ]}
   />

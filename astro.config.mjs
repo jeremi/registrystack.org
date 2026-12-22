@@ -2,11 +2,12 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import startersData from './src/data/starters.json' with { type: 'json' };
-import { assertMarketplaceIndexingDecision, inspectMarketplace, marketplaceMigrationEnabled } from './src/lib/marketplace-routes.mjs';
+import { assertMarketplaceIndexingDecision, inspectMarketplace, marketplaceMigrationEnabled, marketplaceRedirects } from './src/lib/marketplace-routes.mjs';
 
 const indexingDecision = process.env.MARKETPLACE_INDEXING_DECISION;
 const migrateStarters = marketplaceMigrationEnabled(process.env.PUBLIC_MARKETPLACE_MIGRATION_ENABLED, indexingDecision);
 const starterIds = startersData.starters.map((starter) => starter.id);
+const starterRedirects = migrateStarters ? marketplaceRedirects(starterIds) : {};
 if (migrateStarters) {
   const report = await inspectMarketplace({ starterIds, collectionKeys: ['licensing', 'business-and-tax', 'people-and-social-programmes', 'land-property-and-assets', 'agriculture-food-and-environment', 'health-and-safety', 'reference-registers'] });
   assertMarketplaceIndexingDecision(report, indexingDecision);
@@ -43,6 +44,6 @@ export default defineConfig({
   // The compatibility page redirects visitors and should not be indexed.
   integrations: [sitemap({ filter: (page) => {
     const pathname = new URL(page).pathname;
-    return !['/pilot/', '/tracking-bridge/'].includes(pathname) && !(migrateStarters && pathname.startsWith('/starters/'));
+    return !['/pilot/', '/tracking-bridge/'].includes(pathname) && !Object.hasOwn(starterRedirects, pathname);
   } })],
 });

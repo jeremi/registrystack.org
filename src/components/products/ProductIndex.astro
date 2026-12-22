@@ -1,0 +1,350 @@
+---
+import Developer from '../../layouts/Developer.astro';
+import { govTechLinks } from '../../data/govtech';
+import ProductGlyph from './ProductGlyph.astro';
+import ExploreLink from '../explore/ExploreLink.astro';
+import { companionServices as enServices } from '../../data/products';
+import { companionServices as frServices } from '../../data/fr/products';
+import { govStackReads, mifosPayments, dspCatalogue } from '../../data/interoperability';
+import { productGuides, renewalSteps } from '../../data/product-guides';
+import { guides, quickstart } from '../../data/quickstart';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const catalog = productGuides(locale);
+const studio = govTechLinks(locale);
+const services = locale === 'fr' ? frServices : enServices;
+const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-application-and-send-a-notice/';
+---
+<Developer
+  title={t('Products | Registry Stack', 'Produits | Registry Stack')}
+  description={t(
+    'Choose a component for records, signed answers, staff review, PDFs or notices. Follow a licence renewal across the APIs and try a local example.',
+    'Choisissez un composant pour les fiches, les réponses signées, les examens, les PDF ou les avis. Suivez un renouvellement et testez les API en local.',
+  )}
+>
+  <section class="catalogue" aria-labelledby="products-title">
+    <div class="dev-wrap dev-section mast">
+      <div>
+        <p class="dev-kicker">{t('Registry Stack components', 'Composants open source')}</p>
+        <h1 id="products-title">
+          {t('Build a register.', 'Créez un registre.')}
+          <span>{t('Or keep yours.', 'Ou gardez le vôtre.')}</span>
+        </h1>
+        <p class="dev-lead">{t(
+          'Start with one component. Keep a history of changes, route a request to a reviewer or let another service check a fact. Connect the APIs as you need them.',
+          'Décrivez un nouveau registre en YAML ou ajoutez une fonction à un système existant. Commencez par un composant, puis reliez les autres par leurs API.',
+        )}</p>
+        <div class="actions">
+          <a class="dev-button" href="#service-example">{t('Follow a renewal', 'Suivre un renouvellement')} <span aria-hidden="true">↓</span></a>
+          <a class="dev-link" href="#connections">{t('More components', 'Autres composants')} <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="release">
+          <ExploreLink href={guides.assets} class="release-link">{quickstart.release + ' ' + t('Beta', 'Bêta')}</ExploreLink>
+          <span>{t('Self-hosted', 'Auto-hébergé')}</span>
+          <span>{locale === 'en' ? <a href="/terms/#terms-license-title">Apache 2.0 core</a> : 'Apache 2.0'}</span>
+        </p>
+      </div>
+      <nav class="directory" aria-label={t('Choose a component', 'Choisir un composant')}>
+        {Object.values(catalog).map(({ product }) => (
+          <a href={l(product.href)}>
+            <ProductGlyph productKey={product.key} compact />
+            <span>
+              <strong>{product.name}</strong>
+              <span class="job">{product.intent}</span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <section id="service-example" aria-labelledby="service-title">
+    <div class="dev-wrap dev-section">
+      <div class="section-top">
+        <div>
+          <p class="dev-kicker">{t('One service, five APIs', 'Un service, cinq API')}</p>
+          <h2 id="service-title">{t('Follow a licence renewal.', 'Suivez le renouvellement d’une autorisation.')}</h2>
+        </div>
+        <p>{t(
+          'A shop owner requests a licence renewal. Your team builds or connects the portal. It handles sign-in and submits a proposal to the register. Each component checks what its caller can do.',
+          'Une commerçante demande le renouvellement de son autorisation. Votre équipe crée le portail ou en adapte un existant. Il gère l’authentification et soumet une proposition au registre. Chaque composant vérifie les droits de l’appelant.',
+        )}</p>
+      </div>
+      <figure class="product-service-journey">
+        <figcaption>{t(
+          'Fictional service. Each step shows one operation and links to its API.',
+          'Service fictif. Chaque étape présente une opération et donne accès à son API.',
+        )}</figcaption>
+        <ol>
+          {renewalSteps(locale).map((step, index) => (
+            <li>
+              <span class="sequence" aria-hidden="true">0{index + 1}</span>
+              <div class="event">
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+              <div class="interface">
+                <a href={l(catalog[step.key].product.href)}>
+                  {catalog[step.key].product.name} <span aria-hidden="true">→</span>
+                </a>
+                <a class="endpoint" href={catalog[step.key].api} hreflang="en">
+                  <code>{step.route}</code> <span aria-hidden="true">↗</span>
+                  {locale === 'fr' && <span class="language"> (en anglais)</span>}
+                </a>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </figure>
+      <div class="practice" id="evaluation">
+        <div>
+          <h3 id="evaluation-title">{t('Try a review and notice locally', 'Tester en local l’examen et l’envoi d’un avis')}</h3>
+          <p>{t(
+            'In this separate tutorial, Registry Coordinator waits for a staff decision. It checks the approved application is unchanged before asking Messaging to send one email to Mailpit.',
+            'Dans cet autre exercice, Registry Coordinator attend la décision d’un agent. Il vérifie que la demande approuvée n’a pas changé avant de faire envoyer un seul courriel à Mailpit par Registry Messaging.',
+          )}</p>
+        </div>
+        <div class="practice-action">
+          <ExploreLink class="dev-button" href={connectedTutorial}>{t('Run the tutorial', 'Suivre le tutoriel')} ↗</ExploreLink>
+          <p>{t('Requires Docker 24+ and a matching release archive. See the tutorial for the complete tool list.', 'Il vous faut Docker 24 ou plus et l’archive de la même version. Le tutoriel précise les autres outils requis.')}</p>
+        </div>
+      </div>
+      <nav class="domains" aria-label={t('Service examples', 'Exemples de services')}>
+        <a class="dev-link" href={l('/solutions/licensing/')}>{t('Licensing', 'Autorisations')} →</a>
+        <a class="dev-link" href={l('/solutions/business-and-tax/')}>{t('Business registers', 'Registres des entreprises')} →</a>
+        <a class="dev-link" href={l('/solutions/agriculture-food-and-environment/')}>Agriculture →</a>
+      </nav>
+    </div>
+  </section>
+
+  <section id="connections" class="dev-wrap dev-section" aria-labelledby="connections-title">
+    <div class="section-top">
+      <div>
+        <p class="dev-kicker">{t('Optional components', 'Composants facultatifs')}</p>
+        <h2 id="connections-title">{t('What else does your service need?', 'Quels outils ajouter au service ?')}</h2>
+      </div>
+      <p>{t(
+        'Your application can call each API directly. Add a coordinator for a process that waits days for a review, or an adapter to keep a register on its existing database.',
+        'Votre application peut appeler chaque API directement. Ajoutez un coordinateur si l’examen dure plusieurs jours, ou un adaptateur pour laisser un registre dans sa base de données actuelle.',
+      )}</p>
+    </div>
+    <dl class="additional">
+      {services.map(service => (
+        <div>
+          <dt><ExploreLink href={service.href} class="service-link">{service.name} ↗</ExploreLink></dt>
+          <dd>{service.job}</dd>
+          {locale === 'en' && service.key === 'adapter' && (
+            <dd>Look up records through the <ExploreLink href={govStackReads}>GovStack draft API</ExploreLink> or
+              send approved payments to <ExploreLink href={mifosPayments}>Mifos Payment Hub EE</ExploreLink> with your operator’s provider pack.</dd>
+          )}
+          {locale === 'en' && service.key === 'discovery' && (
+            <dd>Read public catalogues with <ExploreLink href={dspCatalogue}>Dataspace Protocol 2025-1</ExploreLink> (experimental).</dd>
+          )}
+        </div>
+      ))}
+    </dl>
+    <section class="studio" aria-label={t('Authoring tool', 'Outil de conception')}>
+      <a class="dev-link" href={l('/products/studio/')}>Registry Studio <span aria-hidden="true">→</span></a>
+      <p>{t(
+        'Preview of an optional workspace for reviewing a service with programme staff. Studio has separate commercial terms.',
+        'Espace de conception facultatif en préversion pour examiner le service avec les équipes métier. Studio relève de conditions commerciales distinctes.',
+      )}</p>
+    </section>
+  </section>
+
+  <section class="delivery" aria-labelledby="delivery-title">
+    <div class="dev-wrap dev-section section-top">
+      <div>
+        <p class="dev-kicker">{t('Implementation', 'Mise en œuvre')}</p>
+        <h2 id="delivery-title">{t('Connect your application.', 'Reliez votre application.')}</h2>
+        <p>{t(
+          'Run the components yourself or choose an operator. GovTech Studio by Aubex offers implementation and technical support. Production hosting and operations are quoted separately.',
+          'Exploitez les composants vous-même ou choisissez un prestataire. Aubex peut chiffrer séparément l’hébergement et l’exploitation.',
+        )}</p>
+      </div>
+      <div class="handoffs">
+        <a class="dev-button" href={l('/clients/')}>{t('Choose a client', 'Choisir une bibliothèque cliente')} <span aria-hidden="true">→</span></a>
+        <a class="dev-link" href={l('/self-hosting/')}>{t('Plan a deployment', 'Préparer le déploiement')} <span aria-hidden="true">→</span></a>
+        <a class="dev-link" href={studio?.services ?? l('/pricing/#process')}>{t('Implementation support', 'Aide à la mise en œuvre')} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</Developer>
+
+<style>
+  .catalogue {
+    background: radial-gradient(ellipse at 80% 48%, #13388a45, transparent 60%),
+      radial-gradient(#4b689b3d .8px, transparent 1px) 0 0 / 15px 15px;
+  }
+  .mast, .section-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(36px, 6vw, 88px);
+  }
+  .mast h1 { font-size: clamp(2.14rem, 4.28vw, 3.7rem); }
+  .mast h1 span { display: block; color: var(--dev-blue); letter-spacing: inherit; }
+  .mast .dev-lead { max-width: 47ch; text-wrap: pretty; }
+  .actions, .domains { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 28px; margin-top: 28px; }
+  .release {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font: 400 .8rem/1.5 var(--dev-mono);
+    color: #a4b6d5;
+    margin: 18px 0 0;
+  }
+  .release > span::before { content: '·' / ''; margin-right: 12px; }
+  .directory {
+    background: #090e19;
+    border: 1px solid #526788;
+    box-shadow: var(--offset-lg);
+    padding-inline: 4%;
+  }
+  .directory a {
+    display: grid;
+    grid-template-columns: clamp(44px, 5vw, 64px) minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    color: var(--dev-text);
+    min-height: 90px;
+    padding: 15px 0;
+  }
+  .directory a + a { border-top: 1px solid var(--dev-line); }
+  .directory a:hover { text-decoration: none; }
+  .directory a:is(:hover, :focus-visible) strong { color: var(--dev-blue); text-decoration: underline; }
+  .directory strong {
+    display: block;
+    font: 600 clamp(1.04rem, 1.5vw, 1.29rem)/1.24 var(--dev-mono);
+    letter-spacing: -.046em;
+  }
+  .directory .job { display: block; color: var(--dev-muted); font-size: .95rem; line-height: 1.4; margin-top: 4px; }
+  .arrow { color: var(--dev-accent); font: 600 1.3rem var(--dev-mono); }
+  #service-example, .delivery { background: #0a0f19; border-block: 1px dashed var(--dev-line); }
+  .section-top > p { margin: 0; }
+  .section-top h2 { margin: 0; }
+  .product-service-journey { padding: 0; margin: 38px 0; }
+  .product-service-journey figcaption { color: #a4b6d5; font-size: .92rem; line-height: 1.5; padding-bottom: 14px; }
+  .product-service-journey ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dev-line);
+  }
+  .product-service-journey li {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: clamp(20px, 3vw, 48px);
+    padding: 26px 0;
+    position: relative;
+  }
+  .product-service-journey li + li { border-top: 1px dashed var(--dev-line); }
+  .product-service-journey li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 32px;
+    left: 20px;
+    height: calc(100% + 1px);
+    width: 2px;
+    background: #244aab;
+  }
+  .sequence {
+    z-index: 1;
+    color: var(--dev-accent);
+    background: #122753;
+    border: 1px solid #4168c1;
+    font: 600 .9rem/40px var(--dev-mono);
+    text-align: center;
+  }
+  .event h3 { font-size: clamp(1.16rem, 1.63vw, 1.4rem); margin: 0; }
+  .event p { margin: 9px 0 0; font-size: 1rem; max-width: 61ch; }
+  .interface a {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 0;
+    font: 600 1rem/1.45 var(--dev-mono);
+    letter-spacing: -.035em;
+  }
+  .interface .endpoint {
+    color: var(--dev-muted);
+    font: 400 .86rem/1.6 var(--dev-mono);
+    letter-spacing: 0;
+  }
+  .interface .endpoint:hover { color: var(--dev-text); }
+  .endpoint code { font-size: inherit; }
+  .endpoint [aria-hidden] { color: var(--dev-accent); }
+  .language { white-space: nowrap; font-size: .8rem; }
+  .practice {
+    background: #101e43;
+    border-left: 3px solid var(--dev-blue);
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 7%;
+    padding: clamp(20px, 3.2vw, 48px);
+  }
+  .practice p { margin: 0; font-size: 1rem; }
+  .practice-action p { margin: 12px 0 0; font-size: .9rem; }
+  .domains { margin-top: 18px; }
+  .additional {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(36px, 6vw, 88px);
+    margin: 40px 0 24px;
+  }
+  .additional div { border-top: 1px solid var(--dev-line); padding: 18px 0 25px; }
+  .additional :global(.service-link) {
+    display: inline-block;
+    padding-block: 6px;
+    font: 600 1.1rem/1.45 var(--dev-mono);
+    letter-spacing: -.03em;
+  }
+  .additional dd { margin: 4px 0 0; color: var(--dev-muted); font-size: 1rem; }
+  .studio {
+    display: flex;
+    align-items: center;
+    gap: 0 35px;
+    padding: 18px 24px;
+    background: var(--dev-panel);
+    border-left: 2px solid var(--dev-line);
+  }
+  .studio a { flex: none; }
+  .studio p { font-size: .96rem; margin: 0; }
+  .delivery p:last-child { margin: 16px 0 0; }
+  .handoffs { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .handoffs a:first-child { margin-bottom: 8px; }
+  @media (max-width: 900px) {
+    .mast, .section-top, .practice { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .mast h1 { font-size: clamp(2rem, 5.85vw, 3.65rem); }
+    .mast .dev-lead { max-width: 61ch; }
+    .directory { margin-top: 15px; }
+    .directory a { grid-template-columns: 54px minmax(0, 1fr) auto; min-height: 81px; }
+    .product-service-journey li {
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 12px 20px;
+    }
+    .interface { grid-column: 2; }
+    .studio { flex-wrap: wrap; }
+  }
+  @media (max-width: 600px) {
+    .actions, .domains { gap: 5px 18px; }
+    .directory a { gap: 12px; grid-template-columns: 44px minmax(0, 1fr) auto; }
+    .directory strong { font-size: .98rem; }
+    .directory .job { font-size: .88rem; }
+    .release { font-size: .73rem; gap: 4px 7px; }
+    .release > span::before { margin-right: 7px; }
+    .product-service-journey { margin: 28px 0; }
+    .product-service-journey li { grid-template-columns: 32px minmax(0, 1fr); gap: 8px 14px; padding: 22px 0; }
+    .product-service-journey li:not(:last-child)::after { left: 15px; }
+    .sequence { font-size: .81rem; line-height: 30px; }
+    .additional { grid-template-columns: minmax(0, 1fr); margin: 24px 0; }
+    .studio { padding: 14px 18px 20px; }
+  }
+</style>

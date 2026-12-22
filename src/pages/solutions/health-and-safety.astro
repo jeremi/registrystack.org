@@ -31,7 +31,7 @@ const steps: WeekStep[] = [
     title: 'An officer decides the suspension',
     text: 'The complete case enters the authorisations queue. Officer P. Castillo reviews the report and the operator’s response. The officer approves the suspension.',
     card: { kind: 'history', items: [
-      { state: 'Received', note: 'Routed to Authorizations' },
+      { state: 'Received', note: 'Routed to Authorisations' },
       { state: 'Claimed', note: 'Held by P. Castillo' },
       { state: 'Approved', note: 'Operator heard' },
     ] },
@@ -42,7 +42,7 @@ const steps: WeekStep[] = [
     title: 'The authorisation is suspended and keeps its history',
     text: 'The officer records the suspension against the authorisation. The register records who made the change. If the suspension is lifted later, both decisions stay in order in the history.',
     card: { kind: 'record', recordType: 'Facility record', recordId: 'HF-0732', icon: 'business', fields: [
-      { label: 'Operating authorization', value: 'Suspended' },
+      { label: 'Operating authorisation', value: 'Suspended' },
       { label: 'Changed by', value: 'P. Castillo' },
       { label: 'Revision', value: '11' },
     ] },
@@ -52,12 +52,13 @@ const steps: WeekStep[] = [
     ...weekProduct('evidence-gateway'),
     title: 'An insurer checks the current status',
     text: 'A health insurance fund asks whether the clinic is authorised to operate. The fund is authorised to make this check. It receives a digitally signed answer. It does not receive the inspection report or the operator’s response.',
-    card: { kind: 'answer', fieldLabel: 'Authorized to operate', value: 'No', recipient: 'Health insurance fund', issuer: 'Health facility register' },
+    card: { kind: 'answer', fieldLabel: 'Authorised to operate', value: 'No', recipient: 'Health insurance fund', issuer: 'Health facility register' },
   },
 ];
 ---
 <Solution
   area={area}
+  primary={{ href: '#example', label: 'See what the insurer learns' }}
   heading="Keep your health facility and safety registers current."
   description="Your staff can review inspection findings and record decisions. They can apply status changes that are authorised. Inspectors, insurers and other permitted services can use the same facility code. These services can check a specific status without receiving the regulatory file."
 >

@@ -44,6 +44,7 @@ const steps: WeekStep[] = [
     card: { kind: 'record', recordType: 'Holding record', recordId: 'HLD-5582', icon: 'data', fields: [
       { label: 'Status', value: 'Registered' },
       { label: 'District', value: 'Northern' },
+      { label: 'Crops', value: 'Maize, beans' },
       { label: 'Changed by', value: 'D. Mwangi' },
     ] },
   },
@@ -58,6 +59,7 @@ const steps: WeekStep[] = [
 ---
 <Solution
   area={area}
+  primary={{ href: '#example', label: 'See a first farm registration' }}
   heading="Maintain records of producers, holdings, establishments and permits."
   description="Your staff can review registrations and record approved changes to holdings, establishments and permits. Authorised programmes can check information such as registration status without receiving the full record. You set the register’s rules and decide who can access it."
 >
@@ -66,13 +68,7 @@ const steps: WeekStep[] = [
       <div class="section-heading">
         <p class="eyebrow">One new register from start to finish</p>
         <h2 id="agriculture-example-title">Set up a farmer register and record its first holding.</h2>
-        <p>A fictional ministry sets up a farmer register under a new mandate. There is no earlier form and no earlier register. The example shows:</p>
-        <ul class="prose-list">
-          <li>the register definition</li>
-          <li>the application and the staff decision</li>
-          <li>the first entry</li>
-          <li>a programme checking that entry</li>
-        </ul>
+        <p>A fictional ministry sets up a farmer register under a new mandate. There is no earlier form and no earlier register.</p>
       </div>
       <RegisterWeek
         id="agriculture-week"
@@ -101,7 +97,7 @@ const steps: WeekStep[] = [
     items={[
       {
         q: 'Does this replace our farm register or animal identification system?',
-        a: 'You can keep the register you run today. You can connect Evidence Gateway to answer agreed questions from it. You use Base Registry Engine when you need a new register or decide to migrate one. That includes a register kept in spreadsheets.',
+        a: 'You can keep the register you run today. You can connect Registry Evidence to answer agreed questions from it. You use Base Registry Engine when you need a new register or decide to migrate one. That includes a register kept in spreadsheets.',
         link: { href: 'https://docs.registrystack.org/start/concepts/', label: 'Read how Registry Stack sits beside existing systems' },
       },
       {

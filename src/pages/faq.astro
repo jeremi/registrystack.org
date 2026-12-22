@@ -18,7 +18,7 @@ const groups = [
     "items": [
       {
         "q": "What does Registry Stack help us do?",
-        "a": "Institutions use Registry Stack to maintain registers and to review requests that need a staff decision. It also lets other services check information. For example, a licensing authority can use it to keep licence records and assign renewal requests to officers. Another service can then check the recorded status of a licence.",
+        "a": "You can maintain a register, route requests to staff for review and let other services check information. For example, a licensing authority can use Registry Stack to keep licence records and assign renewal requests to officers. Another service can then check the recorded status of a licence.",
         "link": {
           "label": "Explore the solution areas",
           "href": "/solutions/"
@@ -50,9 +50,9 @@ const groups = [
       },
       {
         "q": "Can we keep our existing register?",
-        "a": "Yes, if your existing system can provide the information needed. Evidence Gateway is the Registry Stack product for information checks. For example, it can let another service check a supplier’s registration status while your register stays in its current system. The implementation work checks how to connect the systems. You decide what another service may receive. The rules are configured to match.",
+        "a": "Yes, if your existing system can provide the information needed. Registry Evidence is the Registry Stack product for information checks. For example, it can let another service check a supplier’s registration status while your register stays in its current system. The implementation work checks how to connect the systems. You decide what another service may receive. The rules are configured to match.",
         "link": {
-          "label": "Read about Evidence Gateway",
+          "label": "Read about Registry Evidence",
           "href": "/products/evidence-gateway/"
         }
       },
@@ -71,7 +71,7 @@ const groups = [
     "items": [
       {
         "q": "Who controls our records?",
-        "a": "You set the access rules. They say who may view, add or change records. They also say what other services may receive. Your institution or a provider it appoints runs the software. Or we run it for you. Your institution’s team controls the systems the deployment connects to.",
+        "a": "You decide who may view, add or change records and what other services may receive. You keep that authority whether your team runs the software or you appoint an operator. GovTech Studio by Aubex offers production hosting and operations by separate quote.",
         "link": {
           "label": "Read about security and responsibilities",
           "href": "/security/"
@@ -79,7 +79,7 @@ const groups = [
       },
       {
         "q": "What will our team need to do?",
-        "a": "You define the service rules. You approve who may access or receive information. You name the people responsible for the service and its records. You also agree how to check that the service meets your requirements. The proposal assigns the remaining delivery and handover work to your own team, to us or to another provider.",
+        "a": "You define the service rules. You approve who may access or receive information. You name the people responsible for the service and its records. You also agree how to check that the service meets your requirements. If you ask us to help, the proposal assigns the remaining delivery and handover work to your own team, to us or to another provider.",
         "link": {
           "label": "Read about implementation and support",
           "href": "/pricing/"
@@ -111,7 +111,7 @@ const groups = [
       },
       {
         "q": "Can we issue verifiable credentials?",
-        "a": "Yes. For example, a professional council can issue a digitally signed statement of licence status. The professional keeps it in a digital wallet and presents it to an employer. The implementation chooses the wallet. It tests the full journey before launch, including the employer’s receiving service. A credential shows the licence status on the day it was issued. It stays valid until the expiry date you set.",
+        "a": "Yes. A professional council can issue a signed statement of licence status. The professional keeps it in a digital wallet and presents it to an employer. The implementation team selects a compatible wallet and tests it with the employer’s service. The licence can change before the credential expires. An employer who needs the current status can request a fresh check.",
         "link": {
           "label": "Read about verifiable credentials",
           "href": "/solutions/verifiable-credentials/"
@@ -153,7 +153,7 @@ const groups = [
     "items": [
       {
         "q": "Is there a software licence fee?",
-        "a": "Base Registry Engine, Evidence Gateway and Registry Casework are open source under the Apache-2.0 licence. There is no software licence fee for them. Implementation and technical support are paid services. Separate products such as Registry Studio have their own terms.",
+        "a": "Base Registry Engine, Registry Evidence (called Evidence Gateway in the terms) and Registry Casework are open source under the Apache-2.0 licence. There is no software licence fee for them. Implementation and technical support are paid services. Separate products such as Registry Studio have their own terms.",
         "link": {
           "label": "Read the licensing summary",
           "href": "/terms/#terms-license-title"
@@ -163,13 +163,13 @@ const groups = [
         "q": "Do we have to buy support to use the software?",
         "a": "No. You can use the core software with your own team or a provider you choose. You are then responsible for arranging hosting and maintenance. The licence and attribution requirements still apply.",
         "link": {
-          "label": "Use Registry Stack with your own team",
-          "href": "/pricing/#self-service"
+          "label": "Check the self-hosting requirements",
+          "href": "/self-hosting/"
         }
       },
       {
         "q": "How mature is the software?",
-        "a": "Registry Stack is released in versions. Each release has published release notes and documentation. Your institution or a provider it appoints runs it. Or we run it for you. Before work starts, you agree with us in writing who is responsible for hosting, support and upgrades.",
+        "a": "We publish versioned releases for self-hosting. APIs and deployment requirements may change before version 1.0. Use the software and documentation from the same release. If you buy services from us, we agree in writing who handles hosting, support and upgrades before work starts.",
         "link": {
           "label": "Read the known limitations",
           "href": "https://docs.registrystack.org/explanation/known-limitations/"
@@ -180,12 +180,12 @@ const groups = [
         "a": "Start with the introductory tutorials. They cover creating a small register, setting permissions and trying an information check. Your technical team can then review the documentation and the source code against your requirements. The documentation also has the setup and configuration instructions.",
         "link": {
           "label": "Choose an introductory tutorial",
-          "href": "/#developers"
+          "href": "/examples/#catalogue"
         }
       },
       {
         "q": "What implementation and support services are available?",
-        "a": "Pilot register implementation means we implement one register and its service with your own team. We configure it to your rules and test it with your staff. The proposal states what is included. It also states whether your pilot register runs with test data or live records. Annual technical support is available for teams that implement and operate Registry Stack themselves. We agree the work, the responsibilities and the fee with you in writing before work starts.",
+        "a": "GovTech Studio by Aubex can configure one pilot register with your team and test the service with your staff. Our hosted development and test environment uses synthetic data only. We quote separately for production hosting and operations. You can buy annual technical support separately, whether your team or your chosen operator runs the service. We agree the work, responsibilities and fee in writing before work starts.",
         "link": {
           "label": "See implementation and support pricing",
           "href": "/pricing/"
@@ -193,10 +193,10 @@ const groups = [
       },
       {
         "q": "Can AI help us design or adapt a service?",
-        "a": "Yes. AI can help your own team turn research and service requirements into a brief. It can use your existing forms when useful. When we implement your pilot register, we use AI to draft configuration and test cases for its records, forms and review steps. You review and approve the rules. The configured service does not need an AI model to run. Registry Studio is an authoring workspace in Preview. It includes document-assisted drafting. AI is there to help people. It is not an autonomous product.",
+        "a": "Yes. AI can help your own team turn research and service requirements into a brief. It can use your existing forms when useful. When we implement your pilot register, we use AI to draft configuration and test cases for its records, forms and review steps. You review and approve the rules. The configured service does not need an AI model to run. In Registry Studio, available in Preview, programme staff and developers can review record definitions and service steps together.",
         "link": {
           "label": "Read where AI fits in public services",
-          "href": "/ai/"
+          "href": "/ai/#uses"
         }
       },
       {

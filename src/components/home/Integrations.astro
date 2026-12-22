@@ -1,0 +1,70 @@
+---
+import { localeForPath, translator } from '../../i18n';
+import { docs } from '../../data/developer';
+import { integrations } from '../../data/interoperability';
+import Icon from '../Icon.astro';
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const groups = [
+  { id: 'read', title: t('Read from an existing source', 'Consulter une source existante'), icon: 'stack' },
+  { id: 'connect', title: t('Connect identity, workflows and payments', 'Identité, justificatifs et examen des demandes'), icon: 'git' },
+] as const;
+---
+<section id="integrations" class="dev-section" aria-labelledby="integrations-title">
+  <div class="dev-wrap">
+    <p class="dev-kicker">{t('Integration examples', 'Exemples d’intégration')}</p>
+    <h2 id="integrations-title">{t('Keep the systems ', 'Gardez les outils ')}<em>{t('you already use.', 'que vous utilisez déjà.')}</em></h2>
+    <div class="groups">
+      {groups.map(({id,title,icon}) => <div>
+        <h3><Icon name={icon} size={20} />{title}</h3>
+        <ul>
+          {integrations.filter(item => item.group === id && item[locale]).map(item => <li>
+            <a href={item.href} hreflang="en">
+              <strong>{item.name} <Icon name="out" size={16} /></strong>
+              <span>{item[locale]}<small>{item.scope[locale]}</small></span>
+            </a>
+          </li>)}
+        </ul>
+      </div>)}
+    </div>
+    {locale === 'fr' && (
+      <a class="dev-link" href={docs + 'configure/adapter-consultation/#reads'} hreflang="en">
+        Voir les opérations de lecture GovStack de Registry Adapter (en anglais)
+        <Icon name="out" size={17} />
+      </a>
+    )}
+    {locale === 'fr' && <p class="language">Les exemples et les références sont en anglais.</p>}
+  </div>
+</section>
+<style>
+  #integrations { background: linear-gradient(172deg, #060b15 58%, #0a152c); }
+  h2 { margin: 0; max-width: 23ch; }
+  em { color: var(--dev-blue); font-style: normal; letter-spacing: inherit; }
+  .groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(30px, 5vw, 83px); margin: 44px 0 24px; }
+  h3 { display: flex; gap: 10px; align-items: center; font-size: 1.1rem; margin: 0 0 15px; }
+  h3 :global(svg) { flex-shrink: 0; color: var(--dev-blue); }
+  ul { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--dev-line); }
+  li { border-top: 1px solid var(--dev-line); }
+  li a {
+    display: grid; grid-template-columns: minmax(140px, 31%) 1fr; align-items: baseline; gap: 4px 15px;
+    padding: 19px 0; color: var(--dev-muted); font: 400 .975rem/1.5 var(--registry-font); text-decoration: none;
+  }
+  strong { display: inline-flex; align-items: center; gap: 4px; font-size: 1.01rem; letter-spacing: -.025em; color: var(--dev-text); }
+  strong :global(svg) { color: var(--dev-blue); flex-shrink: 0; }
+  li a:is(:focus-visible,:hover) strong { color: var(--dev-blue); text-decoration: underline; text-underline-offset: 4px; }
+  li a:is(:focus-visible,:hover) span { color: white; }
+  small { display: block; margin-top: 6px; color: #9bb6e0; font: .775rem/1.55 var(--dev-mono); }
+  @media (min-width: 881px) {
+    :global(.product-home) .groups > div { display: grid; grid-template-rows: auto 1fr; }
+    :global(.product-home) .groups ul { display: grid; grid-auto-rows: 1fr; }
+    :global(.product-home) .groups li a { min-height: 100%; }
+  }
+  .language { font-size: .88rem; margin: 6px 0 0; }
+  @media (min-width: 881px) and (max-width: 1130px), (max-width: 560px) {
+    li a { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 880px) {
+    .groups { grid-template-columns: 1fr; margin-top: 28px; }
+    li a { padding-block: 15px; }
+  }
+</style>

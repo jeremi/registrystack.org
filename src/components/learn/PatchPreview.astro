@@ -1,0 +1,42 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { districtPatchHref } from '../../data/quickstart';
+import { localeForPath, translator } from '../../i18n';
+
+const t = translator(localeForPath(Astro.url.pathname));
+const patch = readFileSync(resolve(`public${districtPatchHref}`), 'utf8');
+const lines = patch.trimEnd().split('\n').map((text) => ({
+  text,
+  kind: /^(---|\+\+\+|@@)/.test(text) ? 'header'
+    : text.startsWith('+') ? 'addition'
+    : text.startsWith('-') ? 'removal' : 'context',
+}));
+---
+
+<details>
+  <summary>
+    {t('Inspect the two-file patch', 'Voir le diff des deux fichiers')}
+    <span class="counts" aria-hidden="true">
+      <span class="addition">+{lines.filter((line) => line.kind === 'addition').length}</span>
+      <span class="removal">−{lines.filter((line) => line.kind === 'removal').length}</span>
+    </span>
+  </summary>
+  <pre><code>{lines.map(({ text, kind }) => <span class={kind}>{text + '\n'}</span>)}</code></pre>
+</details>
+
+<style>
+  .counts { display: inline-flex; gap: 0.6em; padding-left: 0.5em; }
+  .header { color: var(--dev-blue); }
+  .context { color: var(--dev-muted); }
+  .addition { color: var(--dev-green); }
+  .removal { color: #ffa39e; }
+  details pre {
+    background: #070b13;
+    border-inline-start: 2px solid var(--dev-blue);
+    padding: 1rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 400 clamp(0.8rem, 1vw, 0.9rem)/1.65 var(--dev-mono);
+  }
+</style>

@@ -317,6 +317,15 @@ async function configureContext(context, records, {
     const request = route.request();
     const url = new URL(request.url());
 
+    // The canonical docs and marketplace fixtures include the separate
+    // aggregate analytics script. Supply only the offline test URL here.
+    if (url.href === 'https://stats.example.test/script.js' &&
+        request.method() === 'GET' && request.resourceType() === 'script' &&
+        [docsOrigin, marketplaceOrigin].includes(new URL(request.frame().url()).origin)) {
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: umamiStubScript });
+      return;
+    }
+
     if (url.href === bridgeLoadBlockerUrl && bridgeControl?.loadBlockerGate) {
       bridgeControl.loadBlockerStarted = true;
       await bridgeControl.loadBlockerGate.promise;
@@ -1839,11 +1848,39 @@ async function runMarketplaceEnrollmentScenario(browser, engine) {
   }
 }
 
+// A developer can reach either starter before making a tracking choice.
+async function checkStarterAccess(browser, engine) {
+  const records = createRecords(engine);
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: mobileViewport });
+  try {
+    await configureContext(context, records);
+    const page = await context.newPage();
+    await page.goto(mainOrigin + '/');
+    const panel = page.locator('[data-tracking-preferences]');
+    await panel.waitFor({ state: 'visible' });
+    for (const viewport of [mobileViewport, desktopViewport]) {
+      await page.setViewportSize(viewport);
+      const unobstructed = await page.evaluate(() => {
+        const panel = document.querySelector('[data-tracking-preferences]').getBoundingClientRect();
+        const main = document.querySelector('main').getBoundingClientRect();
+        return panel.top >= 0 && panel.bottom <= Math.min(main.top, innerHeight);
+      });
+      assert.ok(unobstructed, engine + ': the consent panel must leave the starting actions uncovered');
+    }
+    await page.locator('main a[href="#example"]').first().click();
+    assert.equal(new URL(page.url()).hash, '#example');
+    assert.equal(records.nativeRequests.length, 0, engine + ': a sample must work before consent');
+  } finally {
+    await context.close();
+  }
+}
+
 async function runEngine(engine, browserType) {
   console.log(`${engine}: checking shared main/docs journey.`);
   const browser = await browserType.launch();
   const records = createRecords(engine);
   try {
+    await checkStarterAccess(browser, engine);
     const brokerReadyBeforeLoadResults = {
       main: await runBrokerReadyBeforeLoadScenario(browser, engine, 'main'),
       docs: await runBrokerReadyBeforeLoadScenario(browser, engine, 'docs'),

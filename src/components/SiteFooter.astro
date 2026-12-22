@@ -1,9 +1,9 @@
 ---
 import { products } from '../data/products';
 import { products as productsFr } from '../data/fr/products';
-import { solutionAreas } from '../data/solutions';
-import { solutionAreas as solutionAreasFr } from '../data/fr/solutions';
+
 import { askQuestionHref, describeServiceHref } from '../data/contact';
+import { govTechLinks } from '../data/govtech';
 import { configuredVideoChannelUrl } from '../data/channels';
 import { hasPublishedEpisodes } from '../data/episodes';
 import { marketingTrackingUrl } from '../lib/marketing-tracking';
@@ -22,49 +22,56 @@ const trackingPreferencesAvailable = Boolean(
 // is marked data-language-unknown.
 const locale = localeForPath(Astro.url.pathname);
 const isFrench = locale === 'fr';
+const studio = govTechLinks(locale);
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
 const englishTarget = (href: string) => englishHreflang(href, locale);
-const areas = isFrench ? solutionAreasFr : solutionAreas;
-const registerFamilies = areas.filter((area) => area.kind === 'register-family');
-const crossCutting = areas.filter((area) => area.kind === 'cross-cutting');
-// The flagship products lead the column, as they do in the header menu.
-const productEntries = [...(isFrench ? productsFr : products)].sort((a, b) => Number(b.featured) - Number(a.featured));
-// An entry with `heading` instead of `href` is a sub-label over the entries
-// that follow it in the column. Entries built from the localized data have
-// no `fr`: their `label` is already in the page's language.
-type FooterEntry = { href: string; label: string; fr?: string } | { heading: string; fr: string };
+
+const productEntries = isFrench ? productsFr : products;
+type FooterEntry = { href: string; label: string; fr?: string };
 const columns: { title: string; fr: string; links: FooterEntry[] }[] = [
-  { title: 'Solutions', fr: 'Solutions', links: [
-    { href: '/solutions/', label: 'All solutions', fr: 'Toutes les solutions' },
-    ...registerFamilies.map((area) => ({ href: area.slug, label: area.name })),
-    { heading: 'Shared capabilities', fr: 'Fonctions communes' },
-    ...crossCutting.map((area) => ({ href: area.slug, label: area.name })),
+  { title: 'Products', fr: 'Produits', links: [
+    { href: '/products/', label: 'All products', fr: 'Tous les produits' },
+    ...productEntries.map(product => ({ href: product.href, label: product.name })),
+    { href: '/products/studio/', label: 'Registry Studio · Preview', fr: 'Registry Studio · préversion' },
   ] },
-  { title: 'Products', fr: 'Produits', links: [{ href: '/products/', label: 'How the products fit together', fr: 'Comment les produits s’articulent' }, ...productEntries.map((product) => ({ href: product.href, label: product.name })), { heading: 'Authoring', fr: 'Conception' }, { href: '/products/studio/', label: 'Registry Studio · Preview', fr: 'Registry Studio · préversion' }] },
-  { title: 'Explore', fr: 'Explorer', links: [
-    { href: 'https://marketplace.registrystack.org/', label: 'Configuration marketplace', fr: 'Catalogue de configurations (en anglais)' },
-    { href: '/ai/', label: 'AI for public services', fr: 'L’IA pour les services publics' },
-    { href: '/customization/', label: 'Implement and adapt a service', fr: 'Mettre en œuvre et adapter un service' },
-    { href: '/architecture/headless/', label: 'Headless architecture', fr: 'Architecture headless' },
-    { href: '/digital-public-infrastructure/', label: 'Digital public infrastructure', fr: 'Infrastructure publique numérique' },
-    { href: '/data-spaces/', label: 'Data spaces', fr: 'Espaces de données' },
-    { href: '/blog/', label: 'Blog', fr: 'Blog (en anglais)' },
+  { title: 'Developers', fr: 'Développeurs', links: [
+    { href: '/get-started/', label: 'Get started', fr: 'Démarrer' },
+    { href: '/ai/', label: 'Build with AI', fr: 'Créer avec l’IA' },
+    { href: '/examples/', label: 'Examples', fr: 'Exemples' },
+    { href: '/clients/', label: 'SDKs and APIs', fr: 'SDK et API' },
+    { href: '/self-hosting/', label: 'Self-hosting', fr: 'Auto-hébergement' },
+    { href: 'https://docs.registrystack.org/', label: 'Documentation', fr: 'Documentation (en anglais)' },
+    { href: '/architecture/headless/', label: 'Architecture', fr: 'Architecture' },
+  ] },
+  { title: 'Project', fr: 'Projet', links: [
+    { href: '/community/', label: 'Community', fr: 'Communauté' },
+    { href: repoHref, label: 'Source on GitHub', fr: 'Code source (en anglais)' },
+    { href: repoHref + '/releases', label: 'Releases', fr: 'Versions (en anglais)' },
+    { href: '/blog/', label: 'Field notes', fr: 'Notes de terrain (en anglais)' },
+    { href: '/security/', label: 'Security', fr: 'Sécurité' },
+    { href: '/about/', label: 'About Aubex', fr: 'À propos d’Aubex' },
     ...(episodesPublished ? [{ href: '/episodes/', label: 'Episodes', fr: 'Épisodes' }] : []),
     ...(videoChannelHref ? [{ href: videoChannelHref, label: 'Video channel', fr: 'Chaîne vidéo' }] : []),
-    { href: '/security/', label: 'Security', fr: 'Sécurité' },
-    { href: '/faq/', label: 'FAQ', fr: 'Questions fréquentes' },
   ] },
-  { title: 'For developers', fr: 'Pour les développeurs', links: [
-    { href: '/#developers', label: 'Try a tutorial', fr: 'Essayer un tutoriel' },
-    { href: 'https://docs.registrystack.org/', label: 'Documentation', fr: 'Documentation (en anglais)' },
-    { href: repoHref, label: 'Source and releases', fr: 'Code source et versions (en anglais)' },
+  { title: 'Use cases', fr: 'Cas d’usage', links: [
+    { href: '/solutions/', label: 'All solutions', fr: 'Toutes les solutions' },
+    { href: '/solutions/local-government/', label: 'Local government', fr: 'Collectivités locales' },
+    { href: '/digital-public-infrastructure/', label: 'Digital public infrastructure', fr: 'Infrastructure publique numérique' },
+    { href: '/data-spaces/', label: 'Data spaces', fr: 'Espaces de données' },
+    { href: '/ai/citizen-access/', label: 'Citizen access', fr: 'Accès des citoyens' },
+    { href: 'https://marketplace.registrystack.org/', label: 'Marketplace', fr: 'Catalogue (en anglais)' },
   ] },
-  { title: 'Work with us', fr: 'Travailler avec nous', links: [
+  { title: 'Institutions', fr: 'Institutions', links: [
+    { href: '/for-institutions/', label: 'For institutions', fr: 'Pour les institutions' },
+    { href: '/ai/service-design/', label: 'Service design', fr: 'Conception de services' },
+    { href: '/customization/', label: 'Customisation', fr: 'Adaptation' },
     { href: '/pricing/', label: 'Implementation and pricing', fr: 'Mise en œuvre et tarifs' },
-    { href: '/pricing/#support', label: 'Support contracts', fr: 'Contrats d’assistance technique' },
-    { href: '/about/', label: 'About Aubex', fr: 'À propos d’Aubex' },
-    { href: describeServiceHref(undefined, locale), label: 'Discuss your service', fr: 'Décrivez votre service' },
+    { href: '/faq/', label: 'FAQ', fr: 'Questions fréquentes' },
+    ...(studio ? [{ href: studio.partners, label: 'For delivery partners' }] : []),
+    studio
+      ? { href: studio.project, label: 'Discuss a project with GovTech Studio' }
+      : { href: describeServiceHref(undefined, locale), label: 'Discuss your service', fr: 'Décrivez votre service' },
     { href: askQuestionHref(undefined, locale), label: 'Ask a question', fr: 'Posez une question' },
   ] },
 ];
@@ -72,19 +79,15 @@ const columns: { title: string; fr: string; links: FooterEntry[] }[] = [
 <footer class="site-footer">
   <div class="site-footer-inner">
     <div class="footer-brand">
-      <a class="footer-brand-name" href={l('/')}>Registry Stack</a>
-      <p>{t('Software for public registers and services in national, regional and local government.', 'Registres et services publics pour les administrations nationales, régionales et locales.')}</p>
-      {isFrench
-        ? <p>Développement et assistance technique : <a href={l('/about/')}>Aubex</a>.</p>
-        : <p><a href="/about/">Aubex</a> builds and supports Registry Stack.</p>}
+      <a class="footer-brand-name" href={l('/')}><span aria-hidden="true">RS</span> Registry Stack</a>
+      <p>{t('Open-source software for public registers.', 'Logiciel open source pour les registres publics.')}</p>
     </div>
     <nav class="footer-nav" aria-label={t('Footer', 'Pied de page')}>
       {columns.map((column) => (
         <div class="footer-col">
           <p class="footer-col-title">{t(column.title, column.fr)}</p>
-          <ul>{column.links.map((link) => 'heading' in link
-            ? <li class="footer-col-label">{t(link.heading, link.fr)}</li>
-            : <li><a href={l(link.href)} hreflang={link.href === videoChannelHref ? undefined : englishTarget(link.href)} data-language-unknown={link.href === videoChannelHref ? '' : undefined}>{link.fr ? t(link.label, link.fr) : link.label}</a></li>)}</ul>
+          <ul>{column.links.map((link) =>
+            <li><a href={l(link.href)} aria-current={Astro.url.pathname === l(link.href) ? 'page' : undefined} hreflang={link.href === videoChannelHref ? undefined : englishTarget(link.href)} data-language-unknown={link.href === videoChannelHref ? '' : undefined}>{link.fr ? t(link.label, link.fr) : link.label}</a></li>)}</ul>
         </div>
       ))}
     </nav>
@@ -108,6 +111,34 @@ const columns: { title: string; fr: string; links: FooterEntry[] }[] = [
 </footer>
 
 <style>
+  .site-footer { background: #06080e; border-top: 1px solid #283142; }
+  .site-footer-inner, .site-footer-base {
+    max-width: none; width: min(1200px, 100% - 12.5vw); padding-inline: 0;
+  }
+  .site-footer-inner { gap: 36px; padding-block: 46px 40px; }
+  .footer-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  .footer-brand p { margin: 0; color: #a7b7d6; font-size: .9rem; }
+  .footer-brand-name {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: #eff4fd; font: 700 1.16rem var(--registry-font);
+    letter-spacing: -.04em; text-transform: none;
+  }
+  .footer-brand-name span {
+    display: grid; place-items: center; width: 33px; height: 33px;
+    font: 600 .95rem var(--registry-mono); background: #265bfa;
+  }
+  .footer-col-title { color: #ffba68; font-size: .735rem; font-weight: 600; }
+  .footer-col ul { gap: 0; }
+  .footer-col a { color: #b9c7e1; line-height: 1.35; font-size: .9rem; padding-block: 5px; }
+  .footer-col a:hover, .footer-col a[aria-current], .site-footer-base a:hover { color: #fff; text-decoration: underline; }
+  .site-footer-base p { color: #a3b1cc; }
+  .site-footer-base a { font-weight: 400; color: #bcc8df; }
+  @media (max-width: 620px) {
+    .site-footer-inner, .site-footer-base { width: calc(100% - 40px); }
+    .footer-nav { grid-template-columns: 1fr 1fr; row-gap: 30px; }
+    .footer-col a { font-size: .845rem; overflow-wrap: anywhere; }
+    .footer-col-title { font-size: .7rem; letter-spacing: .055em; }
+  }
   .footer-tracking-preferences {
     appearance: none;
     background: none;

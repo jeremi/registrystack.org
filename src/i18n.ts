@@ -8,6 +8,12 @@ export type Locale = 'en' | 'fr';
 // English paths that have a French counterpart at `/fr${path}`.
 export const frenchPagePaths = [
   '/',
+  '/get-started/',
+  '/examples/',
+  '/clients/',
+  '/community/',
+  '/self-hosting/',
+  '/for-institutions/',
   '/solutions/',
   '/solutions/agriculture-food-and-environment/',
   '/solutions/business-and-tax/',

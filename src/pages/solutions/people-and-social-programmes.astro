@@ -31,7 +31,7 @@ const steps: WeekStep[] = [
     title: 'An officer decides',
     text: 'The complete application enters the enrolment queue. Officer A. Haddad reviews the application and the assessment. The officer records the programme’s decision.',
     card: { kind: 'history', items: [
-      { state: 'Received', note: 'Routed to Enrollment' },
+      { state: 'Received', note: 'Routed to Enrolment' },
       { state: 'Claimed', note: 'Held by A. Haddad' },
       { state: 'Approved', note: 'Assessment complete' },
     ] },
@@ -58,6 +58,7 @@ const steps: WeekStep[] = [
 ---
 <Solution
   area={area}
+  primary={{ href: '#example', label: 'Follow a household’s enrolment' }}
   heading="Maintain your records of people, households and enrolment."
   description="You can record identity, household relationships, enrolment or status. The records can belong to a population register, a social registry or a programme you run. Your staff review applications and corrections. Services you authorise can check specific information without receiving the full file. Each institution remains responsible for its own eligibility rules and decisions."
 >
@@ -66,6 +67,7 @@ const steps: WeekStep[] = [
       <div class="section-heading">
         <p class="eyebrow">One request from start to finish</p>
         <h2 id="people-example-title">Handle a household’s application for enrolment.</h2>
+        <p>A membership record links each person to their household. The programme records enrolment separately.</p>
       </div>
       <RegisterWeek
         id="people-week"
@@ -83,9 +85,9 @@ const steps: WeekStep[] = [
         <h2 id="people-change-title">Control what each programme can check.</h2>
       </div>
       <div class="product-facts">
-        <article><h3>Link people to their household records</h3><p>When someone moves out, your staff change the link. The earlier household stays in the history.</p><a class="inline-cta" href="/products/base-registry/">How the register holds people and households <span aria-hidden="true">→</span></a></article>
+        <article><h3>Link people to their household records</h3><p>When someone moves out, your staff change the link. The earlier household stays in the history.</p><a class="inline-cta" href="https://docs.registrystack.org/tutorials/derive-a-registry-from-publicschema/">Build a household register with PublicSchema <span aria-hidden="true">↗</span></a></article>
         <article><h3>Limit each check to the person a service needs to ask about</h3><p>You can allow a programme to check a known person’s status. You can prevent it from listing everyone in the register. The implementation defines the permissions and the audit coverage for each connection.</p><a class="inline-cta" href="/security/">Who is responsible for what <span aria-hidden="true">→</span></a></article>
-        <article><h3>Issue a credential that confirms programme enrolment</h3><p>An implementation can use Evidence Gateway to issue a digital credential. The credential states whether someone is enrolled. The implementation connects and tests the wallet that receives it. It also connects and tests the service that accepts it.</p><a class="inline-cta" href="/solutions/verifiable-credentials/">Explore verifiable credentials <span aria-hidden="true">→</span></a></article>
+        <article><h3>Issue a credential that confirms programme enrolment</h3><p>An implementation can use Registry Evidence to issue a digital credential. The credential states whether someone is enrolled. The implementation connects and tests the wallet that receives it. It also connects and tests the service that accepts it.</p><a class="inline-cta" href="/solutions/verifiable-credentials/">Explore verifiable credentials <span aria-hidden="true">→</span></a></article>
       </div>
     </div>
   </section>
@@ -94,7 +96,7 @@ const steps: WeekStep[] = [
     items={[
       {
         q: 'Does this replace our population register or social registry?',
-        a: 'You can keep the register you already run. You can then connect Evidence Gateway to answer agreed questions from it. Base Registry Engine fits when you need a new register. It also fits when you decide to migrate an existing one.',
+        a: 'You can keep the register you already run. You can then connect Registry Evidence to answer agreed questions from it. Base Registry Engine fits when you need a new register. It also fits when you decide to migrate an existing one.',
         link: { href: 'https://docs.registrystack.org/start/concepts/', label: 'How it sits beside existing systems' },
       },
       {
