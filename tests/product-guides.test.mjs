@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { products } from '../src/data/products.ts';
-import { productSamples } from '../src/data/licence-example.ts';
+import { productRules } from '../src/data/licence-example.ts';
 import { productGuides, renewalSteps } from '../src/data/product-guides.ts';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -18,7 +18,15 @@ test('every product has one bilingual guide with the same API and next steps', (
     // The English pages show the licence example. Its own test compares it with
     // the captured files.
     assert.equal(guide.example, undefined);
-    assert.ok(productSamples[key].length >= 2);
+    // Say what it does, then show one short rule. The page has no other sample.
+    assert.equal(guide.plain.points.length, 4, key);
+    for (const { title, body } of [...guide.plain.points, guide.plain.rule]) assert.ok(title && body, key);
+    assert.ok(guide.plain.rule.link.href && guide.plain.rule.link.label, key);
+    const { rules, request, responses } = productRules[key];
+    assert.equal(rules.length, 1, key);
+    assert.ok(rules[0].code.split('\n').length <= 6, key);
+    assert.equal(request ?? responses, undefined, key);
+    assert.equal(translated.plain, undefined);
     assert.ok(translated.example.exercise && translated.example.setup);
     assert.match(translated.example.file.path, /^(products|crates)\//);
     assert.match(translated.example.file.name, /\.yaml$/);
@@ -83,6 +91,14 @@ test('the product directory connects external tools to their owning components',
   const exchange = read('src/pages/data-spaces.astro');
   assert.match(exchange, /Registry Discovery.*href=\{dspCatalogue\}.*Dataspace Protocol 2025-1/);
   assert.match(exchange, /experimental.*connector.*agreements.*transfers/i);
+});
+
+test('the English layout shows one sample and the French layout keeps its example', () => {
+  const layout = read('src/layouts/Product.astro');
+  assert.match(layout, /\{plain && <ProductIntro/);
+  assert.match(layout, /\{example && <ProductExample/);
+  assert.doesNotMatch(layout, /<Exchange/);
+  assert.equal(read('src/components/products/ProductIntro.astro').match(/<Exchange/g).length, 1);
 });
 
 test('examples work without a script and keep product deep links, tagged files and self-hosting', () => {

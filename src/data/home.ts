@@ -21,12 +21,12 @@ export function homepage(locale: Locale) {
   const t = translator(locale);
   const headline = t('Build public services and the registers behind them.', 'Infrastructure open source pour les registres publics.');
   const description = t(
-    'Define an official register in files: its records, access and approvals. Get a REST API on PostgreSQL with a history of changes. Open source.',
+    'Open-source components for building public services and the registers behind them. Keep official records, review requests and answer other services.',
     'Créez votre modèle ou adaptez un modèle du catalogue. Ajustez les champs et les droits d’accès avec votre assistant IA ou à la main. Hébergez l’API sur votre infrastructure.',
   );
   // The French opening uses the same text as its search description.
   const lead = locale === 'fr' ? description
-    : 'A register is the official list that a service relies on, such as licences, farms or births. Define its records, access and approvals in files. You get a REST API on PostgreSQL and a history of every change.';
+    : 'Open-source components for keeping official records, reviewing requests and sharing proof with other services. Start with one. Run it on your own servers.';
   return { headline, description, lead };
 }
 

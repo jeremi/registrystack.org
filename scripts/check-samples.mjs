@@ -18,12 +18,10 @@ export async function checkSamples(page, name) {
   assert.ok(await parts.count(), name + ' has no samples');
   for (const part of await parts.all()) {
     assert.ok(await part.isVisible(), name);
-    const { source, decoded, kind, line, key, bar, code, cut } = await part.evaluate(node => ({
+    const { source, kind, line, bar, code, cut } = await part.evaluate(node => ({
       source: node.dataset.from,
-      decoded: 'decoded' in node.dataset,
       kind: ['rule', 'request', 'response'].find(value => node.classList.contains(value)),
-      line: node.querySelector('.line:not(.key)')?.textContent.replace(/\s+/g, ' ').trim(),
-      key: node.querySelector('.key')?.textContent.trim(),
+      line: node.querySelector('.line')?.textContent.replace(/\s+/g, ' ').trim(),
       bar: node.querySelector('.label')?.textContent,
       code: node.querySelector('pre')?.textContent,
       cut: Boolean(node.querySelector('.cut')),
@@ -35,10 +33,9 @@ export async function checkSamples(page, name) {
       continue;
     }
     const saved = JSON.parse(file);
-    const whole = decoded ? saved.decodedPayload : saved[kind].body;
+    const whole = saved[kind].body;
     if (kind === 'request') {
       assert.equal(line, saved.request.method + ' ' + saved.request.path, name);
-      assert.equal(key, saved.request.idempotencyKey && 'Idempotency-Key: ' + saved.request.idempotencyKey, name + ' key');
       assert.equal(bar, 'Request from ' + people[saved.as], name + ' ' + source);
     }
     else assert.ok(line.startsWith(String(saved.response.status)), name + ' ' + line);

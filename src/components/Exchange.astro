@@ -7,9 +7,8 @@ import { formatJson, type Sample } from '../lib/examples';
 import Icon from './Icon.astro';
 
 const languages: Record<string, 'yaml' | 'rust' | 'typst' | 'jinja'> = { yaml: 'yaml', rhai: 'rust', typ: 'typst', j2: 'jinja' };
-const pages = import.meta.glob<{ default: ImageMetadata }>('../../examples/*/responses/*.png', { eager: true });
 
-interface Props { sample: Sample; wide?: boolean }
+interface Props { sample: Sample }
 // Each line hangs from its own indent, so the rest of a wrapped line starts
 // further right than its beginning.
 const hanging = {
@@ -18,11 +17,9 @@ const hanging = {
     node.properties.style = `--indent: ${source.length - source.trimStart().length + 2}ch`;
   },
 };
-const { sample: { rules = [], request, responses = [], page }, wide = false } = Astro.props;
-const scan = page && pages['../../' + page.source]?.default;
-if (page && !scan) throw new Error(`${page.source}: no image of the page`);
+const { sample: { rules = [], request, responses = [] } } = Astro.props;
 ---
-<div class:list={['exchange', { wide }]}>
+<div class="exchange">
   {rules.map(rule => (
     <figure class="part rule" data-from={rule.source}>
       <figcaption>
@@ -39,16 +36,15 @@ if (page && !scan) throw new Error(`${page.source}: no image of the page`);
         {request.shortened && <span class="cut">Shortened</span>}
       </figcaption>
       <p class="line"><b>{request.method}</b> <code>{request.path}</code></p>
-      {request.idempotencyKey && <p class="line key"><b>Idempotency-Key:</b> <code>{request.idempotencyKey}</code></p>}
       {request.body !== null && <Code code={formatJson(request.body)} lang="json" theme="github-dark" wrap transformers={[hanging]} />}
     </figure>
   )}
   {responses.length > 0 && (
     <div class="answers">
-      {responses.map(({ source, label, status, decoded, body, shortened }) => (
-        <figure class:list={['part', 'response', { refused: status >= 400 }]} data-from={source} data-decoded={decoded ? '' : undefined}>
+      {responses.map(({ source, status, body, shortened }) => (
+        <figure class:list={['part', 'response', { refused: status >= 400 }]} data-from={source}>
           <figcaption>
-            <span class="label">{label ?? 'Response'}</span>
+            <span class="label">Response</span>
             {shortened && <span class="cut">Shortened</span>}
           </figcaption>
           <p class="line status">
@@ -56,13 +52,6 @@ if (page && !scan) throw new Error(`${page.source}: no image of the page`);
             <b>{status}</b> {STATUS_CODES[status]}
             {status >= 400 && <span class="verdict">Refused</span>}
           </p>
-          {decoded && <p class="form">Signed answer, decoded</p>}
-          {scan && <p class="form">PDF, page 1</p>}
-          {scan && page && (
-            <a class="scan" href={scan.src}>
-              <img src={scan.src} width={scan.width} height={scan.height} alt={page.alt} />
-            </a>
-          )}
           {body !== null && <Code code={formatJson(body)} lang="json" theme="github-dark" wrap transformers={[hanging]} />}
         </figure>
       ))}
@@ -91,11 +80,6 @@ if (page && !scan) throw new Error(`${page.source}: no image of the page`);
   .refused { border-left: 4px solid #ff9d8f; }
   .refused .status b, .refused .status :global(svg) { color: #ffb0a4; }
   .verdict { margin-left: auto; padding: 1px 9px; border: 1px solid #ff9d8f; border-radius: 12px; color: #ffc7be; font: 600 .78rem/1.5 var(--registry-font); }
-  .key { padding-top: 6px; }
-  .scan { display: block; margin: 14px var(--inset) 0; background: #fff; border-radius: 4px; overflow: hidden; }
-  /* The rest of the page is empty. The link opens all of it. */
-  .scan img { display: block; width: 100%; height: auto; aspect-ratio: 910 / 470; object-fit: cover; object-position: top; }
-  .form { margin: 0; padding: 6px var(--inset) 0; color: #a9bbdb; font-size: .85rem; line-height: 1.5; }
   .part :global(pre) {
     margin: 0; padding: 12px var(--inset) 0; background: transparent !important;
     color: #e1edff; font: 400 .85rem/1.6 var(--dev-mono); white-space: pre-wrap; overflow-wrap: anywhere;
@@ -103,11 +87,6 @@ if (page && !scan) throw new Error(`${page.source}: no image of the page`);
   .part :global(pre code) { white-space: inherit; }
   .part :global(pre .line) { display: inline-block; width: 100%; padding-left: var(--indent); text-indent: calc(-1 * var(--indent)); }
   .request .line { padding-left: calc(var(--inset) + 2ch); text-indent: -2ch; }
-  /* On a full-width row the response sits beside its request. */
-  @media (min-width: 900px) {
-    .wide { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
-    .wide .rule:has(+ .request) { grid-row: span 2; }
-  }
   @media (max-width: 420px) {
     .name { font-size: .76rem; }
     .name :global(svg) { display: none; }

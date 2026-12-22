@@ -4,9 +4,10 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { exampleFolders, licenceStory, people, productSamples, runs, samples } from '../src/data/licence-example.ts';
+import { exampleFolders, licenceStory, people, productRules, runs, samples } from '../src/data/licence-example.ts';
 import { buildArchive } from '../src/lib/archive.ts';
 import { excerpt, pick } from '../src/lib/examples.ts';
+import { capabilityRows } from '../src/data/developer.ts';
 import { homepage, pillars } from '../src/data/home.ts';
 import { productGuides } from '../src/data/product-guides.ts';
 import { quickstart } from '../src/data/quickstart.ts';
@@ -37,7 +38,7 @@ test('the licence example ran on the release that the site documents', () => {
 
 test('every excerpt and response on a page comes from the example files', () => {
   let shown = 0;
-  for (const [name, sample] of Object.entries(samples)) {
+  for (const [name, sample] of [...Object.entries(samples), ...Object.entries(productRules)]) {
     const { rules = [], request, responses = [] } = sample;
     for (const rule of rules) {
       const lines = text(rule.source).split('\n').slice(rule.first - 1, rule.last);
@@ -51,21 +52,20 @@ test('every excerpt and response on a page comes from the example files', () => 
       const captured = json(request.source).request;
       assert.equal(request.method, captured.method);
       assert.equal(request.path, captured.path);
-      assert.equal(request.idempotencyKey, captured.idempotencyKey);
       if (request.body) subset(request.body, captured.body, name);
       assert.equal(request.shortened, JSON.stringify(request.body) !== JSON.stringify(captured.body), name);
       shown++;
     }
     for (const response of responses) {
       const captured = json(response.source);
-      const whole = response.decoded ? captured.decodedPayload : captured.response.body;
+      const whole = captured.response.body;
       assert.equal(response.status, captured.response.status);
       if (response.body) subset(response.body, whole, name);
       assert.equal(response.shortened, JSON.stringify(response.body) !== JSON.stringify(whole), name);
       shown++;
     }
   }
-  assert.ok(shown >= 24);
+  assert.ok(shown >= 8);
 });
 
 test('every request names the person who sends it, as in the journey file', () => {
@@ -73,16 +73,24 @@ test('every request names the person who sends it, as in the journey file', () =
     const after = text('examples/' + project + '/journeys.yaml').split('- id: ' + step + '\n')[1];
     return after?.split('- id: ')[0].match(/^\s*as: (\S+)$/m)?.[1];
   };
-  // These two exchanges come from other projects. Their notes say so.
-  const elsewhere = { 'supervisor-reads-who-approved': 'supervisor', 'edit-without-the-policy': 'officer' };
-  const requests = Object.values(samples).flatMap(sample => sample.request ?? []);
-  assert.ok(requests.length >= 7);
-  for (const { source, from } of requests) {
-    const [, project, , file] = source.split('/');
-    const step = file.replace('.json', '');
-    const as = json(source).as;
-    assert.equal(as, elsewhere[step] ?? sender(project, step), source);
-    assert.ok(from && from === people[as], source);
+  // The first two come from other projects, as their notes say. The last one
+  // is a request outside the journey.
+  const elsewhere = {
+    'supervisor-reads-who-approved': 'supervisor', 'edit-without-the-policy': 'officer', 'same-key-other-content': 'application',
+  };
+  let saved = 0;
+  for (const project of ['first-step', 'licence-register', 'licence-evidence', 'licence-letter', 'licence-notice']) {
+    for (const file of readdirSync(new URL('../examples/' + project + '/responses/', import.meta.url))) {
+      if (!file.endsWith('.json') || file === 'captured.json' || file === 'signing-key.json') continue;
+      const step = file.replace('.json', '');
+      const { as } = json('examples/' + project + '/responses/' + file);
+      assert.equal(as, elsewhere[step] ?? sender(project, step), project + ' ' + file);
+      saved++;
+    }
+  }
+  assert.ok(saved >= 7);
+  for (const { source, from } of Object.values(samples).flatMap(sample => sample.request ?? [])) {
+    assert.ok(from && from === people[json(source).as], source);
   }
   assert.equal(json('examples/licence-register/responses/edit-without-the-policy.json').as, 'officer');
 });
@@ -123,7 +131,7 @@ test('the decoded answers match their signed form', () => {
   assert.deepEqual(values, [false, true]);
 });
 
-test('a repeated notice keeps its key and its message, and a changed one stays off the pages', () => {
+test('a repeated notice keeps its key and its message', () => {
   const folder = 'examples/licence-notice/responses/';
   const [first, again, french] = ['send-in-english', 'repeat-the-request', 'send-in-french'].map(name => json(folder + name + '.json'));
   assert.deepEqual(again.request, first.request);
@@ -135,8 +143,6 @@ test('a repeated notice keeps its key and its message, and a changed one stays o
   assert.equal(changed.response.body.code, 'idempotency.key-reused');
   assert.equal(changed.request.idempotencyKey, first.request.idempotencyKey);
   assert.notDeepEqual(changed.request.body, first.request.body);
-  const shown = Object.values(samples).flatMap(({ request, responses = [] }) => [request, ...responses]).filter(Boolean);
-  assert.ok(!shown.some(part => part.source.includes('same-key-other-content')));
 });
 
 test('the letter and the notice follow the licence in the register’s history', () => {
@@ -196,9 +202,9 @@ test('the Products story gives each component one step in order', () => {
   assert.deepEqual(licenceStory.map(step => step.key), ['base-registry', 'casework', 'evidence-gateway', 'render', 'messaging']);
   // The application asks for the letter and the notice. Nothing else triggers them.
   for (const step of licenceStory.slice(3)) assert.match(step.body, /^Your application/);
-  const notes = Object.values(productSamples).flat().map(sample => [sample.note, sample.limit].join(' ')).join(' ');
-  assert.match(notes, /seven days by default/);
-  assert.match(notes, /gives no proof that the person read it/);
+  const messaging = JSON.stringify(productGuides('en').messaging);
+  assert.match(messaging, /seven days by default/);
+  assert.match(messaging, /gives no proof that the person read it/);
 });
 
 test('the published key checks both signed answers', async () => {
@@ -229,7 +235,7 @@ test('the samples show all parts at once without scripts or tabs', () => {
   assert.match(component, /Shortened/);
   const home = text('src/components/home/DeveloperExperience.astro');
   assert.doesNotMatch(home, /data-switch|data-choice|data-pane|role="tab/);
-  assert.match(home, /Nobody approves their own change\./);
+  assert.match(home, /Write your rules in files\. Test them before you deploy\./);
 });
 
 test('the page copy states what the example shows', () => {
@@ -240,24 +246,37 @@ test('the page copy states what the example shows', () => {
   // The history has pseudonymous references. Casework names the reviewer.
   assert.doesNotMatch(copy, /history (?:shows|names|records|says|tells)[^.]*\bwho\b/i);
   assert.doesNotMatch(copy, /(?:verified|checked) the signature|signature (?:is|was) (?:valid|verified)/i);
-  assert.match(copy, /An officer can still register a licence that is already active\./);
-  // The first version has no proposal, and the published project has no supervisor.
-  assert.doesNotMatch(copy, /Each entry[^.]*proposal/);
-  assert.match(copy, /The example files name no supervisor/);
-  assert.match(copy, /To cover new licences too, require a proposal for them/);
-  assert.match(copy, /Agree on the key with the register owner in advance\./);
-  assert.match(copy, /Only a supervisor of that queue’s team can look up the reviewer\./);
+  // The rule covers edits. A new licence needs no proposal.
+  assert.match(copy, /An officer can register a licence, but can’t edit it directly\./);
+  // The application that asked reads the outcome, not who decided.
+  assert.match(copy, /The reviewer’s identity and notes stay in Casework\./);
 });
 
-test('the homepage defines a register, then says when a framework is enough', () => {
+test('the homepage says what Registry Stack is and names its parts before it shows code', () => {
   const { lead, description } = homepage('en');
-  assert.match(lead, /^A register is the official list that a service relies on/);
-  assert.match(lead, /REST API on PostgreSQL and a history of every change\.$/);
+  assert.match(lead, /^Open-source components for keeping official records/);
   assert.ok(description.length <= 165);
   assert.equal(homepage('fr').lead, homepage('fr').description);
-  const why = text('src/components/home/Pillars.astro');
-  assert.match(why, /Why not PostgreSQL and an API framework\?/);
-  assert.match(why, /a framework may be all you need\./);
+  const what = text('src/components/home/WhatIs.astro');
+  assert.match(what, /What is Registry Stack\?/);
+  assert.match(what, /A register is the official list that a service relies on/);
+  assert.deepEqual([...new Set(capabilityRows.map(row => row.group))].sort(), ['connect', 'records', 'services']);
+  for (const group of ['records', 'services', 'connect']) assert.ok(what.includes("key: '" + group + "'"), group);
+  const [english] = text('src/components/home/Home.astro').split('{locale === \'en\' ? (\n      <>')[1].split(') : (');
+  assert.deepEqual([...english.matchAll(/<(\w+) \/>/g)].map(match => match[1]),
+    ['WhatIs', 'Catalogue', 'Pillars', 'DeveloperExperience', 'Standards', 'Integrations']);
+  // One code sample on the whole page.
+  assert.equal(text('src/components/home/DeveloperExperience.astro').match(/<Exchange/g).length, 1);
+  assert.doesNotMatch(english + what, /<Exchange|<Code/);
+});
+
+test('the homepage and the product pages make no comparison with databases or frameworks', () => {
+  const pages = [
+    ...['WhatIs', 'Pillars', 'DeveloperExperience', 'Home'].map(name => text('src/components/home/' + name + '.astro')),
+    JSON.stringify([homepage('en'), pillars, productGuides('en')]),
+  ].join('\n');
+  assert.doesNotMatch(pages, /framework|better than|unlike |instead of (?:PostgreSQL|a database)|Why not/i);
+  assert.match(text('src/components/home/Pillars.astro'), /Why Registry Stack\?/);
   assert.deepEqual(pillars.map(({ key, label }) => [key, label]), [
     ['code', 'Rules in files, tests in Git'],
     ['governance', 'Access and approval rules'],

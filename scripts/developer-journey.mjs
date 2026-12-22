@@ -1,5 +1,6 @@
 import { checkSamples } from './check-samples.mjs';
-import { clerk, client, exampleFolder, exampleFolders, firstStep, runs } from '../src/data/licence-example.ts';
+import { capabilityRows } from '../src/data/developer.ts';
+import { clerk, client, exampleFolders, firstStep, runs } from '../src/data/licence-example.ts';
 import assert from 'node:assert/strict';
 import { homepage, setup, skillHref, districtSkillHref } from '../src/data/home.ts';
 import { standards, standardsCatalogue, integrations } from '../src/data/interoperability.ts';
@@ -256,22 +257,25 @@ export async function checkDeveloperJourney(browser, origin) {
       }
       if (lang === 'en') {
         const order = await main.locator('.landing > section').evaluateAll(nodes => nodes.map(node => node.id));
-        assert.deepEqual(order, ['get-started', 'developer-experience', 'standards', 'why', 'products', 'integrations', 'open-source', 'community']);
+        assert.deepEqual(order, ['get-started', 'what-is', 'products', 'why', 'developer-experience', 'standards', 'integrations', 'open-source', 'community']);
         assert.equal(await main.locator('#foundations, #adopt, #midnight, #edit-schema').count(), 0);
         assert.doesNotMatch(await main.innerText(), /One record\. Two districts\.|Read the diff\.|Test contact/);
         await visible('#why a[href="/get-started/#customize"]');
-        await visible('#get-started a[href="#example"]');
+        await visible('#get-started a[href="#what-is"]');
+        assert.deepEqual((await main.locator('#what-is .groups a').allInnerTexts()).sort(),
+          capabilityRows.map(row => row.name.replace(/^Registry /, '')).sort());
+        assert.equal(await main.locator('.exchange').count(), 1, 'the homepage shows one code sample');
         assert.equal(await main.locator('#get-started .dev-lead').innerText(), homepage('en').lead);
         assert.equal(await main.locator('#get-started a[href*="marketplace."]').count(), 0);
         await visible('#shared-work a[href="/products/#service-example"]');
-        await visible('#example a[href="' + exampleFolder + '"]');
-        assert.equal(await main.locator('#example li').count(), 4);
+        await visible('#example a[href="/examples/"]');
+        assert.equal(await main.locator('#example li').count(), 3);
         assert.equal(await main.locator('#example :is([data-choice], [data-pane], button)').count(), 0);
         await checkSamples(page, 'homepage');
         assert.equal(await main.locator('#developers h2').textContent(), active ? 'Try Registry Stack' : 'Install Registry Stack');
         assert.equal(await main.locator('#quick-npx').count(), active ? 1 : 0);
         if (active) {
-          assert.match(await main.locator('#quick-npx .hint').innerText(), /register.*district/i);
+          assert.match(await main.locator('#quick-npx .hint').innerText(), /sample register/i);
           assert.match(await main.locator('#quick-npx a[href="/get-started/#trials"]').innerText(), /Docker/);
           assert.match(await main.locator('#quick-npx a[href="/get-started/#try-evidence"]').innerText(), /age check/i);
           assert.equal(await main.locator('#quick-npx [data-copy-text]').textContent(), active.breg);
@@ -279,7 +283,7 @@ export async function checkDeveloperJourney(browser, origin) {
           assert.equal((await main.locator('#developers').innerText()).includes('Private GitHub access for npx and skills'), active.preview);
           if (js) await main.locator('#developers [data-choice="cli"]').click();
         }
-        assert.equal(await main.locator('#tools-heading').textContent(), 'Nobody approves their own change.');
+        assert.equal(await main.locator('#tools-heading').textContent(), 'Write your rules in files. Test them before you deploy.');
         assert.equal(await main.locator('#developers [data-choice="schema"], #example [data-choice="prompt"]').count(), 0);
         assert.equal(await main.locator('#quick-cli [data-copy-text]').textContent(), setup('en')[0].code);
         await visible('#quick-cli a[href="/get-started/#model"]');
@@ -468,8 +472,9 @@ export async function checkDeveloperJourney(browser, origin) {
         assert.equal(await main.locator('.program:visible').count(), 1);
         await page.goto(new URL(local('/'), origin).href);
       }
-      await main.locator('a[href="#example"]').first().click();
-      assert.equal(new URL(page.url()).hash, '#example');
+      const first = lang === 'en' ? '#what-is' : '#example';
+      await main.locator('a[href="' + first + '"]').first().click();
+      assert.equal(new URL(page.url()).hash, first);
       if (lang === 'fr') await main.locator('#customization a[href="' + aiExample + '"]').first().click();
       else await page.goto(new URL(aiExample, origin).href);
       await page.waitForURL(new URL(aiExample, origin).href);

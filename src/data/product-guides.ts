@@ -4,6 +4,13 @@ import { products as frenchProducts } from './fr/products.ts';
 
 export type ProductKey = (typeof englishProducts)[number]['key'];
 
+/** What the product does, in plain words, and one short rule from its files. */
+export interface PlainGuide {
+  points: { title: string; body: string }[];
+  // Backticks mark code in the body.
+  rule: { title: string; body: string; link: { href: string; label: string } };
+}
+
 export interface ProductGuide {
   product: (typeof englishProducts)[number] | (typeof frenchProducts)[number];
   title: [string, string];
@@ -17,6 +24,8 @@ export interface ProductGuide {
     file: { name: string; path: string; excerpt: string };
     explanation: string;
   };
+  // English pages only.
+  plain?: PlainGuide;
   fit: string;
   integration: string;
   api: string;
@@ -25,6 +34,74 @@ export interface ProductGuide {
 }
 
 const docs = 'https://docs.registrystack.org';
+
+const plainGuides: Record<ProductKey, PlainGuide> = {
+  'base-registry': {
+    points: [
+      { title: 'Keeps records and their history', body: 'Each change creates a new version. You can always see what a record said before.' },
+      { title: 'Checks who is asking', body: 'Choose which records and fields each role can read or change.' },
+      { title: 'Controls how records change', body: 'Accept some changes directly. Ask for a proposal when a change needs review.' },
+      { title: 'Gives your application an API', body: 'Read and change records over REST. An OpenAPI file describes the routes.' },
+    ],
+    rule: {
+      title: 'You write the rules in files.',
+      body: 'An officer can register a licence, but can’t edit it directly. With these two lines, each edit needs a proposal first.',
+      link: { href: '/get-started/', label: 'Try this rule and break it' },
+    },
+  },
+  casework: {
+    points: [
+      { title: 'Sends work to the right team', body: 'Each request joins a queue. Only authorised members of the team can take it.' },
+      { title: 'Applies your approval rules', body: 'Choose who can decide and how many approvals a request needs.' },
+      { title: 'Tracks deadlines', body: 'A missed deadline can move the task to another reviewer. It never approves the request.' },
+      { title: 'Returns the outcome', body: 'Your application reads the decision and any public reason. The reviewer’s identity and notes stay in Casework.' },
+    ],
+    rule: {
+      title: 'You write the review rules in files.',
+      body: 'Here, one approval is enough, and the person who asked can’t give it.',
+      link: { href: '/get-started/#review', label: 'Add this review to a register' },
+    },
+  },
+  'evidence-gateway': {
+    points: [
+      { title: 'Answers one question', body: 'You define the question, such as “Is this licence active?” The caller gets the answer, not the record.' },
+      { title: 'Gives a signed answer', body: 'The signature lets the caller check who issued the answer and whether it changed.' },
+      { title: 'Limits who can ask', body: 'Choose which application can ask each question, and for what purpose.' },
+      { title: 'Works with the register you have', body: 'Connect your own API, or use Base Registry Engine.' },
+    ],
+    rule: {
+      title: 'A short function gives the answer.',
+      body: 'This one reads the status stored in the register. The answer is yes only if the licence is active.',
+      link: { href: docs + '/configure/verify-an-evidence-answer/', label: 'See how a caller checks the answer' },
+    },
+  },
+  render: {
+    points: [
+      { title: 'Fills in your template', body: 'Write the template once. Your application sends the data and gets a PDF.' },
+      { title: 'Refuses incomplete data', body: 'You list the fields that a document needs. If one is missing, Render returns an error.' },
+      { title: 'Makes the same file again', body: 'The same template, data, issue time and Render version give the same unsigned file, byte for byte.' },
+      { title: 'Keeps no copy', body: 'Render returns the PDF and doesn’t store it. Your application decides who can open it.' },
+    ],
+    rule: {
+      title: 'The template is a text file.',
+      body: 'Render replaces `#d.holder` with the name of the licence holder. Templates use Typst, a language for writing documents.',
+      link: { href: docs + '/reference/render-payload/', label: 'See what a template can use' },
+    },
+  },
+  messaging: {
+    points: [
+      { title: 'Sends by email or SMS', body: 'Connect your own provider. Your application supplies the address and checks consent.' },
+      { title: 'Uses wording you approved', body: 'The caller picks a template and a language, then sends the data. It can’t change the wording.' },
+      { title: 'Avoids sending twice', body: 'If your application loses the reply, it can repeat the request with the same key. Messaging remembers the key for seven days by default.' },
+      { title: 'Records each attempt', body: 'See what your provider reported. An accepted message gives no proof that the person read it. With SMTP, you get no delivery report.' },
+    ],
+    rule: {
+      title: 'The notice is a text file.',
+      body: 'Messaging fills in the name, the licence number and the date. Each language has its own file.',
+      link: { href: '/examples/', label: 'See the whole licence example' },
+    },
+  },
+};
 
 // The excerpts show part of a file, with their common left indent removed.
 // The link beside each excerpt opens its source at the same tag as the exercise.
@@ -43,7 +120,7 @@ export const productGuides = (locale: Locale): Record<ProductKey, ProductGuide> 
       operations: '/self-hosting/',
       title: [t('Build a register.', 'Créez un registre.'), t('Decide who can change it.', 'Réglez les accès.')],
       lead: t(
-        'Define records, permissions and changes in YAML. Base Registry Engine gives your application an API and keeps a history of each record in PostgreSQL.',
+        'Base Registry Engine keeps the official records your service relies on, such as licences, farms or schools. You decide who can read them, who can change them and what needs approval.',
         'Décrivez en YAML les fiches, les droits et les modifications possibles. Base Registry Engine fournit une API à votre application et conserve l’historique de chaque fiche dans PostgreSQL.',
       ),
       example: locale === 'fr' ? {
@@ -70,9 +147,10 @@ export const productGuides = (locale: Locale): Record<ProductKey, ProductGuide> 
         },
         explanation: 'La règle compare le district de la fiche à celui de l’agent connecté. Si les districts diffèrent, la fiche entière disparaît des résultats.',
       } : undefined,
-      fit: t('Which changes need approval?', 'Quelles modifications exigent un accord ?'),
+      plain: locale === 'en' ? plainGuides['base-registry'] : undefined,
+      fit: t('What you add around it.', 'Quelles modifications exigent un accord ?'),
       integration: t(
-        'You decide for each record type. In this register, an officer can add a licence directly, but a change to it needs a proposal. Your application supplies the screens. The register checks the caller and the current record before applying the change.',
+        'Your application supplies the screens, and your sign-in service says who the person is. The register checks their access and the current record before it applies a change. Add Registry Casework when a colleague must approve.',
         'Dans un registre des établissements de santé, un agent peut inscrire une clinique directement. Pour corriger l’adresse, vous pouvez exiger l’accord préalable d’un responsable. Votre application fournit les écrans. Le registre vérifie les droits de l’appelant et l’état de la fiche avant de la modifier.',
       ),
       api: docs + '/reference/breg-api/',
@@ -123,16 +201,17 @@ observationTimezone: Asia/Bangkok`,
         },
         explanation: 'Le registre fictif fournit à Registry Evidence une date de naissance et une région. Le calcul suit l’heure de Bangkok. Le service reçoit « oui » ou « non ». La réponse signée reste valable cinq minutes.',
       } : undefined,
+      plain: locale === 'en' ? plainGuides['evidence-gateway'] : undefined,
       fit: t('Keep your existing register.', 'Conservez votre registre actuel.'),
       integration: t(
-        'Connect your own API and specify which application can ask each question and for what purpose. A signature lets the office check who issued the answer and whether it changed. The source remains responsible for accurate records. The office decides eligibility.',
+        'Connect your own API and specify which application can ask each question and for what purpose. A signature lets the office check who issued the answer and whether it changed. The register stays responsible for accurate records. The office decides what to do with the answer.',
         'Reliez votre API et précisez quelle application peut poser chaque question et dans quel but. La signature permet au service de vérifier l’origine et l’intégrité de la réponse. Le registre reste responsable de l’exactitude des fiches. Le service décide de l’attribution de la prestation.',
       ),
       api: docs + '/reference/apis/registry-evidence/',
       links: [
         { href: docs + '/tutorials/connect-an-institution-source/', label: t('Connect a source API', 'Relier l’API d’un registre') },
         { href: docs + '/tutorials/control-who-can-request-evidence/', label: t('Set permissions per application', 'Définir les droits de chaque application') },
-        { href: docs + '/tutorials/build-and-deploy-evidence-project/', label: t('Test the birthday rule and deploy', 'Tester la règle de majorité et déployer') },
+        { href: docs + '/tutorials/build-and-deploy-evidence-project/', label: t('Build and deploy an Evidence project', 'Tester la règle de majorité et déployer') },
         { href: '/products/base-registry/', label: t('Build a register from scratch', 'Créer un nouveau registre') },
       ],
     },
@@ -142,7 +221,7 @@ observationTimezone: Asia/Bangkok`,
       operations: docs + '/operate/casework/',
       title: [t('Send a request', 'Confiez un dossier'), t('for staff review.', 'à un agent.')],
       lead: t(
-        'Choose who can review a request and which decisions they can make. Registry Casework assigns work to a queue, tracks deadlines and returns the outcome to your application.',
+        'Some changes need a second person to agree. Registry Casework sends each request to the right team, records the decision and returns the outcome to your application.',
         'Choisissez qui peut examiner une demande et quelles décisions prendre. Registry Casework oriente la demande vers la bonne équipe, suit les échéances et transmet le résultat à votre application.',
       ),
       example: locale === 'fr' ? {
@@ -174,9 +253,10 @@ observationTimezone: Asia/Bangkok`,
         },
         explanation: 'La demande contient les informations à examiner. Vous pouvez donc faire le test sans connecter de registre. La règle désigne la file de traitement et exige la décision d’un agent.',
       } : undefined,
+      plain: locale === 'en' ? plainGuides.casework : undefined,
       fit: t('Apply a correction after review.', 'Appliquez une correction après examen.'),
       integration: t(
-        'Your application sends the proposed change. An officer checks it in your staff application, and Casework records the decision. Base Registry Engine picks up the decision and applies the change. You can also connect another register.',
+        'Your application sends the proposed change. A colleague checks it in your staff application, and Casework records the decision. Base Registry Engine picks up the decision and applies the change. You can also connect another register.',
         'Pour corriger une autorisation, votre portail transmet la modification proposée. Un agent l’examine dans son application métier. Casework consigne la décision. Un appel distinct et autorisé demande au registre d’appliquer la correction. Vous pouvez relier Base Registry Engine ou intégrer un autre registre.',
       ),
       api: docs + '/reference/apis/registry-casework/',
@@ -193,7 +273,7 @@ observationTimezone: Asia/Bangkok`,
       operations: docs + '/operate/registry-render/',
       title: [t('Turn a record', 'Créez un PDF.'), t('into a letter.', 'Apposez votre cachet.')],
       lead: t(
-        'Amina Diallo’s licence is active again, and she needs a letter that says so. Registry Render combines a template with the licence data and returns a PDF. A configured service can add your institution’s digital seal.',
+        'Registry Render makes letters, certificates and receipts. It fills in your template with data from the record and returns a PDF. Once configured, it can add your institution’s digital seal.',
         'Associez un modèle Typst à vos données et à une date d’émission. Registry Render crée le PDF hors ligne ou par HTTP. Une fois configuré, le service peut y apposer le cachet électronique de votre institution.',
       ),
       example: locale === 'fr' ? {
@@ -222,9 +302,10 @@ observationTimezone: Asia/Bangkok`,
         },
         explanation: 'Le projet associe le modèle à un schéma qui décrit les données attendues. Le tutoriel compare deux lettres sans cachet. Un cachet électronique PAdES inclut l’heure de signature. Deux exemplaires cachetés peuvent donc différer.',
       } : undefined,
-      fit: t('Who issues the licence?', 'Qui délivre l’autorisation ?'),
+      plain: locale === 'en' ? plainGuides.render : undefined,
+      fit: t('Your application issues the letter.', 'Qui délivre l’autorisation ?'),
       integration: t(
-        'Your application decides when to issue the licence and controls storage and access. Render keeps no PDF. For a production seal, authorise each caller through OpenID Connect and configure a certificate and a non-exportable key in Vault or OpenBao Transit.',
+        'It decides when to issue the letter, stores it and controls who can open it. To seal documents in production, authorise each caller through OpenID Connect. You also need a certificate, and a signing key that can’t leave Vault or OpenBao Transit.',
         'Votre application décide quand délivrer l’autorisation et gère le stockage et les accès. Render ne conserve aucun PDF. En production, le cachet exige des appelants autorisés via OpenID Connect, un certificat et une clé non exportable dans Vault ou OpenBao Transit.',
       ),
       api: docs + '/reference/apis/render/',
@@ -232,16 +313,16 @@ observationTimezone: Asia/Bangkok`,
         { href: docs + '/operate/registry-render/#use-a-test-seal-in-development', label: t('Try a test seal', 'Essayer un cachet de test') },
         { href: docs + '/operate/registry-render/#seal-documents', label: t('Set up PAdES sealing', 'Configurer le cachet PAdES') },
         { href: docs + '/start/documents/', label: t('Store a verified copy', 'Conserver un exemplaire vérifié') },
-        { href: '/products/messaging/', label: t('Notify the applicant', 'Prévenir le demandeur') },
+        { href: '/products/messaging/', label: t('Tell the holder with Messaging', 'Prévenir le demandeur') },
       ],
     },
 
     messaging: {
       product: product('messaging'),
       operations: docs + '/operate/messaging/',
-      title: [t('Tell the holder.', 'Envoyez un avis.'), t('Send it once.', 'Suivez son envoi.')],
+      title: [t('Send a notice.', 'Envoyez un avis.'), t('Send it once.', 'Suivez son envoi.')],
       lead: t(
-        'Send an email or SMS from an approved template. If the reply gets lost, repeat the request with the same key and you get the same message back.',
+        'Registry Messaging sends an email or SMS through your provider, using wording that you approved in advance. It records what happened to each message.',
         'Envoyez un courriel ou un SMS par appel API. Registry Messaging complète un modèle approuvé, le transmet à votre prestataire et consigne le résultat.',
       ),
       example: locale === 'fr' ? {
@@ -269,15 +350,16 @@ observationTimezone: Asia/Bangkok`,
         },
         explanation: 'Le profil d’envoi désigne le canal et le prestataire. Pour ce test local, ouvrez le rappel en français dans Mailpit. L’acceptation d’un message par le prestataire ne prouve pas que la personne l’a lu.',
       } : undefined,
-      fit: t('Keep the licence in your portal.', 'Gardez l’autorisation dans votre portail.'),
+      plain: locale === 'en' ? plainGuides.messaging : undefined,
+      fit: t('Keep the letter in your portal.', 'Gardez l’autorisation dans votre portail.'),
       integration: t(
-        'Your application checks consent, selects the address and decides when to send. A short notice can tell the applicant to sign in to collect their PDF. If you lose the reply, repeat the same request with the same idempotency key while the receipt is available.',
+        'Your application decides when to send. A short notice can ask the holder to sign in and collect the letter, so the letter itself never goes by email or SMS.',
         'Votre application vérifie le consentement, choisit l’adresse et décide du moment de l’envoi. Un avis invite la personne à se connecter pour récupérer son PDF. Si vous perdez la réponse, renvoyez la même requête avec la même clé d’idempotence tant que le reçu reste disponible.',
       ),
       api: docs + '/reference/apis/registry-messaging/',
       links: [
         { href: docs + '/configure/messaging/', label: t('Write a message template', 'Rédiger un modèle de message') },
-        { href: '/products/render/', label: t('Generate the licence PDF', 'Créer l’autorisation en PDF') },
+        { href: '/products/render/', label: t('Make the letter with Render', 'Créer l’autorisation en PDF') },
         { href: docs + '/tutorials/review-an-application-and-send-a-notice/', label: t('Notify after a review', 'Prévenir le demandeur après examen') },
         { href: docs + '/operate/messaging/', label: t('Connect your provider', 'Relier votre prestataire') },
       ],

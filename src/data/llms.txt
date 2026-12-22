@@ -8,7 +8,7 @@ GovTech Studio by Aubex offers paid implementation and annual support. Its manag
 
 ## Choose a starting point
 
-- [Home](https://registrystack.org/): Install Registry Stack or [follow a suspended surveyor’s licence](https://registrystack.org/#example). The officer who asks to reinstate it cannot review the request. A colleague approves, and the history keeps both versions.
+- [Home](https://registrystack.org/): See [what Registry Stack is](https://registrystack.org/#what-is) and what each component does. Install the command-line tool, a trial or the skills for your coding assistant.
 - [Get started](https://registrystack.org/get-started/): Run a small register of surveyors’ licences with Docker. See it refuse a direct edit. Delete the rule and its own test fails.
 - [Install the CLI and Base Registry Engine](https://registrystack.org/get-started/#install): Use BReg v0.60.0. The local server needs Docker. Use an Apple silicon Mac or Linux on x86-64 or Arm64 with glibc 2.34 or later. The installer needs Bash, curl and either shasum or sha256sum.
 - [Get the licence example](https://registrystack.org/get-started/#model): One archive, `https://registrystack.org/examples/licence.tar.gz`, holds six folders. Start with `licence/first-step`. Run `rstack dev start .` in the folder.

@@ -52,7 +52,8 @@ test('the machine-readable guide describes the licence example, the AI exercise 
 test('service pages let readers try the software and identify who supplies paid help', () => {
   const solutions = read('src/pages/solutions/index.astro').split('id="products"')[1].split('</section>')[0];
   assert.match(solutions, /class="button button-primary" href="\/examples\/#catalogue"/);
-  assert.match(solutions, /href="\/#example"/);
+  assert.doesNotMatch(solutions, /href="\/#example"/);
+  assert.match(solutions, /href="\/products\/#service-example"/);
   for (const route of ['about', 'customization', 'ai/service-design']) {
     assert.match(read(`src/pages/${route}.astro`), /GovTech Studio by Aubex/, route);
   }

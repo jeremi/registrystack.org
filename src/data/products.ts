@@ -39,7 +39,7 @@ export const products = [
     description: 'Registry Render makes PDF licences and certificates from data you send and templates you approve. It can add your digital seal and an optional timestamp.',
     href: '/products/render/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-render-document/',
-    tutorialLabel: 'Compare the two PDFs',
+    tutorialLabel: 'Render your first document',
     firstResult: 'Generate a sample letter offline and over HTTP. Compare the two unsigned files byte for byte.',
   },
   {

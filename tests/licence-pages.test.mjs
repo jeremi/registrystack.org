@@ -42,7 +42,8 @@ test('Get started follows one project, and each command stands before its result
   assert.doesNotMatch(page, /\bseconds\b|\bminutes?\b|Bearer|dev token/i);
   assert.doesNotMatch(page, /contact director|phone extension/i);
   assert.match(flat(pages.start), /This start takes longer, because it also starts the review service\./);
-  assert.match(flat(pages.start), /This journey has twelve steps, including the ones on the homepage\./);
+  assert.match(flat(pages.start), /This journey has twelve steps\./);
+  assert.doesNotMatch(read(pages.start), /\/#example|homepage/);
   assert.equal(read('examples/licence-register/journeys.yaml').match(/^      - id: /gm).length, 12);
 });
 
@@ -158,6 +159,7 @@ test('the eight pages beyond Get started and the homepage link the Beta to its k
 
 test('Base Registry Engine explains approval with the licence', () => {
   const { integration } = productGuides('en')['base-registry'];
-  assert.match(integration, /^You decide for each record type\. In this register, an officer can add a licence directly, but a change to it needs a proposal\./);
+  assert.match(integration, /Your application supplies the screens.*your sign-in service.*Add Registry Casework when a colleague must approve\./);
+  assert.match(productGuides('en')['base-registry'].plain.rule.body, /each edit needs a proposal first/);
   assert.doesNotMatch(integration, /clinic|district|facility/);
 });

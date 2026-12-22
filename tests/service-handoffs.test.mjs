@@ -58,7 +58,7 @@ test('a repeatable unsigned extract differs from a saved sealed document', () =>
 test('licensing links to the licence story and to its rules', () => {
   const licensing = beforeFaq('licensing');
   assert.ok(/href="\/products\/#service-example">Follow one licence through the components</i.test(licensing));
-  assert.ok(/href="\/#example">[^<]*reinstate a suspended licence/i.test(licensing));
+  assert.ok(/href="\/examples\/#catalogue">[^<]*reinstate a suspended licence/i.test(licensing));
 });
 
 test('household membership and the age check lead to their own tutorials beside the example', () => {

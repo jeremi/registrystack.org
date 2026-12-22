@@ -2,11 +2,13 @@
 import { Code } from 'astro:components';
 import Developer from './Developer.astro';
 import ExploreLink from '../components/explore/ExploreLink.astro';
-import Exchange from '../components/Exchange.astro';
 import ProductExample from '../components/products/ProductExample.astro';
+import ProductIntro from '../components/products/ProductIntro.astro';
+import CapabilityArt from '../components/home/CapabilityArt.astro';
+import letter from '../../examples/licence-letter/responses/letter-page-1.png';
 import { productGuides, type ProductKey } from '../data/product-guides';
 import CodeBlock from '../components/learn/CodeBlock.astro';
-import { productSamples, runs } from '../data/licence-example';
+import { runs } from '../data/licence-example';
 import { guides, quickstart } from '../data/quickstart';
 import { localeForPath, localizedPath, translator } from '../i18n';
 
@@ -15,17 +17,14 @@ const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
 const guide = productGuides(locale)[Astro.props.productKey];
-const { product, example } = guide;
-const [opening, ...samples] = locale === 'en' ? productSamples[product.key] : [];
+const { product, example, plain } = guide;
 const run = locale === 'en' ? runs[product.key] : undefined;
 const evidence = product.key === 'evidence-gateway' && locale === 'en';
 const sourceHref = example && `https://github.com/registrystack/registry-stack/blob/${quickstart.release}/${example.file.path}`;
-// Notes mark code with backticks. Every second part is code.
-const parts = (text: string) => text.split('`');
 const references = [
   { label: t('API reference', 'Référence de l’API'), href: guide.api },
   ...(run ? [{ label: product.tutorialLabel, href: product.tutorialHref }] : []),
-  ...(evidence ? [{ label: 'Try the midnight test', href: '/examples/#midnight' }] : []),
+  ...(evidence ? [{ label: 'Test an age check at midnight', href: '/examples/#midnight' }] : []),
   ...guide.links,
   ...(run && !guide.links.some(link => link.href === guide.operations)
     ? [{ label: evidence ? 'Run a packaged project with Docker Compose' : 'Self-hosting guide', href: guide.operations }] : []),
@@ -33,7 +32,7 @@ const references = [
 ---
 <Developer title={product.name + ' | Registry Stack'} description={product.description}>
   <section class="product-hero" aria-labelledby="product-title">
-    <div class:list={['dev-wrap dev-section split', { sampled: opening }]}>
+    <div class="dev-wrap dev-section split">
       <div>
         <p class="dev-kicker">
           <a href={l('/products/')}>{t('Products', 'Produits')}</a>
@@ -48,26 +47,16 @@ const references = [
         <p class="release">{quickstart.release} {locale === 'en' ? <a href={guides.limitations} aria-label="Beta, known limitations">Beta</a> : 'Bêta'} · {t('Self-hosted', 'Auto-hébergé')} · Apache 2.0</p>
       </div>
       {example && <ProductExample guide={guide} example={example} />}
-      {opening && (
-        <div class="sample">
-          <h2>{opening.title}</h2>
-          <Exchange sample={opening.sample} />
-          <p>{parts(opening.note).map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
-        </div>
-      )}
+      {plain && (product.key === 'render' ? (
+        <a class="letter" href={letter.src}>
+          <img src={letter.src} width={letter.width} height={letter.height}
+            alt="A letter made by Render. It is titled Licence reinstated and tells Amina Diallo that licence SUR-0042 is active again from 22 December 2026." />
+        </a>
+      ) : <div class="art"><CapabilityArt product={product.key} /></div>)}
     </div>
   </section>
 
-  {samples.map(({ title, sample, note, limit }, index) => (
-    <section class="second" aria-labelledby={'sample-title-' + index}>
-      <div class:list={['dev-wrap dev-section sample', { split: !sample.request && sample.rules?.length === 1 }]}>
-        <h2 id={'sample-title-' + index}>{title}</h2>
-        <Exchange sample={sample} wide={Boolean(sample.request || sample.rules?.[1])} />
-        <p>{parts(note).map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
-        {limit && <p>{limit}</p>}
-      </div>
-    </section>
-  ))}
+  {plain && <ProductIntro plain={plain} productKey={product.key} />}
 
   <section id="product-example" aria-labelledby="exercise-title">
     <div class="dev-wrap dev-section split">
@@ -152,19 +141,10 @@ const references = [
     gap: clamp(36px, 6vw, 88px);
     align-items: center;
   }
-  /* A sample is taller than the opening text. Start both at the top. */
-  .sampled { align-items: start; }
-  .sample { min-width: 0; }
-  .sample h2 { margin: 0 0 18px; }
-  .sampled .sample h2 { font-size: clamp(1.25rem, 1.9vw, 1.6rem); }
-  .sample p { max-width: 68ch; margin: 16px 0 0; }
-  /* A rule on its own sits beside its heading and note. */
-  @media (min-width: 901px) {
-    .second .split { grid-template-rows: auto 1fr; align-items: start; row-gap: 0; }
-    .second .split > :global(.exchange) { grid-column: 2; grid-row: 1 / span 2; }
-    .second .split > p { grid-column: 1; }
-  }
-  .second { background: #0a0f19; border-top: 1px dashed var(--dev-line); }
+  .art { border: 1px solid #2b4779; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #15326c, transparent 70%), #0a1428; }
+  /* The rest of the page is empty. The link opens all of it. */
+  .letter { display: block; padding: clamp(14px, 2.4vw, 32px) clamp(14px, 2.4vw, 32px) 0; border: 1px solid #2b4779; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #1d4391, transparent 75%), #0a1428; }
+  .letter img { display: block; width: 100%; height: auto; aspect-ratio: 910 / 500; object-fit: cover; object-position: top; border-radius: 4px 4px 0 0; background: #fff; }
   .product-hero .dev-kicker { flex-wrap: wrap; row-gap: 4px; }
   .product-hero .dev-kicker a { color: inherit; letter-spacing: inherit; }
   .product-hero .dev-kicker a:hover { color: var(--dev-text); }

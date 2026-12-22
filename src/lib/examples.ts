@@ -75,9 +75,8 @@ export function pick(value: Json, paths: string[]): Json {
 
 interface Saved {
   as: string;
-  request: { method: string; path: string; idempotencyKey?: string; body: Json };
+  request: { method: string; path: string; body: Json };
   response: { status: number; body: Json };
-  decodedPayload?: Json;
 }
 const saved = (source: string): Saved => JSON.parse(read(source));
 const shorten = (body: Json, fields?: string[]) => {
@@ -87,21 +86,14 @@ const shorten = (body: Json, fields?: string[]) => {
 
 /** `people` gives the words for each person who sends a request in the example. */
 export function request(source: string, people: Record<string, string>, fields?: string[]) {
-  const { as, request: { method, path, idempotencyKey, body } } = saved(source);
+  const { as, request: { method, path, body } } = saved(source);
   if (!Object.hasOwn(people, as)) throw new Error(`${source}: no words for "${as}"`);
-  return { source, from: people[as], method, path, idempotencyKey, ...shorten(body, fields) };
+  return { source, from: people[as], method, path, ...shorten(body, fields) };
 }
 
-export function response(source: string, fields?: string[], label?: string) {
+export function response(source: string, fields?: string[]) {
   const { status, body } = saved(source).response;
-  return { source, label, status, decoded: false, ...shorten(body, fields) };
-}
-
-/** The payload inside a signed answer. The file also keeps the signed form. */
-export function decodedAnswer(source: string, fields: string[], label?: string) {
-  const file = saved(source);
-  if (file.decodedPayload === undefined) throw new Error(`${source}: no decoded payload`);
-  return { source, label, status: file.response.status, decoded: true, ...shorten(file.decodedPayload, fields) };
+  return { source, status, ...shorten(body, fields) };
 }
 
 /** JSON with short objects and lists on one line. Only the spacing differs from the file. */
@@ -122,10 +114,7 @@ export function formatJson(value: Json, width = 58, indent = ''): string {
 }
 
 export interface Sample {
-  /** Two rules sit side by side where there is room. */
   rules?: Rule[];
   request?: ReturnType<typeof request>;
   responses?: ReturnType<typeof response>[];
-  /** The page of a PDF response, saved as an image beside the responses. */
-  page?: { source: string; alt: string };
 }

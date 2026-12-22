@@ -2,6 +2,7 @@
 import { docs } from '../../data/explore';
 import { client, firstStep, getExamples, runs, samples } from '../../data/licence-example';
 import { launcher } from '../../data/launcher';
+import { exampleHref } from '../../lib/examples';
 import { guides, quickstart } from '../../data/quickstart';
 import { MARKETPLACE_ORIGIN } from '../../lib/marketplace-routes.mjs';
 import Change from '../Change.astro';
@@ -107,13 +108,13 @@ const again = 'rstack dev stop\nrstack dev start . --clean';
     </div>
   </section>
 
-  <section class="dev-wrap guide-step" aria-labelledby="review-title">
+  <section id="review" class="dev-wrap guide-step" aria-labelledby="review-title">
     <div>
       <p class="dev-kicker">Step 5</p>
       <h2 id="review-title">Add a review.</h2>
-      <p>This journey has twelve steps, including the ones on the homepage. The first step names the officer and the colleague as reviewers.</p>
+      <p>This journey has twelve steps. The first one names the officer and the colleague as reviewers.</p>
       <p>This start takes longer, because it also starts the review service.</p>
-      <p><a href="/#example">See the example on the homepage</a></p>
+      <p><a href={exampleHref('examples/licence-register/journeys.yaml')}>Read the twelve steps</a></p>
     </div>
     <div class="guide-stack">
       <CodeBlock label="licence/first-step" text={'rstack dev stop\nrstack install casework\ncd ../licence-register\n' + start}>

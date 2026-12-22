@@ -1994,9 +1994,9 @@ async function checkStarterAccess(browser, engine) {
       });
       assert.ok(unobstructed, engine + ': the consent panel must leave the starting actions uncovered');
     }
-    await page.locator('main a[href="#example"]').first().click();
-    assert.equal(new URL(page.url()).hash, '#example');
-    assert.equal(records.nativeRequests.length, 0, engine + ': a sample must work before consent');
+    await page.locator('main a[href="#what-is"]').first().click();
+    assert.equal(new URL(page.url()).hash, '#what-is');
+    assert.equal(records.nativeRequests.length, 0, engine + ': a link must work before consent');
   } finally {
     await context.close();
   }

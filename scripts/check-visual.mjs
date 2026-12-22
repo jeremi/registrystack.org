@@ -494,13 +494,12 @@ for (const path of ['/', '/products/base-registry/', '/products/casework/', '/pr
   for (const width of [1440, 768, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(`http://127.0.0.1:${port}${path}`);
-    const { clipped, steps, answers, flush, copied } = await page.evaluate(() => {
+    const { clipped, steps, flush, copied } = await page.evaluate(() => {
       const top = selector => [...document.querySelectorAll(selector)].map(node => Math.round(node.getBoundingClientRect().top));
       return {
         clipped: [...document.querySelectorAll('.exchange :is(.part, pre, .line, figcaption)')]
           .filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent.trim().slice(0, 60)),
         steps: top('#example li'),
-        answers: top('.answers:has(> :nth-child(2)) > .part'),
         // A continued line must start further right than its beginning.
         flush: [...document.querySelectorAll('.exchange pre .line, .exchange .request p.line')].filter(row => {
           const range = document.createRange();
@@ -528,10 +527,7 @@ for (const path of ['/', '/products/base-registry/', '/products/casework/', '/pr
     if (flush.length) failures.push(`${label}: no hanging indent on ${flush.join(' | ')}`);
     if (copied) failures.push(`${label}: ${copied} samples copy with different spaces`);
     if (clipped.length) failures.push(`${label}: clipped ${clipped.join(' | ')}`);
-    if (path === '/' && (steps[0] === steps[1]) !== (width > 820)) failures.push(`${label}: wrong place for the first two steps`);
-    if (path === '/products/evidence-gateway/' && (answers.length !== 2 || answers[0] >= answers[1])) {
-      failures.push(`${label}: wrong place for the two answers`);
-    }
+    if (path === '/' && steps.some((top, i) => i > 0 && top <= steps[i - 1])) failures.push(`${label}: the three steps are out of order`);
     await page.close();
   }
 }

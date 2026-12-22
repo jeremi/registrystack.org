@@ -59,7 +59,7 @@ const groups = scrolling ? [bannerStandards.slice(0, split), bannerStandards.sli
         </svg>
       </button>
     )}
-    {scrolling && <a class="skip" href="#why">Skip standards</a>}
+    {scrolling && <a class="skip" href="#integrations">Skip standards</a>}
     <div class="logos" id={scrolling ? 'standards-row' : undefined}>
       {groups.map(group => <div class="track">
         {group.map(({id, name, href, ...scope}, i) => <a href={href} hreflang="en" title={scope[locale] ?? undefined} style={'--n:' + i}>

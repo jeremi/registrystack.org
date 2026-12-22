@@ -1,0 +1,86 @@
+---
+import { capabilityRows } from '../../data/developer';
+
+const groups = [
+  { key: 'records', name: 'Records', job: 'Keep the official list and the history of every change.' },
+  { key: 'services', name: 'Service delivery', job: 'Review requests, book appointments, send notices and issue documents.' },
+  { key: 'connect', name: 'Integration', job: 'Answer questions from other services and connect the systems you already run.' },
+] as const;
+const parts = (group: string) => capabilityRows.filter(row => row.group === group);
+---
+<section class="dev-section" id="what-is" aria-labelledby="what-is-title">
+  <div class="dev-wrap">
+    <div class="intro">
+      <h2 id="what-is-title">What is Registry Stack?</h2>
+      <div>
+        <p>A set of open-source components for building public services and the registers behind them. A register is the official list that a service relies on: who holds a licence, who runs a farm, which schools are open.</p>
+        <p>Each component does one job. Run one alongside an existing system, or combine several through their APIs.</p>
+      </div>
+    </div>
+    <div class="map">
+      <p class="edge"><strong>Your application</strong> You build the screens and choose the sign-in.</p>
+      <div class="stack">
+        <p class="name">Registry Stack</p>
+        <ul class="groups">
+          {groups.map(group => (
+            <li class={group.key}>
+              <h3>{group.name}</h3>
+              <p>{group.job}</p>
+              <ul>
+                {parts(group.key).map(row => (
+                  <li><a href={row.href}>{row.name.replace(/^Registry /, '')}</a></li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="edge"><strong>Your infrastructure</strong> Your servers, PostgreSQL and the systems you already run.</p>
+    </div>
+  </div>
+</section>
+<style>
+  #what-is { background: linear-gradient(180deg, #0b1733, #0a1122); border-top: 1px solid #213b72; }
+  .intro { display: grid; grid-template-columns: 5fr 7fr; gap: 24px 5%; margin-bottom: 44px; }
+  .intro h2 { margin: 0; }
+  .intro p { margin: 0; color: #d2e0fc; font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; text-wrap: pretty; }
+  .intro p + p { margin-top: 14px; }
+  .map { display: grid; gap: 14px; }
+  .edge {
+    margin: 0; padding: 16px 24px; border: 1px dashed #47639a; border-radius: 12px;
+    color: var(--dev-muted); font-size: 1rem; text-align: center;
+  }
+  .edge strong { margin-right: 8px; color: var(--dev-text); }
+  .stack {
+    padding: 20px 24px 24px; border: 1px solid #3c63b4; border-radius: 16px;
+    background: radial-gradient(ellipse at 50% 0%, #1a3f86, transparent 72%), #0b1a38;
+  }
+  .stack > .name { margin: 0 0 16px; text-align: center; font-weight: 700; color: #fff; }
+  .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .groups > li { --tone: #8bb8ff; padding: 20px; border: 1px solid #2c4b85; border-radius: 12px; background: #0a1429d9; }
+  .groups > .services { --tone: #ffc47d; }
+  .groups > .connect { --tone: #86eccd; }
+  .groups h3 { margin: 0 0 8px; color: var(--tone); font-size: 1.25rem; }
+  .groups p { min-height: 3.1em; margin: 0 0 16px; color: #d2e0fc; font-size: 1rem; line-height: 1.55; }
+  .groups ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  .groups a {
+    display: flex; align-items: center; min-height: 36px; padding: 6px 13px;
+    border: 1px solid #3a5284; border-radius: 8px; background: #101f3f;
+    color: var(--dev-text); font-size: .94rem; font-weight: 600; text-decoration: none;
+  }
+  .groups li:first-child > a { border-color: var(--tone); }
+  .groups a:hover { background: #1b3569; border-color: var(--tone); }
+  @media (max-width: 860px) {
+    .intro, .groups { grid-template-columns: minmax(0, 1fr); }
+    .intro { margin-bottom: 30px; }
+    .groups p { min-height: 0; }
+  }
+  @media (max-width: 560px) {
+    .stack { padding: 16px 12px 12px; }
+    .edge { padding: 14px 16px; }
+    .edge strong { display: block; margin: 0 0 2px; }
+    .groups > li { padding: 16px; }
+    .groups a { min-height: 40px; }
+  }
+</style>

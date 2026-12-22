@@ -13,9 +13,8 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 test('the English homepage leads with building public services and the registers behind them', () => {
   const { headline, description } = homepage('en');
   assert.equal(headline, 'Build public services and the registers behind them.');
-  assert.match(description, /REST API/);
-  assert.match(description, /records, access and approvals/i);
-  assert.match(description, /history of changes/i);
+  assert.match(description, /open-source components/i);
+  assert.match(description, /official records.*review requests.*other services/i);
   assert.doesNotMatch(description, /YAML|\bconfig\b|Marketplace/i);
   assert.ok(description.length <= 165, 'keep the description usable in search results');
 });
@@ -186,7 +185,7 @@ test('the four licensing excerpts show fields, the auditor boundary, a separate 
 
 test('the home and skills entries describe the published developer routes', () => {
   const llms = read('src/data/llms.txt');
-  assert.match(llms, /\[Home\][^\n]*[Ii]nstall[^\n]*suspended[^\n]*licence/);
+  assert.match(llms, /\[Home\][^\n]*what Registry Stack is[^\n]*install/i);
   assert.doesNotMatch(llms, /\[Home\][^\n]*district/);
   assert.ok(llms.includes(homepage('en').headline));
   assert.doesNotMatch(llms.split('## Choose a starting point')[0], /Marketplace/);

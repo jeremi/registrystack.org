@@ -3,6 +3,7 @@ import Developer from '../../layouts/Developer.astro';
 import Icon from '../Icon.astro';
 import StartPanel from './StartPanel.astro';
 import Standards from './Standards.astro';
+import WhatIs from './WhatIs.astro';
 import Solmara from './Solmara.astro';
 import Principles from './Principles.astro';
 import Foundations from './Foundations.astro';
@@ -75,8 +76,8 @@ const community = [
           <StartPanel />
           <div class="or">{t('or', 'ou')}</div>
           {locale === 'en' ? (
-            <a class="alternative" href="#example">
-              <Icon name="file" size={19} /> See the licence example <Icon name="down" size={16} />
+            <a class="alternative" href="#what-is">
+              New here? See what Registry Stack is <Icon name="down" size={16} />
             </a>
           ) : (
             <a class="alternative" href={MARKETPLACE_ORIGIN + '/'} hreflang="en">
@@ -87,17 +88,19 @@ const community = [
       </div>
     </section>
     {locale === 'en' && <Solmara />}
-    {/* The example comes straight after the English opening. */}
-    {locale === 'en' && <DeveloperExperience />}
-    <Standards />
+    {/* Say what it is and what it is made of before showing any code. */}
     {locale === 'en' ? (
       <>
-        <Pillars />
+        <WhatIs />
         <Catalogue />
+        <Pillars />
+        <DeveloperExperience />
+        <Standards />
         <Integrations />
       </>
     ) : (
       <>
+        <Standards />
         <Principles />
         <Foundations />
         <District />

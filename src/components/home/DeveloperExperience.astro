@@ -1,38 +1,31 @@
 ---
-import { exampleFolder, samples } from '../../data/licence-example';
+import { samples } from '../../data/licence-example';
 import Exchange from '../Exchange.astro';
 import Icon from '../Icon.astro';
 import Clients from './Clients.astro';
+
+const steps = [
+  { title: 'Describe the service', body: 'List your records, who can read them and who approves a change. Write the files by hand or with your coding assistant.' },
+  { title: 'Test it on your computer', body: 'Start the service with sample data. Check who is allowed and who is refused.' },
+  { title: 'Run it on your servers', body: 'The service applies the rules you tested. It runs without an AI model.' },
+];
 ---
 <section id="developer-experience" aria-labelledby="tools-heading">
   <div id="example" class="dev-wrap dev-section">
-    <div class="lead-in">
-      <p class="dev-kicker">Change an official record</p>
-      <h2 id="tools-heading">Nobody approves their own change.</h2>
-      <p>A surveyor’s licence is suspended. An officer asks to reinstate it. The register changes the licence only after a colleague approves.</p>
+    <div class="how">
+      <p class="dev-kicker">How you build</p>
+      <h2 id="tools-heading">Write your rules in files. Test them before you deploy.</h2>
+      <ol id="customization">
+        {steps.map(step => <li><h3>{step.title}</h3><p>{step.body}</p></li>)}
+      </ol>
+      <a class="dev-button" href="/get-started/">Build your first register <Icon name="arrow" /></a>
     </div>
-    <ol id="customization">
-      <li>
-        <h3>The rule</h3>
-        <Exchange sample={samples.reviewRule} />
-        <p>One person must approve, and it cannot be the person who asked.</p>
-      </li>
-      <li>
-        <h3>The officer tries to review their own request</h3>
-        <Exchange sample={samples.ownReview} />
-      </li>
-      <li>
-        <h3>A colleague approves</h3>
-        <Exchange sample={samples.approval} />
-        <p>The register picks up the decision and applies the change.</p>
-      </li>
-      <li>
-        <h3>The history keeps both versions</h3>
-        <Exchange sample={samples.history} />
-        <p>Each entry shows what changed and when. The new version names the proposal it came from.</p>
-      </li>
-    </ol>
-    <a class="dev-button" href={exampleFolder}>See the example files <Icon name="out" /></a>
+    <div class="rule">
+      <p>Here, a suspended licence becomes active again only after a colleague approves. This is the rule:</p>
+      <Exchange sample={samples.reviewRule} />
+      <p>One approval is enough, and the person who asked can’t give it.</p>
+      <a class="dev-link" href="/examples/">See the whole licence example <Icon name="arrow" size={17} /></a>
+    </div>
   </div>
   <Clients />
 </section>
@@ -42,17 +35,18 @@ import Clients from './Clients.astro';
       linear-gradient(110deg, #102458, #0b1633);
     border-block: 1px solid #213b72;
   }
-  .lead-in h2 { margin: 0 0 20px; }
-  .lead-in p:not(.dev-kicker) { max-width: 62ch; margin: 0; color: #d2e0fc; font-size: clamp(1rem, 1.34vw, 1.15rem); }
-  ol {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px clamp(24px, 3.4vw, 48px);
-    margin: 40px 0; padding: 0; list-style: none; counter-reset: step;
+  #example { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(36px, 6vw, 84px); align-items: center; }
+  .how, .rule { min-width: 0; }
+  h2 { margin: 0; font-size: clamp(2rem, 3.4vw, 3.1rem); }
+  ol { display: grid; gap: 22px; margin: 32px 0; padding: 0; list-style: none; counter-reset: step; }
+  li { position: relative; padding-left: 46px; counter-increment: step; }
+  li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center;
+    width: 30px; height: 30px; border: 1px solid #6f9cf0; border-radius: 50%; color: #cfe0ff; font: 600 .9rem/1 var(--dev-mono);
   }
-  li { min-width: 0; counter-increment: step; }
-  h3 { display: flex; gap: 12px; align-items: baseline; margin: 0 0 16px; font-size: clamp(1.12rem, 1.6vw, 1.35rem); }
-  h3::before { content: counter(step); flex: none; color: #9cc2ff; font: 600 1rem/1 var(--dev-mono); }
-  li > p { margin: 14px 0 0; color: #d2e0fc; font-size: 1rem; }
-  @media (max-width: 820px) {
-    ol { grid-template-columns: minmax(0, 1fr); gap: 36px; margin-block: 32px; }
-  }
+  h3 { margin: 0 0 6px; font-size: 1.2rem; line-height: 30px; }
+  li p, .rule p { margin: 0; color: #d2e0fc; font-size: 1rem; line-height: 1.6; }
+  .rule p:first-child { margin-bottom: 16px; }
+  .rule :global(.exchange) + p { margin: 16px 0 8px; }
+  @media (max-width: 860px) { #example { grid-template-columns: minmax(0, 1fr); } }
 </style>
