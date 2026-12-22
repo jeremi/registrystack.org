@@ -7,7 +7,7 @@ import ProductExample from '../components/products/ProductExample.astro';
 import { productGuides, type ProductKey } from '../data/product-guides';
 import CodeBlock from '../components/learn/CodeBlock.astro';
 import { productSamples, runs } from '../data/licence-example';
-import { quickstart } from '../data/quickstart';
+import { guides, quickstart } from '../data/quickstart';
 import { localeForPath, localizedPath, translator } from '../i18n';
 
 interface Props { productKey: ProductKey }
@@ -45,7 +45,7 @@ const references = [
           <a class="dev-button" href="#product-example">{t('Try it locally', 'Tester en local')} <span aria-hidden="true">↓</span></a>
           <a class="dev-button secondary" href="#fit">{t('Integrate it', 'Intégration')}</a>
         </div>
-        <p class="release">{quickstart.release} {t('Beta', 'Bêta')} · {t('Self-hosted', 'Auto-hébergé')} · Apache 2.0</p>
+        <p class="release">{quickstart.release} {locale === 'en' ? <a href={guides.limitations} aria-label="Beta, known limitations">Beta</a> : 'Bêta'} · {t('Self-hosted', 'Auto-hébergé')} · Apache 2.0</p>
       </div>
       {example && <ProductExample guide={guide} example={example} />}
       {opening && (
@@ -177,6 +177,7 @@ const references = [
     color: #a4b6d5;
     font: 400 .8rem/1.6 var(--dev-mono);
   }
+  .release a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
   .release::before {
     content: '';
     display: inline-block;

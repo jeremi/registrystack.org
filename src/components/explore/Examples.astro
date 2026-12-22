@@ -6,6 +6,7 @@ import { quickstart } from '../../data/quickstart';
 import { launcher } from '../../data/launcher';
 import { localeForPath, translator } from '../../i18n';
 import CodeBlock from '../learn/CodeBlock.astro';
+import ReleaseNote from '../learn/ReleaseNote.astro';
 import Catalogue from './Catalogue.astro';
 import Clock from './Clock.astro';
 import ExploreLink from './ExploreLink.astro';
@@ -38,6 +39,7 @@ const outcomes = [
           <p class="dev-kicker">Examples</p>
           <h1 id="licence-title">Start with one licence.</h1>
           <p class="dev-lead">A surveyor’s licence is suspended, then reinstated. Each folder in this archive shows one part. New here? Follow <a href="/get-started/">Get started</a>.</p>
+          <ReleaseNote />
         </div>
         <CodeBlock label="Download" text={getExamples} />
       </div>

@@ -1,4 +1,5 @@
 ---
+import { Code } from 'astro:components';
 import { localeForPath, translator } from '../../i18n';
 import Copy from '../home/Copy.astro';
 
@@ -6,9 +7,11 @@ interface Props {
   label: string;
   text: string;
   brief?: boolean;
+  /** Colours the code. Without it, the text is plain. */
+  lang?: 'javascript' | 'python';
 }
 
-const { label, text, brief = false } = Astro.props;
+const { label, text, brief = false, lang } = Astro.props;
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const copyLabel = brief ? t('Copy the brief', 'Copier la consigne') : t(`Copy commands for ${label}`, `Copier les commandes pour ${label}`);
@@ -19,7 +22,9 @@ const copyLabel = brief ? t('Copy the brief', 'Copier la consigne') : t(`Copy co
     <span class="label">{label}</span>
     <Copy label={copyLabel} text />
   </figcaption>
-  <pre lang={brief ? locale : 'en'} tabindex={brief ? undefined : 0}><code data-copy-text>{text}</code></pre>
+  {lang
+    ? <div data-copy-text><Code code={text} lang={lang} theme="github-dark" /></div>
+    : <pre lang={brief ? locale : 'en'} tabindex={brief ? undefined : 0}><code data-copy-text>{text}</code></pre>}
   {Astro.slots.has('default') && <div class="result"><slot /></div>}
 </figure>
 
@@ -49,7 +54,7 @@ const copyLabel = brief ? t('Copy the brief', 'Copier la consigne') : t(`Copy co
   .label::before { content: '>_'; color: var(--dev-accent); margin-right: 0.75em; }
   .brief .label::before { content: '//'; }
 
-  figure pre {
+  figure :global(pre) {
     padding: clamp(1rem, 2.3vw, 1.5rem);
     margin: 0;
     background: none;
@@ -64,12 +69,14 @@ const copyLabel = brief ? t('Copy the brief', 'Copier la consigne') : t(`Copy co
       linear-gradient(to right, #070b13 50%, transparent) left center / 42px 100% no-repeat local,
       linear-gradient(to left, #070b13 50%, transparent) right center / 42px 100% no-repeat local,
       linear-gradient(to right, #284572, transparent) left center / 18px 100% no-repeat scroll,
-      linear-gradient(to left, #284572, transparent) right center / 18px 100% no-repeat scroll;
+      linear-gradient(to left, #284572, transparent) right center / 18px 100% no-repeat scroll !important;
   }
 
-  figure pre code { color: inherit; font: inherit; background: none; padding: 0; }
+  figure :global(pre code) { color: inherit; font: inherit; background: none; padding: 0; }
+  /* The theme's comments are too dark on this background. */
+  figure :global(span[style*='6A737D']) { color: #93a0b4 !important; }
   .brief pre { color: #d0defb; line-height: 1.62; white-space: pre-wrap; overflow-wrap: anywhere; background: none; }
-  figure pre:focus-visible { outline-offset: -3px; }
+  figure :global(pre:focus-visible) { outline-offset: -3px; }
   .result { padding: 1rem 1.25rem; border-top: 1px dashed var(--dev-line); }
   @media (max-width: 440px) {
     figure:not(.brief) pre { padding-inline: 0.85rem; font-size: 0.84rem; }

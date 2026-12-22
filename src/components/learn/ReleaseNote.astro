@@ -1,0 +1,8 @@
+---
+import { guides, quickstart } from '../../data/quickstart';
+import ExploreLink from '../explore/ExploreLink.astro';
+---
+<p class="release-note">{quickstart.release} Beta. Read the <ExploreLink href={guides.limitations}>known limitations</ExploreLink>.</p>
+<style>
+  .release-note :global(a) { text-decoration: underline; text-underline-offset: .2em; }
+</style>

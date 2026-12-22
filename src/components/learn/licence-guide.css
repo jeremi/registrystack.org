@@ -8,11 +8,8 @@
 .learn-guide.licence-guide .dev-button { border-radius: 8px; }
 .learn-guide.licence-guide [data-learn-code] { border-radius: 12px; overflow: hidden; }
 .learn-guide.licence-guide .printed { margin: 0; color: var(--dev-text); font: 400 .85rem/1.6 var(--dev-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.learn-guide.licence-guide .needs { margin: 0; padding: 1.25rem 1.4rem; background: #0a1427; border: 1px solid #334c7b; border-radius: 12px; }
-.learn-guide.licence-guide .needs h2 { margin: 0 0 .75rem; font-size: 1.2rem; }
-.learn-guide.licence-guide .needs ul { margin: 0; padding-left: 1.1rem; }
-.learn-guide.licence-guide .needs li + li { margin-top: .45rem; }
-.learn-guide.licence-guide .needs p { margin: 1rem 0 0; }
-.learn-guide.licence-guide .step-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
-.learn-guide.licence-guide .step-links a { font-weight: 600; }
+.learn-guide.licence-guide .step-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem 2rem; }
+.learn-guide.licence-guide .step-links h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.learn-guide.licence-guide .step-links ul { margin: 0; padding: 0; list-style: none; }
+.learn-guide.licence-guide .step-links a { display: inline-block; padding-block: .3rem; font-weight: 600; }
 @media (max-width: 420px) { .learn-guide.licence-guide .printed { font-size: .78rem; } }

@@ -1,0 +1,13 @@
+Visible licences
+  801fab04-2ebe-48c6-afd2-57beeb8f7d5c
+    holder      Joseph Mensah
+    profession  Surveyor
+    reference   SUR-0043
+    status      suspended
+  f0012ae3-71a1-4854-b6cd-19e4fbffab42
+    holder      Amina Diallo
+    profession  Surveyor
+    reference   SUR-0042
+    status      active
+
+The access rules in registry.yaml decide which records each person sees.

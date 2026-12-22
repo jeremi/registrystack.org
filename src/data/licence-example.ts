@@ -46,9 +46,10 @@ export const samples = {
     request: request(saved('edit-the-record-directly')),
     responses: [response(saved('edit-the-record-directly'), ['code', 'detail'])],
   },
+  // From the same register as the list on Get started.
   refusedEdit: {
-    request: request(saved('edit-the-record-directly')),
-    responses: [response(saved('edit-the-record-directly'), ['code', 'detail'])],
+    request: request('examples/first-step/responses/edit-the-record-directly.json'),
+    responses: [response('examples/first-step/responses/edit-the-record-directly.json', ['code', 'detail'])],
   },
   proposal: {
     rules: [excerpt(register + 'registry/registry.yaml', 'effects:', 6)],
@@ -235,6 +236,8 @@ export const client = {
   node: exampleText(programs + 'reinstate.mjs'),
   python: exampleText(programs + 'reinstate.py'),
   output: exampleText(programs + 'output.txt'),
+  /** The licences after the review, before the program runs. */
+  list: exampleText(register + 'responses/list-licences.txt'),
   start: runs.casework.commands,
   connect: 'source ../licence-client/connect.sh\ncd ../licence-client',
   runNode: `npm --prefix . install @registrystack/client-node@${version}\nnode reinstate.mjs`,
@@ -255,7 +258,7 @@ export const exampleRows = [
   },
   {
     folder: 'licence-evidence', title: 'Answer a question.', href: '/products/evidence-gateway/', needs: needs('evidence-gateway'),
-    body: 'Another service asks if the licence is active. The signed answer is false, then true.',
+    body: 'A planning office asks if the licence is active. The signed answer is false, then true.',
   },
   {
     folder: 'licence-letter', title: 'Make the letter.', href: '/products/render/', needs: needs('render'),

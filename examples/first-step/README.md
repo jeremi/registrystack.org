@@ -35,7 +35,7 @@ The first start runs the steps in `journeys.yaml`. Look for `Journey first-licen
 
 ## Saved output
 
-In the repository, `responses/` holds what the runs on v0.60.0 printed, without paths, keys and log lines. `list-licences.txt` comes from the release's `bregctl`, called directly.
+In the repository, `responses/` holds what the runs on v0.60.0 printed, without paths, keys and log lines. `list-licences.txt` is the output of `rstack breg list licences --as officer`. `edit-the-record-directly.json` is the refused edit in the same register.
 
 - `start-without-the-rule.txt` is the run without the two lines above.
 - `add-a-clerk.diff` adds a clerk who can read licences and cannot change them. The test then passes.

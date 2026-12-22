@@ -536,6 +536,21 @@ for (const path of ['/', '/products/base-registry/', '/products/casework/', '/pr
   }
 }
 
+// A reader sees every line of the two client programs without scrolling.
+for (const program of ['node', 'python']) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(`http://127.0.0.1:${port}/clients/#${program}-example`);
+  const block = page.locator(`#${program}-example pre`);
+  if (!await block.isVisible()) failures.push(`the ${program} program must be visible`);
+  const { hidden, colours } = await block.evaluate(node => ({
+    hidden: node.scrollWidth - node.clientWidth,
+    colours: new Set([...node.querySelectorAll('span')].map(span => getComputedStyle(span).color)).size,
+  }));
+  if (hidden > 0) failures.push(`the ${program} program scrolls sideways by ${hidden}px at 1440`);
+  if (colours < 3) failures.push(`the ${program} program has no syntax colours`);
+  await page.close();
+}
+
 // Choosing another tool must leave the row of tabs under the pointer.
 for (const path of ['/', '/fr/']) {
   for (const width of [1440, 1024, 390]) {

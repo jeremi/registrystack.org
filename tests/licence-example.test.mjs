@@ -99,15 +99,16 @@ test('a missing excerpt or field stops the build', () => {
 });
 
 test('the saved exchanges hold no credentials and only the content type header', () => {
-  for (const project of ['licence-register', 'licence-evidence', 'licence-letter', 'licence-notice']) {
+  for (const project of ['first-step', 'licence-register', 'licence-evidence', 'licence-letter', 'licence-notice']) {
     const folder = 'examples/' + project + '/responses/';
     for (const name of readdirSync(new URL('../' + folder, import.meta.url))) {
       if (name === 'captured.json' || name.endsWith('.png')) continue;
+      assert.doesNotMatch(text(folder + name), /authorization|bearer|if-match"/i, name);
+      if (!name.endsWith('.json')) continue;
       const saved = json(folder + name);
       assert.deepEqual(Object.keys(saved).filter(key => !['as', 'note', 'request', 'response', 'decodedPayload'].includes(key)), [], name);
       assert.ok(Object.keys(saved.request).every(key => ['method', 'path', 'contentType', 'body', ...(project === 'licence-notice' ? ['idempotencyKey'] : [])].includes(key)), name);
       assert.ok(Object.keys(saved.response).every(key => ['status', 'contentType', 'body'].includes(key)), name);
-      assert.doesNotMatch(text(folder + name), /authorization|bearer|if-match"/i, name);
     }
   }
 });

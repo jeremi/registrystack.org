@@ -4,15 +4,17 @@ import { apiReferences, contactOutput, contactPrograms, docs, sdkChoices } from 
 import { client } from '../../data/licence-example';
 import { guides, quickstart } from '../../data/quickstart';
 import { localeForPath, translator } from '../../i18n';
+import { exampleHref } from '../../lib/examples';
 import CodeBlock from '../learn/CodeBlock.astro';
+import Needs from '../learn/Needs.astro';
 import ExploreLink from './ExploreLink.astro';
 
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 // The French page still reads the contact directory.
 const sample = locale === 'en'
-  ? { ...client, names: { node: 'reinstate.mjs', python: 'reinstate.py' } }
-  : { ...contactPrograms, output: contactOutput, names: { node: 'read.mjs', python: 'read.py' } };
+  ? { ...client, langs: { node: 'javascript', python: 'python' } as const, names: { node: 'reinstate.mjs', python: 'reinstate.py' } }
+  : { ...contactPrograms, output: contactOutput, langs: { node: undefined, python: undefined }, names: { node: 'read.mjs', python: 'read.py' } };
 const guide = docs + '/tutorials/query-breg-client/';
 const programs = [
   { value: 'node', text: 'Node.js' },
@@ -47,7 +49,7 @@ const typescript = {
   description={t('Change a licence record from Node.js or Python. Compare the Rust, Python, Node.js and TypeScript clients and find the HTTP contract for each Registry Stack service.',
     'Lisez un annuaire en Node.js ou Python. Comparez les clients Rust, Python, Node.js et TypeScript et consultez les API HTTP de Registry Stack.')}
 >
-  <section class="dev-wrap dev-section intro" aria-labelledby="client-heading">
+  <section class:list={['dev-wrap dev-section intro', { top: locale === 'en' }]} aria-labelledby="client-heading">
     <div>
       <p class="dev-kicker">{t('Clients and APIs', 'Clients et API')} / {quickstart.release}</p>
       <h1 id="client-heading">{t('Change a record', 'Interrogez le registre')} <span>{t('from your app.', 'depuis votre application.')}</span></h1>
@@ -67,8 +69,8 @@ const typescript = {
       <nav aria-label={t('Show code or expected output', 'Afficher le code ou le résultat attendu')}>
         {programs.map(({value, text}) => <a href={'#' + value + '-example'}>{text}</a>)}
       </nav>
-      <div class="program node" id="node-example" tabindex="-1"><CodeBlock label={sample.names.node} text={sample.node} /></div>
-      <div class="program python" id="python-example" tabindex="-1"><CodeBlock label={sample.names.python} text={sample.python} /></div>
+      <div class="program node" id="node-example" tabindex="-1"><CodeBlock label={sample.names.node} text={sample.node} lang={sample.langs.node} /></div>
+      <div class="program python" id="python-example" tabindex="-1"><CodeBlock label={sample.names.python} text={sample.python} lang={sample.langs.python} /></div>
       <div class="program output" id="output-example" tabindex="-1">
         {locale === 'fr' && <p>Résultat attendu avec les trois fiches fictives</p>}
         <pre><code>{sample.output}</code></pre>
@@ -86,12 +88,17 @@ const typescript = {
         <div>
           <p class="dev-kicker">Run it yourself</p>
           <h2 id="run-heading">Start the register, then the program.</h2>
-          <p>You need Docker, running, <code>jq</code>, and Node.js 24.11 or Python 3.11 or later with <code>uv</code>. <a href="/get-started/#install">Install rstack</a> with <code>breg</code> and <code>casework</code>.</p>
+          <Needs id="run-needs" heading="h3">
+            <li>Docker, running</li>
+            <li>Node.js 24.11 or later, or Python 3.11 or later with <code>uv</code></li>
+            <li><code>jq</code></li>
+            <li><a href="/get-started/#install">rstack</a> with <code>breg</code> and <code>casework</code></li>
+          </Needs>
         </div>
         <div class="commands">
           <CodeBlock label="1 · Start the register" text={client.start} />
           <CodeBlock label="2 · Connect" text={client.connect}>
-            <p>It asks rstack for the register’s address and a token for the officer, valid for one hour. Keep the token file private.</p>
+            <p>It asks rstack for the register’s address and a token for the officer, valid for one hour. Keep the token file private. <a href={exampleHref('examples/licence-client/connect.sh')}>Read connect.sh</a></p>
           </CodeBlock>
           <CodeBlock label="3 · Node.js" text={client.runNode} />
           <CodeBlock label="3 · Or Python" text={client.runPython} />
@@ -203,6 +210,7 @@ const typescript = {
     gap: clamp(2.25rem, 5vw, 4.6rem);
   }
   .intro { align-items: center; }
+  .intro.top { align-items: start; }
   .intro h1 { font-size: clamp(2.12rem, 4.1vw, 3.8rem); }
   .intro h1 span { display: block; color: var(--dev-blue); }
   .actions { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 1.8rem; }
@@ -242,6 +250,7 @@ const typescript = {
   .setup { padding-block: 2.5rem; }
   .run { padding-block: clamp(2.6rem, 5vw, 4.4rem); }
   .run a { text-decoration: underline; text-underline-offset: .2em; }
+  .run :global(.needs) { margin-top: 1.4rem; }
   .commands { display: grid; gap: 1.2rem; min-width: 0; }
   .commands p { margin: 0; font-size: .975rem; }
   .setup h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); line-height: 1.3; max-width: 22ch; }

@@ -1,26 +1,36 @@
 import os
+from pathlib import Path
+
 from registry_client import breg
 
-header = open(os.environ["OFFICER_FILE"]).read().strip()
+header = Path(os.environ["OFFICER_FILE"]).read_text().strip()
+token = header.removeprefix("Authorization: Bearer ")
 client = breg.BaseRegistryClient(
     base_url=os.environ["REGISTRY_URL"],
-    authorization={"static": header.removeprefix("Authorization: Bearer ")},
+    authorization={"static": token},
 )
 
-licences = client.list_records("licences")["value"]["items"]
-for item in licences:
-    print(item["domainData"]["reference"], item["domainData"]["status"])
-
-licence = next((item for item in licences if item["domainData"]["status"] == "suspended"), None)
-if not licence:
+items = client.list_records("licences")["value"]["items"]
+suspended = []
+for item in items:
+    data = item["domainData"]
+    print(data["reference"], data["status"])
+    if data["status"] == "suspended":
+        suspended.append(item)
+if not suspended:
     raise SystemExit
 
+record = suspended[0]["recordId"]
+revision = suspended[0]["revisionId"]
 contract = client.registry_contract("officer")
 draft = client.start_proposal(
     contract.select_action("reinstate-licence", "officer"),
-    {"licence": licence["recordId"], "reason": "Outstanding fees paid"},
-    f"reinstate-{licence['recordId']}-{licence['revisionId']}",  # one proposal per revision
+    {"licence": record, "reason": "Outstanding fees paid"},
+    # The key allows one proposal for each revision of the licence.
+    f"reinstate-{record}-{revision}",
 )
-submit = client.prepare_proposal(draft, "submit", {}, f"submit-{draft.identifier}")
+submit = client.prepare_proposal(
+    draft, "submit", {}, f"submit-{draft.identifier}"
+)
 proposal = client.execute_proposal(submit)
 print("proposal", proposal.identifier, proposal.document["state"])

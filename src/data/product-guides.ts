@@ -72,7 +72,7 @@ export const productGuides = (locale: Locale): Record<ProductKey, ProductGuide> 
       } : undefined,
       fit: t('Which changes need approval?', 'Quelles modifications exigent un accord ?'),
       integration: t(
-        'In a facility register, you can let district staff add a clinic directly. For an address correction, ask a supervisor to review a proposal first. Your application supplies the screens. The register checks the caller and the current record before applying the change.',
+        'You decide for each record type. In this register, an officer can add a licence directly, but a change to it needs a proposal. Your application supplies the screens. The register checks the caller and the current record before applying the change.',
         'Dans un registre des établissements de santé, un agent peut inscrire une clinique directement. Pour corriger l’adresse, vous pouvez exiger l’accord préalable d’un responsable. Votre application fournit les écrans. Le registre vérifie les droits de l’appelant et l’état de la fiche avant de la modifier.',
       ),
       api: docs + '/reference/breg-api/',

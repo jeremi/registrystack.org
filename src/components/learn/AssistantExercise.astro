@@ -6,6 +6,7 @@ import Change from '../Change.astro';
 import Icon from '../Icon.astro';
 import AgentSkills from './AgentSkills.astro';
 import CodeBlock from './CodeBlock.astro';
+import ReleaseNote from './ReleaseNote.astro';
 import StepResults from './StepResults.astro';
 import './guide.css';
 import './licence-guide.css';
@@ -24,6 +25,7 @@ const journey = others.pop()!;
         <h1 id="ai-title">Let your assistant write the rule. <span>Let a test check it.</span></h1>
         <p class="dev-lead">Give this prompt to your coding assistant. It asks for a clerk who can read licences and cannot change them, and for two tests that check it. The register runs without an AI model.</p>
         <p>Open <code>licence/first-step</code> from <a href="/get-started/#model">Get started</a>. Keep real data and secrets out of the conversation.</p>
+        <ReleaseNote />
       </div>
       <div id="brief">
         <CodeBlock brief label="Prompt" text={clerk.prompt} />

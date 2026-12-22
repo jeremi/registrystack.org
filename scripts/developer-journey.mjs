@@ -542,7 +542,7 @@ export async function checkDeveloperJourney(browser, origin) {
           if (lang === 'en') {
             await checkSamples(page, 'get started');
             assert.deepEqual(await main.locator('.printed').allTextContents(),
-              [firstStep.passed, firstStep.list, firstStep.failed, firstStep.passed, runs.casework.result]);
+              [firstStep.passed, firstStep.list, firstStep.failed, firstStep.passed, runs.casework.result, client.list]);
             assert.equal(await main.locator('del').count(), 2);
             if (js) await copyCode('#model');
           } else {

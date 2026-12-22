@@ -4,7 +4,8 @@ import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { client, clerk, exampleRows, firstStep, getExamples } from '../src/data/licence-example.ts';
+import { client, clerk, exampleFolders, exampleRows, firstStep, getExamples, samples } from '../src/data/licence-example.ts';
+import { productGuides } from '../src/data/product-guides.ts';
 import { quickstart } from '../src/data/quickstart.ts';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -29,8 +30,8 @@ test('Get started follows one project, and each command stands before its result
   assert.match(page, /Then break its rule\./);
   let at = -1;
   for (const part of ['href={guides.verify}', 'text={quickstart.install}', 'text={quickstart.path}', 'getExamples', 'text={start}',
-    'firstStep.passed', 'firstStep.steps', 'samples.refusedEdit', 'rstack breg list licences --as officer', 'firstStep.list',
-    'firstStep.rule', 'text={again}', 'firstStep.failed', 'Put the two lines back', 'rstack install casework', "runs.casework.result",
+    'firstStep.passed', 'firstStep.steps', 'samples.refusedEdit', 'text={list}', 'firstStep.list',
+    'firstStep.rule', 'text={again}', 'firstStep.failed', 'Put the two lines back', 'rstack install casework', "runs.casework.result", 'client.list',
     'id="customize"', 'text="rstack dev stop"']) {
     const next = page.indexOf(part, at + 1);
     assert.ok(next > at, part);
@@ -41,7 +42,7 @@ test('Get started follows one project, and each command stands before its result
   assert.doesNotMatch(page, /\bseconds\b|\bminutes?\b|Bearer|dev token/i);
   assert.doesNotMatch(page, /contact director|phone extension/i);
   assert.match(flat(pages.start), /This start takes longer, because it also starts the review service\./);
-  assert.match(flat(pages.start), /Twelve steps, including the ones on the homepage\./);
+  assert.match(flat(pages.start), /This journey has twelve steps, including the ones on the homepage\./);
   assert.equal(read('examples/licence-register/journeys.yaml').match(/^      - id: /gm).length, 12);
 });
 
@@ -105,9 +106,9 @@ test('the client page shows both programs as they are in the archive', () => {
     assert.equal(client[key], read('examples/licence-client/' + file).trimEnd());
   }
   assert.match(read(pages.clients), /locale === 'en'\s*\? \{ \.\.\.client,/);
-  assert.match(client.output, /^SUR-0042 active\nSUR-0043 suspended\nproposal \S+ submitted$/);
+  assert.match(client.output, /^SUR-0043 suspended\nSUR-0042 active\nproposal \S+ submitted$/);
   assert.match(client.node, /`reinstate-\$\{licence\.recordId\}-\$\{licence\.revisionId\}`/);
-  assert.match(client.python, /f"reinstate-\{licence\['recordId'\]\}-\{licence\['revisionId'\]\}"/);
+  assert.match(client.python, /f"reinstate-\{record\}-\{revision\}"/);
   const version = quickstart.release.slice(1);
   assert.equal(client.runNode, 'npm --prefix . install @registrystack/client-node@' + version + '\nnode reinstate.mjs');
   assert.equal(client.runPython, 'uv venv &&\n  uv pip install registry-stack-client==' + version + '\nuv run --no-project python reinstate.py');
@@ -118,4 +119,45 @@ test('the client page shows both programs as they are in the archive', () => {
   const page = flat(pages.clients);
   assert.match(page, /The licence stays suspended until a colleague approves\./);
   assert.match(page, /Your order may differ\./);
+  assert.match(page, /href=\{exampleHref\('examples\/licence-client\/connect\.sh'\)\}>Read connect\.sh</);
+});
+
+test('the refused edit and the list on Get started come from one register', () => {
+  const { path } = samples.refusedEdit.request;
+  assert.match(samples.refusedEdit.request.source, /^examples\/first-step\/responses\//);
+  assert.equal(path.split('/').at(-1), firstStep.list.split('\n')[1].trim());
+});
+
+test('after the review, the list shows the reinstated licence', () => {
+  assert.match(client.list, /reference   SUR-0042\n    status      active/);
+  assert.match(client.list, /reference   SUR-0043\n    status      suspended/);
+});
+
+test('a version typed in an example README is the release on the site', () => {
+  let typed = 0;
+  for (const folder of exampleFolders) {
+    for (const [version] of read('examples/' + folder + '/README.md').matchAll(/(?<![\d.])\d+\.\d+\.\d+\b/g)) {
+      assert.equal('v' + version, quickstart.release, folder);
+      typed++;
+    }
+  }
+  assert.ok(typed >= 3);
+});
+
+test('the eight pages beyond Get started and the homepage link the Beta to its known limitations', () => {
+  const layout = read('src/layouts/Product.astro');
+  assert.match(layout, /href=\{guides\.limitations\}[^>]*aria-label="Beta, known limitations"[^>]*>Beta</);
+  for (const product of ['base-registry', 'casework', 'evidence-gateway', 'render', 'messaging']) {
+    assert.match(read('src/pages/products/' + product + '.astro'), /layouts\/Product\.astro/, product);
+  }
+  const note = flat('src/components/learn/ReleaseNote.astro');
+  assert.match(note, /\{quickstart\.release\} Beta\. Read the <ExploreLink href=\{guides\.limitations\}>known limitations<\/ExploreLink>\./);
+  assert.match(read('src/components/learn/Needs.astro'), /<ReleaseNote \/>/);
+  for (const page of Object.values(pages)) assert.match(read(page), /<(?:ReleaseNote|Needs)\b/, page);
+});
+
+test('Base Registry Engine explains approval with the licence', () => {
+  const { integration } = productGuides('en')['base-registry'];
+  assert.match(integration, /^You decide for each record type\. In this register, an officer can add a licence directly, but a change to it needs a proposal\./);
+  assert.doesNotMatch(integration, /clinic|district|facility/);
 });

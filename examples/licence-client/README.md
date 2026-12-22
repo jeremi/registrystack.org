@@ -44,4 +44,3 @@ Run a program again and it prints the same proposal. The key is built from the l
 ## Limits
 
 - All data is synthetic.
-- The program reuses its key while the licence keeps the same revision. To ask again after a rejection, use a new key.

@@ -1,0 +1,27 @@
+{
+  "as": "officer",
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/records/licences/59759dfe-8aad-4048-9d00-aa584d390cc8",
+    "contentType": "application/json-patch+json",
+    "body": [
+      {
+        "op": "replace",
+        "path": "/data/status",
+        "value": "active"
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/problem+json",
+    "body": {
+      "code": "request.invalid",
+      "detail": "The request is invalid.",
+      "status": 400,
+      "title": "Bad Request",
+      "traceId": "01a29c85436524b8b893749fcf823775",
+      "type": "https://id.registrystack.org/problems/registry-breg/request/invalid"
+    }
+  }
+}

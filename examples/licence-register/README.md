@@ -36,7 +36,7 @@ The first start runs the steps in `journeys.yaml`. Look for `Journey reinstate-a
 
 ## Saved responses
 
-In the repository, `responses/` holds real requests and responses from a run. `captured.json` gives the release and the date. `as` names the person in `journeys.yaml` who sent the request. The files leave out every header except `Content-Type`.
+In the repository, `responses/` holds real requests and responses from a run. `captured.json` gives the release and the date. `as` names the person in `journeys.yaml` who sent the request. The files leave out every header except `Content-Type`. `list-licences.txt` is the output of `rstack breg list licences --as officer` in another run, after the review.
 
 `supervisor-reads-who-approved.json` comes from a separate run that also named a supervisor for the team. This project names none, so you cannot repeat that request without adding one.
 
