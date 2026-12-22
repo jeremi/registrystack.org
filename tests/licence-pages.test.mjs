@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { client, clerk, exampleFolders, exampleRows, firstStep, getExamples, licenceScreens, samples, signedAnswer } from '../src/data/licence-example.ts';
-import { appBlocks, screens } from '../src/data/screens.ts';
+import { appBlocks, screens, screensNote } from '../src/data/screens.ts';
 import { productGuides } from '../src/data/product-guides.ts';
 import { quickstart } from '../src/data/quickstart.ts';
 
@@ -120,9 +120,11 @@ test('the site offers screens and says what they work with', () => {
   const section = flat('src/components/home/Screens.astro') + flat('src/components/ScreensNote.astro');
   assert.match(section, /copy them into your app, change them or build your own/i);
   // App Blocks need an app server that is not public yet. Say so beside the offer.
-  assert.match(section, /made for Registry Stack \{appBlocks\.release\} and hasn’t been updated for \{quickstart\.release\} yet/);
+  assert.match(section, /screensNote\(appBlocks\.release, quickstart\.release\)/);
   assert.match(section, /You supply the app server/);
-  assert.equal(appBlocks.release, '0.43');
+  assert.equal(screensNote('0.43', 'v0.60.0'), 'This early preview was made for Registry Stack 0.43 and hasn’t been updated for v0.60.0 yet.');
+  assert.equal(screensNote('0.60', 'v0.60.0'), 'This is an early preview for Registry Stack 0.60.');
+  assert.equal(screensNote('0.60', 'v0.61.2'), 'This early preview was made for Registry Stack 0.60 and hasn’t been updated for v0.61.2 yet.');
   for (const [name, screen] of Object.entries(screens)) {
     assert.ok(screen.alt.length > 40, name);
     for (const size of ['wide', 'narrow']) assert.ok(existsSync(new URL('../public/examples/screens/' + name + '-' + size + '.webp', import.meta.url)), name + ' ' + size);

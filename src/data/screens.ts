@@ -7,6 +7,11 @@ export const appBlocks = {
   release: '0.43',
 };
 
+/** Says whether the published blocks match the release this site documents, such as '0.60' and 'v0.60.0'. */
+export const screensNote = (blocks: string, stack: string) => stack.startsWith(`v${blocks}.`)
+  ? `This is an early preview for Registry Stack ${blocks}.`
+  : `This early preview was made for Registry Stack ${blocks} and hasn’t been updated for ${stack} yet.`;
+
 type Size = [width: number, height: number];
 interface Shot { alt: string; wide: Size; narrow: Size }
 
