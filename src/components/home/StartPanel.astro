@@ -109,7 +109,7 @@ const agent = (id: string) => id === 'claude' || id === 'codex';
                 {!agent(item.id) && (!installing || item.id !== 'cli') && <Copy label={t('Copy command for ', 'Copier la commande pour ') + item.label} text />}
               </div>
               {item.id === 'npx' && <div class="next">
-                <a href="/get-started/#trials"><Icon name="terminal" size={16} />Node.js 22.20+, Git and Docker</a>
+                <a href="/get-started/#trials"><Icon name="terminal" size={16} />Mac or Linux, Node.js 22.20+, Git and Docker</a>
                 <a href="/get-started/#try-evidence">No Docker? Try an age check <Icon name="arrow" size={15} /></a>
               </div>}
               {active && (item.id === 'claude' || item.id === 'codex' || item.id === 'ai') && <div class="next">

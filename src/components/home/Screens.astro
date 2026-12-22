@@ -1,0 +1,49 @@
+---
+import { appBlocks } from '../../data/screens';
+import Icon from '../Icon.astro';
+import Screen from '../Screen.astro';
+import ScreensNote from '../ScreensNote.astro';
+---
+<section class="dev-section" id="screens" aria-labelledby="screens-title">
+  <div class="dev-wrap">
+    <div class="intro">
+      <h2 id="screens-title">Start with our screens, or bring your own.</h2>
+      <div>
+        <p>Registry Stack App Blocks are open-source React pages for the people who use a service and the staff who run it. Copy them into your app, change them or build your own with the same APIs.</p>
+        <ScreensNote />
+      </div>
+    </div>
+    <div class="pair">
+      <figure>
+        <Screen name="request" />
+        <figcaption><strong>For the public.</strong> A surveyor follows a request.</figcaption>
+      </figure>
+      <figure>
+        <Screen name="review" />
+        <figcaption><strong>For staff.</strong> An officer decides on it.</figcaption>
+      </figure>
+    </div>
+    <p class="links">
+      <a class="dev-link" href="/examples/">Follow the whole example <Icon name="arrow" size={16} /></a>
+      <a class="dev-link" href={appBlocks.gallery}>See more screens <Icon name="out" size={16} /></a>
+      <a class="dev-link" href={appBlocks.site}>Browse App Blocks <Icon name="out" size={16} /></a>
+    </p>
+  </div>
+</section>
+<style>
+  .intro { display: grid; grid-template-columns: 5fr 7fr; gap: 24px 5%; margin-bottom: 36px; }
+  .intro h2 { margin: 0; }
+  .intro p { margin: 0; font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; text-wrap: pretty; }
+  .intro :global(.note) { margin-top: 14px; font-size: 1rem; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+  figure { margin: 0; }
+  figcaption { margin-top: 12px; color: var(--dev-muted); font-size: 1rem; }
+  figcaption strong { color: var(--dev-text); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 30px 0 0; }
+  @media (max-width: 55rem) {
+    .intro { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 40rem) {
+    .pair { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

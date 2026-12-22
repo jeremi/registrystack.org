@@ -10,6 +10,7 @@ import ReleaseNote from '../learn/ReleaseNote.astro';
 import Catalogue from './Catalogue.astro';
 import Clock from './Clock.astro';
 import ExploreLink from './ExploreLink.astro';
+import Story from './Story.astro';
 
 const locale = localeForPath(Astro.url.pathname);
 const active = locale === 'en' && launcher;
@@ -29,40 +30,54 @@ const outcomes = [
 
 <Developer
   title={t('Developer examples | Registry Stack', 'Exemples pour les développeurs | Registry Stack')}
-  description={t('Follow one surveyor’s licence through a register, a review, a signed answer, a letter and a notice. Run each example locally with synthetic records.',
+  description={t('See what a surveyor, a licensing officer and a planning office each see when a licence is reinstated. Then run the example on your computer.',
     'Changez de fuseau horaire pour vérifier un âge, testez l’accès à un annuaire ou suivez une décision. Les exercices utilisent des données fictives en local.')}
 >
   {locale === 'en' && (
-    <section class="dev-wrap dev-section" aria-labelledby="licence-title">
-      <div class="opening">
-        <div>
-          <p class="dev-kicker">Examples</p>
-          <h1 id="licence-title">Start with one licence.</h1>
-          <p class="dev-lead">A surveyor’s licence is suspended, then reinstated. Each folder in this archive shows one part. New here? Follow <a href="/get-started/">Get started</a>.</p>
-          <ReleaseNote />
+    <>
+      <section class="dev-wrap dev-section" aria-labelledby="licence-title">
+        <p class="dev-kicker">Examples</p>
+        <h1 id="licence-title">Follow one licence.</h1>
+        <p class="dev-lead">Amina Diallo is a surveyor in Solmara, a fictional country. Amina’s licence was suspended over unpaid fees, which are now paid. Here is what each person sees when it is reinstated.</p>
+        <div class="actions">
+          <a class="dev-button" href="#run">Run it yourself</a>
+          <a class="dev-button secondary" href="#catalogue">More exercises</a>
         </div>
-        <CodeBlock label="Download" text={getExamples} />
-      </div>
-      <ul class="folders" role="list">
-        {exampleRows.map(({ folder, title, body, needs, href }) => (
-          <li>
-            <h2><a href={href}>{title}</a></h2>
-            <p>{body}</p>
-            <div><code>{folder}</code><span>{needs}</span></div>
-          </li>
-        ))}
-      </ul>
-    </section>
+        <Story />
+      </section>
+      <section id="run" class="exercise" aria-labelledby="run-title">
+        <div class="dev-wrap dev-section">
+          <div class="opening">
+            <div>
+              <h2 id="run-title">Run it yourself.</h2>
+              <p>One download holds six small projects. Each one starts the services behind part of the story, sends the requests and checks the answers in your terminal. You don’t need the screens to run them. In the projects, an officer sends the request for Amina.</p>
+              <p>First time? <a href="/get-started/">Get started</a> takes you through the first two.</p>
+              <ReleaseNote />
+            </div>
+            <CodeBlock label="Download" text={getExamples} />
+          </div>
+          <ul class="folders" role="list">
+            {exampleRows.map(({ folder, title, body, needs, href }) => (
+              <li>
+                <h3><a href={href}>{title}</a></h3>
+                <p>{body}</p>
+                <div><code>{folder}</code><span>{needs}</span></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   )}
 
   {locale === 'en' && <Catalogue />}
 
   <section id="midnight" class="dev-wrap dev-section feature" aria-labelledby="question">
     <div>
-      <p class="dev-kicker">{t('Examples', 'Exemples')} / Registry Evidence</p>
-      <Question id="question" class="question">{t('Whose midnight', 'Quel minuit')} <span>{t('counts?', 'fait foi ?')}</span></Question>
+      <p class="dev-kicker">{t('A separate exercise', 'Exemples')} / Registry Evidence</p>
+      <Question id="question" class="question">{t('When does someone', 'Quel minuit')} <span>{t('turn 18?', 'fait foi ?')}</span></Question>
       <p class="dev-lead">{t(
-        'A fictional benefits office counts a person as 18 from midnight in Manila. Its starter project uses Bangkok time. What happens in the hour between the two midnights?',
+        'This one isn’t about the licence. A fictional benefits office counts a person as 18 from midnight in Manila. The example project uses Bangkok time, an hour behind, so its answer is wrong for that hour. Find the mistake with a test, then fix it.',
         'Dans cet exemple fictif, le service des prestations considère qu’on a 18 ans dès minuit à Manille. Le projet utilise l’heure de Bangkok. Que se passe-t-il pendant l’heure de décalage ?',
       )}</p>
       <div class="actions">
@@ -187,6 +202,7 @@ const outcomes = [
 
   <div class="dev-wrap onward">
     <ExploreLink class="dev-link" href="/clients/">{t('Connect your application', 'Connecter votre application')}</ExploreLink>
+    {locale === 'en' && <ExploreLink class="dev-link" href="/solutions/">Find your kind of service</ExploreLink>}
     <ExploreLink class="dev-link" href="/self-hosting/">{t('Plan a deployment', 'Préparer le déploiement')}</ExploreLink>
     <ExploreLink class="dev-link" href="/community/">{t('Ask a question', 'Poser une question')}</ExploreLink>
   </div>
@@ -194,13 +210,16 @@ const outcomes = [
 
 <style>
   .opening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center; }
+  .opening p { max-width: 62ch; }
+  .opening p + p { margin-top: .8rem; }
+  .opening h2 { margin-top: 0; }
   .opening a { text-decoration: underline; text-underline-offset: .2em; }
   .folders { margin: 2.5rem 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--dev-line); }
   .folders li {
     display: grid; grid-template-columns: 1.05fr 1.55fr 0.95fr; gap: .4rem 5%; align-items: center;
     padding: 1.2rem .9rem; border-top: 1px solid var(--dev-line);
   }
-  .folders h2 { margin: 0; font-size: clamp(1.05rem, 1.45vw, 1.23rem); line-height: 1.35; }
+  .folders h3 { margin: 0; font-size: clamp(1.05rem, 1.45vw, 1.23rem); line-height: 1.35; }
   .folders a { display: inline-block; padding-block: .35rem; color: var(--dev-blue); }
   .folders p { margin: 0; font-size: 1rem; }
   .folders code { display: block; color: var(--dev-text); font: 400 .9rem/1.6 var(--dev-mono); }

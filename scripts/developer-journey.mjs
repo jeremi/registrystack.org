@@ -253,7 +253,7 @@ export async function checkDeveloperJourney(browser, origin) {
       }
       if (lang === 'en') {
         const order = await main.locator('.landing > section').evaluateAll(nodes => nodes.map(node => node.id));
-        assert.deepEqual(order, ['get-started', 'what-is', 'products', 'why', 'developer-experience', 'standards', 'integrations', 'open-source', 'community']);
+        assert.deepEqual(order, ['get-started', 'what-is', 'screens', 'products', 'why', 'developer-experience', 'standards', 'integrations', 'open-source', 'community']);
         assert.equal(await main.locator('#foundations, #adopt, #midnight, #edit-schema').count(), 0);
         assert.doesNotMatch(await main.innerText(), /One record\. Two districts\.|Read the diff\.|Test contact/);
         await visible('#why a[href="/get-started/#customize"]');

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { client, clerk, exampleFolders, exampleRows, firstStep, getExamples, samples } from '../src/data/licence-example.ts';
+import { client, clerk, exampleFolders, exampleRows, firstStep, getExamples, licenceScreens, samples, signedAnswer } from '../src/data/licence-example.ts';
+import { appBlocks, screens } from '../src/data/screens.ts';
 import { productGuides } from '../src/data/product-guides.ts';
 import { quickstart } from '../src/data/quickstart.ts';
 
@@ -89,16 +90,45 @@ test('the assistant exercise applies to the first project and its results match 
   assert.ok(page.includes('.claude/skills/registry-model/SKILL.md') && page.includes('.agents/skills/registry-model/SKILL.md'));
 });
 
-test('Examples opens with the licence folders and lists the other exercises below', () => {
+test('Examples tells one story in pictures before any command', () => {
   const page = read(pages.examples);
-  assert.match(page, /Start with one licence\./);
-  assert.ok(page.indexOf('exampleRows') < page.indexOf('<Catalogue'));
+  const order = ['<Story', 'id="run"', '<Catalogue', 'id="midnight"', 'id="review"'].map(part => page.indexOf(part));
+  assert.ok(order.every(at => at > 0), order.join());
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(page.indexOf('<Story') < page.indexOf('getExamples}'));
+  const story = read('src/components/explore/Story.astro');
+  assert.doesNotMatch(story, /CodeBlock|<pre|<code/);
+  assert.deepEqual(licenceScreens.map(({ title }) => title),
+    ['The surveyor asks.', 'An officer decides.', 'The register changes.', 'Another office checks.', 'The letter goes out.']);
+  // The answer and the letter are the ones that the examples returned.
+  assert.equal(signedAnswer, true);
+  assert.match(story, /licence-letter\/responses\/letter-page-1\.png/);
+});
+
+test('Examples lists every folder, starting with the ordinary job', () => {
   assert.deepEqual(exampleRows.map(({ folder }) => folder),
     ['first-step', 'licence-register', 'licence-evidence', 'licence-letter', 'licence-notice', 'licence-client']);
+  assert.equal(exampleRows[0].title, 'Keep a register.');
   for (const { folder, body, needs, href } of exampleRows) {
     assert.ok(body && needs, folder);
     assert.match(href, /^\/(?:products\/[a-z-]+|clients)\/$/);
     assert.equal(needs.includes('Docker'), folder !== 'licence-letter', folder);
+  }
+});
+
+test('the site offers screens and says what they work with', () => {
+  const section = flat('src/components/home/Screens.astro') + flat('src/components/ScreensNote.astro');
+  assert.match(section, /copy them into your app, change them or build your own/i);
+  // App Blocks need an app server that is not public yet. Say so beside the offer.
+  assert.match(section, /made for Registry Stack \{appBlocks\.release\} and hasn’t been updated for \{quickstart\.release\} yet/);
+  assert.match(section, /You supply the app server/);
+  assert.equal(appBlocks.release, '0.43');
+  for (const [name, screen] of Object.entries(screens)) {
+    assert.ok(screen.alt.length > 40, name);
+    for (const size of ['wide', 'narrow']) assert.ok(existsSync(new URL('../public/examples/screens/' + name + '-' + size + '.webp', import.meta.url)), name + ' ' + size);
+  }
+  for (const file of ['src/components/home/WhatIs.astro', 'src/components/home/Ownership.astro', 'src/pages/architecture/headless.astro', 'src/pages/faq.astro']) {
+    assert.doesNotMatch(read(file), /You build the screens|You supply the screens|has no screens|The screens, system connections/, file);
   }
 });
 

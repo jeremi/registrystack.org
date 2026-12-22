@@ -111,11 +111,39 @@ export const client = {
 
 const needs = (key: keyof typeof runs) => [...(runs[key].docker ? ['Docker'] : []), ...runs[key].products].join(' · ');
 
+/** What the planning office learned after the review, from the signed answer. */
+const answer = JSON.parse(exampleText('examples/licence-evidence/responses/ask-after.json')).response.body.payload;
+export const signedAnswer: boolean = JSON.parse(Buffer.from(answer, 'base64url').toString('utf8')).supportedValues[0].value;
+
+/** The same licence as the people in the example see it, before any code. */
+export const licenceScreens = [
+  {
+    title: 'The surveyor asks.', show: 'request', by: ['base-registry'],
+    text: 'Amina asks for the licence to be reinstated. It stays suspended while the request waits.',
+  },
+  {
+    title: 'An officer decides.', show: 'review', by: ['casework'],
+    text: 'The request reaches the licensing team. An officer approves it or sends it back.',
+  },
+  {
+    title: 'The register changes.', show: 'record', by: ['base-registry'],
+    text: 'The licence is active again. The register keeps what it said before, and when it changed.',
+  },
+  {
+    title: 'Another office checks.', show: 'answer', by: ['evidence-gateway'],
+    text: 'Before accepting a plan, the planning office asks one question. It gets a signed answer and never sees the rest of the record.',
+  },
+  {
+    title: 'The letter goes out.', show: 'letter', by: ['render', 'messaging'],
+    text: 'The licence details fill in a letter for Amina. A notice can follow by message.',
+  },
+] as const satisfies readonly { title: string; show: string; by: readonly ProductKey[]; text: string }[];
+
 /** Every folder in the archive, for the Examples page. */
 export const exampleRows = [
   {
-    folder: 'first-step', title: 'Refuse a direct edit.', href: '/products/base-registry/', needs: needs('base-registry'),
-    body: 'An officer registers a licence, then tries to edit it. The register refuses.',
+    folder: 'first-step', title: 'Keep a register.', href: '/products/base-registry/', needs: needs('base-registry'),
+    body: 'An officer registers a licence and reads it back. A direct edit is refused, because a change needs a request.',
   },
   {
     folder: 'licence-register', title: 'Approve a change.', href: '/products/casework/', needs: needs('casework'),

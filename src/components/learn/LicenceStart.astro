@@ -31,6 +31,7 @@ const again = 'rstack dev stop\nrstack dev start . --clean';
       <Needs id="needs-title">
         <li>Docker, running</li>
         <li>A Mac with Apple silicon, or Linux on x86-64 or Arm64 with glibc 2.34 or later</li>
+        <li>On Windows, a Linux virtual machine</li>
       </Needs>
     </div>
   </header>
@@ -79,6 +80,7 @@ const again = 'rstack dev stop\nrstack dev start . --clean';
       </CodeBlock>
       <StepResults steps={firstStep.steps} />
       <Exchange sample={samples.refusedEdit} />
+      <p>This is the refusal you want. The message is a general one, but nothing is wrong with the request. The register doesn’t accept direct edits, and step 4 proves it.</p>
       <p>Now list the licences yourself.</p>
       <CodeBlock label="licence/first-step" text={list}>
         <p class="printed">{firstStep.list}</p>
@@ -131,7 +133,8 @@ const again = 'rstack dev stop\nrstack dev start . --clean';
     <div>
       <p class="dev-kicker">Step 6</p>
       <h2 id="customize-title">Make it yours.</h2>
-      <p>Change the fields in <code>registry.yaml</code> first. If you change the action or what the reviewer sees, you also have to regenerate a schema and update two digests.</p>
+      <p>Start with the fields in <code>registry.yaml</code>, then run the tests again.</p>
+      <p>Changing the action or what the reviewer sees takes a few more steps. The <a href={exampleHref('examples/licence-register/README.md')}>project’s README</a> lists them.</p>
     </div>
     <div class="guide-stack">
       <div class="step-links">

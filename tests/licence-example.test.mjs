@@ -264,7 +264,7 @@ test('the homepage says what Registry Stack is and names its parts before it sho
   for (const group of ['records', 'services', 'connect']) assert.ok(what.includes("key: '" + group + "'"), group);
   const [english] = text('src/components/home/Home.astro').split('{locale === \'en\' ? (\n      <>')[1].split(') : (');
   assert.deepEqual([...english.matchAll(/<(\w+) \/>/g)].map(match => match[1]),
-    ['WhatIs', 'Catalogue', 'Pillars', 'DeveloperExperience', 'Standards', 'Integrations']);
+    ['WhatIs', 'Screens', 'Catalogue', 'Pillars', 'DeveloperExperience', 'Standards', 'Integrations']);
   // One code sample on the whole page.
   assert.equal(text('src/components/home/DeveloperExperience.astro').match(/<Exchange/g).length, 1);
   assert.doesNotMatch(english + what, /<Exchange|<Code/);
