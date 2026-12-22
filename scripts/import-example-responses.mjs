@@ -2,9 +2,12 @@
 // Replace the saved responses in examples/ with those of a new run.
 //   node scripts/import-example-responses.mjs CAPTURE_DIR RELEASE
 // CAPTURE_DIR holds licence-register/exchanges-1, licence-evidence and extras,
-// each with one .http file per step. The project's journey file says who sends
+// each with one .http file per step. It also holds what the application
+// sent and received for the letter and the notice: letter/{request.json,headers.txt,missing-holder.txt,
+// letter-page-1.png} and notice/{request-en,request-fr,revisions}.json with
+// notice/{en-1,en-2,fr-1}.txt. The project's journey file says who sends
 // each request. Two steps are not in it, so they name the person here. Only Content-Type survives the import.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const [captures, release] = process.argv.slice(2);
@@ -63,8 +66,40 @@ files.push(['licence-evidence/responses/signing-key.json', {
   request: { method: 'GET', path: '/.well-known/evidence/jwks.json', body: null },
   response: { status: 200, contentType: 'application/jwk-set+json', body: JSON.parse(readFileSync(join(captures, 'licence-evidence/jwks.json'), 'utf8')) },
 }]);
+
+// The letter and the notice were sent with curl, which prints the answer only.
+const captured = name => readFileSync(join(captures, name), 'utf8');
+function answer(name) {
+  const { first, ...response } = message(captured(name).replaceAll('\r', ''));
+  return { status: Number(first.split(' ')[1]), ...response };
+}
+const post = (path, body) => ({ method: 'POST', path, contentType: 'application/json', body });
+const letter = JSON.parse(captured('letter/request.json'));
+const withoutHolder = Object.fromEntries(Object.entries(letter.data).filter(([key]) => key !== 'holder'));
+files.push(['licence-letter/responses/make-the-letter.json', {
+  as: sender('licence-letter', 'make-the-letter'),
+  note: 'The response is a PDF. letter-page-1.png shows its only page.',
+  request: post('/v1/render/reinstatement', letter),
+  response: answer('letter/headers.txt'),
+}], ['licence-letter/responses/missing-holder.json', {
+  as: sender('licence-letter', 'missing-holder'),
+  request: post('/v1/render/reinstatement', { ...letter, data: withoutHolder }),
+  response: answer('letter/missing-holder.txt'),
+}]);
+// send-notice.sh makes the key from the revision, so repeating it repeats the key.
+const [revision] = JSON.parse(captured('notice/revisions.json')).items;
+for (const [step, locale, file] of [['send-in-english', 'en', 'en-1'], ['repeat-the-request', 'en', 'en-2'], ['send-in-french', 'fr', 'fr-1']]) {
+  const { method, path, ...sent } = post('/v1/messages', JSON.parse(captured(`notice/request-${locale}.json`)));
+  files.push([`licence-notice/responses/${step}.json`, {
+    as: sender('licence-notice', step),
+    request: { method, path, idempotencyKey: `${revision.recordId}-${revision.revisionId}-${locale}`, ...sent },
+    response: answer(`notice/${file}.txt`),
+  }]);
+}
 const history = files.find(([name]) => name.endsWith('/read-history.json'))[1].response.body.items;
 
+for (const project of ['licence-letter', 'licence-notice']) mkdirSync(resolve('examples', project, 'responses'), { recursive: true });
+copyFileSync(join(captures, 'letter/letter-page-1.png'), resolve('examples/licence-letter/responses/letter-page-1.png'));
 for (const [name, content] of files) writeFileSync(resolve('examples', name), JSON.stringify(content, null, 2) + '\n');
 writeFileSync(resolve('examples/licence-register/responses/captured.json'),
   JSON.stringify({ release, date: history[0].createdAt.slice(0, 10) }) + '\n');

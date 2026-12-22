@@ -139,3 +139,14 @@ journeys:
           json:
             /items/0/domainData/status: active
             /items/1/domainData/status: suspended
+
+      # Left suspended, for the client programs.
+      - id: register-another-licence
+        product: breg
+        as: officer
+        method: POST
+        path: /v1/records/licences
+        headers: {Idempotency-Key: register-another-licence}
+        body:
+          data: {reference: SUR-0043, holder: Joseph Mensah, profession: Surveyor, status: suspended}
+        expect: {status: 201}

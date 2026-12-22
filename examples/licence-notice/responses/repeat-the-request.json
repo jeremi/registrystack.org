@@ -1,0 +1,37 @@
+{
+  "as": "application",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "idempotencyKey": "62ea48e3-c769-459f-9773-167977b17bc2-2-en",
+    "contentType": "application/json",
+    "body": {
+      "senderProfile": "licence-office",
+      "to": {
+        "email": "amina.diallo@example.org"
+      },
+      "template": {
+        "id": "licence-reinstated",
+        "version": "1"
+      },
+      "locale": "en",
+      "data": {
+        "holder": "Amina Diallo",
+        "reference": "SUR-0042",
+        "date": "2026-12-22"
+      }
+    }
+  },
+  "response": {
+    "status": 202,
+    "contentType": "application/json",
+    "body": {
+      "id": "e8717434-ea65-4d29-8665-5c0cbeabe828",
+      "links": {
+        "cancel": "/v1/messages/e8717434-ea65-4d29-8665-5c0cbeabe828/cancel",
+        "self": "/v1/messages/e8717434-ea65-4d29-8665-5c0cbeabe828"
+      },
+      "status": "queued"
+    }
+  }
+}

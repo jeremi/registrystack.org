@@ -69,7 +69,7 @@ accessProfiles:
     permissions:
       records:
         - recordType: licence
-          operations: [create, get, patch, revisions]
+          operations: [create, get, list, patch, revisions]
           revisionAccess: true
           readableFields: [reference, holder, profession, status]
           writableFields: [reference, holder, profession, status]

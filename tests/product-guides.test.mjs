@@ -9,32 +9,24 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const en = productGuides('en');
 const fr = productGuides('fr');
 
-// The English register, evidence and review pages show the licence example. Its
-// own test compares it with the captured files.
-const licencePages = ['base-registry', 'evidence-gateway', 'casework'];
-
 test('every product has one bilingual guide with the same API and next steps', () => {
   for (const { key } of products) {
     const guide = en[key];
     const translated = fr[key];
     assert.equal(guide.product.key, key);
     assert.notEqual(guide.lead, translated.lead);
-    assert.notEqual(guide.setup, translated.setup);
+    // The English pages show the licence example. Its own test compares it with
+    // the captured files.
+    assert.equal(guide.example, undefined);
+    assert.ok(productSamples[key].length >= 2);
+    assert.ok(translated.example.exercise && translated.example.setup);
     assert.match(translated.example.file.path, /^(products|crates)\//);
     assert.match(translated.example.file.name, /\.yaml$/);
-    if (licencePages.includes(key)) {
-      assert.equal(guide.example, undefined);
-      assert.equal(productSamples[key].length, 2);
-    } else {
-      assert.deepEqual(guide.example.file, translated.example.file);
-      assert.deepEqual(guide.example.choices.map(c => c.value), translated.example.choices.map(c => c.value));
-      for (const [i, choice] of guide.example.choices.entries()) {
-        assert.notEqual(choice.detail, translated.example.choices[i].detail);
-      }
-    }
     assert.equal(guide.api, translated.api);
     assert.match(guide.api, /^https:\/\/docs\.registrystack\.org\/reference\//);
-    assert.deepEqual(guide.links.map(l => l.href), translated.links.map(l => l.href));
+    // The English register page dropped the two contact directory exercises.
+    const exercises = key === 'base-registry' ? ['/ai/#directory', 'https://docs.registrystack.org/tutorials/change-a-registry-with-an-action/'] : [];
+    assert.deepEqual([...exercises, ...guide.links.map(l => l.href)], translated.links.map(l => l.href));
     assert.ok(guide.links.some(l => l.href.startsWith('https://docs.registrystack.org/')));
     for (const lang of ['', 'fr/']) {
       const page = read(`src/pages/${lang}products/${key}.astro`);
@@ -54,24 +46,22 @@ test('the examples distinguish an empty list, a missing fact, a denied task and 
   assert.deepEqual(outcomes('render'), ['identical', 'render.issued-at-missing']);
   assert.ok(en.render.links.some(l => l.href.endsWith('/operate/registry-render/#seal-documents')));
   assert.deepEqual(outcomes('messaging'), ['delivered', 'submitted']);
-  assert.match(en.messaging.example.choices[1].detail, /unavailable/);
+  assert.match(fr.messaging.example.choices[1].detail, /unavailable/);
   assert.doesNotMatch(en.messaging.product.firstResult, /two provider reports/);
 });
 
-test('each step of the licence renewal links to the right component in either language', () => {
-  const order = ['evidence-gateway', 'casework', 'base-registry', 'render', 'messaging'];
-  for (const locale of ['en', 'fr']) {
-    assert.deepEqual(renewalSteps(locale).map(step => step.key), order);
-    assert.deepEqual(renewalSteps(locale).map(step => step.route), [
-      'POST /v1/evidence',
-      'POST /v1/review-requests',
-      'POST /v1/proposals/{proposal_id}/apply',
-      'POST /v1/seal/{documentType}',
-      'POST /v1/messages',
-    ]);
-  }
-  assert.match(renewalSteps('en')[2].body, /authoris/);
-  assert.match(renewalSteps('en')[3].body, /seal/);
+test('each step of the French renewal links to the right component', () => {
+  assert.deepEqual(renewalSteps.map(step => step.key), ['evidence-gateway', 'casework', 'base-registry', 'render', 'messaging']);
+  assert.deepEqual(renewalSteps.map(step => step.route), [
+    'POST /v1/evidence',
+    'POST /v1/review-requests',
+    'POST /v1/proposals/{proposal_id}/apply',
+    'POST /v1/seal/{documentType}',
+    'POST /v1/messages',
+  ]);
+  assert.match(renewalSteps[1].body, /consigne sa décision et la transmet/);
+  assert.match(renewalSteps[2].body, /appelant habilité/);
+  assert.match(renewalSteps[3].body, /cachet/);
 });
 
 test('the bilingual index keeps the Studio preview separate and removes the unsupported drafting claim', () => {
@@ -123,11 +113,4 @@ test('the Evidence walkthrough connects its clock rule to the example and names 
   assert.ok(product.includes('/examples/#midnight'));
   assert.match(product, /packaged project/i);
   assert.match(product, /signing proxy/i);
-});
-
-test('the review request opens a task and the application then reads the decision', () => {
-  const { body } = renewalSteps('en').find(step => step.key === 'casework');
-  assert.match(body, /opens a review/i);
-  assert.match(body, /reads the decision/i);
-  assert.doesNotMatch(body, /returns it to the requesting system/);
 });

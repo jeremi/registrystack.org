@@ -11,11 +11,11 @@ The run asks the same question twice. The answer is `false` while the licence is
 
 ## Start and stop
 
-From the `examples` folder:
+In this folder:
 
 ```sh
-rstack dev start licence-evidence
-rstack dev stop licence-evidence
+rstack dev start .
+rstack dev stop
 ```
 
 The first start runs the steps in `journeys.yaml`. Stopping keeps the local data.
@@ -30,4 +30,4 @@ The first start runs the steps in `journeys.yaml`. Stopping keeps the local data
 
 ## Saved responses
 
-`responses/` holds the two signed answers from one run. `response.body` is the signed form. `decodedPayload` is the same payload, decoded for reading. `signing-key.json` is the public key that the service returned in that run. `as` names the person in `journeys.yaml` who sent the request. The files leave out every header except `Content-Type`.
+In the repository, `responses/` holds the two signed answers from one run. `response.body` is the signed form. `decodedPayload` is the same payload, decoded for reading. `signing-key.json` is the public key that the service returned in that run. `as` names the person in `journeys.yaml` who sent the request. The files leave out every header except `Content-Type`.

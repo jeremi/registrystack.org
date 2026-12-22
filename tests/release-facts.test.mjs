@@ -89,8 +89,8 @@ test('contact and phone extension labels say what the reader will do', () => {
   assert.doesNotMatch(community, /Contact the team|Écrire à l’équipe/);
   const t = translator('en');
   assert.equal(examples(t).find(({ id }) => id === 'directory').title, 'Add a phone extension field');
-  const links = productGuides('en')['base-registry'].links;
-  assert.equal(links.find(({ href }) => href === '/ai/#directory').label, 'Add a phone extension field');
+  const links = productGuides('fr')['base-registry'].links;
+  assert.equal(links.find(({ href }) => href === '/ai/#directory').label, 'Ajouter un numéro de poste');
 });
 
 test('French technical pages use the same release as the English ones', () => {

@@ -1,0 +1,24 @@
+apiVersion: id.registrystack.org/formats/rstack/journeys/v1alpha1
+kind: RStackJourneys
+journeys:
+  - id: reinstatement-letter
+    steps:
+      - id: make-the-letter
+        product: render
+        as: application
+        method: POST
+        path: /v1/render/reinstatement
+        body:
+          issuedAt: "2026-12-22T00:00:00Z"
+          data: {reference: SUR-0042, holder: Amina Diallo, status: active, date: "2026-12-22"}
+        expect: {status: 200}
+      # The holder is missing.
+      - id: missing-holder
+        product: render
+        as: application
+        method: POST
+        path: /v1/render/reinstatement
+        body:
+          issuedAt: "2026-12-22T00:00:00Z"
+          data: {reference: SUR-0042, status: active, date: "2026-12-22"}
+        expect: {status: 400, code: render.data-invalid}

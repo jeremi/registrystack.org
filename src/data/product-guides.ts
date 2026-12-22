@@ -8,15 +8,15 @@ export interface ProductGuide {
   product: (typeof englishProducts)[number] | (typeof frenchProducts)[number];
   title: [string, string];
   lead: string;
-  // The English register, evidence and review pages use data/licence-example.ts.
+  // French pages only. The English pages use data/licence-example.ts.
   example?: {
+    exercise: string;
+    setup: string;
     question: string;
     choices: { label: string; value: string; detail: string }[];
     file: { name: string; path: string; excerpt: string };
     explanation: string;
   };
-  exercise: string;
-  setup: string;
   fit: string;
   integration: string;
   api: string;
@@ -47,6 +47,8 @@ export const productGuides = (locale: Locale): Record<ProductKey, ProductGuide> 
         'Décrivez en YAML les fiches, les droits et les modifications possibles. Base Registry Engine fournit une API à votre application et conserve l’historique de chaque fiche dans PostgreSQL.',
       ),
       example: locale === 'fr' ? {
+        exercise: 'Deux districts, un seul annuaire.',
+        setup: 'Un terminal et un moteur Docker en cours d’exécution',
         question: 'Qui peut trouver cette fiche ?',
         choices: [
           {
@@ -68,8 +70,6 @@ export const productGuides = (locale: Locale): Record<ProductKey, ProductGuide> 
         },
         explanation: 'La règle compare le district de la fiche à celui de l’agent connecté. Si les districts diffèrent, la fiche entière disparaît des résultats.',
       } : undefined,
-      exercise: t('Two districts, one directory.', 'Deux districts, un seul annuaire.'),
-      setup: t('A terminal and a running Docker engine', 'Un terminal et un moteur Docker en cours d’exécution'),
       fit: t('Which changes need approval?', 'Quelles modifications exigent un accord ?'),
       integration: t(
         'In a facility register, you can let district staff add a clinic directly. For an address correction, ask a supervisor to review a proposal first. Your application supplies the screens. The register checks the caller and the current record before applying the change.',
@@ -77,8 +77,10 @@ export const productGuides = (locale: Locale): Record<ProductKey, ProductGuide> 
       ),
       api: docs + '/reference/breg-api/',
       links: [
-        { href: '/ai/#directory', label: t('Add a phone extension field', 'Ajouter un numéro de poste') },
-        { href: docs + '/tutorials/change-a-registry-with-an-action/', label: t('Change a contact’s email', 'Modifier le courriel d’un contact') },
+        ...(locale === 'fr' ? [
+          { href: '/ai/#directory', label: 'Ajouter un numéro de poste' },
+          { href: docs + '/tutorials/change-a-registry-with-an-action/', label: 'Modifier le courriel d’un contact' },
+        ] : []),
         { href: '/products/casework/', label: t('Add a staff review', 'Faire examiner la demande par un agent') },
         { href: docs + '/operate/breg/', label: t('Run the register on PostgreSQL', 'Exploiter le registre avec PostgreSQL') },
       ],
@@ -93,6 +95,8 @@ export const productGuides = (locale: Locale): Record<ProductKey, ProductGuide> 
         'Un service de prestations veut savoir si une personne a au moins 18 ans. Registry Evidence interroge votre registre et signe la réponse. Le service ne reçoit pas la date de naissance.',
       ),
       example: locale === 'fr' ? {
+        exercise: 'Que reçoit le service ?',
+        setup: 'Un terminal et le registre fictif fourni',
         question: '18 ans ou plus ?',
         choices: [
           {
@@ -119,8 +123,6 @@ observationTimezone: Asia/Bangkok`,
         },
         explanation: 'Le registre fictif fournit à Registry Evidence une date de naissance et une région. Le calcul suit l’heure de Bangkok. Le service reçoit « oui » ou « non ». La réponse signée reste valable cinq minutes.',
       } : undefined,
-      exercise: t('What does the office learn?', 'Que reçoit le service ?'),
-      setup: t('One terminal and the included test source', 'Un terminal et le registre fictif fourni'),
       fit: t('Keep your existing register.', 'Conservez votre registre actuel.'),
       integration: t(
         'Connect your own API and specify which application can ask each question and for what purpose. A signature lets the office check who issued the answer and whether it changed. The source remains responsible for accurate records. The office decides eligibility.',
@@ -144,6 +146,8 @@ observationTimezone: Asia/Bangkok`,
         'Choisissez qui peut examiner une demande et quelles décisions prendre. Registry Casework oriente la demande vers la bonne équipe, suit les échéances et transmet le résultat à votre application.',
       ),
       example: locale === 'fr' ? {
+        exercise: 'Une décision, deux rôles.',
+        setup: 'Docker, curl et jq',
         question: 'Qui peut consulter la tâche ?',
         choices: [
           {
@@ -170,8 +174,6 @@ observationTimezone: Asia/Bangkok`,
         },
         explanation: 'La demande contient les informations à examiner. Vous pouvez donc faire le test sans connecter de registre. La règle désigne la file de traitement et exige la décision d’un agent.',
       } : undefined,
-      exercise: t('One decision, two roles.', 'Une décision, deux rôles.'),
-      setup: t('Docker, curl and jq', 'Docker, curl et jq'),
       fit: t('Apply a correction after review.', 'Appliquez une correction après examen.'),
       integration: t(
         'Your application sends the proposed change. An officer checks it in your staff application, and Casework records the decision. Base Registry Engine picks up the decision and applies the change. You can also connect another register.',
@@ -189,21 +191,23 @@ observationTimezone: Asia/Bangkok`,
     render: {
       product: product('render'),
       operations: docs + '/operate/registry-render/',
-      title: [t('Generate a PDF.', 'Créez un PDF.'), t('Add your seal.', 'Apposez votre cachet.')],
+      title: [t('Turn a record', 'Créez un PDF.'), t('into a letter.', 'Apposez votre cachet.')],
       lead: t(
-        'Combine a Typst template with your data and an issue time. Registry Render creates the PDF offline or over HTTP. A configured service can add your institution’s digital seal.',
+        'Amina Diallo’s licence is active again, and she needs a letter that says so. Registry Render combines a template with the licence data and returns a PDF. A configured service can add your institution’s digital seal.',
         'Associez un modèle Typst à vos données et à une date d’émission. Registry Render crée le PDF hors ligne ou par HTTP. Une fois configuré, le service peut y apposer le cachet électronique de votre institution.',
       ),
-      example: {
-        question: t('Can you reproduce the letter?', 'Pouvez-vous reproduire la lettre ?'),
+      example: locale === 'fr' ? {
+        exercise: 'Une lettre, deux modes de production.',
+        setup: 'Deux terminaux, curl 7.76 ou plus, jq, OpenSSL et le port 64123',
+        question: 'Pouvez-vous reproduire la lettre ?',
         choices: [
           {
-            label: t('Fixed time', 'Heure fixe'), value: 'identical',
-            detail: t('Same data, issue time, package and renderer version. Both unsigned PDFs have the same bytes.', 'À données, heure, modèle et version du moteur identiques, les deux PDF sans cachet sont identiques octet par octet.'),
+            label: 'Heure fixe', value: 'identical',
+            detail: 'À données, heure, modèle et version du moteur identiques, les deux PDF sans cachet sont identiques octet par octet.',
           },
           {
-            label: t('Time missing', 'Heure absente'), value: 'render.issued-at-missing',
-            detail: t('HTTP 400. Supply issuedAt in the request. Render cannot choose the issue time for you.', 'HTTP 400. Indiquez la date et l’heure dans le champ issuedAt de la requête.'),
+            label: 'Heure absente', value: 'render.issued-at-missing',
+            detail: 'HTTP 400. Indiquez la date et l’heure dans le champ issuedAt de la requête.',
           },
         ],
         file: {
@@ -216,13 +220,8 @@ observationTimezone: Asia/Bangkok`,
     schemaFile: schemas/letter.schema.json
     labels: [en]`,
         },
-        explanation: t(
-          'The project pairs a template with a schema for its input. The tutorial compares unsigned letters. A PAdES digital seal includes the signing time, so two sealed copies can differ.',
-          'Le projet associe le modèle à un schéma qui décrit les données attendues. Le tutoriel compare deux lettres sans cachet. Un cachet électronique PAdES inclut l’heure de signature. Deux exemplaires cachetés peuvent donc différer.',
-        ),
-      },
-      exercise: t('One letter, two ways to render it.', 'Une lettre, deux modes de production.'),
-      setup: t('Two terminals, curl 7.76+, jq, OpenSSL and port 64123', 'Deux terminaux, curl 7.76 ou plus, jq, OpenSSL et le port 64123'),
+        explanation: 'Le projet associe le modèle à un schéma qui décrit les données attendues. Le tutoriel compare deux lettres sans cachet. Un cachet électronique PAdES inclut l’heure de signature. Deux exemplaires cachetés peuvent donc différer.',
+      } : undefined,
       fit: t('Who issues the licence?', 'Qui délivre l’autorisation ?'),
       integration: t(
         'Your application decides when to issue the licence and controls storage and access. Render keeps no PDF. For a production seal, authorise each caller through OpenID Connect and configure a certificate and a non-exportable key in Vault or OpenBao Transit.',
@@ -240,21 +239,23 @@ observationTimezone: Asia/Bangkok`,
     messaging: {
       product: product('messaging'),
       operations: docs + '/operate/messaging/',
-      title: [t('Send a notice.', 'Envoyez un avis.'), t('Check its status.', 'Suivez son envoi.')],
+      title: [t('Tell the holder.', 'Envoyez un avis.'), t('Send it once.', 'Suivez son envoi.')],
       lead: t(
-        'Send one email or SMS per API request. Registry Messaging fills in an approved template, contacts your provider and records what happened.',
+        'Send an email or SMS from an approved template. Repeat a request after a lost reply, and the holder still gets one message.',
         'Envoyez un courriel ou un SMS par appel API. Registry Messaging complète un modèle approuvé, le transmet à votre prestataire et consigne le résultat.',
       ),
-      example: {
-        question: t('Did the reminder arrive?', 'Le rappel est-il arrivé ?'),
+      example: locale === 'fr' ? {
+        exercise: 'Un rendez-vous, deux canaux.',
+        setup: 'Docker, curl 7.76 ou plus et jq',
+        question: 'Le rappel est-il arrivé ?',
         choices: [
           {
             label: 'SMS', value: 'delivered',
-            detail: t('The mock SMS gateway accepted the message and later reported delivery.', 'La passerelle SMS simulée a accepté le message puis en a confirmé la remise.'),
+            detail: 'La passerelle SMS simulée a accepté le message puis en a confirmé la remise.',
           },
           {
-            label: t('Email', 'Courriel'), value: 'submitted',
-            detail: t('The mail server accepted the message. The delivery report stays unavailable over SMTP.', 'Le serveur de messagerie a accepté le courriel. Le statut de remise reste « unavailable » avec SMTP.'),
+            label: 'Courriel', value: 'submitted',
+            detail: 'Le serveur de messagerie a accepté le courriel. Le statut de remise reste « unavailable » avec SMTP.',
           },
         ],
         file: {
@@ -266,13 +267,8 @@ observationTimezone: Asia/Bangkok`,
   sender: Registry
   maximumSegments: 2`,
         },
-        explanation: t(
-          'The sender profile selects a channel and a provider. In the local exercise, you can open the French reminder in Mailpit. A real provider accepting a message gives you no proof the person read it.',
-          'Le profil d’envoi désigne le canal et le prestataire. Pour ce test local, ouvrez le rappel en français dans Mailpit. L’acceptation d’un message par le prestataire ne prouve pas que la personne l’a lu.',
-        ),
-      },
-      exercise: t('One appointment, two channels.', 'Un rendez-vous, deux canaux.'),
-      setup: t('Docker, curl 7.76+ and jq', 'Docker, curl 7.76 ou plus et jq'),
+        explanation: 'Le profil d’envoi désigne le canal et le prestataire. Pour ce test local, ouvrez le rappel en français dans Mailpit. L’acceptation d’un message par le prestataire ne prouve pas que la personne l’a lu.',
+      } : undefined,
       fit: t('Keep the licence in your portal.', 'Gardez l’autorisation dans votre portail.'),
       integration: t(
         'Your application checks consent, selects the address and decides when to send. A short notice can tell the applicant to sign in to collect their PDF. If you lose the reply, repeat the same request with the same idempotency key while the receipt is available.',
@@ -289,53 +285,36 @@ observationTimezone: Asia/Bangkok`,
   };
 };
 
-export const renewalSteps = (locale: Locale) => {
-  const t = translator(locale);
-  return [
-    {
-      key: 'evidence-gateway',
-      title: t('Check the business registration', 'Vérifier l’immatriculation'),
-      body: t(
-        'The portal asks the business register whether the company is active. The licensing office receives a signed answer.',
-        'Le portail demande au registre des entreprises si la société est active. Le service des autorisations reçoit une réponse signée.',
-      ),
-      route: 'POST /v1/evidence',
-    },
-    {
-      key: 'casework',
-      title: t('Review the renewal', 'Instruire la demande'),
-      body: t(
-        'Your application opens a review in Casework. An officer decides the renewal in the staff application. The requesting system then reads the decision.',
-        'Un agent examine le renouvellement proposé dans votre application métier. Casework consigne sa décision et la transmet au système demandeur.',
-      ),
-      route: 'POST /v1/review-requests',
-    },
-    {
-      key: 'base-registry',
-      title: t('Update the licence', 'Mettre à jour l’autorisation'),
-      body: t(
-        'After approval, an authorised caller asks the register to apply the proposal. The register checks permission and the current record before it writes.',
-        'Après accord, un appelant habilité demande au registre d’appliquer la proposition. Le registre vérifie les droits et l’état de la fiche avant de la modifier.',
-      ),
-      route: 'POST /v1/proposals/{proposal_id}/apply',
-    },
-    {
-      key: 'render',
-      title: t('Create the PDF', 'Produire le PDF'),
-      body: t(
-        'Your application requests a digitally sealed PDF using data from the updated record. Your institution controls issuance and access.',
-        'Votre application demande un PDF portant le cachet électronique à partir de la fiche mise à jour. Votre institution en contrôle la délivrance et l’accès.',
-      ),
-      route: 'POST /v1/seal/{documentType}',
-    },
-    {
-      key: 'messaging',
-      title: t('Notify the applicant', 'Prévenir le demandeur'),
-      body: t(
-        'Your application requests a notice inviting the applicant back to the portal. The provider can accept a message before anyone receives it.',
-        'Votre application demande l’envoi d’un avis qui invite la personne à revenir sur le portail. L’acceptation par le prestataire ne garantit pas la remise.',
-      ),
-      route: 'POST /v1/messages',
-    },
-  ] satisfies { key: ProductKey; title: string; body: string; route: string }[];
-};
+// The French Products page follows a renewal. The English page follows the licence.
+export const renewalSteps = [
+  {
+    key: 'evidence-gateway',
+    title: 'Vérifier l’immatriculation',
+    body: 'Le portail demande au registre des entreprises si la société est active. Le service des autorisations reçoit une réponse signée.',
+    route: 'POST /v1/evidence',
+  },
+  {
+    key: 'casework',
+    title: 'Instruire la demande',
+    body: 'Un agent examine le renouvellement proposé dans votre application métier. Casework consigne sa décision et la transmet au système demandeur.',
+    route: 'POST /v1/review-requests',
+  },
+  {
+    key: 'base-registry',
+    title: 'Mettre à jour l’autorisation',
+    body: 'Après accord, un appelant habilité demande au registre d’appliquer la proposition. Le registre vérifie les droits et l’état de la fiche avant de la modifier.',
+    route: 'POST /v1/proposals/{proposal_id}/apply',
+  },
+  {
+    key: 'render',
+    title: 'Produire le PDF',
+    body: 'Votre application demande un PDF portant le cachet électronique à partir de la fiche mise à jour. Votre institution en contrôle la délivrance et l’accès.',
+    route: 'POST /v1/seal/{documentType}',
+  },
+  {
+    key: 'messaging',
+    title: 'Prévenir le demandeur',
+    body: 'Votre application demande l’envoi d’un avis qui invite la personne à revenir sur le portail. L’acceptation par le prestataire ne garantit pas la remise.',
+    route: 'POST /v1/messages',
+  },
+] satisfies { key: ProductKey; title: string; body: string; route: string }[];

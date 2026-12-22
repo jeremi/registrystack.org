@@ -1,0 +1,37 @@
+apiVersion: id.registrystack.org/formats/rstack/journeys/v1alpha1
+kind: RStackJourneys
+journeys:
+  - id: first-licence
+    steps:
+      - id: register-licence
+        product: breg
+        as: officer
+        method: POST
+        path: /v1/records/licences
+        headers: {Idempotency-Key: register-licence}
+        body:
+          data: {reference: SUR-0042, holder: Amina Diallo, profession: Surveyor, status: suspended}
+        expect: {status: 201}
+        capture:
+          licence: {type: pointer, pointer: /data/recordId}
+          licence-etag: {type: header, header: etag}
+
+      - id: read-licence
+        product: breg
+        as: officer
+        method: GET
+        path: /v1/records/licences/{{licence}}
+        expect: {status: 200, json: {/data/domainData/status: suspended}}
+
+      # The direct edit is refused.
+      - id: edit-the-record-directly
+        product: breg
+        as: officer
+        method: PATCH
+        path: /v1/records/licences/{{licence}}
+        headers: {If-Match: "{{licence-etag}}", Idempotency-Key: edit-directly}
+        # [{"op":"replace","path":"/data/status","value":"active"}]
+        raw:
+          contentType: application/json-patch+json
+          base64: W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9kYXRhL3N0YXR1cyIsInZhbHVlIjoiYWN0aXZlIn1d
+        expect: {status: 400, code: request.invalid}

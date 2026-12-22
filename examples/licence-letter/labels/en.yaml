@@ -1,0 +1,9 @@
+apiVersion: id.registrystack.org/formats/render/labels/v1alpha1
+kind: RenderLabels
+labels:
+  title: Licence reinstated
+  reference: Licence
+  holder: Holder
+  status: Status
+  date: Reinstated on
+  office: Solmara Licence Office (fictional)

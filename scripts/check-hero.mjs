@@ -1,6 +1,9 @@
 import { govTechLinks } from '../src/data/govtech.ts';
 import { checkServiceLinks } from './check-service-links.mjs';
 import { checkSamples } from './check-samples.mjs';
+import { exampleFolders, runs } from '../src/data/licence-example.ts';
+import { productGuides } from '../src/data/product-guides.ts';
+import { buildArchive } from '../src/lib/archive.ts';
 import { checkDeveloperJourney } from './developer-journey.mjs';
 import { marketplaceMigrationEnabled } from '../src/lib/marketplace-routes.mjs';
 import { existsSync, readFileSync } from 'node:fs';
@@ -428,10 +431,12 @@ for (const options of [
       fail(`${product.name} link did not open its product page`);
       continue;
     }
-    if (['/products/base-registry/', '/products/evidence-gateway/', '/products/casework/'].includes(product.path)) {
-      await checkSamples(page, product.name);
-      if (await page.locator('.exchange').count() !== 2) fail(product.name + ' must show its two licence samples');
-    }
+    await checkSamples(page, product.name);
+    const run = runs[Object.keys(runs).find(key => product.path === '/products/' + key + '/')];
+    if (await page.locator('#developers + figure [data-copy-text]').textContent() !== run.commands) fail(product.name + ' must show how to run its project');
+    if (!(await page.locator('#developers + figure').innerText()).includes(run.result)) fail(product.name + ' must show what a passing run says');
+    // The French pages keep the choices that need no script.
+    await page.goto(new URL('/fr' + product.path, url).href);
     const sample = page.locator('.product-example');
     for (const label of await sample.locator('.options label').all()) {
       await label.click();
@@ -440,17 +445,18 @@ for (const options of [
       await sample.locator('#' + answer).waitFor({ state: 'visible', timeout: 2000 });
       if (await sample.locator('.result:visible').count() !== 1) fail(product.name + ' must show one matching result');
     }
+    if (!await sample.locator('.options label').count()) fail(product.name + ' lost its French choices');
+    await page.goto(new URL(product.path, url).href);
     await followAnchor(page.locator('.product-hero .product-actions a').first(), '#product-example', `${product.name} primary action`);
     await page.goto(new URL(product.path, url).href);
     await followAnchor(page.locator('.product-hero .product-actions a').nth(1), '#fit', `${product.name} implementation fit action`);
-    const tutorial = page.locator(`#developers a[href^="https://docs.registrystack.org${product.tutorial}"]`);
+    const tutorial = page.locator(`#fit a[href^="https://docs.registrystack.org${product.tutorial}"]`);
     if (!await tutorial.count() || !await tutorial.first().isVisible() ||
         new URL(await tutorial.first().getAttribute('href')).pathname !== product.tutorial) {
       fail(`${product.name} is missing its maintained tutorial`);
     }
-    const operations = page.locator('#developers a.dev-link');
-    if (await operations.count() !== 1 || !await operations.isVisible() ||
-        !/^(?:\/self-hosting\/|https:\/\/docs\.registrystack\.org\/(?:operate|tutorials)\/)/.test(await operations.getAttribute('href'))) {
+    const operations = page.locator(`#fit a[href^="${productGuides('en')[product.path.split('/')[2]].operations}"]`);
+    if (!await operations.count() || !await operations.first().isVisible()) {
       fail(`${product.name} is missing its deployment guide`);
     }
     const unnamedSections = await page.locator('main > section').evaluateAll((sections) => sections.filter((section) => {
@@ -460,6 +466,9 @@ for (const options of [
     }).length);
     if (unnamedSections > 0) fail(`${product.name} has ${unnamedSections} section(s) without an accessible name`);
   }
+
+  const archive = await page.request.get(new URL('/examples/licence.tar.gz', url).href);
+  if (!archive.ok() || !buildArchive(exampleFolders).equals(await archive.body())) fail('the example archive must match the example folders');
 
   await page.goto(`${url}products/`);
   const journey = page.locator('figure.product-service-journey');

@@ -1,0 +1,7 @@
+apiVersion: id.registrystack.org/formats/rstack/service/v1alpha1
+kind: RStackService
+roles:
+  application:
+    actorKind: service
+    accessProfiles:
+      messaging: [application]

@@ -1,0 +1,38 @@
+{
+  "as": "application",
+  "note": "Ran on v0.59.0, before the other responses here. The key belongs to an earlier notice for SUR-0042.",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "idempotencyKey": "62ea48e3-c769-459f-9773-167977b17bc2-2-en",
+    "contentType": "application/json",
+    "body": {
+      "senderProfile": "licence-office",
+      "to": {
+        "email": "amina.diallo@example.org"
+      },
+      "template": {
+        "id": "licence-reinstated",
+        "version": "1"
+      },
+      "locale": "en",
+      "data": {
+        "holder": "Amina Diallo",
+        "reference": "SUR-0043",
+        "date": "2026-12-22"
+      }
+    }
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/problem+json",
+    "body": {
+      "type": "https://id.registrystack.org/problems/registry-messaging/idempotency/key-reused",
+      "title": "Idempotency key reused",
+      "status": 409,
+      "detail": "This idempotency key was used for a different request.",
+      "code": "idempotency.key-reused",
+      "traceId": "01a29c2202a3a78922958cea4ee06c2e"
+    }
+  }
+}

@@ -9,6 +9,8 @@ One run shows four things:
 3. A colleague approves, and the register applies the change.
 4. The history keeps the suspended and the active version.
 
+The last step registers a second licence, `SUR-0043`, and leaves it suspended for you to try.
+
 ## What you need
 
 - [rstack](https://docs.registrystack.org/configure/run-a-project-with-rstack-dev/) with the Base Registry Engine (`breg`) and Registry Casework (`casework`) products
@@ -16,11 +18,11 @@ One run shows four things:
 
 ## Start and stop
 
-From the `examples` folder:
+In this folder:
 
 ```sh
-rstack dev start licence-register
-rstack dev stop licence-register
+rstack dev start .
+rstack dev stop
 ```
 
 The first start runs the steps in `journeys.yaml`. Look for `Journey reinstate-a-licence passed`. Stopping keeps the local data.
@@ -34,7 +36,7 @@ The first start runs the steps in `journeys.yaml`. Look for `Journey reinstate-a
 
 ## Saved responses
 
-`responses/` holds real requests and responses from a run. `captured.json` gives the release and the date. `as` names the person in `journeys.yaml` who sent the request. The files leave out every header except `Content-Type`.
+In the repository, `responses/` holds real requests and responses from a run. `captured.json` gives the release and the date. `as` names the person in `journeys.yaml` who sent the request. The files leave out every header except `Content-Type`.
 
 `supervisor-reads-who-approved.json` comes from a separate run that also named a supervisor for the team. This project names none, so you cannot repeat that request without adding one.
 

@@ -48,7 +48,7 @@ GovTech Studio by Aubex offers paid implementation and annual support. Its manag
 
 ## Products and technical guides
 
-- [Products](https://registrystack.org/products/): Trace a licence renewal from a signed status check through staff review to an authorised register update, a document and a notice. Integration choices link to Coordinator, Adapter, Scheduling and Discovery documentation.
+- [Products](https://registrystack.org/products/): Follow one suspended licence from a refused edit through staff review to a signed answer, a letter and a notice. Integration choices link to Coordinator, Adapter, Scheduling and Discovery documentation.
 - [Base Registry Engine](https://registrystack.org/products/base-registry/): Manage records, permissions and change history behind your applications.
 - [Registry Evidence](https://registrystack.org/products/evidence-gateway/): Return a signed answer to an approved question without sharing the full source record.
 - [Registry Casework](https://registrystack.org/products/casework/): Assign requests to staff and record their decisions. The service that asked receives the decision. The register separately authorises each change. Connecting a register other than Base Registry Engine requires integration work.

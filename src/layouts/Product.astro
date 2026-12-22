@@ -5,7 +5,8 @@ import ExploreLink from '../components/explore/ExploreLink.astro';
 import Exchange from '../components/Exchange.astro';
 import ProductExample from '../components/products/ProductExample.astro';
 import { productGuides, type ProductKey } from '../data/product-guides';
-import { productSamples } from '../data/licence-example';
+import CodeBlock from '../components/learn/CodeBlock.astro';
+import { productSamples, runs } from '../data/licence-example';
 import { quickstart } from '../data/quickstart';
 import { localeForPath, localizedPath, translator } from '../i18n';
 
@@ -15,14 +16,19 @@ const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
 const guide = productGuides(locale)[Astro.props.productKey];
 const { product, example } = guide;
-const [opening, second] = (locale === 'en' && productSamples[product.key]) || [];
+const [opening, ...samples] = locale === 'en' ? productSamples[product.key] : [];
+const run = locale === 'en' ? runs[product.key] : undefined;
 const evidence = product.key === 'evidence-gateway' && locale === 'en';
 const sourceHref = example && `https://github.com/registrystack/registry-stack/blob/${quickstart.release}/${example.file.path}`;
 // Notes mark code with backticks. Every second part is code.
 const parts = (text: string) => text.split('`');
 const references = [
   { label: t('API reference', 'Référence de l’API'), href: guide.api },
+  ...(run ? [{ label: product.tutorialLabel, href: product.tutorialHref }] : []),
+  ...(evidence ? [{ label: 'Try the midnight test', href: '/examples/#midnight' }] : []),
   ...guide.links,
+  ...(run && !guide.links.some(link => link.href === guide.operations)
+    ? [{ label: evidence ? 'Run a packaged project with Docker Compose' : 'Self-hosting guide', href: guide.operations }] : []),
 ];
 ---
 <Developer title={product.name + ' | Registry Stack'} description={product.description}>
@@ -52,39 +58,57 @@ const references = [
     </div>
   </section>
 
-  {second && (
-    <section class="second" aria-labelledby="sample-title">
-      <div class:list={['dev-wrap dev-section sample', { split: !second.sample.request }]}>
-        <h2 id="sample-title">{second.title}</h2>
-        <Exchange sample={second.sample} wide={Boolean(second.sample.request)} />
-        <p>{parts(second.note).map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
-        {second.limit && <p>{second.limit}</p>}
+  {samples.map(({ title, sample, note, limit }, index) => (
+    <section class="second" aria-labelledby={'sample-title-' + index}>
+      <div class:list={['dev-wrap dev-section sample', { split: !sample.request && sample.rules?.length === 1 }]}>
+        <h2 id={'sample-title-' + index}>{title}</h2>
+        <Exchange sample={sample} wide={Boolean(sample.request || sample.rules?.[1])} />
+        <p>{parts(note).map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
+        {limit && <p>{limit}</p>}
       </div>
     </section>
-  )}
+  ))}
 
   <section id="product-example" aria-labelledby="exercise-title">
     <div class="dev-wrap dev-section split">
       <div id="developers">
-        <p class="dev-kicker">{t('Local exercise', 'Exercice en local')}</p>
-        <h2 id="exercise-title">{guide.exercise}</h2>
-        <p>{product.firstResult} {evidence && <a href="/examples/#midnight">Try the midnight test</a>}</p>
-        <div class="prerequisites">
-          <strong>{guide.setup}</strong>
-          <span>{quickstart.release} · {t(
-            'macOS on Apple silicon or Linux x86-64 or Arm64 with glibc 2.34+',
-            'macOS sur puce Apple ou Linux x86-64 ou Arm64 avec glibc 2.34 ou plus',
-          )}</span>
-        </div>
-        <div class="product-actions">
-          <a class="dev-button" href={product.tutorialHref} hreflang="en">{product.tutorialLabel} <span aria-hidden="true">↗</span></a>
-          <ExploreLink class="dev-link" href={guide.operations}>
-            {evidence ? 'Run a packaged project with Docker Compose' : t('Self-hosting guide', 'Guide d’auto-hébergement')}
-            <span aria-hidden="true">→</span>
-          </ExploreLink>
-        </div>
-        {evidence && <p class="deployment">The Compose guide assumes you have a running Transit signing proxy.</p>}
+        {run ? (
+          <>
+            <p class="dev-kicker">Run it yourself</p>
+            <h2 id="exercise-title">{run.title}</h2>
+            <p>{run.body}</p>
+            <div class="prerequisites">
+              <strong>
+                {run.docker && 'Docker, running, and '}<a href="/get-started/#install">rstack</a> with
+                {run.products.map((name, index) => <>{index > 0 && (index === run.products.length - 1 ? ' and ' : ', ')}<code>{name}</code></>)}
+              </strong>
+              <span>{quickstart.release} · macOS on Apple silicon or Linux x86-64 or Arm64 with glibc 2.34+</span>
+            </div>
+          </>
+        ) : example && (
+          <>
+            <p class="dev-kicker">Exercice en local</p>
+            <h2 id="exercise-title">{example.exercise}</h2>
+            <p>{product.firstResult} </p>
+            <div class="prerequisites">
+              <strong>{example.setup}</strong>
+              <span>{quickstart.release} · macOS sur puce Apple ou Linux x86-64 ou Arm64 avec glibc 2.34 ou plus</span>
+            </div>
+            <div class="product-actions">
+              <a class="dev-button" href={product.tutorialHref} hreflang="en">{product.tutorialLabel} <span aria-hidden="true">↗</span></a>
+              <ExploreLink class="dev-link" href={guide.operations}>
+                Guide d’auto-hébergement
+                <span aria-hidden="true">→</span>
+              </ExploreLink>
+            </div>
+          </>
+        )}
       </div>
+      {run && (
+        <CodeBlock label={'licence/' + run.folder} text={run.commands}>
+          <p class="passed">Look for <code>{run.result}</code>.</p>
+        </CodeBlock>
+      )}
       {example && <figure class="excerpt">
         <figcaption><span>{example.file.name}</span><span>{t('Excerpt', 'Extrait')}</span></figcaption>
         <Code code={example.file.excerpt} lang="yaml" theme="github-dark" />
@@ -101,7 +125,8 @@ const references = [
       <p class="dev-kicker">{t('Integration', 'Intégration')}</p>
       <h2 id="fit-title">{guide.fit}</h2>
       <p>{guide.integration}</p>
-      <a class="dev-link" href={l('/products/#service-example')}>{t('Trace a licence renewal', 'Suivre un renouvellement')} <span aria-hidden="true">→</span></a>
+      {evidence && <p class="deployment">The packaged project uses Docker Compose. Its guide assumes that you have a running Transit signing proxy.</p>}
+      <a class="dev-link" href={l('/products/#service-example')}>{t('Follow one licence through the components', 'Suivre un renouvellement')} <span aria-hidden="true">→</span></a>
     </div>
     <ul class="references">
       {references.map(({ href, label }) => (
@@ -135,7 +160,7 @@ const references = [
   .sample p { max-width: 68ch; margin: 16px 0 0; }
   /* A rule on its own sits beside its heading and note. */
   @media (min-width: 901px) {
-    .second .split { align-items: start; row-gap: 0; }
+    .second .split { grid-template-rows: auto 1fr; align-items: start; row-gap: 0; }
     .second .split > :global(.exchange) { grid-column: 2; grid-row: 1 / span 2; }
     .second .split > p { grid-column: 1; }
   }
@@ -175,6 +200,8 @@ const references = [
     color: var(--dev-muted);
     font-size: .92rem;
   }
+  .prerequisites a { text-decoration: underline; text-underline-offset: .2em; }
+  .passed { margin: 0; font-size: .95rem; }
   .prerequisites strong { font-weight: 600; color: var(--dev-text); }
   .excerpt { margin: 0; background: #070b13; border: 1px solid #3c4d6a; }
   .excerpt figcaption {

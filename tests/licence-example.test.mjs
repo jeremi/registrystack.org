@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
-import { people, samples } from '../src/data/licence-example.ts';
+import { exampleFolders, licenceStory, people, productSamples, runs, samples } from '../src/data/licence-example.ts';
+import { buildArchive } from '../src/lib/archive.ts';
 import { excerpt, pick } from '../src/lib/examples.ts';
 import { homepage, pillars } from '../src/data/home.ts';
 import { productGuides } from '../src/data/product-guides.ts';
@@ -34,12 +38,12 @@ test('the licence example ran on the release that the site documents', () => {
 test('every excerpt and response on a page comes from the example files', () => {
   let shown = 0;
   for (const [name, sample] of Object.entries(samples)) {
-    const { rule, request, responses = [] } = sample;
-    if (rule) {
+    const { rules = [], request, responses = [] } = sample;
+    for (const rule of rules) {
       const lines = text(rule.source).split('\n').slice(rule.first - 1, rule.last);
       const indent = lines[0].match(/^ */)[0].length;
       assert.equal(rule.code, lines.map(line => line.slice(indent)).join('\n'), name);
-      assert.ok(rule.last - rule.first < 12, name + ' keeps the rule short');
+      assert.ok(rule.last - rule.first < 13, name + ' keeps the rule short');
       assert.ok(rule.href.endsWith(`/${rule.source}#L${rule.first}-L${rule.last}`), name);
       shown++;
     }
@@ -47,6 +51,7 @@ test('every excerpt and response on a page comes from the example files', () => 
       const captured = json(request.source).request;
       assert.equal(request.method, captured.method);
       assert.equal(request.path, captured.path);
+      assert.equal(request.idempotencyKey, captured.idempotencyKey);
       if (request.body) subset(request.body, captured.body, name);
       assert.equal(request.shortened, JSON.stringify(request.body) !== JSON.stringify(captured.body), name);
       shown++;
@@ -60,7 +65,7 @@ test('every excerpt and response on a page comes from the example files', () => 
       shown++;
     }
   }
-  assert.ok(shown >= 15);
+  assert.ok(shown >= 24);
 });
 
 test('every request names the person who sends it, as in the journey file', () => {
@@ -94,13 +99,13 @@ test('a missing excerpt or field stops the build', () => {
 });
 
 test('the saved exchanges hold no credentials and only the content type header', () => {
-  for (const project of ['licence-register', 'licence-evidence']) {
+  for (const project of ['licence-register', 'licence-evidence', 'licence-letter', 'licence-notice']) {
     const folder = 'examples/' + project + '/responses/';
     for (const name of readdirSync(new URL('../' + folder, import.meta.url))) {
-      if (name === 'captured.json') continue;
+      if (name === 'captured.json' || name.endsWith('.png')) continue;
       const saved = json(folder + name);
       assert.deepEqual(Object.keys(saved).filter(key => !['as', 'note', 'request', 'response', 'decodedPayload'].includes(key)), [], name);
-      assert.ok(Object.keys(saved.request).every(key => ['method', 'path', 'contentType', 'body'].includes(key)), name);
+      assert.ok(Object.keys(saved.request).every(key => ['method', 'path', 'contentType', 'body', ...(project === 'licence-notice' ? ['idempotencyKey'] : [])].includes(key)), name);
       assert.ok(Object.keys(saved.response).every(key => ['status', 'contentType', 'body'].includes(key)), name);
       assert.doesNotMatch(text(folder + name), /authorization|bearer|if-match"/i, name);
     }
@@ -115,6 +120,72 @@ test('the decoded answers match their signed form', () => {
     return decodedPayload.supportedValues[0].value;
   });
   assert.deepEqual(values, [false, true]);
+});
+
+test('a repeated notice keeps its key and its message, and a changed one stays off the pages', () => {
+  const folder = 'examples/licence-notice/responses/';
+  const [first, again, french] = ['send-in-english', 'repeat-the-request', 'send-in-french'].map(name => json(folder + name + '.json'));
+  assert.deepEqual(again.request, first.request);
+  assert.equal(again.response.body.id, first.response.body.id);
+  assert.notEqual(french.request.idempotencyKey, first.request.idempotencyKey);
+  assert.notEqual(french.response.body.id, first.response.body.id);
+  const changed = json(folder + 'same-key-other-content.json');
+  assert.equal(changed.response.status, 409);
+  assert.match(changed.note, /v0\.59\.0/);
+  const shown = Object.values(samples).flatMap(({ request, responses = [] }) => [request, ...responses]).filter(Boolean);
+  assert.ok(!shown.some(part => part.source.includes('same-key-other-content')));
+});
+
+test('one archive holds the five projects without their responses', () => {
+  assert.deepEqual(exampleFolders, ['first-step', 'licence-register', 'licence-evidence', 'licence-letter', 'licence-notice']);
+  const archive = buildArchive(exampleFolders);
+  assert.ok(archive.equals(buildArchive(exampleFolders)), 'the same files give the same archive');
+  const files = folder => readdirSync(folder, { recursive: true }).map(name => folder + '/' + name)
+    .filter(path => statSync(path).isFile() && !/\/(?:responses\/|\.)/.test(path));
+  const expected = exampleFolders.flatMap(folder => files('examples/' + folder)).sort();
+  assert.ok(expected.includes('examples/licence-notice/providers/mail-gateway/provider.yaml'));
+  const folder = mkdtempSync(join(tmpdir(), 'licence-'));
+  try {
+    writeFileSync(join(folder, 'licence.tar.gz'), archive);
+    execFileSync('tar', ['-xzf', 'licence.tar.gz'], { cwd: folder });
+    const unpacked = readdirSync(join(folder, 'licence'), { recursive: true })
+      .filter(name => statSync(join(folder, 'licence', name)).isFile()).map(name => 'examples/' + name).sort();
+    assert.deepEqual(unpacked, expected);
+    for (const path of expected) {
+      const copy = join(folder, path.replace('examples/', 'licence/'));
+      assert.ok(readFileSync(copy).equals(readFileSync(path)), path);
+      assert.equal(Boolean(statSync(copy).mode & 0o100), path.endsWith('.sh'), path + ' mode');
+    }
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test('every product page runs one project from the archive', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(runs).map(([key, run]) => [key, run.folder])), {
+    'base-registry': 'first-step', casework: 'licence-register', 'evidence-gateway': 'licence-evidence',
+    render: 'licence-letter', messaging: 'licence-notice',
+  });
+  for (const [key, run] of Object.entries(runs)) {
+    assert.deepEqual(run.commands.split('\n'), [
+      'curl -fsSLO \\', '  https://registrystack.org/examples/licence.tar.gz &&', '  tar -xzf licence.tar.gz',
+      'cd licence/' + run.folder, 'rstack dev start .',
+    ]);
+    const journeys = text('examples/' + run.folder + '/journeys.yaml');
+    assert.equal(run.result, 'Journey ' + journeys.match(/^journeys:\n  - id: (\S+)$/m)[1] + ' passed');
+    const declared = [...text('examples/' + run.folder + '/dev.yaml').split(/^products:\n/m)[1].split(/^\S/m)[0].matchAll(/^  (\w+):/gm)].map(match => match[1]);
+    assert.deepEqual([...run.products].sort(), declared.sort(), key);
+    assert.equal(run.docker, key !== 'render');
+  }
+});
+
+test('the Products story gives each component one step in order', () => {
+  assert.deepEqual(licenceStory.map(step => step.key), ['base-registry', 'casework', 'evidence-gateway', 'render', 'messaging']);
+  // The application asks for the letter and the notice. Nothing else triggers them.
+  for (const step of licenceStory.slice(3)) assert.match(step.body, /^Your application/);
+  const notes = Object.values(productSamples).flat().map(sample => [sample.note, sample.limit].join(' ')).join(' ');
+  assert.match(notes, /`202` means/);
+  assert.match(notes, /gives no proof that the person read it/);
 });
 
 test('the published key checks both signed answers', async () => {
@@ -151,7 +222,7 @@ test('the samples show all parts at once without scripts or tabs', () => {
 test('the page copy states what the example shows', () => {
   const copy = [
     text('src/components/home/DeveloperExperience.astro'), text('src/data/licence-example.ts'), text('src/layouts/Product.astro'),
-    ...['base-registry', 'casework', 'evidence-gateway'].map(key => JSON.stringify(productGuides('en')[key])),
+    ...['base-registry', 'casework', 'evidence-gateway', 'render', 'messaging'].map(key => JSON.stringify(productGuides('en')[key])),
   ].join('\n');
   // The history has pseudonymous references. Casework names the reviewer.
   assert.doesNotMatch(copy, /history (?:shows|names|records|says|tells)[^.]*\bwho\b/i);

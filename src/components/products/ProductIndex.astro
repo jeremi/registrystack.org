@@ -7,6 +7,7 @@ import { companionServices as enServices } from '../../data/products';
 import { companionServices as frServices } from '../../data/fr/products';
 import { govStackReads, mifosPayments, dspCatalogue } from '../../data/interoperability';
 import { productGuides, renewalSteps } from '../../data/product-guides';
+import { evidenceFolder, licenceStory } from '../../data/licence-example';
 import { guides, quickstart } from '../../data/quickstart';
 import { localeForPath, localizedPath, translator } from '../../i18n';
 
@@ -14,6 +15,7 @@ const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
 const catalog = productGuides(locale);
+const steps = locale === 'fr' ? renewalSteps : licenceStory;
 const studio = govTechLinks(locale);
 const services = locale === 'fr' ? frServices : enServices;
 const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-application-and-send-a-notice/';
@@ -21,7 +23,7 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
 <Developer
   title={t('Products | Registry Stack', 'Produits | Registry Stack')}
   description={t(
-    'Choose a component for records, signed answers, staff review, PDFs or notices. Follow a licence renewal across the APIs and try a local example.',
+    'Choose a component for records, signed answers, staff review, PDFs or notices. Follow one licence through the components and try a local example.',
     'Choisissez un composant pour les fiches, les réponses signées, les examens, les PDF ou les avis. Suivez un renouvellement et testez les API en local.',
   )}
 >
@@ -38,7 +40,7 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
           'Décrivez un nouveau registre en YAML ou ajoutez une fonction à un système existant. Commencez par un composant, puis reliez les autres par leurs API.',
         )}</p>
         <div class="actions">
-          <a class="dev-button" href="#service-example">{t('Follow a renewal', 'Suivre un renouvellement')} <span aria-hidden="true">↓</span></a>
+          <a class="dev-button" href="#service-example">{t('Follow one licence', 'Suivre un renouvellement')} <span aria-hidden="true">↓</span></a>
           <a class="dev-link" href="#connections">{t('More components', 'Autres composants')} <span aria-hidden="true">↓</span></a>
         </div>
         <p class="release">
@@ -68,21 +70,24 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
     <div class="dev-wrap dev-section">
       <div class="section-top">
         <div>
-          <p class="dev-kicker">{t('One service, five APIs', 'Un service, cinq API')}</p>
-          <h2 id="service-title">{t('Follow a licence renewal.', 'Suivez le renouvellement d’une autorisation.')}</h2>
+          <p class="dev-kicker">{t('How they work together', 'Un service, cinq API')}</p>
+          <h2 id="service-title">{t('One licence, five components.', 'Suivez le renouvellement d’une autorisation.')}</h2>
         </div>
         <p>{t(
-          'A shop owner requests a licence renewal. Your team builds or connects the portal. It handles sign-in and submits a proposal to the register. Each component checks what its caller can do.',
+          'A surveyor’s licence is suspended, then reinstated. Each component does one part, and you can start with any of them.',
           'Une commerçante demande le renouvellement de son autorisation. Votre équipe crée le portail ou en adapte un existant. Il gère l’authentification et soumet une proposition au registre. Chaque composant vérifie les droits de l’appelant.',
         )}</p>
       </div>
+      {locale === 'en' && (
+        <div class="start">
+          <h3>Where do I start?</h3>
+          <p>To keep records, start with <a href="/products/base-registry/">Base Registry Engine</a>. To answer questions from a system that you already run, start with <a href="/products/evidence-gateway/">Registry Evidence</a>.</p>
+        </div>
+      )}
       <figure class="product-service-journey">
-        <figcaption>{t(
-          'Fictional service. Each step shows one operation and links to its API.',
-          'Service fictif. Chaque étape présente une opération et donne accès à son API.',
-        )}</figcaption>
+        {locale === 'fr' && <figcaption>Service fictif. Chaque étape présente une opération et donne accès à son API.</figcaption>}
         <ol>
-          {renewalSteps(locale).map((step, index) => (
+          {steps.map((step, index) => (
             <li>
               <span class="sequence" aria-hidden="true">0{index + 1}</span>
               <div class="event">
@@ -101,6 +106,7 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
             </li>
           ))}
         </ol>
+        {locale === 'en' && <figcaption class="below">The register, the review and the signed answer run together in the <a href={evidenceFolder}>example files</a>. Your application makes the last two calls.</figcaption>}
       </figure>
       <div class="practice" id="evaluation">
         <div>
@@ -233,6 +239,11 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
   .section-top h2 { margin: 0; }
   .product-service-journey { padding: 0; margin: 38px 0; }
   .product-service-journey figcaption { color: #a4b6d5; font-size: .92rem; line-height: 1.5; padding-bottom: 14px; }
+  .product-service-journey .below { padding: 14px 0 0; border-top: 1px solid var(--dev-line); }
+  .start { margin-top: 32px; padding-left: 18px; border-left: 2px solid var(--dev-blue); }
+  .start h3 { margin: 0 0 6px; font-size: 1.16rem; }
+  .start p { max-width: 68ch; margin: 0; }
+  .start a, .below a { color: var(--dev-blue); text-decoration: underline; text-underline-offset: .2em; }
   .product-service-journey ol {
     list-style: none;
     margin: 0;

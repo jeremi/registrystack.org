@@ -1,0 +1,54 @@
+apiVersion: id.registrystack.org/formats/rstack/journeys/v1alpha1
+kind: RStackJourneys
+journeys:
+  - id: tell-the-holder
+    steps:
+      - id: send-in-english
+        product: messaging
+        as: application
+        method: POST
+        path: /v1/messages
+        headers: {Idempotency-Key: reinstated-SUR-0042-en}
+        body:
+          senderProfile: licence-office
+          to: {email: amina.diallo@example.org}
+          template: {id: licence-reinstated, version: "1"}
+          locale: en
+          data: {holder: Amina Diallo, reference: SUR-0042, date: "2026-12-22"}
+        expect: {status: 202}
+        capture:
+          message: {type: pointer, pointer: /id}
+      # The application lost the answer and repeats the request. It gets the same message.
+      - id: repeat-the-request
+        product: messaging
+        as: application
+        method: POST
+        path: /v1/messages
+        headers: {Idempotency-Key: reinstated-SUR-0042-en}
+        body:
+          senderProfile: licence-office
+          to: {email: amina.diallo@example.org}
+          template: {id: licence-reinstated, version: "1"}
+          locale: en
+          data: {holder: Amina Diallo, reference: SUR-0042, date: "2026-12-22"}
+        expect: {status: [200, 202], json: {/id: "{{message}}"}}
+      - id: send-in-french
+        product: messaging
+        as: application
+        method: POST
+        path: /v1/messages
+        headers: {Idempotency-Key: reinstated-SUR-0042-fr}
+        body:
+          senderProfile: licence-office
+          to: {email: amina.diallo@example.org}
+          template: {id: licence-reinstated, version: "1"}
+          locale: fr
+          data: {holder: Amina Diallo, reference: SUR-0042, date: "2026-12-22"}
+        expect: {status: 202}
+      - id: notice-is-delivered
+        product: messaging
+        as: application
+        method: GET
+        path: /v1/messages/{{message}}
+        expect: {status: 200, json: {/report: delivered}}
+        poll: {maximumWaitMilliseconds: 20000, pollIntervalMilliseconds: 250}

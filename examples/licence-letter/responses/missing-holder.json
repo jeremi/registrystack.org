@@ -1,0 +1,31 @@
+{
+  "as": "application",
+  "request": {
+    "method": "POST",
+    "path": "/v1/render/reinstatement",
+    "contentType": "application/json",
+    "body": {
+      "issuedAt": "2026-12-22T04:50:15.408166Z",
+      "data": {
+        "reference": "SUR-0042",
+        "status": "active",
+        "date": "2026-12-22"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/problem+json",
+    "body": {
+      "code": "render.data-invalid",
+      "detail": "The request was refused; use the problem code and the operator diagnostics to correct it.",
+      "pointers": [
+        "/data"
+      ],
+      "status": 400,
+      "title": "data-invalid",
+      "traceId": "01a29c2f82cabb13fe8a73247d4c8baa",
+      "type": "https://render.registrystack.org/problems/data-invalid"
+    }
+  }
+}

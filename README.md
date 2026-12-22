@@ -175,9 +175,10 @@ only when `SITE_TEST_FIXTURES=episodes` is set, a switch for tests alone.
 The English installer and pillars use `src/data/home.ts`.
 The CLI tab uses the pinned command from `src/data/quickstart.ts` and adds
 the default executable directory to the current session. The default project
-skill commands expect that installation. The homepage, Base Registry Engine,
-Casework and Evidence samples follow one surveyor's licence. The projects and
-their captured responses live in `examples/`. `src/data/licence-example.ts`
+skill commands expect that installation. The English homepage and
+product pages follow one surveyor's licence. The projects and their captured
+responses live in `examples/`. The build packs the projects, without the
+responses, into `/examples/licence.tar.gz` (`src/lib/archive.ts`). `src/data/licence-example.ts`
 names the lines and fields to show. The build reads them from those files.
 Run the example again on each release, then replace the responses with
 `node scripts/import-example-responses.mjs CAPTURE_DIR vX.Y.Z`. A test fails
