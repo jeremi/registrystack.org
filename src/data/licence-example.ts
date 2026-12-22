@@ -1,5 +1,6 @@
 import type { ProductKey } from './product-guides.ts';
-import { decodedAnswer, exampleHref, excerpt, request as savedRequest, response, type Sample } from '../lib/examples.ts';
+import { quickstart } from './quickstart.ts';
+import { changes, decodedAnswer, exampleHref, exampleText, removal, excerpt, request as savedRequest, response, type Sample } from '../lib/examples.ts';
 
 // One surveyor's licence register. The files and the captured exchanges live
 // in examples/. Name the fields to show here. Never retype a value.
@@ -42,6 +43,10 @@ export const samples = {
   },
   directEdit: {
     rules: [excerpt(register + 'registry/registry.yaml', 'mutationPolicy:', 2)],
+    request: request(saved('edit-the-record-directly')),
+    responses: [response(saved('edit-the-record-directly'), ['code', 'detail'])],
+  },
+  refusedEdit: {
     request: request(saved('edit-the-record-directly')),
     responses: [response(saved('edit-the-record-directly'), ['code', 'detail'])],
   },
@@ -145,7 +150,7 @@ export const productSamples: Record<ProductKey, [ProductSample, ...ProductSample
     {
       title: 'The template is a text file.',
       sample: samples.letterTemplate,
-      note: 'Templates use Typst. The same data and issue time give the same unsigned file, byte for byte.',
+      note: 'Templates use Typst. With the same template, data, issue time and Render version, the unsigned file is the same, byte for byte.',
     },
     {
       title: 'What if the name is missing?',
@@ -157,7 +162,7 @@ export const productSamples: Record<ProductKey, [ProductSample, ...ProductSample
     {
       title: 'What if the reply gets lost?',
       sample: samples.notice,
-      note: 'Your application did not get the first answer, so it sends the same request with the same key. Both answers have the same `id`. `202` means that the notice is queued.',
+      note: 'Your application did not get the first answer, so it sends the same request with the same key. Both answers have the same `id`, so there is one notice. Messaging remembers a key for seven days by default.',
     },
     {
       title: 'One template, two languages.',
@@ -168,10 +173,10 @@ export const productSamples: Record<ProductKey, [ProductSample, ...ProductSample
   ],
 };
 
-export const exampleFolders = ['first-step', 'licence-register', 'licence-evidence', 'licence-letter', 'licence-notice'] as const;
+export const exampleFolders = ['first-step', 'licence-register', 'licence-evidence', 'licence-letter', 'licence-notice', 'licence-client'] as const;
 
 /** Get the projects in examples/ with one command. The build makes the archive. */
-export const getExamples = 'curl -fsSLO \\\n  https://registrystack.org/examples/licence.tar.gz &&\n  tar -xzf licence.tar.gz';
+export const getExamples = 'curl -fsSL \\\n  https://registrystack.org/examples/licence.tar.gz |\n  tar -xz';
 
 const run = (folder: typeof exampleFolders[number], journey: string, products: string[], title: string, body: string) => ({
   folder,
@@ -193,11 +198,85 @@ export const runs: Record<ProductKey, ReturnType<typeof run>> = {
   messaging: run('licence-notice', 'tell-the-holder', ['messaging'], 'Send the notice.', 'It goes to a test gateway on your computer. No real message leaves it.'),
 };
 
+const first = 'examples/first-step/';
+const firstOutput = (name: string) => exampleText(first + 'responses/' + name + '.txt');
+
+/** Get started: the first project, its rule and what each run prints. */
+export const firstStep = {
+  steps: [
+    { status: 201, id: 'register-licence', text: 'The officer registers a licence.' },
+    { status: 200, id: 'read-licence', text: 'The officer reads it. It is suspended.' },
+    { status: 400, id: 'edit-the-record-directly', text: 'The officer tries to make it active. The register refuses.' },
+  ],
+  rule: removal(excerpt(first + 'registry.yaml', 'mutationPolicy:', 2)),
+  passed: firstOutput('start'),
+  failed: firstOutput('start-without-the-rule'),
+  list: firstOutput('list-licences'),
+};
+
+/** Build with AI: the change that the prompt asks for, and how its test can fail. */
+export const clerk = {
+  prompt: 'In this licence register, add a clerk who can read licences and cannot change them. Follow the way the officer is set up in registry.yaml, service.yaml and dev.yaml. Then add two steps to journeys.yaml: the clerk reads the licence and gets 200, and the clerk tries to edit it and gets 403 with the code profile.not-authorized. Use the sample data. Show me the changes before you write them.',
+  change: changes(first + 'responses/add-a-clerk.diff'),
+  mistake: changes(first + 'responses/let-the-clerk-edit.diff'),
+  steps: [
+    { status: 200, id: 'clerk-reads-licence', text: 'The clerk reads the licence.' },
+    { status: 403, id: 'clerk-tries-to-edit', text: 'The clerk tries to edit it. The register refuses.' },
+  ],
+  passed: firstOutput('start'),
+  failed: firstOutput('start-when-the-clerk-may-edit'),
+};
+
+const programs = 'examples/licence-client/';
+const version = quickstart.release.slice(1);
+
+/** Client SDKs: two programs that do the same, and the commands to run them. */
+export const client = {
+  node: exampleText(programs + 'reinstate.mjs'),
+  python: exampleText(programs + 'reinstate.py'),
+  output: exampleText(programs + 'output.txt'),
+  start: runs.casework.commands,
+  connect: 'source ../licence-client/connect.sh\ncd ../licence-client',
+  runNode: `npm --prefix . install @registrystack/client-node@${version}\nnode reinstate.mjs`,
+  runPython: `uv venv &&\n  uv pip install registry-stack-client==${version}\nuv run --no-project python reinstate.py`,
+};
+
+const needs = (key: keyof typeof runs) => [...(runs[key].docker ? ['Docker'] : []), ...runs[key].products].join(' · ');
+
+/** Every folder in the archive, for the Examples page. */
+export const exampleRows = [
+  {
+    folder: 'first-step', title: 'Refuse a direct edit.', href: '/products/base-registry/', needs: needs('base-registry'),
+    body: 'An officer registers a licence, then tries to edit it. The register refuses.',
+  },
+  {
+    folder: 'licence-register', title: 'Approve a change.', href: '/products/casework/', needs: needs('casework'),
+    body: 'The officer asks to reinstate the licence. A colleague approves, and the register applies the change.',
+  },
+  {
+    folder: 'licence-evidence', title: 'Answer a question.', href: '/products/evidence-gateway/', needs: needs('evidence-gateway'),
+    body: 'Another service asks if the licence is active. The signed answer is false, then true.',
+  },
+  {
+    folder: 'licence-letter', title: 'Make the letter.', href: '/products/render/', needs: needs('render'),
+    body: 'Render fills in a template with the details of the licence and returns a PDF.',
+  },
+  {
+    folder: 'licence-notice', title: 'Send the notice.', href: '/products/messaging/', needs: needs('messaging'),
+    body: 'The notice goes to a test gateway on your computer. No real message leaves it.',
+  },
+  {
+    folder: 'licence-client', title: 'Ask from your app.', href: '/clients/',
+    needs: 'licence-register, running · Docker · jq · Node.js or Python',
+    body: 'A Node.js or Python program asks to reinstate a suspended licence.',
+  },
+];
+
 /** One licence through the five components, for the Products page. */
 export const licenceStory: { key: ProductKey; title: string; body: string; route: string }[] = [
   {
     key: 'base-registry', title: 'Keep the record',
-    body: 'The register refuses a direct edit and asks for a proposal.',
+    body: 'The register refuses a direct edit. The change needs a proposal.',
     route: 'POST /v1/actions/{action}/proposals',
   },
   {

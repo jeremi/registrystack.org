@@ -1,4 +1,5 @@
 ---
+// Only the French page uses this guide. The English page has AssistantExercise.astro.
 import { skillHref, districtSkillHref, licensing, modelBrief } from '../../data/home';
 import { districtResponses } from '../../data/developer';
 import { launcher } from '../../data/launcher';
@@ -75,41 +76,6 @@ const l = (href: string) => localizedPath(href, locale);
           <p>For a new request, name the same <code>reviewer</code> as the initiator. Keep their role and queue membership.
             Expect Casework to prevent them from approving it. If the test removes their reviewer role, a refusal tells you nothing about self-approval.</p>
         </div>
-      </div>
-    </section>
-  )}
-
-  {active && (
-    <section id="skills" class="dev-wrap guide-step" aria-labelledby="skills-title">
-      <div>
-        <p class="dev-kicker">Coding agents</p>
-        <h2 id="skills-title">Install six coding skills.</h2>
-        <p>Start with a <a href="/get-started/#try-breg">contact register</a> or try a <a href="/get-started/#try-evidence">signed age check</a> without Docker. You can also try two standalone exercises without these skills.
-          <a href="#model">Plan a model</a> or <a href="#worked-example">add a phone extension</a>.</p>
-        <p>Use synthetic records and keep credentials out of prompts.</p>
-        <p>Check the <a href="/get-started/#trials">launcher requirements</a> first. You need Git. The contact register trial also needs local Docker.</p>
-        {active.preview && <p>This preview requires GitHub read access to both <code>registrystack/skills</code> and <code>registrystack/cli</code>.</p>}
-        <h3>Choose one installation method</h3>
-        <div class="guide-stack">
-          <CodeBlock label="Claude Code" text={active.claude} />
-          <CodeBlock label="Codex" text={active.codex} />
-          {active.preview && <p>Using SSH for GitHub? In the first Codex command, replace <code>registrystack/skills</code> with <code>ssh://git@github.com/registrystack/skills.git</code>.</p>}
-          <CodeBlock label="Skills CLI" text={active.skills}>
-            <p>Run this in your project. Choose your agent and the skills you want.</p>
-          </CodeBlock>
-        </div>
-      </div>
-      <div>
-        <h3>Start a new session</h3>
-        <p>Try one of these prompts in your coding agent.</p>
-        <dl class="agent-prompts">
-          {active.tools.map(({ id, prompt }) => (
-            <div><dt><code>{id}</code></dt><dd>{prompt}</dd></div>
-          ))}
-        </dl>
-        <h3>Keep the launcher path</h3>
-        <p>To build or connect a project, give your agent the absolute <code>Launcher</code> path printed by the install or trial for that product. Evidence and BReg use separate launchers.</p>
-        <p>Trials stop after 30 minutes. Use the printed <code>Stop</code> command to finish earlier. The project and local keys stay on disk. Keep them private.</p>
       </div>
     </section>
   )}
@@ -391,14 +357,6 @@ const l = (href: string) => localizedPath(href, locale);
   .skill-paths { padding: 0; margin: 0; list-style: none; }
   .skill-paths li { padding-block: 13px; border-block-start: 1px solid var(--dev-line); }
   .skill-paths li code:last-child { color: #a7bce1; font-size: .84em; }
-  @media (min-width: 851px) {
-    #skills { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-  }
-  #skills :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .agent-prompts { margin: 1rem 0 0; }
-  .agent-prompts div { display: grid; gap: .25rem 1rem; border-top: 1px solid var(--dev-line); padding-block: .8rem; }
-  .agent-prompts dt { overflow-wrap: anywhere; color: var(--dev-blue); font: 500 .88rem/1.5 var(--dev-mono); }
-  .agent-prompts dd { margin: 0; color: var(--dev-text); font-size: .975rem; line-height: 1.5; }
   .reads { margin: 0; padding-inline: clamp(1rem, 2vw, 1.4rem); }
   .reads > div {
     display: grid;

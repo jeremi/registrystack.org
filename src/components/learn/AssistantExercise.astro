@@ -1,0 +1,120 @@
+---
+import { clerk } from '../../data/licence-example';
+import { skillHref } from '../../data/home';
+import { launcher } from '../../data/launcher';
+import Change from '../Change.astro';
+import Icon from '../Icon.astro';
+import AgentSkills from './AgentSkills.astro';
+import CodeBlock from './CodeBlock.astro';
+import StepResults from './StepResults.astro';
+import './guide.css';
+import './licence-guide.css';
+
+const start = 'rstack dev start . --clean';
+const again = 'rstack dev stop\n' + start;
+const [registry, ...others] = clerk.change;
+const journey = others.pop()!;
+---
+
+<div class="learn-guide licence-guide">
+  <header class="guide-hero">
+    <div class="dev-wrap dev-section guide-intro">
+      <div>
+        <p class="dev-kicker">Build with AI</p>
+        <h1 id="ai-title">Let your assistant write the rule. <span>Let a test check it.</span></h1>
+        <p class="dev-lead">Give this prompt to your coding assistant. It asks for a clerk who can read licences and cannot change them, and for two tests that check it. The register runs without an AI model.</p>
+        <p>Open <code>licence/first-step</code> from <a href="/get-started/#model">Get started</a>. Keep real data and secrets out of the conversation.</p>
+      </div>
+      <div id="brief">
+        <CodeBlock brief label="Prompt" text={clerk.prompt} />
+      </div>
+    </div>
+  </header>
+
+  <section class="dev-wrap dev-section" aria-labelledby="change-title">
+    <h2 id="change-title">Read the change.</h2>
+    <p class="intro">Compare the proposal with this one. Names and order can differ. Check that the clerk has <code>get</code> and <code>list</code> only, and that the two new steps expect 200 and 403.</p>
+    <div class="files">
+      <Change change={registry} />
+      <div>{others.map(change => <Change change={change} />)}</div>
+      <div class="wide"><Change change={journey} /></div>
+    </div>
+  </section>
+
+  <section class="guide-band" aria-labelledby="run-title">
+    <div class="dev-wrap guide-step">
+      <div>
+        <h2 id="run-title">Start the register.</h2>
+        <p>Stop it first if it is running. <code>--clean</code> deletes this example’s data, so that the tests run again.</p>
+        <p>The officer gets 400, because the change needs a proposal. The clerk gets 403, because the clerk may not edit licences at all.</p>
+      </div>
+      <div class="guide-stack">
+        <CodeBlock label="licence/first-step" text={start}>
+          <p class="printed">{clerk.passed}</p>
+        </CodeBlock>
+        <StepResults steps={clerk.steps} />
+      </div>
+    </div>
+  </section>
+
+  <section class="dev-wrap guide-step" aria-labelledby="fail-title">
+    <div>
+      <h2 id="fail-title">Check that the test can fail.</h2>
+      <p>Give the clerk permission to edit, then start again.</p>
+      <p>The clerk now has permission, so the register gets as far as the next rule. That rule requires a proposal, so the answer is 400.</p>
+      <p>Undo this change when you finish.</p>
+    </div>
+    <div class="guide-stack">
+      {clerk.mistake.map(change => <Change change={change} />)}
+      <CodeBlock label="licence/first-step" text={again}>
+        <p class="printed">{clerk.failed}</p>
+      </CodeBlock>
+    </div>
+  </section>
+
+  {launcher && <AgentSkills active={launcher} />}
+
+  <section class="guide-band" id="model" aria-labelledby="model-title">
+    <div class="dev-wrap guide-step">
+      <div>
+        <h2 id="model-title">Plan a register of your own.</h2>
+        <p>The <code>registry-model</code> skill asks what a record represents and who may change it. It proposes a design and tests without changing your files.</p>
+        <p><a href={skillHref}>Read registry-model/SKILL.md</a></p>
+      </div>
+      <div class="guide-stack">
+        <p>If you used the homepage command for Claude Code or Codex, open <code>my-register/</code> in that tool. The skill is already there. Otherwise, save the file in your project at the path for your tool.</p>
+        <ul class="skill-paths">
+          <li><strong>Claude Code</strong> <code>/registry-model</code><br /><code>.claude/skills/registry-model/SKILL.md</code></li>
+          <li><strong>Codex</strong> <code>$registry-model</code><br /><code>.agents/skills/registry-model/SKILL.md</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="dev-wrap guide-step" id="uses" aria-labelledby="uses-title">
+    <h2 id="uses-title">Other uses of AI.</h2>
+    <ul class="more-links">
+      <li><a href="/ai/service-design/">Service design with a delivery partner (paid) <Icon name="arrow" size={16} /></a></li>
+      <li><a href="/customization/">How GovTech Studio uses AI in a paid pilot <Icon name="arrow" size={16} /></a></li>
+      <li><a href="/products/studio/">Review a project in Registry Studio (Preview) <Icon name="arrow" size={16} /></a></li>
+      <li id="citizen-access">
+        <a href="/ai/citizen-access/">Citizen access with an assistant <Icon name="arrow" size={16} /></a>
+        <p>This separate preview needs a configured service. An approved assistant can draft a request. The person checks and submits it on the official website.</p>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<style>
+  .intro { max-width: 70ch; }
+  .files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 1.8rem; }
+  .files > div { display: grid; gap: 16px; min-width: 0; }
+  .files .wide { grid-column: 1 / -1; }
+  .skill-paths, .more-links { margin: 0; padding: 0; list-style: none; }
+  .skill-paths li { padding-block: 13px; border-top: 1px solid var(--dev-line); }
+  .skill-paths li code:last-child { color: #a7bce1; font-size: .84em; }
+  .more-links li { border-top: 1px solid var(--dev-line); }
+  .more-links a { display: inline-block; padding-block: .8rem; font-weight: 600; }
+  .more-links p { margin: 0 0 .8rem; font-size: .96rem; }
+  @media (max-width: 850px) { .files { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -178,7 +178,9 @@ the default executable directory to the current session. The default project
 skill commands expect that installation. The English homepage and
 product pages follow one surveyor's licence. The projects and their captured
 responses live in `examples/`. The build packs the projects, without the
-responses, into `/examples/licence.tar.gz` (`src/lib/archive.ts`). `src/data/licence-example.ts`
+responses, into `/examples/licence.tar.gz` (`src/lib/archive.ts`). Get started,
+Build with AI, Examples and Client SDKs use the same folders. The French
+versions of those pages still use the contact directory. `src/data/licence-example.ts`
 names the lines and fields to show. The build reads them from those files.
 Run the example again on each release, then replace the responses with
 `node scripts/import-example-responses.mjs CAPTURE_DIR vX.Y.Z`. A test fails

@@ -490,7 +490,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 720 }
 // The licence samples stay inside their boxes, and related parts sit side by
 // side where there is room.
 for (const path of ['/', '/products/base-registry/', '/products/casework/', '/products/evidence-gateway/',
-  '/products/render/', '/products/messaging/']) {
+  '/products/render/', '/products/messaging/', '/get-started/']) {
   for (const width of [1440, 768, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(`http://127.0.0.1:${port}${path}`);

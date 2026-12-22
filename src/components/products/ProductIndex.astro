@@ -99,7 +99,9 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
                   {catalog[step.key].product.name} <span aria-hidden="true">→</span>
                 </a>
                 <a class="endpoint" href={catalog[step.key].api} hreflang="en">
-                  <code>{step.route}</code> <span aria-hidden="true">↗</span>
+                  {locale === 'fr' ? <><code>{step.route}</code> <span aria-hidden="true">↗</span></> : (
+                    <><code>{step.route.slice(0, step.route.lastIndexOf('/') + 1)}</code><span class="end"><code>{step.route.slice(step.route.lastIndexOf('/') + 1)}</code> <span aria-hidden="true">↗</span></span></>
+                  )}
                   {locale === 'fr' && <span class="language"> (en anglais)</span>}
                 </a>
               </div>
@@ -108,19 +110,29 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
         </ol>
         {locale === 'en' && <figcaption class="below">The register, the review and the signed answer run together in the <a href={evidenceFolder}>example files</a>. Your application makes the last two calls.</figcaption>}
       </figure>
-      <div class="practice" id="evaluation">
-        <div>
-          <h3 id="evaluation-title">{t('Try a review and notice locally', 'Tester en local l’examen et l’envoi d’un avis')}</h3>
-          <p>{t(
-            'In this separate tutorial, Registry Coordinator waits for a staff decision. It checks the approved application is unchanged before asking Messaging to send one email to Mailpit.',
-            'Dans cet autre exercice, Registry Coordinator attend la décision d’un agent. Il vérifie que la demande approuvée n’a pas changé avant de faire envoyer un seul courriel à Mailpit par Registry Messaging.',
-          )}</p>
+      {locale === 'en' ? (
+        <>
+          <a class="dev-button run-example" href="/get-started/">Run the licence example <span aria-hidden="true">→</span></a>
+          <div class="practice" id="evaluation">
+            <div>
+              <h3>Let Coordinator send the notice.</h3>
+              <p>Registry Coordinator can wait for the decision, then ask Messaging to send the notice. This tutorial shows it with a different example.</p>
+              <ExploreLink class="dev-link" href={connectedTutorial}>Open the tutorial ↗</ExploreLink>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div class="practice" id="evaluation">
+          <div>
+            <h3 id="evaluation-title">Tester en local l’examen et l’envoi d’un avis</h3>
+            <p>Dans cet autre exercice, Registry Coordinator attend la décision d’un agent. Il vérifie que la demande approuvée n’a pas changé avant de faire envoyer un seul courriel à Mailpit par Registry Messaging.</p>
+          </div>
+          <div class="practice-action">
+            <ExploreLink class="dev-button" href={connectedTutorial}>Suivre le tutoriel ↗</ExploreLink>
+            <p>Il vous faut Docker 24 ou plus et l’archive de la même version. Le tutoriel précise les autres outils requis.</p>
+          </div>
         </div>
-        <div class="practice-action">
-          <ExploreLink class="dev-button" href={connectedTutorial}>{t('Run the tutorial', 'Suivre le tutoriel')} ↗</ExploreLink>
-          <p>{t('Requires Docker 24+ and a matching release archive. See the tutorial for the complete tool list.', 'Il vous faut Docker 24 ou plus et l’archive de la même version. Le tutoriel précise les autres outils requis.')}</p>
-        </div>
-      </div>
+      )}
       <nav class="domains" aria-label={t('Service examples', 'Exemples de services')}>
         <a class="dev-link" href={l('/solutions/licensing/')}>{t('Licensing', 'Autorisations')} →</a>
         <a class="dev-link" href={l('/solutions/business-and-tax/')}>{t('Business registers', 'Registres des entreprises')} →</a>
@@ -240,6 +252,8 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
   .product-service-journey { padding: 0; margin: 38px 0; }
   .product-service-journey figcaption { color: #a4b6d5; font-size: .92rem; line-height: 1.5; padding-bottom: 14px; }
   .product-service-journey .below { padding: 14px 0 0; border-top: 1px solid var(--dev-line); }
+  .end { white-space: nowrap; }
+  .run-example { margin-block: 1.4rem; }
   .start { margin-top: 32px; padding-left: 18px; border-left: 2px solid var(--dev-blue); }
   .start h3 { margin: 0 0 6px; font-size: 1.16rem; }
   .start p { max-width: 68ch; margin: 0; }

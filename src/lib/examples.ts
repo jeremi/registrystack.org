@@ -9,6 +9,25 @@ const repository = 'https://github.com/jeremi/registrystack.org';
 export const exampleHref = (path: string, kind: 'blob' | 'tree' = 'blob') => `${repository}/${kind}/main/${path}`;
 const read = (path: string) => readFileSync(resolve(path), 'utf8');
 
+/** The whole of a text file, such as a program or the output of a run. */
+export const exampleText = (path: string) => read(path).trimEnd();
+
+export interface Change { name: string; text: string }
+
+/** One entry for each file in a unified diff, without its headers. */
+export function changes(source: string): Change[] {
+  return exampleText(source).split(/^--- .*\n\+\+\+ b\//m).slice(1).map(part => {
+    const [name, ...lines] = part.trimEnd().split('\n');
+    return { name, text: lines.filter(line => !line.startsWith('@@')).join('\n') };
+  });
+}
+
+/** A rule from the example, as a diff that deletes it. */
+export const removal = ({ name, source, first, last }: Rule): Change => ({
+  name,
+  text: read(source).split('\n').slice(first - 1, last).map(line => '-' + line).join('\n'),
+});
+
 export interface Rule { source: string; name: string; href: string; first: number; last: number; code: string }
 
 /** `count` lines from the only line whose text is `start`, without their common indent. */

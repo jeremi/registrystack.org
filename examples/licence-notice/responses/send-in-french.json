@@ -3,7 +3,7 @@
   "request": {
     "method": "POST",
     "path": "/v1/messages",
-    "idempotencyKey": "62ea48e3-c769-459f-9773-167977b17bc2-2-fr",
+    "idempotencyKey": "a120202f-524b-4317-b66e-d06f9cf08131-2-fr",
     "contentType": "application/json",
     "body": {
       "senderProfile": "licence-office",
@@ -26,10 +26,10 @@
     "status": 202,
     "contentType": "application/json",
     "body": {
-      "id": "a2c9bebb-0cf6-4032-9732-a33567f6cd0f",
+      "id": "63ed4df6-1748-4d02-9b5e-9fb6ef6e1b29",
       "links": {
-        "cancel": "/v1/messages/a2c9bebb-0cf6-4032-9732-a33567f6cd0f/cancel",
-        "self": "/v1/messages/a2c9bebb-0cf6-4032-9732-a33567f6cd0f"
+        "cancel": "/v1/messages/63ed4df6-1748-4d02-9b5e-9fb6ef6e1b29/cancel",
+        "self": "/v1/messages/63ed4df6-1748-4d02-9b5e-9fb6ef6e1b29"
       },
       "status": "queued"
     }

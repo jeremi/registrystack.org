@@ -9,6 +9,8 @@ mutationPolicy:
   patch: proposal-required
 ```
 
+The officer gets 400, because the change needs a proposal. A person who may not edit licences at all gets 403.
+
 ## What you need
 
 - [rstack](https://docs.registrystack.org/configure/run-a-project-with-rstack-dev/) with the Base Registry Engine (`breg`) product
@@ -30,3 +32,11 @@ The first start runs the steps in `journeys.yaml`. Look for `Journey first-licen
 - All data is synthetic.
 - The rule covers edits. An officer can still register a new licence that is already active.
 - No action changes a licence here. The [licence register](../licence-register/) adds one, with a review.
+
+## Saved output
+
+In the repository, `responses/` holds what the runs on v0.60.0 printed, without paths, keys and log lines. `list-licences.txt` comes from the release's `bregctl`, called directly.
+
+- `start-without-the-rule.txt` is the run without the two lines above.
+- `add-a-clerk.diff` adds a clerk who can read licences and cannot change them. The test then passes.
+- `let-the-clerk-edit.diff` gives the clerk permission to edit. `start-when-the-clerk-may-edit.txt` is the result.

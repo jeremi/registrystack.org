@@ -1,0 +1,17 @@
+---
+// The steps of a journey, each with the status that it expects.
+interface Props { steps: { status: number; id: string; text: string }[] }
+---
+<ol>
+  {Astro.props.steps.map(({ status, id, text }) => (
+    <li class:list={{ refused: status >= 400 }}><strong>{status}</strong><div><code>{id}</code>{text}</div></li>
+  ))}
+</ol>
+<style>
+  ol { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--dev-line); }
+  li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; padding-block: .85rem; color: var(--dev-muted); line-height: 1.5; }
+  li + li { border-top: 1px dashed #3a4c70; }
+  strong { color: var(--dev-green); font: 600 1.3rem/1.25 var(--dev-mono); }
+  .refused strong { color: #ffb0a4; }
+  code { display: block; color: var(--dev-blue); }
+</style>

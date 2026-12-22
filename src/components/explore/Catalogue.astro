@@ -5,8 +5,9 @@ import { localeForPath, translator } from '../../i18n';
 import Choices from './Choices.astro';
 import ExploreLink from './ExploreLink.astro';
 
-const t = translator(localeForPath(Astro.url.pathname));
-const rows = examples(t);
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const rows = examples(locale);
 const choices = [
   { value: 'all', text: t('All', 'Tous') + ' (' + rows.length + ')' },
   { value: 'light', text: t('No Docker', 'Sans Docker') },
@@ -17,7 +18,7 @@ const choices = [
 
 <section id="catalogue" class="dev-wrap dev-section" aria-labelledby="catalogue-title">
   <p class="dev-kicker">{t('Local examples', 'Exemples en local')} · {quickstart.release}</p>
-  <h2 id="catalogue-title">{t('Choose a task.', 'Quel test choisir ?')}</h2>
+  <h2 id="catalogue-title">{t('More exercises.', 'Quel test choisir ?')}</h2>
   <p class="intro">{t(
     'Each exercise uses its own sample project. Open the guide for the full setup and the steps to stop a run.',
     'Chaque exercice a son propre projet. Les guides précisent les prérequis et expliquent comment arrêter les services.',

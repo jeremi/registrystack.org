@@ -13,12 +13,11 @@ const section = id => {
   return match[0];
 };
 
-test('both guide pages keep the editable model and the optional directory', () => {
-  for (const [path, term] of [['', /model/i], ['fr/', /modèle/i]]) {
-    const page = read('pages/' + path + 'get-started.astro');
-    assert.match(page, term);
-    assert.match(page, /<GetStarted\b/);
-  }
+// The English guide follows the licence example. See licence-pages.test.mjs.
+test('the French guide keeps the editable model and the optional directory', () => {
+  const page = read('pages/fr/get-started.astro');
+  assert.match(page, /modèle/i);
+  assert.match(page, /<GetStarted\b/);
   const intro = guide.match(/<header\b[\s\S]*?<\/header>/)[0];
   for (const id of ['model', 'marketplace']) assert.ok(intro.includes('href="#' + id + '"'));
   assert.match(intro, /contact directory/i);
@@ -29,20 +28,6 @@ test('both guide pages keep the editable model and the optional directory', () =
   assert.ok(guide.lastIndexOf('<ModelStart') < guide.indexOf('id="start"'));
   for (const id of ['install', 'version', 'start', 'compare']) assert.ok(guide.includes('id="' + id + '"'));
   assert.match(guide, /<StopRun\b/);
-});
-
-test('English offers a local register and a signed age check before the optional SDK example', () => {
-  const page = read('pages/get-started.astro');
-  assert.match(page, /build a register.*check a fact/i);
-  assert.match(page, /signed age check/i);
-  const intro = guide.split('</header>')[0];
-  assert.match(intro, /href="#model">Build a register/);
-  assert.match(intro, /active \? '#try-evidence' : docs \+ 'tutorials\/first-evidence-assertion\/'\}>Check a fact/);
-  assert.match(intro, /active && .*href="#trials"/);
-  assert.match(intro, /without Docker/);
-  assert.match(intro, /existing register/i);
-  assert.match(intro, /tutorials\/connect-an-institution-source\//);
-  assert.ok(guide.lastIndexOf('<ModelStart') < guide.indexOf('<LocalTrials'));
 });
 
 test('the contact register comes first with setup and access guidance before each launcher command', () => {

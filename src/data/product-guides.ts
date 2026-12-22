@@ -241,7 +241,7 @@ observationTimezone: Asia/Bangkok`,
       operations: docs + '/operate/messaging/',
       title: [t('Tell the holder.', 'Envoyez un avis.'), t('Send it once.', 'Suivez son envoi.')],
       lead: t(
-        'Send an email or SMS from an approved template. Repeat a request after a lost reply, and the holder still gets one message.',
+        'Send an email or SMS from an approved template. If the reply gets lost, repeat the request with the same key and you get the same message back.',
         'Envoyez un courriel ou un SMS par appel API. Registry Messaging complète un modèle approuvé, le transmet à votre prestataire et consigne le résultat.',
       ),
       example: locale === 'fr' ? {

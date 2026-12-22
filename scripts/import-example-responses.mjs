@@ -2,11 +2,13 @@
 // Replace the saved responses in examples/ with those of a new run.
 //   node scripts/import-example-responses.mjs CAPTURE_DIR RELEASE
 // CAPTURE_DIR holds licence-register/exchanges-1, licence-evidence and extras,
-// each with one .http file per step. It also holds what the application
-// sent and received for the letter and the notice: letter/{request.json,headers.txt,missing-holder.txt,
-// letter-page-1.png} and notice/{request-en,request-fr,revisions}.json with
-// notice/{en-1,en-2,fr-1}.txt. The project's journey file says who sends
-// each request. Two steps are not in it, so they name the person here. Only Content-Type survives the import.
+// each with one .http file per step. It also holds what the application sent
+// and received for the letter and the notice:
+//   letter/{request.json,headers.txt,missing-holder.txt,letter-page-1.png}
+//   notice/{request-en,request-fr,request-other,revisions}.json
+//   notice/{en-1,en-2,fr-1,other-content}.txt
+// The project's journey file says who sends each request. The steps that are
+// not in it name the person here. Only Content-Type survives the import.
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -88,10 +90,13 @@ files.push(['licence-letter/responses/make-the-letter.json', {
 }]);
 // send-notice.sh makes the key from the revision, so repeating it repeats the key.
 const [revision] = JSON.parse(captured('notice/revisions.json')).items;
-for (const [step, locale, file] of [['send-in-english', 'en', 'en-1'], ['repeat-the-request', 'en', 'en-2'], ['send-in-french', 'fr', 'fr-1']]) {
-  const { method, path, ...sent } = post('/v1/messages', JSON.parse(captured(`notice/request-${locale}.json`)));
+for (const [step, locale, file, body = locale] of [
+  ['send-in-english', 'en', 'en-1'], ['repeat-the-request', 'en', 'en-2'], ['send-in-french', 'fr', 'fr-1'],
+  ['same-key-other-content', 'en', 'other-content', 'other'],
+]) {
+  const { method, path, ...sent } = post('/v1/messages', JSON.parse(captured(`notice/request-${body}.json`)));
   files.push([`licence-notice/responses/${step}.json`, {
-    as: sender('licence-notice', step),
+    as: body === 'other' ? 'application' : sender('licence-notice', step),
     request: { method, path, idempotencyKey: `${revision.recordId}-${revision.revisionId}-${locale}`, ...sent },
     response: answer(`notice/${file}.txt`),
   }]);

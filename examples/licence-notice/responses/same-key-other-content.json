@@ -1,10 +1,9 @@
 {
   "as": "application",
-  "note": "Ran on v0.59.0, before the other responses here. The key belongs to an earlier notice for SUR-0042.",
   "request": {
     "method": "POST",
     "path": "/v1/messages",
-    "idempotencyKey": "62ea48e3-c769-459f-9773-167977b17bc2-2-en",
+    "idempotencyKey": "a120202f-524b-4317-b66e-d06f9cf08131-2-en",
     "contentType": "application/json",
     "body": {
       "senderProfile": "licence-office",
@@ -18,8 +17,8 @@
       "locale": "en",
       "data": {
         "holder": "Amina Diallo",
-        "reference": "SUR-0043",
-        "date": "2026-12-22"
+        "reference": "SUR-0042",
+        "date": "2026-12-23"
       }
     }
   },
@@ -32,7 +31,7 @@
       "status": 409,
       "detail": "This idempotency key was used for a different request.",
       "code": "idempotency.key-reused",
-      "traceId": "01a29c2202a3a78922958cea4ee06c2e"
+      "traceId": "01a29c6727c74359fd0ea5db2b77564c"
     }
   }
 }

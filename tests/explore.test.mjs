@@ -7,7 +7,6 @@ import {
   apiReferences, clockCases, clockTest, contactOutput, contactPrograms, examples, sdkChoices,
 } from '../src/data/explore.ts';
 import { guides, quickstart } from '../src/data/quickstart.ts';
-import { translator } from '../src/i18n.ts';
 
 const read = (path) => readFileSync(new URL(`../src/${path}.astro`, import.meta.url), 'utf8');
 
@@ -61,18 +60,17 @@ test('copying the setup prepares the directory for the fixture edit and the next
   assert.doesNotMatch(page, /clock-trial\/fixtures\//);
 });
 
-test('the catalogue keeps the starter directory distinct from the AI extension', () => {
-  for (const locale of ['en', 'fr']) {
-    const catalogue = examples(translator(locale));
-    const starter = catalogue.findIndex(({ href }) => href === '/get-started/#start');
-    const change = catalogue.findIndex(({ id }) => id === 'directory');
-    assert.ok(starter >= 0 && starter < change);
-    assert.equal(catalogue[starter].docker, true);
-    assert.notEqual(catalogue[starter].title, catalogue[change].title);
-  }
+test('English lists the time zone rule, and French keeps the directory and its extension', () => {
+  const en = examples('en');
+  assert.equal(en.find(({ id }) => id === 'time-zone').href, '#midnight');
+  assert.ok(!en.some(({ id }) => ['contacts', 'directory'].includes(id)));
+  const fr = examples('fr');
+  const [starter, change] = ['contacts', 'directory'].map(name => fr.findIndex(({ id }) => id === name));
+  assert.ok(starter >= 0 && starter < change);
+  assert.deepEqual([fr[starter].href, fr[starter].docker, fr[change].href], ['/get-started/#start', true, '/ai/']);
 });
 
-test('SDK setup, self-hosting and the catalogue use the untouched directory', () => {
+test('French SDK setup uses the directory, and self-hosting links to the first example', () => {
   const clients = read('components/explore/Clients');
   assert.ok(clients.includes('href="/get-started/#start"'));
   assert.ok(read('components/explore/SelfHosting').includes('href="/get-started/#start"'));
@@ -87,22 +85,20 @@ test('an inline link leaves punctuation adjacent to its label in both languages'
   assert.match(link, /\(en anglais\)/);
 });
 
-test('filters preserve the district and age routes and disclose prerequisites in both languages', () => {
-  const en = examples(translator('en'));
-  const fr = examples(translator('fr'));
-  const targets = (rows) => rows.map(({ id, href }) => [id, href.split('#worked-example')[0]]);
+test('the shared exercises keep their links and disclose prerequisites in both languages', () => {
+  const [en, fr] = ['en', 'fr'].map(examples);
+  const shared = rows => rows.filter(({ id }) => !['time-zone', 'contacts', 'directory'].includes(id));
+  const targets = rows => shared(rows).map(({ id, href }) => [id, href]);
   assert.deepEqual(targets(en), targets(fr));
-  assert.equal(new Set(en.map((entry) => entry.id)).size, en.length);
-  assert.equal(en.find(({ id }) => id === 'directory').href, '/ai/#worked-example');
-  assert.equal(fr.find(({ id }) => id === 'directory').href, '/ai/');
-  assert.equal(en.find(({ id }) => id === 'age-check').href, 'https://docs.registrystack.org/tutorials/first-evidence-assertion/');
-  for (const [i, entry] of en.entries()) {
-    assert.notEqual(entry.title, fr[i].title);
-    for (const item of [entry, fr[i]]) {
+  for (const [i, entry] of shared(en).entries()) assert.notEqual(entry.title, shared(fr)[i].title);
+  for (const rows of [en, fr]) {
+    assert.equal(new Set(rows.map(({ id }) => id)).size, rows.length);
+    for (const item of rows) {
       assert.equal(item.needs.includes('Docker'), item.docker, item.id);
       assert.ok(item.result && item.needs);
     }
   }
+  assert.equal(en.find(({ id }) => id === 'age-check').href, 'https://docs.registrystack.org/tutorials/first-evidence-assertion/');
   const guide = read('components/explore/Examples');
   for (const expected of ['review-an-application-and-send-a-notice/', 'notice-accepted',
     'application-changed', 'notice-permission-gone', 'review-rejected', 'Mailpit']) {

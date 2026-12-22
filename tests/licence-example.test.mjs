@@ -131,13 +131,25 @@ test('a repeated notice keeps its key and its message, and a changed one stays o
   assert.notEqual(french.response.body.id, first.response.body.id);
   const changed = json(folder + 'same-key-other-content.json');
   assert.equal(changed.response.status, 409);
-  assert.match(changed.note, /v0\.59\.0/);
+  assert.equal(changed.response.body.code, 'idempotency.key-reused');
+  assert.equal(changed.request.idempotencyKey, first.request.idempotencyKey);
+  assert.notDeepEqual(changed.request.body, first.request.body);
   const shown = Object.values(samples).flatMap(({ request, responses = [] }) => [request, ...responses]).filter(Boolean);
   assert.ok(!shown.some(part => part.source.includes('same-key-other-content')));
 });
 
-test('one archive holds the five projects without their responses', () => {
-  assert.deepEqual(exampleFolders, ['first-step', 'licence-register', 'licence-evidence', 'licence-letter', 'licence-notice']);
+test('the letter and the notice follow the licence in the register’s history', () => {
+  const [latest] = json('examples/licence-register/responses/read-history.json').response.body.items;
+  assert.equal(latest.domainData.status, 'active');
+  for (const [step, locale] of [['send-in-english', 'en'], ['send-in-french', 'fr']]) {
+    const { idempotencyKey } = json('examples/licence-notice/responses/' + step + '.json').request;
+    assert.equal(idempotencyKey, [latest.recordId, latest.revisionId, locale].join('-'));
+  }
+  assert.equal(json('examples/licence-letter/responses/make-the-letter.json').request.body.issuedAt, latest.createdAt);
+});
+
+test('one archive holds the six folders without their responses', () => {
+  assert.deepEqual(exampleFolders, ['first-step', 'licence-register', 'licence-evidence', 'licence-letter', 'licence-notice', 'licence-client']);
   const archive = buildArchive(exampleFolders);
   assert.ok(archive.equals(buildArchive(exampleFolders)), 'the same files give the same archive');
   const files = folder => readdirSync(folder, { recursive: true }).map(name => folder + '/' + name)
@@ -168,7 +180,7 @@ test('every product page runs one project from the archive', () => {
   });
   for (const [key, run] of Object.entries(runs)) {
     assert.deepEqual(run.commands.split('\n'), [
-      'curl -fsSLO \\', '  https://registrystack.org/examples/licence.tar.gz &&', '  tar -xzf licence.tar.gz',
+      'curl -fsSL \\', '  https://registrystack.org/examples/licence.tar.gz |', '  tar -xz',
       'cd licence/' + run.folder, 'rstack dev start .',
     ]);
     const journeys = text('examples/' + run.folder + '/journeys.yaml');
@@ -184,7 +196,7 @@ test('the Products story gives each component one step in order', () => {
   // The application asks for the letter and the notice. Nothing else triggers them.
   for (const step of licenceStory.slice(3)) assert.match(step.body, /^Your application/);
   const notes = Object.values(productSamples).flat().map(sample => [sample.note, sample.limit].join(' ')).join(' ');
-  assert.match(notes, /`202` means/);
+  assert.match(notes, /seven days by default/);
   assert.match(notes, /gives no proof that the person read it/);
 });
 

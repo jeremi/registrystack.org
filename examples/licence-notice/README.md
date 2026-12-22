@@ -38,4 +38,4 @@ The first start runs the steps in `journeys.yaml`. Look for `Journey tell-the-ho
 
 In the repository, `responses/` holds real requests and responses. `as` names the person in `journeys.yaml` who sends the request. The files leave out every header except `Content-Type` and `Idempotency-Key`.
 
-`same-key-other-content.json` ran on v0.59.0. It shows a used key with different content.
+`same-key-other-content.json` is not in `journeys.yaml`. It uses the key of the English notice with another date, and gets `409`.

@@ -85,11 +85,9 @@ test('the download is a valid two-file patch and preserves the existing district
   ]);
 });
 
-test('each language exposes setup, the brief and the same downloadable patch without JavaScript', () => {
-  for (const language of ['', 'fr/']) {
-    assert.match(read(`src/pages/${language}get-started.astro`), /<GetStarted\b/);
-    assert.match(read(`src/pages/${language}ai/index.astro`), /<BuildWithAi\b/);
-  }
+test('the French guides expose setup, the brief and the downloadable patch without JavaScript', () => {
+  assert.match(read('src/pages/fr/get-started.astro'), /<GetStarted\b/);
+  assert.match(read('src/pages/fr/ai/index.astro'), /<BuildWithAi\b/);
   const start = read('src/components/learn/GetStarted.astro');
   const ai = read('src/components/learn/BuildWithAi.astro');
   for (const guide of [start, ai]) {

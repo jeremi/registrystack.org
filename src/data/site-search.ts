@@ -31,11 +31,11 @@ export function buildSearchIndex(locale: Locale, sources: SearchSources, trials 
     entries.set(href, { href, label, keywords: slug + ' ' + terms });
   }
 
-  add('/get-started/', t('Get started', 'Démarrer'), 'quickstart rstack cli docker installation annuaire directory');
-  add('/get-started/#model', t('Design a registry model', 'Concevoir un modèle de registre'), 'PublicSchema record types types de fiches registry.yaml');
-  add('/get-started/#customize', t('Customise a model', 'Adapter un modèle'), 'fields permissions champs droits');
+  add('/get-started/', t('Get started', 'Démarrer'), t('quickstart rstack cli docker installation', 'quickstart rstack cli docker installation annuaire directory'));
+  add('/get-started/#model', t('Get the example project', 'Concevoir un modèle de registre'), t('archive download', 'PublicSchema record types types de fiches registry.yaml'));
+  add('/get-started/#customize', t('Customise a registry model', 'Adapter un modèle'), t('fields permissions registry.yaml', 'fields permissions champs droits'));
   add('/clients/', t('SDKs and APIs', 'SDK et API'), 'SDKs APIs Python Rust Node.js TypeScript OpenAPI HTTP');
-  add('/examples/', t('Examples', 'Exemples'), 'demos samples age check contacts');
+  add('/examples/', t('Examples', 'Exemples'), t('demos samples age check', 'demos samples age check contacts'));
   add('/self-hosting/', t('Self-hosting', 'Auto-hébergement'), 'deployment PostgreSQL OIDC backups déploiement sauvegardes autohébergement');
   add('/products/', t('Products', 'Produits'), 'components composants');
   for (const { href, label } of sources.navigation) {
@@ -85,8 +85,9 @@ export function buildSearchIndex(locale: Locale, sources: SearchSources, trials 
     } else {
       add('/ai/#model', 'Project skill for Claude Code and Codex', 'skills');
     }
-    add('/ai/#approval', 'Test reviewer independence with AI', 'self approval initiator');
-    add('/ai/#worked-example', 'Add a phone extension', 'directory patch');
+    add('/ai/#brief', 'Add a clerk with AI and test it', 'permission exercise prompt');
+    add('/#example', 'See who can review a change', 'self approval initiator licence');
+    add('https://docs.registrystack.org/tutorials/derive-a-registry-from-publicschema/', 'Start from PublicSchema');
     const studio = govTechLinks(locale);
     add('/pricing/#support', 'Annual support', 'implementation cost');
     add(studio?.partners ?? '/for-institutions/#open-source', 'Delivery partners', 'implementation partner implementers');

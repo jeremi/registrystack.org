@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { districtSkillHref, modelStart, skillHref, starterModels } from '../src/data/home.ts';
-import { districtPatchHref, guides, quickstart } from '../src/data/quickstart.ts';
+import { guides, quickstart } from '../src/data/quickstart.ts';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const index = read('src/data/llms.txt');
@@ -37,10 +37,8 @@ test('request each model from the Marketplace and follow its matching release', 
   assert.doesNotMatch(entry('/contact/'), /access to a (model|starting configuration)/i);
 });
 
-test('the proposal and the sample diff have separate skills and project requirements', () => {
+test('the model skill is a proposal, and both published skills name the release', () => {
   assert.match(entry(skillHref), /propos.*test.*review/i);
-  assert.match(entry(districtSkillHref), /fresh.*unstarted.*district.*diff/i);
-  assert.ok(index.includes(districtPatchHref));
   for (const path of [skillHref, districtSkillHref]) {
     assert.ok(read('public' + path).includes(quickstart.release));
   }

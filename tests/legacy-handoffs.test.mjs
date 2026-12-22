@@ -38,11 +38,12 @@ for (const locale of ['en', 'fr']) {
   });
 }
 
-test('the machine-readable guide describes the directory, the AI exercise and the self-service routes', () => {
+test('the machine-readable guide describes the licence example, the AI exercise and the self-service routes', () => {
   for (const route of ['get-started', 'examples', 'clients', 'self-hosting', 'community', 'for-institutions']) {
     assert.ok(index.includes(`](https://registrystack.org/${route}/)`), route);
   }
-  assert.match(index, /\/ai\/\): .*extension/i);
+  assert.match(index, /\/get-started\/\): .*refuse a direct edit/i);
+  assert.match(index, /\/ai\/\): .*clerk/i);
   assert.match(index, /\/first-breg\/\): .*district/i);
   assert.match(index, /\[Registry Evidence\]\(https:\/\/registrystack\.org\/products\/evidence-gateway\/\)/);
   assert.doesNotMatch(index, /document-assisted|Evidence Gateway/i);

@@ -1,7 +1,7 @@
 import { checkSamples } from './check-samples.mjs';
-import { exampleFolder } from '../src/data/licence-example.ts';
+import { clerk, client, exampleFolder, exampleFolders, firstStep, runs } from '../src/data/licence-example.ts';
 import assert from 'node:assert/strict';
-import { homepage, setup, skillHref, districtSkillHref, licensing } from '../src/data/home.ts';
+import { homepage, setup, skillHref, districtSkillHref } from '../src/data/home.ts';
 import { standards, standardsCatalogue, integrations } from '../src/data/interoperability.ts';
 import { readFileSync } from 'node:fs';
 import { assistantGuide, launcher } from '../src/data/launcher.ts';
@@ -247,7 +247,7 @@ export async function checkDeveloperJourney(browser, origin) {
       await visible('#get-started a[href="' + local('/get-started/') + '"]');
       await visible('#get-started a[href="https://github.com/registrystack/registry-stack"]');
       await visible('#get-started a[href$="/release/notes/v0.60.0.md"]');
-      const aiExample = lang === 'en' ? '/ai/#approval' : local('/ai/');
+      const aiExample = lang === 'en' ? '/ai/#brief' : local('/ai/');
       if (lang === 'fr') {
         await visible('#get-started a[href="https://marketplace.registrystack.org/"]');
         for (const link of await main.locator('a[href^="https://marketplace.registrystack.org/"]').all()) {
@@ -475,10 +475,10 @@ export async function checkDeveloperJourney(browser, origin) {
       await page.waitForURL(new URL(aiExample, origin).href);
       await checkCard('build');
       if (lang === 'en') {
-        const prompt = licensing.steps.find(step => step.key === 'approval').prompt;
-        await visible('#approval a[href="#model"]');
-        assert.equal(await main.locator('#approval [data-copy-text]').textContent(), prompt);
-        if (js) await copyCode('#approval');
+        assert.equal(await main.locator('#brief [data-copy-text]').textContent(), clerk.prompt);
+        assert.equal(await main.locator('ins').count(), [...clerk.change, ...clerk.mistake]
+          .flatMap(({ text }) => text.split('\n')).filter(line => line.startsWith('+')).length);
+        assert.deepEqual(await main.locator('.printed').allTextContents(), [clerk.passed, clerk.failed]);
       }
       if (lang === 'en' && js) {
         // A hash destination on this page does not reload the document.
@@ -505,10 +505,11 @@ export async function checkDeveloperJourney(browser, origin) {
       }
       await visible('#brief');
       await visible('#model a[href="' + skillHref + '"]');
-      await visible('#skill a[href="' + districtSkillHref + '"]');
-      await visible('#patch a[href="/examples/district/extension.patch"][download]');
       if (js) await copyCode('#brief figure.brief');
-      await visible('#patch');
+      if (lang === 'fr') {
+        await visible('#skill a[href="' + districtSkillHref + '"]');
+        await visible('#patch a[href="/examples/district/extension.patch"][download]');
+      }
       for (const path of ['/get-started/', '/clients/', '/examples/', '/self-hosting/', '/community/']) {
         const response = await page.goto(new URL(local(path), origin).href);
         assert.equal(response?.status(), 200, path);
@@ -519,22 +520,13 @@ export async function checkDeveloperJourney(browser, origin) {
             nodes.map(node => getComputedStyle(node).fontFamily.split(',')[0]));
           for (const family of fonts) assert.match(family, /Public Sans/, path);
         }
-        if (path === '/examples/' && active) {
-          const localTrials = main.locator('.trial-links a');
-          assert.deepEqual(await localTrials.evaluateAll(links => links.map(link => link.getAttribute('href'))),
-            ['/get-started/#try-breg', '/get-started/#try-evidence']);
+        if (lang === 'en' && path === '/examples/') {
+          assert.deepEqual(await main.locator('.folders code').allTextContents(), [...exampleFolders]);
+          await visible('#catalogue a[href="#midnight"]');
         }
-        if (lang === 'en' && path === '/examples/') await visible('#catalogue a[href="/ai/#worked-example"]');
         if (path === '/get-started/') {
-          if (lang === 'en') {
-            const choices = main.locator('.guide-hero .dev-button');
-            assert.deepEqual(await choices.evaluateAll(links => links.map(link => link.getAttribute('href'))),
-              ['#model', active ? '#try-evidence' : 'https://docs.registrystack.org/tutorials/first-evidence-assertion/']);
-            await visible('.guide-hero a[href$="/tutorials/connect-an-institution-source/"]');
-          }
           assert.equal(await main.locator('#trials').count(), active ? 1 : 0);
           if (active) {
-            await visible('a[href="#trials"]');
             await visible('#try-breg a[href="#trials"]');
             await visible('#try-evidence a[href="#trials"]');
             assert.equal(await main.locator('#trials a[href="https://docs.registrystack.org/tutorials/first-evidence-assertion/"]').count(), active.preview ? 1 : 0);
@@ -545,28 +537,16 @@ export async function checkDeveloperJourney(browser, origin) {
               await copyCode('#try-breg');
             }
           }
-          for (const id of ['model', 'marketplace', 'customize', 'check', 'run']) await visible('#' + id);
+          for (const id of ['install', 'model', 'start', 'marketplace', 'customize']) await visible('#' + id);
           await visible('#marketplace a[href^="https://marketplace.registrystack.org/"]');
           if (lang === 'en') {
-            const run = await main.locator('#run').innerText();
-            assert.match(run, /rstack dev check my-register[\s\S]*rstack dev start my-register/);
-            assert.match(run, /Journey directory-contact passed/);
-            for (const id of ['install', 'start', 'compare', 'stop']) {
-              assert.equal(await main.locator('#' + id).isVisible(), false, 'keep setup and SDK steps separate');
-            }
-            // Native fragments must open the relevant instructions without JavaScript.
-            await main.locator('#model a[href="#install"]').click();
-            await visible('#install');
-            await visible('#version');
-            await visible('#version a[href="#start"]');
-            await main.locator('#version a[href="#model"]').click();
-            await visible('#model');
-            await main.locator('a[href="#start"]').first().click();
-            for (const id of ['start', 'compare', 'stop']) await visible('#' + id);
-            await visible('#compare a[href*="change-a-registry-with-an-action"]');
-            assert.ok((await main.locator('#start').innerText()).includes('rstack breg init contacts'));
+            await checkSamples(page, 'get started');
+            assert.deepEqual(await main.locator('.printed').allTextContents(),
+              [firstStep.passed, firstStep.list, firstStep.failed, firstStep.passed, runs.casework.result]);
+            assert.equal(await main.locator('del').count(), 2);
+            if (js) await copyCode('#model');
           } else {
-            for (const id of ['install', 'start', 'compare', 'stop']) await visible('#' + id);
+            for (const id of ['check', 'run', 'compare', 'stop']) await visible('#' + id);
           }
         }
         if (path === '/get-started/' && js) {
@@ -582,18 +562,17 @@ export async function checkDeveloperJourney(browser, origin) {
             if (js && program !== 'output') await copyCode('.program.' + program);
           }
         }
-        if (path === '/clients/' || path === '/self-hosting/') {
+        if (path === '/clients/' && lang === 'en') {
+          await visible('.actions a[href="#run"]');
+          assert.deepEqual(await main.locator('#run [data-copy-text]').allTextContents(),
+            [client.start, client.connect, client.runNode, client.runPython]);
+          assert.deepEqual(await main.locator('.program code').allTextContents(), [client.node, client.python, client.output]);
+          await visible('#run a[href="/get-started/#install"]');
+        } else if (path === '/clients/' || path === '/self-hosting/') {
           await main.locator('a[href="' + local('/get-started/#start') + '"]').first().click();
           await page.waitForURL(new URL(local('/get-started/#start'), origin).href);
           await visible('#start');
-          await visible('#compare');
-          if (path === '/clients/' && lang === 'en') {
-            await main.locator('#start a[href="#install"]').click();
-            await visible('#install');
-            await main.locator('#version a[href="#start"]').click();
-            await page.waitForURL(new URL('/get-started/#start', origin).href);
-            await visible('#start');
-          }
+          if (lang === 'fr') await visible('#compare');
         }
         if (path === '/examples/') {
           for (const phase of ['before', 'at', 'missing']) {

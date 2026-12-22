@@ -14,7 +14,7 @@ const stack = readFileSync(new URL('./registry-stack.svg', import.meta.url), 'ut
 const cards = [
   { file: 'public/og-image.png', lines: ['Build public services', 'and the registers', 'behind them.'], artwork: 'stack' },
   { file: 'public/og-image-fr.png', lang: 'fr', lines: ['Infrastructure open source', 'pour les registres publics.'], size: 73 },
-  { file: 'public/og-build.png', lines: ['Design and test', 'a register with AI.'], path: '/ai/' },
+  { file: 'public/og-build.png', lines: ['Let your assistant write the rule.', 'Let a test check it.'], size: 60, path: '/ai/' },
   { file: 'public/og-build-fr.png', lang: 'fr', lines: ['Concevez un registre', 'avec l’IA.'], path: '/fr/ai/' },
   { file: 'public/og-ai.png', lines: ['Design, adapt and access', 'public services with AI.'], size: 68 },
 ];

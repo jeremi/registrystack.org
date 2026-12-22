@@ -21,7 +21,7 @@ test('only enabled English results point to trials and bundled skills', () => {
     ['npx', '/get-started/#trials'], ['age check', '/get-started/#try-evidence'],
     ['writable register', '/get-started/#try-breg'], ['Claude Code', '/ai/#skills'],
     ['Codex', '/ai/#skills'], ['skills', '/ai/#skills'], ['registry-model skill', '/ai/#model'],
-    ['registry model', '/get-started/#model'],
+    ['registry model', '/get-started/#customize'],
   ]) assert.equal(search(entries, query)[0]?.href, href, query);
   assert.deepEqual(index('fr', true), index('fr'));
   assert.ok(index('en').every(entry => !/#(trials|try-breg|try-evidence|skills)$/.test(entry.href)));
@@ -64,7 +64,7 @@ test('product names rank above tutorials, and multiple words narrow the results 
     ['SDK Python', '/clients/'], ['rstack', '/get-started/'], ['BReg', '/products/base-registry/'],
     ['evidence gateway', '/products/evidence-gateway/'], ['self hosting', '/self-hosting/'],
     ['coding assistant', '/ai/'], ['contribute', '/community/'], ['releases', '/community/'],
-    ['registry model', '/get-started/#model'], ['PublicSchema', '/get-started/#model'],
+    ['registry model', '/get-started/#customize'], ['PublicSchema', 'https://docs.registrystack.org/tutorials/derive-a-registry-from-publicschema/'],
     ['DHIS2', '/#integrations'], ['Inji', '/#integrations'], ['OpenFn', '/#integrations'], ['OpenAPI standards', '/#standards'],
     ['Mifos', '/#integrations'], ['PaymentHub', '/#integrations'], ['Payment Hub', '/#integrations'],
     ['GovStack', '/#standards'], ['DSP', '/#standards'], ['data space protocol', '/#standards'],
@@ -79,7 +79,7 @@ for (const [query, href] of [
   ['skill', '/ai/#model'], ['skills', '/ai/#model'],
   ['licence', '/solutions/licensing/'], ['approval', '/products/casework/'],
   ['case management', '/products/casework/'], ['developer', '/get-started/'],
-  ['self approval', '/ai/#approval'], ['phone extension', '/ai/#worked-example'],
+  ['self approval', '/#example'], ['clerk', '/ai/#brief'], ['example project', '/get-started/#model'],
   ['for', '/for-institutions/'],
   ['support', '/pricing/#support'],
   ['GovTech Studio', '/pricing/#scope'], ['Registry Studio', '/products/studio/'],

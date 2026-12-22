@@ -1,0 +1,146 @@
+---
+import { docs } from '../../data/explore';
+import { firstStep, getExamples, runs, samples } from '../../data/licence-example';
+import { launcher } from '../../data/launcher';
+import { guides, quickstart } from '../../data/quickstart';
+import { MARKETPLACE_ORIGIN } from '../../lib/marketplace-routes.mjs';
+import Change from '../Change.astro';
+import Exchange from '../Exchange.astro';
+import ExploreLink from '../explore/ExploreLink.astro';
+import CodeBlock from './CodeBlock.astro';
+import LocalTrials from './LocalTrials.astro';
+import StepResults from './StepResults.astro';
+import './guide.css';
+import './licence-guide.css';
+
+const start = 'rstack dev start .';
+const again = 'rstack dev stop\nrstack dev start . --clean';
+---
+
+<div class="learn-guide licence-guide">
+  <header class="guide-hero">
+    <div class="dev-wrap dev-section guide-intro">
+      <div>
+        <p class="dev-kicker">Get started</p>
+        <h1>Run a licence register. <span>Then break its rule.</span></h1>
+        <p class="dev-lead">Start a small register on your computer. See it refuse a direct edit. Remove the rule and watch the project’s own test fail.</p>
+      </div>
+      <aside class="needs" aria-labelledby="needs-title">
+        <h2 id="needs-title">What you need</h2>
+        <ul>
+          <li>Docker, running</li>
+          <li>A Mac with Apple silicon, or Linux on x86-64 or Arm64 with glibc 2.34 or later</li>
+        </ul>
+        <p>{quickstart.release} Beta. Read the <ExploreLink href={guides.limitations}>known limitations</ExploreLink>.</p>
+      </aside>
+    </div>
+  </header>
+
+  <section id="install" class="dev-wrap guide-step" aria-labelledby="install-title">
+    <div>
+      <p class="dev-kicker">Step 1</p>
+      <h2 id="install-title">Install the tools.</h2>
+      <p>In an empty folder, install the <code>rstack</code> command and Base Registry Engine (<code>breg</code>). The installer checks the files against their checksums.</p>
+      <p>To check who published the files first, <ExploreLink href={guides.verify}>verify the release</ExploreLink>.</p>
+    </div>
+    <div class="guide-stack">
+      <CodeBlock label="Install" text={quickstart.install} />
+      <p>Then let this terminal find <code>rstack</code>.</p>
+      <CodeBlock label="PATH" text={quickstart.path} />
+      <details id="version">
+        <summary>Already have rstack?</summary>
+        <div class="guide-stack">
+          <p>Run <code>{quickstart.version}</code> and look for <code>{quickstart.release.slice(1)}</code>. If you see another version, use its matching guide.</p>
+          <p>If Base Registry Engine is missing, run <code>rstack install breg</code>.</p>
+          <p>If you verified the release first, run this in the folder with the verified files.</p>
+          <CodeBlock label="Verified files" text={quickstart.installVerified} />
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="model" class="dev-wrap guide-step" aria-labelledby="model-title">
+    <div>
+      <p class="dev-kicker">Step 2</p>
+      <h2 id="model-title">Get the example.</h2>
+      <p>The archive holds six folders. Start with <code>first-step</code>, a register of surveyors’ licences.</p>
+    </div>
+    <CodeBlock label="Download" text={getExamples + ' &&\n  cd licence/first-step'} />
+  </section>
+
+  <section id="start" class="dev-wrap guide-step" aria-labelledby="start-title">
+    <div>
+      <p class="dev-kicker">Step 3</p>
+      <h2 id="start-title">Start the register.</h2>
+      <p>A journey is a list of requests with the answers you expect. This one registers a licence, reads it, then tries to edit it directly.</p>
+    </div>
+    <div class="guide-stack">
+      <CodeBlock label="licence/first-step" text={start}>
+        <p class="printed">{firstStep.passed}</p>
+      </CodeBlock>
+      <StepResults steps={firstStep.steps} />
+      <Exchange sample={samples.refusedEdit} />
+      <p>Now list the licences yourself.</p>
+      <CodeBlock label="licence/first-step" text="rstack breg list licences --as officer">
+        <p class="printed">{firstStep.list}</p>
+      </CodeBlock>
+    </div>
+  </section>
+
+  <section class="guide-band" aria-labelledby="break-title">
+    <div class="dev-wrap guide-step">
+      <div>
+        <p class="dev-kicker">Step 4</p>
+        <h2 id="break-title">Break the rule.</h2>
+        <p>Delete these two lines from <code>registry.yaml</code>, then start again.</p>
+        <p><code>--clean</code> deletes this example’s data, so that the tests run again. Without it, rstack keeps the data and skips them.</p>
+      </div>
+      <div class="guide-stack">
+        <Change change={firstStep.rule} />
+        <CodeBlock label="licence/first-step" text={again}>
+          <p class="printed">{firstStep.failed}</p>
+        </CodeBlock>
+        <p>The edit went through, so the test failed.</p>
+        <h3>Put the two lines back.</h3>
+        <CodeBlock label="licence/first-step" text={again}>
+          <p class="printed">{firstStep.passed}</p>
+        </CodeBlock>
+      </div>
+    </div>
+  </section>
+
+  <section class="dev-wrap guide-step" aria-labelledby="review-title">
+    <div>
+      <p class="dev-kicker">Step 5</p>
+      <h2 id="review-title">Add a review.</h2>
+      <p>Twelve steps, including the ones on the homepage. The first step names the officer and the colleague as reviewers.</p>
+      <p>This start takes longer, because it also starts the review service.</p>
+      <p><a href="/#example">See the example on the homepage</a></p>
+    </div>
+    <CodeBlock label="licence/first-step" text={'rstack dev stop\nrstack install casework\ncd ../licence-register\n' + start}>
+      <p class="printed">{runs.casework.result}</p>
+    </CodeBlock>
+  </section>
+
+  <section id="customize" class="dev-wrap guide-step" aria-labelledby="customize-title">
+    <div>
+      <p class="dev-kicker">Step 6</p>
+      <h2 id="customize-title">Make it yours.</h2>
+      <p>Change the fields in <code>registry.yaml</code> first. If you change the action or what the reviewer sees, you also have to regenerate a schema and update two digests.</p>
+    </div>
+    <div class="guide-stack">
+      <p class="step-links">
+        <a href="/products/base-registry/">Base Registry Engine</a>
+        <a href="/products/casework/">Registry Casework</a>
+        <a href="/ai/">Build with AI</a>
+        <ExploreLink href={guides.tutorial}>Base Registry Engine tutorial</ExploreLink>
+        <ExploreLink href={docs + '/tutorials/first-casework/'}>Casework tutorial</ExploreLink>
+      </p>
+      <p id="marketplace">Or start from a <ExploreLink href={MARKETPLACE_ORIGIN + '/'}>Marketplace model</ExploreLink> for schools, businesses or driving licences. The models are free on request and target v0.59.0. Follow the <code>README.md</code> in the package.</p>
+      <p>When you finish, stop the register. Your local data stays on this computer.</p>
+      <CodeBlock label="licence/licence-register" text="rstack dev stop" />
+    </div>
+  </section>
+
+  {launcher && <LocalTrials active={launcher} />}
+</div>

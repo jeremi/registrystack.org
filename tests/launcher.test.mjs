@@ -43,7 +43,7 @@ test('the agent bundle covers six distinct tasks', () => {
   assert.equal(new Set(tools.map(tool => tool.prompt)).size, 6);
 });
 
-test('the assistant guide advertises only active commands and keeps the two design skills', () => {
+test('the assistant guide advertises only active commands and keeps the model skill', () => {
   assert.equal(assistantGuide(base(), null), base());
   assert.doesNotMatch(base(), /registrystack\/(cli|skills)\b|#trials|#try-breg|#skills\)/);
   for (const mode of ['preview', 'github']) {
@@ -51,7 +51,7 @@ test('the assistant guide advertises only active commands and keeps the two desi
     const result = assistantGuide(base(), launch);
     assert.ok(result.indexOf(launch.breg) < result.indexOf(launch.evidence));
     for (const term of [launch.evidence, launch.breg, launch.skills, '/get-started/#try-evidence',
-      '/get-started/#try-breg', '/ai/#skills', '/skills/registry-model/', '/skills/registry-district/']) {
+      '/get-started/#try-breg', '/ai/#skills', '/skills/registry-model/']) {
       assert.ok(result.includes(term), term);
     }
     assert.equal(result.includes('private GitHub'), launch.preview);

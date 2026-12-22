@@ -190,7 +190,7 @@ test('the home and skills entries describe the published developer routes', () =
   assert.doesNotMatch(llms, /\[Home\][^\n]*district/);
   assert.ok(llms.includes(homepage('en').headline));
   assert.doesNotMatch(llms.split('## Choose a starting point')[0], /Marketplace/);
-  assert.match(llms, /\/ai\/#approval\).*propos.*test/i);
+  assert.match(llms, /\/ai\/\).*clerk.*test/i);
   assert.ok(llms.includes(skillHref));
   for (const anchor of ['standards', 'integrations']) assert.ok(llms.includes('registrystack.org/#' + anchor));
   assert.ok(llms.includes('/get-started/#marketplace'));

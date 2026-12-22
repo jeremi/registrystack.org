@@ -5,7 +5,6 @@ import { apiReferences, examples } from '../src/data/explore.ts';
 import { companionServices, products } from '../src/data/products.ts';
 import { productGuides } from '../src/data/product-guides.ts';
 import { guides, quickstart } from '../src/data/quickstart.ts';
-import { translator } from '../src/i18n.ts';
 
 const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
 const flat = path => read(path).replace(/\s+/g, ' ');
@@ -87,8 +86,7 @@ test('contact and phone extension labels say what the reader will do', () => {
   const community = read('components/Community.astro');
   assert.match(community, /t\('Contact us', 'Nous contacter'\)/);
   assert.doesNotMatch(community, /Contact the team|Écrire à l’équipe/);
-  const t = translator('en');
-  assert.equal(examples(t).find(({ id }) => id === 'directory').title, 'Add a phone extension field');
+  assert.equal(examples('fr').find(({ id }) => id === 'directory').title, 'Ajouter un numéro de poste');
   const links = productGuides('fr')['base-registry'].links;
   assert.equal(links.find(({ href }) => href === '/ai/#directory').label, 'Ajouter un numéro de poste');
 });
