@@ -3,8 +3,8 @@ import type { ProductGuide } from '../../data/product-guides';
 import { localeForPath, translator } from '../../i18n';
 import ProductGlyph from './ProductGlyph.astro';
 
-interface Props { guide: ProductGuide }
-const { guide } = Astro.props;
+interface Props { guide: ProductGuide; example: NonNullable<ProductGuide['example']> }
+const { guide, example } = Astro.props;
 const t = translator(localeForPath(Astro.url.pathname));
 ---
 <figure class="product-example">
@@ -12,12 +12,12 @@ const t = translator(localeForPath(Astro.url.pathname));
     <div class="glyph"><ProductGlyph productKey={guide.product.key} /></div>
     <div>
       <span class="data-label">{t('Example with test data', 'Exemple sur données fictives')}</span>
-      <strong id="sample-question">{guide.question}</strong>
+      <strong id="sample-question">{example.question}</strong>
     </div>
   </figcaption>
   <fieldset aria-labelledby="sample-question">
-    <div class="options" style={`--choices: ${guide.choices.length}`}>
-      {guide.choices.map((choice, index) => (
+    <div class="options" style={`--choices: ${example.choices.length}`}>
+      {example.choices.map((choice, index) => (
         <Fragment>
           <input
             type="radio"

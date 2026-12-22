@@ -1,0 +1,56 @@
+apiVersion: id.registrystack.org/formats/evidence/project/v1alpha1
+kind: EvidenceProject
+project:
+  id: licence-evidence
+  version: "1"
+lookups:
+  breg-8-registry-7-licence-12-by-reference:
+    maximumAggregateBytes: 160
+    fields:
+      reference: {type: string, minimumBytes: 1, maximumBytes: 160}
+sources:
+  licence-status:
+    pack:
+      id: licence-status
+      version: sha256:e6975b392e5cc8438d7bd056a113f9792a58de85441d64c80f3e986415d6781f
+    route: lookup
+    connection: registry
+    acquisitionPosture: field-projected
+    inputs:
+      by-reference--reference:
+        selector: {role: subject, profile: breg-8-registry-7-licence-12-by-reference, field: reference}
+derivations:
+  licence-active:
+    interface: assertion-derive/v1
+    source: functions/licence-active.rhai
+assertionDefinitions:
+  licence-active:
+    question: Is this licence active?
+    semantics:
+      requirement: urn:solmara:requirement:licence-active:v1
+      kind: criterion
+      evidenceType: urn:solmara:evidence:licence-active
+      referenceFrameworks: [urn:solmara:framework:surveying:v1]
+    purpose: licence-check
+    grantCeiling:
+      authorities: [organizational]
+      actorKinds: [service]
+      valueOrigins: [request]
+      audiences: [urn:solmara:planning-office]
+    subjects:
+      - role: subject
+        selectors: [breg-8-registry-7-licence-12-by-reference]
+    acquisition:
+      source: licence-status
+    derive:
+      derivation: licence-active
+    outputs:
+      active:
+        concept: urn:solmara:concept:licence-active
+        type: boolean
+    validitySeconds: 300
+    subjectBinding: audience-scoped
+    representations: [signed-jws]
+    fixtures: fixtures/licence-active.yaml
+    disclosureGuard:
+      families: [urn:solmara:disclosure:licence-active]

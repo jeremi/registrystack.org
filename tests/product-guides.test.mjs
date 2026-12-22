@@ -2,25 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { products } from '../src/data/products.ts';
+import { productSamples } from '../src/data/licence-example.ts';
 import { productGuides, renewalSteps } from '../src/data/product-guides.ts';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const en = productGuides('en');
 const fr = productGuides('fr');
 
-test('every product has one bilingual guide with the same example, API and next steps', () => {
+// The English register, evidence and review pages show the licence example. Its
+// own test compares it with the captured files.
+const licencePages = ['base-registry', 'evidence-gateway', 'casework'];
+
+test('every product has one bilingual guide with the same API and next steps', () => {
   for (const { key } of products) {
     const guide = en[key];
     const translated = fr[key];
     assert.equal(guide.product.key, key);
     assert.notEqual(guide.lead, translated.lead);
     assert.notEqual(guide.setup, translated.setup);
-    assert.deepEqual(guide.file, translated.file);
-    assert.match(guide.file.path, /^(products|crates)\//);
-    assert.match(guide.file.name, /\.yaml$/);
-    assert.deepEqual(guide.choices.map(c => c.value), translated.choices.map(c => c.value));
-    for (const [i, choice] of guide.choices.entries()) {
-      assert.notEqual(choice.detail, translated.choices[i].detail);
+    assert.match(translated.example.file.path, /^(products|crates)\//);
+    assert.match(translated.example.file.name, /\.yaml$/);
+    if (licencePages.includes(key)) {
+      assert.equal(guide.example, undefined);
+      assert.equal(productSamples[key].length, 2);
+    } else {
+      assert.deepEqual(guide.example.file, translated.example.file);
+      assert.deepEqual(guide.example.choices.map(c => c.value), translated.example.choices.map(c => c.value));
+      for (const [i, choice] of guide.example.choices.entries()) {
+        assert.notEqual(choice.detail, translated.example.choices[i].detail);
+      }
     }
     assert.equal(guide.api, translated.api);
     assert.match(guide.api, /^https:\/\/docs\.registrystack\.org\/reference\//);
@@ -34,17 +44,17 @@ test('every product has one bilingual guide with the same example, API and next 
 });
 
 test('the examples distinguish an empty list, a missing fact, a denied task and provider reports', () => {
-  const outcomes = (key) => en[key].choices.map(c => c.value);
+  const outcomes = (key) => fr[key].example.choices.map(c => c.value);
   assert.deepEqual(outcomes('base-registry'), ['Example contact', '[]']);
-  assert.match(en['base-registry'].file.excerpt, /rowBoundaries:\n  - field: jurisdiction\n    claim: jurisdiction\n    operator: equals/);
+  assert.match(fr['base-registry'].example.file.excerpt, /rowBoundaries:\n  - field: jurisdiction\n    claim: jurisdiction\n    operator: equals/);
   assert.deepEqual(outcomes('evidence-gateway'), ['yes', 'no', 'unavailable']);
-  assert.match(en['evidence-gateway'].file.excerpt, /observationTimezone: Asia\/Bangkok/);
+  assert.match(fr['evidence-gateway'].example.file.excerpt, /observationTimezone: Asia\/Bangkok/);
   assert.deepEqual(outcomes('casework'), ['403', '204', 'confirmed']);
   assert.ok(en.casework.links.some(l => l.href.endsWith('/tutorials/review-breg-changes-in-casework/')));
   assert.deepEqual(outcomes('render'), ['identical', 'render.issued-at-missing']);
   assert.ok(en.render.links.some(l => l.href.endsWith('/operate/registry-render/#seal-documents')));
   assert.deepEqual(outcomes('messaging'), ['delivered', 'submitted']);
-  assert.match(en.messaging.choices[1].detail, /unavailable/);
+  assert.match(en.messaging.example.choices[1].detail, /unavailable/);
   assert.doesNotMatch(en.messaging.product.firstResult, /two provider reports/);
 });
 

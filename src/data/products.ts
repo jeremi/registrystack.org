@@ -18,7 +18,7 @@ export const products = [
   {
     key: 'evidence-gateway', name: 'Registry Evidence', solution: 'Signed answers', shortName: 'Evidence', featured: true, menu: true,
     intent: 'Answer a question from an existing register',
-    description: 'Registry Evidence returns a signed answer to an authorised question. Verify an age check without receiving the applicant’s date of birth.',
+    description: 'Answer a question from an official register without sharing the record. Registry Evidence returns a signed yes or no that expires.',
     href: '/products/evidence-gateway/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-evidence-assertion/',
     tutorialLabel: 'Try the age check',

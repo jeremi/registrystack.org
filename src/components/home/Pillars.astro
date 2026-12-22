@@ -6,9 +6,8 @@ import PillarArt from './PillarArt.astro';
 <section class="dev-section" id="why" aria-labelledby="why-title">
   <div class="dev-wrap" id="how-it-works">
     <div class="intro" id="registers">
-      <h2 id="why-title">Why <em>Registry Stack?</em></h2>
-      <p>Keep permissions and review rules in one place, even when several applications use the same register.
-        Start with your own model or <a href="/get-started/#marketplace">compare Marketplace models available on request</a>.</p>
+      <h2 id="why-title">Why not PostgreSQL and an API framework?</h2>
+      <p>You can build this yourself. Registry Stack is for records that several services rely on, where you must show what changed and who approved it. If one application owns the data and simple roles are enough, a framework may be all you need.</p>
     </div>
     <div class="reasons" id="how-a-register-runs" data-switch>
       <div class="topics" data-controls hidden role="group" aria-label="Explore Registry Stack">
@@ -41,9 +40,7 @@ import PillarArt from './PillarArt.astro';
   .intro { display: grid; grid-template-columns: 47% 1fr; gap: 4%; align-items: center; margin-bottom: 44px; }
   .intro h2, .intro p { margin: 0; }
   .intro h2 { font-size: clamp(2.1rem, 4.05vw, 3.8rem); }
-  em { color: #79a6ff; letter-spacing: inherit; font-style: normal; }
   .intro p { font-size: clamp(1rem, 1.34vw, 1.15rem); max-width: 55ch; }
-  .intro a { color: var(--dev-blue); text-decoration: underline; text-underline-offset: .2em; }
   .reasons[data-active] { display: grid; grid-template-columns: 44% minmax(0, 1fr); gap: 5%; }
   .topics { display: grid; grid-template-rows: repeat(4,1fr); border-block: 1px solid var(--dev-line); }
   button {

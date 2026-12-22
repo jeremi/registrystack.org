@@ -14,10 +14,10 @@ test('the English homepage leads with building public services and the registers
   const { headline, description } = homepage('en');
   assert.equal(headline, 'Build public services and the registers behind them.');
   assert.match(description, /REST API/);
-  assert.match(description, /who can .*field.*approval/i);
-  assert.match(description, /existing .*signed answers/i);
+  assert.match(description, /records, access and approvals/i);
+  assert.match(description, /history of changes/i);
   assert.doesNotMatch(description, /YAML|\bconfig\b|Marketplace/i);
-  assert.ok(description.length <= 165, 'keep the lead usable as a search description');
+  assert.ok(description.length <= 165, 'keep the description usable in search results');
 });
 
 test('a private preview tells readers which tools require GitHub access', () => {
@@ -135,17 +135,18 @@ test('the model browser points to the marketplace listings and distinguishes eac
 test('the English page leads with the product and keeps guided exercises downstream', async () => {
   const { pillars, licensing } = await import('../src/data/home.ts');
   assert.deepEqual(pillars.map(item => item.label), [
-    'AI-assisted development', 'Public services as code', 'Governance by design', 'Sovereignty',
+    'Rules in files, tests in Git', 'Access and approval rules', 'Your servers, your PostgreSQL',
+    'Works with your coding assistant',
   ]);
-  assert.deepEqual(pillars.map(item => item.key), ['ai', 'code', 'governance', 'sovereignty']);
+  assert.deepEqual(pillars.map(item => item.key), ['code', 'governance', 'sovereignty', 'ai']);
   for (const item of pillars) {
     assert.ok(item.title && item.summary && item.detail, item.key);
     assert.match(item.href, /^\/(?:ai|get-started|products|self-hosting)\//);
   }
-  assert.match(pillars[0].detail, /without (?:an )?AI/);
-  assert.match(pillars[1].detail, /YAML/);
-  assert.match(pillars[2].detail, /review/i);
-  assert.match(pillars[3].detail, /existing/i);
+  assert.match(pillars[0].detail, /YAML/);
+  assert.match(pillars[1].detail, /review/i);
+  assert.match(pillars[2].detail, /existing/i);
+  assert.match(pillars[3].detail, /without (?:an )?AI/);
   assert.match(licensing.source, new RegExp('/' + quickstart.release + '/products/platform/examples/licensing/'));
   assert.match(licensing.guide, /run-a-project-with-rstack-dev\/#run-several-products-together$/);
 });
@@ -185,7 +186,7 @@ test('the four licensing excerpts show fields, the auditor boundary, a separate 
 
 test('the home and skills entries describe the published developer routes', () => {
   const llms = read('src/data/llms.txt');
-  assert.match(llms, /\[Home\][^\n]*[Ii]nstall[^\n]*licence application/);
+  assert.match(llms, /\[Home\][^\n]*[Ii]nstall[^\n]*suspended[^\n]*licence/);
   assert.doesNotMatch(llms, /\[Home\][^\n]*district/);
   assert.ok(llms.includes(homepage('en').headline));
   assert.doesNotMatch(llms.split('## Choose a starting point')[0], /Marketplace/);

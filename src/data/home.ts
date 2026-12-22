@@ -21,10 +21,13 @@ export function homepage(locale: Locale) {
   const t = translator(locale);
   const headline = t('Build public services and the registers behind them.', 'Infrastructure open source pour les registres publics.');
   const description = t(
-    'Decide who can see each field and which changes need approval. Create a register with a REST API or connect an existing one to return signed answers.',
+    'Define an official register in files: its records, access and approvals. Get a REST API on PostgreSQL with a history of changes. Open source.',
     'Créez votre modèle ou adaptez un modèle du catalogue. Ajustez les champs et les droits d’accès avec votre assistant IA ou à la main. Hébergez l’API sur votre infrastructure.',
   );
-  return { headline, description };
+  // The French opening uses the same text as its search description.
+  const lead = locale === 'fr' ? description
+    : 'A register is the official list that a service relies on, such as licences, farms or births. Define its records, access and approvals in files. You get a REST API on PostgreSQL and a history of every change.';
+  return { headline, description, lead };
 }
 
 export function modelBrief(locale: Locale) {
@@ -97,32 +100,32 @@ export function starterModels(locale: Locale) {
 
 export const pillars = [
   {
-    key: 'ai', label: 'AI-assisted development',
-    summary: 'Draft a register with your coding assistant.',
-    title: 'Put a policy change to the test.',
-    detail: 'Ask your coding assistant to propose a case that should pass and one that should fail. Check both with the register owner. The service runs without an AI model.',
-    href: '/ai/', link: 'Try the licensing prompt',
-  },
-  {
-    key: 'code', label: 'Public services as code',
+    key: 'code', label: 'Rules in files, tests in Git',
     summary: 'Version the rules alongside your application.',
     title: 'See what changes before you deploy.',
     detail: 'Define record types, relationships and access rules in YAML configuration files. Review changes in Git and run the same tests on a colleague’s machine.',
     href: '/get-started/#customize', link: 'Explore a registry model',
   },
   {
-    key: 'governance', label: 'Governance by design',
+    key: 'governance', label: 'Access and approval rules',
     summary: 'Decide who can read, change and approve.',
     title: 'Give staff the final say on corrections.',
     detail: 'Choose which changes need review. Casework records the officer’s decision. The register checks its own rules before applying a correction and keeps the change history.',
     href: '/products/casework/', link: 'See how review works',
   },
   {
-    key: 'sovereignty', label: 'Sovereignty',
+    key: 'sovereignty', label: 'Your servers, your PostgreSQL',
     summary: 'Keep control of your data and infrastructure.',
-    title: 'Keep the systems that work for you.',
+    title: 'Run it where you choose.',
     detail: 'Run only the components you need. Connect an existing register through an API or host a new one on PostgreSQL. You choose where the data lives and who operates the service.',
     href: '/self-hosting/', link: 'Plan your deployment',
+  },
+  {
+    key: 'ai', label: 'Works with your coding assistant',
+    summary: 'Draft a register with your coding assistant.',
+    title: 'Put a policy change to the test.',
+    detail: 'Ask your coding assistant to propose a case that should pass and one that should fail. Check both with the register owner. The service runs without an AI model.',
+    href: '/ai/', link: 'Try it with your assistant',
   },
 ] as const;
 

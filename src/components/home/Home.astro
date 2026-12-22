@@ -25,7 +25,7 @@ import '../../styles/home.css';
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
-const { headline, description } = homepage(locale);
+const { headline, description, lead } = homepage(locale);
 const facts = [
   { href: repository + '/blob/' + quickstart.release + '/LICENSE', label: t('Apache 2.0 core', 'Cœur sous Apache 2.0') },
   { href: l('/self-hosting/'), label: t('Self-hosted', 'Auto-hébergement') },
@@ -60,7 +60,7 @@ const community = [
           ) : (
             <><em>Build public services</em> <span>and the registers</span> behind them.</>
           )}</h1>
-          <p class="dev-lead">{description}</p>
+          <p class="dev-lead">{lead}</p>
           <div class="actions">
             <a class="dev-button" href={l('/get-started/')}>{t('Get started', 'Démarrer')} <Icon name="arrow" /></a>
             <a class="dev-button secondary" href={repository} hreflang="en"><Icon name={locale === 'en' ? 'github' : 'star'} size={18} />{t('View on GitHub', 'Étoile sur GitHub')}</a>
@@ -76,7 +76,7 @@ const community = [
           <div class="or">{t('or', 'ou')}</div>
           {locale === 'en' ? (
             <a class="alternative" href="#example">
-              <Icon name="file" size={19} /> Explore the licensing example <Icon name="down" size={16} />
+              <Icon name="file" size={19} /> See the licence example <Icon name="down" size={16} />
             </a>
           ) : (
             <a class="alternative" href={MARKETPLACE_ORIGIN + '/'} hreflang="en">
@@ -87,10 +87,11 @@ const community = [
       </div>
     </section>
     {locale === 'en' && <Solmara />}
+    {/* The example comes straight after the English opening. */}
+    {locale === 'en' && <DeveloperExperience />}
     <Standards />
     {locale === 'en' ? (
       <>
-        <DeveloperExperience />
         <Pillars />
         <Catalogue />
         <Integrations />

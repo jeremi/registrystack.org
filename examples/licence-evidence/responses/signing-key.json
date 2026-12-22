@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/.well-known/evidence/jwks.json",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/jwk-set+json",
+    "body": {
+      "keys": [
+        {
+          "alg": "ES256",
+          "crv": "P-256",
+          "kid": "Hm1gKUvnz4eSwnzbm53iHLn8brWzwkUGwfroryDUZtk",
+          "kty": "EC",
+          "x": "RvAdQuVVwYdn1TLsRElKkYU11OjwYhvKbSVhp7iX8ok",
+          "y": "geQAr-A66tnnAbbSJLwAyIA0h1ZsxtKG1xUjAbxpBSc"
+        }
+      ]
+    }
+  }
+}

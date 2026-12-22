@@ -1,0 +1,37 @@
+{
+  "as": "officer",
+  "note": "From a smaller project with the register only, without a mutationPolicy. This project keeps the policy and refuses the request.",
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/records/licences/ec9b150f-f641-4736-8fbd-15133bf99b27",
+    "contentType": "application/json-patch+json",
+    "body": [
+      {
+        "op": "replace",
+        "path": "/data/status",
+        "value": "active"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "domainData": {
+          "holder": "Amina Diallo",
+          "profession": "Surveyor",
+          "reference": "SUR-0042",
+          "status": "active"
+        },
+        "recordId": "ec9b150f-f641-4736-8fbd-15133bf99b27",
+        "revisionId": "2"
+      },
+      "meta": {
+        "datasetId": "licences",
+        "recordTypeId": "licence",
+        "registryId": "licences"
+      }
+    }
+  }
+}

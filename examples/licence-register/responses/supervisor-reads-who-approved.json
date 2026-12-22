@@ -1,0 +1,38 @@
+{
+  "as": "supervisor",
+  "note": "From a separate run that also named a supervisor for the team. This project names none.",
+  "request": {
+    "method": "GET",
+    "path": "/v1/review-accountability/1f86f4cc-7e0f-4ced-be2e-1eace3ecdc2a",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "eventId": "1f86f4cc-7e0f-4ced-be2e-1eace3ecdc2a",
+      "requestId": "9855bd17-15fb-4407-b128-68186aced7f9",
+      "taskId": "ea4c193b-d9f9-48f1-aa3d-57e78fa884f6",
+      "actorRef": "actor_e0b3fa871a22288b7de19186bd308d7d",
+      "actor": {
+        "issuer": "https://identity.solmara.example",
+        "subject": "colleague"
+      },
+      "profileId": "reviewer",
+      "decision": "approve",
+      "decisionReceipt": {
+        "policy": {
+          "id": "reinstatement",
+          "version": "1",
+          "digest": "sha256:aca4589c6bd4d0f9547f89ae19d6a9363ec45f5897b72d1b7ff4138457a68c8e"
+        },
+        "decision": "approve",
+        "outcome": "approved",
+        "outcomeLabel": "Reinstate the licence",
+        "decidedAt": "2026-12-22T05:19:45.340961Z"
+      },
+      "occurredAt": "2026-12-22T05:19:45.340961Z",
+      "retainedUntil": "2027-03-22T05:19:45.340961Z"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { govTechLinks } from '../src/data/govtech.ts';
 import { checkServiceLinks } from './check-service-links.mjs';
+import { checkSamples } from './check-samples.mjs';
 import { checkDeveloperJourney } from './developer-journey.mjs';
 import { marketplaceMigrationEnabled } from '../src/lib/marketplace-routes.mjs';
 import { existsSync, readFileSync } from 'node:fs';
@@ -426,6 +427,10 @@ for (const options of [
         !(await page.title()).includes(product.name)) {
       fail(`${product.name} link did not open its product page`);
       continue;
+    }
+    if (['/products/base-registry/', '/products/evidence-gateway/', '/products/casework/'].includes(product.path)) {
+      await checkSamples(page, product.name);
+      if (await page.locator('.exchange').count() !== 2) fail(product.name + ' must show its two licence samples');
     }
     const sample = page.locator('.product-example');
     for (const label of await sample.locator('.options label').all()) {

@@ -1,0 +1,23 @@
+apiVersion: id.registrystack.org/formats/rstack/service/v1alpha1
+kind: RStackService
+roles:
+  officer:
+    actorKind: human
+    accessProfiles:
+      breg: [officer]
+  reviewer:
+    actorKind: human
+    accessProfiles:
+      casework: [reviewer]
+  administrator:
+    actorKind: human
+    accessProfiles:
+      casework: [administrator]
+  register:
+    actorKind: service
+    accessProfiles:
+      casework: [register]
+  review-status:
+    actorKind: service
+    accessProfiles:
+      breg: [review-status]

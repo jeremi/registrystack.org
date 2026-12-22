@@ -172,11 +172,18 @@ only when `SITE_TEST_FIXTURES=episodes` is set, a switch for tests alone.
 ## Pages
 
 `src/components/home/Home.astro` chooses the section order by language.
-The English installer, pillars and licensing example use `src/data/home.ts`.
+The English installer and pillars use `src/data/home.ts`.
 The CLI tab uses the pinned command from `src/data/quickstart.ts` and adds
 the default executable directory to the current session. The default project
-skill commands expect that installation. Keep each licensing excerpt and its
-first line in sync with the linked file in the matching release. The standards banner
+skill commands expect that installation. The homepage, Base Registry Engine,
+Casework and Evidence samples follow one surveyor's licence. The projects and
+their captured responses live in `examples/`. `src/data/licence-example.ts`
+names the lines and fields to show. The build reads them from those files.
+Run the example again on each release, then replace the responses with
+`node scripts/import-example-responses.mjs CAPTURE_DIR vX.Y.Z`. A test fails
+until that release matches the one in `src/data/quickstart.ts`. Build with AI
+uses the licensing excerpts in `src/data/home.ts`. Keep each one and its first
+line in sync with the linked file in the matching release. The standards banner
 and directory use the scoped entries in `src/data/interoperability.ts`.
 The header, product pages, self-hosting guide, examples and community share
 the developer theme in `src/layouts/Developer.astro`. Security, contact, the

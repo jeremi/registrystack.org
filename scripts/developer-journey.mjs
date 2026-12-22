@@ -1,3 +1,5 @@
+import { checkSamples } from './check-samples.mjs';
+import { exampleFolder } from '../src/data/licence-example.ts';
 import assert from 'node:assert/strict';
 import { homepage, setup, skillHref, districtSkillHref, licensing } from '../src/data/home.ts';
 import { standards, standardsCatalogue, integrations } from '../src/data/interoperability.ts';
@@ -254,18 +256,18 @@ export async function checkDeveloperJourney(browser, origin) {
       }
       if (lang === 'en') {
         const order = await main.locator('.landing > section').evaluateAll(nodes => nodes.map(node => node.id));
-        assert.deepEqual(order, ['get-started', 'standards', 'developer-experience', 'why', 'products', 'integrations', 'open-source', 'community']);
+        assert.deepEqual(order, ['get-started', 'developer-experience', 'standards', 'why', 'products', 'integrations', 'open-source', 'community']);
         assert.equal(await main.locator('#foundations, #adopt, #midnight, #edit-schema').count(), 0);
         assert.doesNotMatch(await main.innerText(), /One record\. Two districts\.|Read the diff\.|Test contact/);
-        await visible('#why a[href="/ai/"]');
+        await visible('#why a[href="/get-started/#customize"]');
         await visible('#get-started a[href="#example"]');
-        assert.equal(await main.locator('#get-started .dev-lead').innerText(), homepage('en').description);
+        assert.equal(await main.locator('#get-started .dev-lead').innerText(), homepage('en').lead);
         assert.equal(await main.locator('#get-started a[href*="marketplace."]').count(), 0);
-        await visible('#why a[href="/get-started/#marketplace"]');
         await visible('#shared-work a[href="/products/#service-example"]');
-        assert.match(await main.locator('#example .pitch').innerText(), /surveyor/i);
-        assert.match(await main.locator('#example .pitch').innerText(), /YAML/);
-        await visible('#example a[href*="run-several-products-together"]');
+        await visible('#example a[href="' + exampleFolder + '"]');
+        assert.equal(await main.locator('#example li').count(), 4);
+        assert.equal(await main.locator('#example :is([data-choice], [data-pane], button)').count(), 0);
+        await checkSamples(page, 'homepage');
         assert.equal(await main.locator('#developers h2').textContent(), active ? 'Try Registry Stack' : 'Install Registry Stack');
         assert.equal(await main.locator('#quick-npx').count(), active ? 1 : 0);
         if (active) {
@@ -277,54 +279,25 @@ export async function checkDeveloperJourney(browser, origin) {
           assert.equal((await main.locator('#developers').innerText()).includes('Private GitHub access for npx and skills'), active.preview);
           if (js) await main.locator('#developers [data-choice="cli"]').click();
         }
-        assert.equal(await main.locator('#tools-heading').textContent(), 'Public services as code.');
+        assert.equal(await main.locator('#tools-heading').textContent(), 'Nobody approves their own change.');
         assert.equal(await main.locator('#developers [data-choice="schema"], #example [data-choice="prompt"]').count(), 0);
         assert.equal(await main.locator('#quick-cli [data-copy-text]').textContent(), setup('en')[0].code);
         await visible('#quick-cli a[href="/get-started/#model"]');
         if (js) {
-          const initial = page.locator('#why [data-choice="ai"]');
+          const initial = page.locator('#why [data-choice="code"]');
           await initial.focus();
           await page.keyboard.press('ArrowRight');
-          await visible('#why [data-pane="code"]');
-          await page.keyboard.press('ArrowDown');
           await visible('#why [data-pane="governance"]');
-          await page.keyboard.press('ArrowRight');
+          await page.keyboard.press('ArrowDown');
           await visible('#why [data-pane="sovereignty"]');
           await page.keyboard.press('ArrowRight');
-          assert.equal(await initial.getAttribute('aria-pressed'), 'true');
-          const tabs = main.locator('#example [data-choice]');
-          assert.deepEqual(await tabs.allInnerTexts(), licensing.steps.map(step => step.label));
-          await visible('#licensing-approval');
-          assert.equal(await main.locator('#example [aria-pressed=true]').innerText(), 'Approval rules');
-          await tabs.first().click();
-          for (const [i, step] of licensing.steps.entries()) {
-            if (i) await page.keyboard.press('ArrowRight');
-            assert.equal(await tabs.nth(i).getAttribute('aria-pressed'), 'true');
-            const selector = '#licensing-' + step.key;
-            const panel = main.locator(selector);
-            assert.equal(await main.locator('#example article:visible').count(), 1);
-            assert.equal(await panel.locator('pre code').innerText(), step.code);
-            assert.equal(await panel.locator('.filename a').getAttribute('href'), step.href);
-            const action = panel.locator('summary');
-            assert.match(await action.innerText(), /Ask your AI assistant/);
-            assert.equal(await panel.locator('[data-copy-text]').isVisible(), false);
-            await action.click();
-            await copyCode(selector);
-            assert.equal(await page.evaluate(() => navigator.clipboard.readText()), step.prompt);
-            await action.click();
-            await tabs.nth(i).focus();
-          }
+          await visible('#why [data-pane="ai"]');
+          await visible('#why a[href="/ai/"]');
           await page.keyboard.press('ArrowRight');
-          await visible('#licensing-model');
+          assert.equal(await initial.getAttribute('aria-pressed'), 'true');
         } else {
-          for (const panel of await main.locator('#why article, #example [data-pane]').all()) assert.ok(await panel.isVisible());
+          for (const panel of await main.locator('#why article').all()) assert.ok(await panel.isVisible());
           assert.equal(await main.locator('#why article').count(), 4);
-          assert.equal(await main.locator('#example [data-pane]').count(), 4);
-          for (const { key, prompt } of licensing.steps) {
-            const panel = main.locator('#licensing-' + key);
-            await panel.locator('summary').click();
-            assert.equal(await panel.locator('[data-copy-text]').innerText(), prompt);
-          }
         }
         await checkStandardsBanner(page, js);
       } else {
@@ -380,8 +353,8 @@ export async function checkDeveloperJourney(browser, origin) {
         }
       }
       await visible('#get-started a[href$="/VERIFY.md"]');
-      await visible('#customization a[href="' + aiExample + '"]');
       if (lang === 'fr') {
+        await visible('#customization a[href="' + aiExample + '"]');
         await visible('#edit-schema code');
         if (js) {
           await main.locator('#customization [data-choice="brief"]').click();
@@ -497,7 +470,8 @@ export async function checkDeveloperJourney(browser, origin) {
       }
       await main.locator('a[href="#example"]').first().click();
       assert.equal(new URL(page.url()).hash, '#example');
-      await main.locator('#customization a[href="' + aiExample + '"]').first().click();
+      if (lang === 'fr') await main.locator('#customization a[href="' + aiExample + '"]').first().click();
+      else await page.goto(new URL(aiExample, origin).href);
       await page.waitForURL(new URL(aiExample, origin).href);
       await checkCard('build');
       if (lang === 'en') {

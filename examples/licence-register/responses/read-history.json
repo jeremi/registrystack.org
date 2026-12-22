@@ -1,0 +1,65 @@
+{
+  "as": "officer",
+  "request": {
+    "method": "GET",
+    "path": "/v1/records/licences/a120202f-524b-4317-b66e-d06f9cf08131/revisions",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "items": [
+        {
+          "actorReference": "hmac-sha256:c9c3478a13510b9b26834eaacf8ec545b39774cd1f62b66078dcacc49090a67b",
+          "createdAt": "2026-12-22T05:17:19.688626Z",
+          "domainData": {
+            "holder": "Amina Diallo",
+            "profession": "Surveyor",
+            "reference": "SUR-0042",
+            "status": "active"
+          },
+          "lifecycle": "active",
+          "mutationKind": "patch",
+          "operationIdentifier": "records.licence.patch",
+          "packageRevision": "5aaa71ef-163d-4953-92aa-3683e9b5eb17",
+          "predecessorRevision": 1,
+          "proposal": {
+            "actionId": "reinstate-licence",
+            "proposalId": "694a4bca-7e1c-4cf3-b1e2-0c28b5e36099",
+            "submissionVersion": 1
+          },
+          "recordId": "a120202f-524b-4317-b66e-d06f9cf08131",
+          "requestReference": "hmac-sha256:5829add81820c6c539b6819df70525083f538fb09b4f9a10f45a2b99b47d7f3c",
+          "revisionId": "2"
+        },
+        {
+          "actorReference": "hmac-sha256:8605dd9e16a57a8a9ea63c45773699a2286307a80645bbe8e899a50561c19b01",
+          "createdAt": "2026-12-22T05:17:15.620975Z",
+          "domainData": {
+            "holder": "Amina Diallo",
+            "profession": "Surveyor",
+            "reference": "SUR-0042",
+            "status": "suspended"
+          },
+          "lifecycle": "active",
+          "mutationKind": "create",
+          "operationIdentifier": "records.licence.create",
+          "packageRevision": "5aaa71ef-163d-4953-92aa-3683e9b5eb17",
+          "predecessorRevision": null,
+          "recordId": "a120202f-524b-4317-b66e-d06f9cf08131",
+          "requestReference": "hmac-sha256:f7d5aaba7a90d45a74bb988da438d3003051eb9fc728008489af0312fcb7a319",
+          "revisionId": "1"
+        }
+      ],
+      "meta": {
+        "datasetId": "licences",
+        "recordTypeId": "licence",
+        "registryId": "licences"
+      },
+      "pageInfo": {
+        "nextCursor": null
+      }
+    }
+  }
+}

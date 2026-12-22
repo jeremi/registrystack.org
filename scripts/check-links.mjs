@@ -70,6 +70,10 @@ walk(dist);
 // the build to be correct.
 const siteOrigin = "https://registrystack.org";
 
+// The same holds for links to the example files in this repository. They reach
+// GitHub with the commit that adds them, so look for the file here instead.
+const examplesOnGitHub = /^https:\/\/github\.com\/jeremi\/registrystack\.org\/(?:blob|tree)\/main\/(examples\/[^#?]+)(?:#L(\d+)-L(\d+))?$/;
+
 const externalLinks = new Set();
 const mailtoLinks = new Set();
 const mailtoAddresses = new Set();
@@ -94,6 +98,15 @@ for (const file of htmlFiles) {
     if (href === siteOrigin || href.startsWith(`${siteOrigin}/`)) {
       const { pathname } = new URL(href);
       resolveInternal(pathname, file);
+      continue;
+    }
+    const example = href.match(examplesOnGitHub);
+    if (example) {
+      const [, path, , last] = example;
+      if (!existsSync(resolve(path))) failures.push(`missing example file ${path} from ${file}`);
+      else if (last && readFileSync(resolve(path), "utf8").trimEnd().split("\n").length < Number(last)) {
+        failures.push(`${path} has no line ${last}, linked from ${file}`);
+      }
       continue;
     }
     if (href.startsWith("http://") || href.startsWith("https://")) {

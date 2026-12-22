@@ -1,0 +1,104 @@
+apiVersion: id.registrystack.org/formats/adapter/pack/v1alpha1
+capabilities:
+  components:
+  - http
+  eips:
+  - choice
+  - setBody
+  - setHeader
+  - setProperty
+  - stop
+  - to
+  languages:
+  - constant
+  - exchangeProperty
+  - jsonpath
+  - rhai
+endpoints:
+- attemptTimeoutMilliseconds: 5000
+  authentication:
+    type: oauth2-private-key-jwt
+  component: http
+  hostProtocol:
+    config:
+      digest: sha256:de5da14df16cbd9f8fc37a8580330242d50409aa15d28749904bc9c2823b41b2
+      path: protocols/registry-lookup.json
+    id: registry-lookup-v1
+  id: registry
+  maximumResponseBytes: 65536
+  operations:
+  - id: lookup
+    safeUpstream: true
+  requestHeaders:
+  - accept
+  testedVersions:
+  - breg-evidence-lookup-v2
+id: licence-status
+kind: AdapterPack
+scripts:
+- digest: sha256:07dfc9e704f38cb2ee005d2149c86ddb0ac6411a59a292b50bb9589592ce4b79
+  path: scripts/lookup.rhai
+sourceRoutes:
+- evidence:
+    acquisitionPosture: field-projected
+    factsSchema:
+      digest: sha256:3d57cd7f4fb7762bf5753ed8ea02b0b10874107335559858d5370fe6bea6ff14
+      path: schemas/facts.json
+    inputsSchema:
+      digest: sha256:50cfe3adc9825a1b40b26adbfd0461eec343e5013e73c83662aa897f52c74255
+      path: schemas/inputs.json
+  id: lookup
+  steps:
+  - setProperty:
+      name: bregEvidenceInputs
+      value:
+        jsonpath: $
+  - setProperty:
+      name: bregSelect
+      value:
+        rhai:
+          entrypoint: select_fields
+          file: scripts/lookup.rhai
+  - setBody:
+      rhai:
+        entrypoint: prepare_request
+        file: scripts/lookup.rhai
+  - setHeader:
+      name: Accept
+      value:
+        constant: application/json
+  - to:
+      parameters:
+        body:
+          jsonpath: $
+        httpMethod: POST
+        operation: lookup
+        path: /v1/records/licences:lookup
+        query:
+          $select:
+            exchangeProperty: bregSelect
+          accessProfile:
+            constant: evidence-source
+        throwExceptionOnFailure: false
+      uri: http:registry
+  - choice:
+      when:
+      - rhai:
+          entrypoint: is_unresolved
+          file: scripts/lookup.rhai
+        steps:
+        - stop: {}
+  - setBody:
+      rhai:
+        entrypoint: project_response
+        file: scripts/lookup.rhai
+  - validateSchema:
+      digest: sha256:bdff6295f6eec42f78acbaf4f06051111221604784cf1715a0c776caa4772215
+      path: schemas/response.json
+  - setBody:
+      rhai:
+        entrypoint: lookup
+        file: scripts/lookup.rhai
+testedVersions:
+- breg-evidence-lookup-v2
+version: sha256:e6975b392e5cc8438d7bd056a113f9792a58de85441d64c80f3e986415d6781f

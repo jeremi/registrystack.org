@@ -487,6 +487,54 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 720 }
   }
 }
 
+// The licence samples stay inside their boxes, and related parts sit side by
+// side where there is room.
+for (const path of ['/', '/products/base-registry/', '/products/casework/', '/products/evidence-gateway/']) {
+  for (const width of [1440, 768, 390, 320]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(`http://127.0.0.1:${port}${path}`);
+    const { clipped, steps, answers, flush, copied } = await page.evaluate(() => {
+      const top = selector => [...document.querySelectorAll(selector)].map(node => Math.round(node.getBoundingClientRect().top));
+      return {
+        clipped: [...document.querySelectorAll('.exchange :is(.part, pre, .line, figcaption)')]
+          .filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent.trim().slice(0, 60)),
+        steps: top('#example li'),
+        answers: top('.answers:has(> :nth-child(2)) > .part'),
+        // A continued line must start further right than its beginning.
+        flush: [...document.querySelectorAll('.exchange pre .line, .exchange .request p.line')].filter(row => {
+          const range = document.createRange();
+          range.selectNodeContents(row);
+          const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const start = node.data.search(/\S/);
+            if (start >= 0) { range.setStart(node, start); break; }
+          }
+          const lefts = new Map();
+          for (const box of range.getClientRects()) {
+            const middle = Math.round((box.top + box.bottom) / 2 / 6);
+            lefts.set(middle, Math.min(lefts.get(middle) ?? Infinity, box.left));
+          }
+          const [first, ...rest] = [...lefts].sort((a, b) => a[0] - b[0]).map(([, left]) => left);
+          return rest.some(left => left < first + 4);
+        }).map(row => row.textContent.trim().slice(0, 60)),
+        copied: [...document.querySelectorAll('.exchange pre')].filter(block => {
+          getSelection().selectAllChildren(block);
+          return getSelection().toString().trimEnd() !== block.textContent.trimEnd();
+        }).length,
+      };
+    });
+    const label = `${path} samples at ${width}`;
+    if (flush.length) failures.push(`${label}: no hanging indent on ${flush.join(' | ')}`);
+    if (copied) failures.push(`${label}: ${copied} samples copy with different spaces`);
+    if (clipped.length) failures.push(`${label}: clipped ${clipped.join(' | ')}`);
+    if (path === '/' && (steps[0] === steps[1]) !== (width > 820)) failures.push(`${label}: wrong place for the first two steps`);
+    if (path === '/products/evidence-gateway/' && (answers.length !== 2 || answers[0] >= answers[1])) {
+      failures.push(`${label}: wrong place for the two answers`);
+    }
+    await page.close();
+  }
+}
+
 // Choosing another tool must leave the row of tabs under the pointer.
 for (const path of ['/', '/fr/']) {
   for (const width of [1440, 1024, 390]) {

@@ -1,0 +1,100 @@
+---
+// A rule, the request it applies to and the response. Everything comes from
+// examples/ through lib/examples.ts and shows at once, without a script.
+import { STATUS_CODES } from 'node:http';
+import { Code } from 'astro:components';
+import { formatJson, type Sample } from '../lib/examples';
+import Icon from './Icon.astro';
+
+interface Props { sample: Sample; wide?: boolean }
+// Each line hangs from its own indent, so the rest of a wrapped line starts
+// further right than its beginning.
+const hanging = {
+  line(node: { properties: Record<string, unknown> }, line: number) {
+    const source = (this as unknown as { source: string }).source.split('\n')[line - 1];
+    node.properties.style = `--indent: ${source.length - source.trimStart().length + 2}ch`;
+  },
+};
+const { sample: { rule, request, responses = [] }, wide = false } = Astro.props;
+---
+<div class:list={['exchange', { wide }]}>
+  {rule && (
+    <figure class="part rule" data-from={rule.source}>
+      <figcaption>
+        <span class="name"><Icon name="file" size={16} />{rule.name}</span>
+        <a href={rule.href} aria-label={'View ' + rule.name + ' on GitHub'}>View file <Icon name="out" size={15} /></a>
+      </figcaption>
+      <Code code={rule.code} lang={rule.name.endsWith('.rhai') ? 'rust' : 'yaml'} theme="github-dark" wrap transformers={[hanging]} />
+    </figure>
+  )}
+  {request && (
+    <figure class="part request" data-from={request.source}>
+      <figcaption>
+        <span class="label">Request from {request.from}</span>
+        {request.shortened && <span class="cut">Shortened</span>}
+      </figcaption>
+      <p class="line"><b>{request.method}</b> <code>{request.path}</code></p>
+      {request.body !== null && <Code code={formatJson(request.body)} lang="json" theme="github-dark" wrap transformers={[hanging]} />}
+    </figure>
+  )}
+  {responses.length > 0 && (
+    <div class="answers">
+      {responses.map(({ source, label, status, decoded, body, shortened }) => (
+        <figure class:list={['part', 'response', { refused: status >= 400 }]} data-from={source} data-decoded={decoded ? '' : undefined}>
+          <figcaption>
+            <span class="label">{label ?? 'Response'}</span>
+            {shortened && <span class="cut">Shortened</span>}
+          </figcaption>
+          <p class="line status">
+            <Icon name={status >= 400 ? 'close' : 'check'} size={16} />
+            <b>{status}</b> {STATUS_CODES[status]}
+            {status >= 400 && <span class="verdict">Refused</span>}
+          </p>
+          {decoded && <p class="form">Signed answer, decoded</p>}
+          {body !== null && <Code code={formatJson(body)} lang="json" theme="github-dark" wrap transformers={[hanging]} />}
+        </figure>
+      ))}
+    </div>
+  )}
+</div>
+<style>
+  .exchange, .answers { display: grid; gap: 12px; min-width: 0; }
+  .part {
+    --inset: clamp(13px, 1.5vw, 20px);
+    margin: 0; min-width: 0; overflow: hidden; padding-bottom: 14px;
+    background: #060f22; border: 1px solid #334c7b; border-radius: 12px;
+  }
+  figcaption {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px;
+    min-height: 42px; padding: 4px var(--inset); background: #101e39; border-bottom: 1px solid #263b5e;
+    color: #b7c8e6; font: 400 .8rem/1.4 var(--dev-mono);
+  }
+  .name, figcaption a { display: inline-flex; align-items: center; gap: 7px; }
+  figcaption a { min-height: 40px; font: 500 .86rem var(--registry-font); }
+  .cut { color: #a9bbdb; font: 400 .8rem var(--registry-font); }
+  .line { margin: 0; padding: 13px var(--inset) 0; color: #e1edff; font: 400 .85rem/1.55 var(--dev-mono); }
+  .line b { font-weight: 600; color: #8fdcc0; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+  .status :global(svg) { color: #8fdcc0; }
+  .refused { border-left: 4px solid #ff9d8f; }
+  .refused .status b, .refused .status :global(svg) { color: #ffb0a4; }
+  .verdict { margin-left: auto; padding: 1px 9px; border: 1px solid #ff9d8f; border-radius: 12px; color: #ffc7be; font: 600 .78rem/1.5 var(--registry-font); }
+  .form { margin: 0; padding: 6px var(--inset) 0; color: #a9bbdb; font-size: .85rem; line-height: 1.5; }
+  .part :global(pre) {
+    margin: 0; padding: 12px var(--inset) 0; background: transparent !important;
+    color: #e1edff; font: 400 .85rem/1.6 var(--dev-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .part :global(pre code) { white-space: inherit; }
+  .part :global(pre .line) { display: inline-block; width: 100%; padding-left: var(--indent); text-indent: calc(-1 * var(--indent)); }
+  .request .line { padding-left: calc(var(--inset) + 2ch); text-indent: -2ch; }
+  /* On a full-width row the response sits beside its request. */
+  @media (min-width: 900px) {
+    .wide { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+    .wide .rule:not(:last-child) { grid-row: span 2; }
+  }
+  @media (max-width: 420px) {
+    .name { font-size: .76rem; }
+    .name :global(svg) { display: none; }
+    .line, .part :global(pre) { font-size: .78rem; }
+  }
+</style>

@@ -2,8 +2,10 @@
 import { Code } from 'astro:components';
 import Developer from './Developer.astro';
 import ExploreLink from '../components/explore/ExploreLink.astro';
+import Exchange from '../components/Exchange.astro';
 import ProductExample from '../components/products/ProductExample.astro';
 import { productGuides, type ProductKey } from '../data/product-guides';
+import { productSamples } from '../data/licence-example';
 import { quickstart } from '../data/quickstart';
 import { localeForPath, localizedPath, translator } from '../i18n';
 
@@ -12,9 +14,12 @@ const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
 const guide = productGuides(locale)[Astro.props.productKey];
-const { product, file } = guide;
+const { product, example } = guide;
+const [opening, second] = (locale === 'en' && productSamples[product.key]) || [];
 const evidence = product.key === 'evidence-gateway' && locale === 'en';
-const sourceHref = `https://github.com/registrystack/registry-stack/blob/${quickstart.release}/${file.path}`;
+const sourceHref = example && `https://github.com/registrystack/registry-stack/blob/${quickstart.release}/${example.file.path}`;
+// Notes mark code with backticks. Every second part is code.
+const parts = (text: string) => text.split('`');
 const references = [
   { label: t('API reference', 'Référence de l’API'), href: guide.api },
   ...guide.links,
@@ -22,7 +27,7 @@ const references = [
 ---
 <Developer title={product.name + ' | Registry Stack'} description={product.description}>
   <section class="product-hero" aria-labelledby="product-title">
-    <div class="dev-wrap dev-section split">
+    <div class:list={['dev-wrap dev-section split', { sampled: opening }]}>
       <div>
         <p class="dev-kicker">
           <a href={l('/products/')}>{t('Products', 'Produits')}</a>
@@ -36,16 +41,34 @@ const references = [
         </div>
         <p class="release">{quickstart.release} {t('Beta', 'Bêta')} · {t('Self-hosted', 'Auto-hébergé')} · Apache 2.0</p>
       </div>
-      <ProductExample guide={guide} />
+      {example && <ProductExample guide={guide} example={example} />}
+      {opening && (
+        <div class="sample">
+          <h2>{opening.title}</h2>
+          <Exchange sample={opening.sample} />
+          <p>{parts(opening.note).map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
+        </div>
+      )}
     </div>
   </section>
+
+  {second && (
+    <section class="second" aria-labelledby="sample-title">
+      <div class:list={['dev-wrap dev-section sample', { split: !second.sample.request }]}>
+        <h2 id="sample-title">{second.title}</h2>
+        <Exchange sample={second.sample} wide={Boolean(second.sample.request)} />
+        <p>{parts(second.note).map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
+        {second.limit && <p>{second.limit}</p>}
+      </div>
+    </section>
+  )}
 
   <section id="product-example" aria-labelledby="exercise-title">
     <div class="dev-wrap dev-section split">
       <div id="developers">
         <p class="dev-kicker">{t('Local exercise', 'Exercice en local')}</p>
         <h2 id="exercise-title">{guide.exercise}</h2>
-        <p>{product.firstResult}</p>
+        <p>{product.firstResult} {evidence && <a href="/examples/#midnight">Try the midnight test</a>}</p>
         <div class="prerequisites">
           <strong>{guide.setup}</strong>
           <span>{quickstart.release} · {t(
@@ -62,14 +85,14 @@ const references = [
         </div>
         {evidence && <p class="deployment">The Compose guide assumes you have a running Transit signing proxy.</p>}
       </div>
-      <figure class="excerpt">
-        <figcaption><span>{file.name}</span><span>{t('Excerpt', 'Extrait')}</span></figcaption>
-        <Code code={file.excerpt} lang="yaml" theme="github-dark" />
+      {example && <figure class="excerpt">
+        <figcaption><span>{example.file.name}</span><span>{t('Excerpt', 'Extrait')}</span></figcaption>
+        <Code code={example.file.excerpt} lang="yaml" theme="github-dark" />
         <div class="reading">
-          <p>{guide.explanation} {evidence && <a href="/examples/#midnight">Try the midnight test</a>}</p>
-          <ExploreLink href={sourceHref}>{t('View source at', 'Voir le code source de') + ' ' + quickstart.release} ↗</ExploreLink>
+          <p>{example.explanation}</p>
+          <ExploreLink href={sourceHref!}>{t('View source at', 'Voir le code source de') + ' ' + quickstart.release} ↗</ExploreLink>
         </div>
-      </figure>
+      </figure>}
     </div>
   </section>
 
@@ -104,6 +127,19 @@ const references = [
     gap: clamp(36px, 6vw, 88px);
     align-items: center;
   }
+  /* A sample is taller than the opening text. Start both at the top. */
+  .sampled { align-items: start; }
+  .sample { min-width: 0; }
+  .sample h2 { margin: 0 0 18px; }
+  .sampled .sample h2 { font-size: clamp(1.25rem, 1.9vw, 1.6rem); }
+  .sample p { max-width: 68ch; margin: 16px 0 0; }
+  /* A rule on its own sits beside its heading and note. */
+  @media (min-width: 901px) {
+    .second .split { align-items: start; row-gap: 0; }
+    .second .split > :global(.exchange) { grid-column: 2; grid-row: 1 / span 2; }
+    .second .split > p { grid-column: 1; }
+  }
+  .second { background: #0a0f19; border-top: 1px dashed var(--dev-line); }
   .product-hero .dev-kicker { flex-wrap: wrap; row-gap: 4px; }
   .product-hero .dev-kicker a { color: inherit; letter-spacing: inherit; }
   .product-hero .dev-kicker a:hover { color: var(--dev-text); }
