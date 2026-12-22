@@ -27,15 +27,29 @@ const record = [
   ['{revision:`r2`,recordedAt:`2026-02-11T14:05:00Z`,values:{name:`SUR-0042`,berth:`Amina Diallo`,status:`active`}},', ''],
   ['2026-03-02T09:30:00Z', '2026-12-22T09:30:00Z'], ['2026-01-05T08:00:00Z', '2026-12-14T08:05:00Z'],
 ];
+// The officer's page makes these from field names and identifiers, so they change on the page itself.
+const labels = {
+  'Authorization conditions': 'Status', 'Professional license': 'Licence', 'Licence identifier': 'Licence number', 'Not recorded': 'SUR-0042',
+  'Review the correction': 'Review the request', Licence: 'Holder', '33333333-3333-4333-8333-333333333333': 'Amina Diallo',
+};
+const relabel = page => page.evaluate(map => {
+  const seen = new Set();
+  const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+    const text = node.data.trim();
+    if (Object.hasOwn(map, text)) { seen.add(text); node.data = map[text]; }
+  }
+  const missing = Object.keys(map).filter(text => !seen.has(text));
+  if (missing.length) throw new Error('The page no longer has: ' + missing.join(' | '));
+}, labels);
 
 const heading = (page, name) => page.getByRole('heading', { name, exact: true }).first();
 const shots = [
-  { name: 'request', scene: 'service/correction-detail-submitted', shows: 'What is proposed', wide: 790, narrow: 880, async ready(page) {
-    await page.getByRole('button', { name: 'Hide unchanged fields' }).click();
-    await page.evaluate(() => scrollTo(0, 0));
-  } },
-  { name: 'review', scene: 'staff/casework-review-task', shows: 'What was submitted', wide: 790, narrow: 860, async ready(page) {
+  { name: 'request', scene: 'service/correction-detail-submitted', shows: 'What you asked to change', wide: 828, narrow: 852 },
+  { name: 'review', scene: 'staff/casework-review-task', shows: 'What was submitted', wide: 828, narrow: 852, async ready(page) {
     await page.getByText('Approve', { exact: true }).first().click();
+    await page.getByRole('button', { name: 'Hide unchanged fields' }).click();
+    await relabel(page);
     await heading(page, 'What was submitted').evaluate(el => scrollTo(0, el.getBoundingClientRect().top + scrollY - 76));
   } },
   { name: 'record', scene: 'blocks/record-detail-related-empty', shows: 'History', async clip(page) {
