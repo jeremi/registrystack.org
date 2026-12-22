@@ -4,6 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import DocsHandoff from '../components/DocsHandoff.astro';
 import { askQuestionHref, describeServiceHref } from '../data/contact';
+import { guides, quickstart } from '../data/quickstart';
 
 const pageTitle = 'FAQ | Registry Stack';
 const pageDescription =
@@ -153,7 +154,7 @@ const groups = [
     "items": [
       {
         "q": "Is there a software licence fee?",
-        "a": "Base Registry Engine, Registry Evidence (called Evidence Gateway in the terms) and Registry Casework are open source under the Apache-2.0 licence. There is no software licence fee for them. Implementation and technical support are paid services. Separate products such as Registry Studio have their own terms.",
+        "a": "Base Registry Engine, Registry Evidence (formerly Evidence Gateway), Registry Casework, Registry Render, Registry Messaging, Registry Scheduling, Registry Manifest, Registry Document Store, Registry Coordinator, Registry Adapter and Registry Discovery are open source under the Apache-2.0 licence. There is no software licence fee for them. Implementation and technical support are paid services. Separate products such as Registry Studio have their own terms.",
         "link": {
           "label": "Read the licensing summary",
           "href": "/terms/#terms-license-title"
@@ -169,10 +170,10 @@ const groups = [
       },
       {
         "q": "How mature is the software?",
-        "a": "We publish versioned releases for self-hosting. APIs and deployment requirements may change before version 1.0. Use the software and documentation from the same release. If you buy services from us, we agree in writing who handles hosting, support and upgrades before work starts.",
+        "a": `Registry Stack ${quickstart.release} is a Beta. APIs and deployment requirements may change before version 1.0. We publish versioned releases for self-hosting. Use the software and documentation from the same release. If you buy services from us, we agree in writing who handles hosting, support and upgrades before work starts.`,
         "link": {
           "label": "Read the known limitations",
-          "href": "https://docs.registrystack.org/explanation/known-limitations/"
+          "href": guides.limitations
         }
       },
       {

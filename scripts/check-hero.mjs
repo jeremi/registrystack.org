@@ -172,16 +172,16 @@ for (const options of [
     ['/products/studio/', '/customization/'],
     ['/architecture/headless/', 'https://docs.registrystack.org/start/adopt/'],
   ]) {
-    await page.goto(new URL('/ai/', url).href);
-    const area = route === '/architecture/headless/' ? 'footer' : 'main #uses';
+    const [start, area] = route === '/architecture/headless/' ? ['/solutions/', 'main #products'] : ['/ai/', 'main #uses'];
+    await page.goto(new URL(start, url).href);
     const link = page.locator(`${area} a[href="${route}"]:visible`).first();
     if (!await link.count()) {
-      fail(`AI exercise must give readers a visible link to ${route}`);
+      fail(`${start} must give readers a visible link to ${route}`);
       continue;
     }
     await link.click();
     if (new URL(page.url()).pathname !== route || !await page.locator('main h1').isVisible()) {
-      fail(`the AI link did not open ${route}`);
+      fail(`the link from ${start} did not open ${route}`);
     } else if (!await page.locator(`main a[href^="${nextStep}"]:visible`).count()) {
       fail(`${route} must offer its next step at ${nextStep}`);
     }

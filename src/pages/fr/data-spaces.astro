@@ -6,8 +6,10 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Illustration from '../../components/Illustration.astro';
 import { describeServiceHref } from '../../data/contact';
+import { repository } from '../../data/developer';
+import { quickstart } from '../../data/quickstart';
 
-const releaseSource = 'https://github.com/registrystack/registry-stack/tree/v0.46.0/products';
+const releaseSource = `${repository}/tree/${quickstart.release}/products`;
 const adapterExample = `${releaseSource}/adapter/examples/dhis2-consultation`;
 const evidenceExample = `${releaseSource}/evidence/examples/standalone`;
 const registryEvidenceExample = `${releaseSource}/breg/evidence`;

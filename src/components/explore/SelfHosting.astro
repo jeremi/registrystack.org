@@ -83,7 +83,11 @@ const studio = govTechLinks(locale);
         <li>
           <h3>{t('Verify the release', 'Vérifier la version')}</h3>
           <div>
-            {locale === 'en' && <p>APIs and deployment requirements can change before version 1.0. Follow the guide for the release you deploy.</p>}
+            <p>{t(
+              `${quickstart.release} is a Beta. APIs and deployment requirements can change before 1.0. Follow the guide for the release you deploy. Before you start, read the`,
+              `La ${quickstart.release} est une version bêta. Les API et les conditions de déploiement peuvent changer avant la version 1.0. Suivez le guide de la version que vous déployez. Avant de commencer, consultez les`,
+            )}
+              <ExploreLink href={guides.limitations}>{t('known limitations', 'limites connues')}</ExploreLink>.</p>
             <p>{t('Use matching versions of', 'Installez la même version de')} <code>breg</code>
               {t('and', 'et de')} <code>bregctl</code>.
               {t(

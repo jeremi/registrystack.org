@@ -42,10 +42,14 @@ const community = [
     <section class="mast" aria-labelledby="hero-title" id="get-started">
       <div class="dev-wrap opening">
         <div class="pitch">
-          <a class="release" href={notes} hreflang="en">
-            {quickstart.release} {t('Beta', 'Bêta')}
-            <span>{t('Release notes', 'Notes de version (en anglais)')} <Icon name="arrow" size={14} /></span>
-          </a>
+          <span class="release">
+            <a class="version" href={guides.limitations} hreflang="en" aria-label={quickstart.release + t(' Beta, known limitations', ' Bêta, limites connues (en anglais)')}>
+              {quickstart.release} {t('Beta', 'Bêta')}
+            </a>
+            <a class="notes" href={notes} hreflang="en">
+              <span>{t('Release notes', 'Notes de version (en anglais)')} <Icon name="arrow" size={14} /></span>
+            </a>
+          </span>
           {locale === 'en' && (
             <a class="watch-film" href="#film" aria-label="Watch demo of Registry Stack, 58 seconds">
               <Icon name="play" size={15} /> Watch <span class="demo">demo</span> <time datetime="PT58S">58s</time>
@@ -81,13 +85,6 @@ const community = [
           )}
         </div>
       </div>
-      {locale === 'fr' && (
-        <picture class="skyline" aria-hidden="true">
-          <source media="(max-width: 610px)" srcset="/illustrations/city-small.png" />
-          <source media="(max-width: 1050px)" srcset="/illustrations/city-medium.png" />
-          <img src="/illustrations/city.png" alt="" width="569" height="152" fetchpriority="high" />
-        </picture>
-      )}
     </section>
     {locale === 'en' && <Solmara />}
     <Standards />
@@ -128,3 +125,8 @@ const community = [
 <script>
   import './interactions';
 </script>
+<style>
+  .release a { color: inherit; text-decoration: none; }
+  .release .version { display: inline-flex; align-items: center; min-height: 26px; }
+  .release .version:hover { text-decoration: underline; text-underline-offset: 4px; }
+</style>

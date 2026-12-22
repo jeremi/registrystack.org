@@ -1,6 +1,8 @@
 ---
 import { localeForPath, localizedPath, translator } from '../../i18n';
 import { govTechLinks } from '../../data/govtech';
+import { guides, quickstart } from '../../data/quickstart';
+import ExploreLink from '../explore/ExploreLink.astro';
 import Icon from '../Icon.astro';
 
 const locale = localeForPath(Astro.url.pathname);
@@ -17,6 +19,8 @@ const l = (href: string) => localizedPath(href, locale);
         'Choose where your pilot runs and where the data lives. You supply the screens and sign-in. Your team or an operator you choose manages deployment, backups and updates.',
         'Choisissez où héberger le pilote et ses données. Votre équipe ou l’opérateur de votre choix assure le déploiement, les sauvegardes et les mises à jour.',
       )}</p>
+      <p>{t(`${quickstart.release} is a Beta. APIs can change before 1.0. Read the`, `La ${quickstart.release} est une version bêta. Les API peuvent changer avant la version 1.0. Consultez les`)}
+        <ExploreLink href={guides.limitations}>{t('known limitations', 'limites connues')}</ExploreLink>.</p>
     </div>
     <div class="actions">
       <a class="dev-button" href={l('/self-hosting/')}>{t('Explore self-hosting', 'Préparer l’hébergement')} <Icon name="arrow" /></a>
@@ -32,7 +36,8 @@ const l = (href: string) => localizedPath(href, locale);
   }
   .ownership .dev-wrap { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
   .ownership h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
-  .ownership p:last-child { max-width: 63ch; margin: 0; }
+  .ownership p:not(.dev-kicker) { max-width: 63ch; margin: 0; }
+  .ownership p + p { margin-top: 0.9rem; }
   .actions { display: grid; gap: 10px; min-width: 246px; }
   @media (max-width: 760px) {
     .ownership .dev-wrap { flex-direction: column; align-items: start; gap: 24px; }

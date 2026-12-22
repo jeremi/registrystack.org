@@ -23,6 +23,11 @@ const notes = {
   typescript: t('Generate a client for your register. Behind Registry Session, the browser uses a same-origin cookie. Keep access tokens on the server.',
     'Générez le client de votre registre. Derrière Registry Session, le navigateur utilise un cookie de même origine. Les jetons d’accès restent sur le serveur.'),
 };
+const natives = {
+  all: t('Included', 'Inclus'),
+  rust: t('Rust only', 'Rust uniquement'),
+  none: t('No', 'Non'),
+};
 const typescript = {
   generate: t('Generate per register', 'À générer par registre'),
   module: t('Included', 'Inclus'),
@@ -132,7 +137,7 @@ const typescript = {
           {apiReferences.map(({ name, path, native, typescript: mode }) => (
             <tr>
               <th scope="row"><ExploreLink href={docs + '/reference/' + path + '/'}>{name}</ExploreLink></th>
-              <td>{native ? t('Included', 'Inclus') : t('No', 'Non')}</td>
+              <td>{natives[native]}</td>
               <td>{typescript[mode]}</td>
             </tr>
           ))}

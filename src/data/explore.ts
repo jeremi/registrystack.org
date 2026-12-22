@@ -30,7 +30,7 @@ export const examples = (t: Translate) => [
   },
   {
     id: 'directory', href: t('/ai/#worked-example', '/ai/'), group: 'register', docker: true,
-    title: t('Add an internal extension', 'Ajouter un numéro de poste'),
+    title: t('Add a phone extension field', 'Ajouter un numéro de poste'),
     result: t('Edit the directory by hand or with a coding assistant. Only the officer in the right district can read the contact.',
       'Modifiez l’annuaire à la main ou avec une IA. Seul l’agent du district concerné peut consulter la fiche.'),
     needs: 'rstack · BReg · Docker',
@@ -133,15 +133,17 @@ export const sdkChoices = [
   { id: 'typescript', name: 'TypeScript', version: 'Fetch + WebCrypto', pkg: '@registrystack/client' },
 ] as const;
 
+// `native` covers the unified packages. The Rust one includes Registry Render.
+// The Python and Node.js ones leave it out.
 export const apiReferences = [
-  { name: 'Base Registry Engine', path: 'breg-api', native: true, typescript: 'generate' },
-  { name: 'Registry Evidence', path: 'apis/registry-evidence', native: true, typescript: 'module' },
-  { name: 'Registry Casework', path: 'apis/registry-casework', native: true, typescript: 'module' },
-  { name: 'Registry Coordinator', path: 'apis/registry-coordinator', native: true, typescript: 'server' },
-  { name: 'Registry Messaging', path: 'apis/registry-messaging', native: true, typescript: 'server' },
-  { name: 'Registry Scheduling', path: 'apis/registry-scheduling', native: true, typescript: 'module' },
-  { name: 'Registry Discovery', path: 'apis/discovery', native: true, typescript: 'module' },
-  { name: 'Registry Document Store', path: 'apis/registry-documents', native: false, typescript: 'module' },
-  { name: 'Registry Render', path: 'apis/render', native: false, typescript: 'module' },
-  { name: 'Registry Adapter', path: 'adapter-effective-contract', native: false, typescript: 'sample' },
+  { name: 'Base Registry Engine', path: 'breg-api', native: 'all', typescript: 'generate' },
+  { name: 'Registry Evidence', path: 'apis/registry-evidence', native: 'all', typescript: 'module' },
+  { name: 'Registry Casework', path: 'apis/registry-casework', native: 'all', typescript: 'module' },
+  { name: 'Registry Coordinator', path: 'apis/registry-coordinator', native: 'all', typescript: 'server' },
+  { name: 'Registry Messaging', path: 'apis/registry-messaging', native: 'all', typescript: 'server' },
+  { name: 'Registry Scheduling', path: 'apis/registry-scheduling', native: 'all', typescript: 'module' },
+  { name: 'Registry Discovery', path: 'apis/discovery', native: 'all', typescript: 'module' },
+  { name: 'Registry Document Store', path: 'apis/registry-documents', native: 'none', typescript: 'module' },
+  { name: 'Registry Render', path: 'apis/render', native: 'rust', typescript: 'server' },
+  { name: 'Registry Adapter', path: 'adapter-effective-contract', native: 'none', typescript: 'sample' },
 ] as const;

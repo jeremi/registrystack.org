@@ -6,13 +6,15 @@ import SiteHeader from '../../../components/SiteHeader.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import DocsHandoff from '../../../components/DocsHandoff.astro';
 import Illustration from '../../../components/Illustration.astro';
+import { repository } from '../../../data/developer';
+import { quickstart } from '../../../data/quickstart';
 
 const pageTitle = 'Architecture headless (sans interface imposée) pour les services publics | Registry Stack';
 const pageDescription =
   'Reliez votre portail ou votre application métier par des API documentées. Les produits Registry Stack appliquent les règles d’accès de l’institution.';
 const adoptionDocsHref = 'https://docs.registrystack.org/start/adopt/';
 const pythonExampleHref =
-  'https://github.com/registrystack/registry-stack/tree/v0.46.0/products/platform/examples/python-composition';
+  `${repository}/tree/${quickstart.release}/products/platform/examples/python-composition`;
 ---
 
 <Base title={pageTitle} description={pageDescription}>
@@ -128,7 +130,7 @@ const pythonExampleHref =
           <p class="eyebrow">Un exemple de code source public</p>
           <h2 id="python-example-title">Voir comment une application coordonne la modification d’une fiche.</h2>
           <p>
-            L’exemple Python de la v0.46.0 soumet une proposition à Base Registry Engine
+            L’exemple Python de la {quickstart.release} soumet une proposition à Base Registry Engine
             et donne aux agents les commandes pour l’examiner dans Registry Casework. La version
             approuvée est appliquée par un appelant disposant de sa propre autorisation ; l’exemple
             peut aussi envoyer une notification par Registry Messaging.
@@ -137,7 +139,7 @@ const pythonExampleHref =
             L’application suit les étapes et gère les nouvelles tentatives. Chaque produit
             vérifie les identifiants qui lui sont présentés et applique ses propres règles.
           </p>
-          <a class="inline-cta" href={pythonExampleHref} hreflang="en">Consulter l’application de référence Python de la v0.46.0 (en anglais) <span aria-hidden="true">&rarr;</span></a>
+          <a class="inline-cta" href={pythonExampleHref} hreflang="en">Consulter l’application de référence Python de la {quickstart.release} (en anglais) <span aria-hidden="true">&rarr;</span></a>
         </div>
         <div class="editorial-callout" aria-labelledby="proof-limit-title">
           <h3 id="proof-limit-title">Qui construit l’interface ?</h3>

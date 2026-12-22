@@ -29,6 +29,7 @@ export const quickstart = {
 
 export const guides = {
   assets: `${source}/releases/tag/${release}`,
+  limitations: `${docs}/explanation/known-limitations/`,
   verify: `${source}/blob/${release}/release/VERIFY.md`,
   starter: `${source}/tree/${release}/products/breg/examples/minimal`,
   tutorial: `${docs}/tutorials/first-breg/`,

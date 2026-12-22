@@ -172,7 +172,6 @@ for (const route of [
   '/solutions/',
   '/ai/',
   '/customization/',
-  '/architecture/headless/',
   '/digital-public-infrastructure/',
   '/data-spaces/',
   'https://marketplace.registrystack.org/',
@@ -211,8 +210,17 @@ if (!footerSource.includes('href: describeServiceHref(undefined, locale)') || !f
 if (/mailto:|contactEmail/.test(footerSource)) {
   failures.push('footer must not bypass the contact form with a direct email link');
 }
-for (const route of ['/solutions/', '/ai/', '/customization/', '/architecture/headless/', '/digital-public-infrastructure/', '/data-spaces/', 'https://marketplace.registrystack.org/', '/blog/', '/security/', '/faq/']) {
+for (const route of ['/solutions/', '/ai/', '/customization/', '/digital-public-infrastructure/', '/data-spaces/', 'https://marketplace.registrystack.org/', '/blog/', '/security/', '/faq/']) {
   if (!footerSource.includes(`href: '${route}'`)) failures.push(`footer is missing ${route}`);
+}
+
+// The footer sends developers to the technical architecture. The guide for
+// institutions with their own portal stays reachable from the solution pages.
+if (!footerSource.includes("href: 'https://docs.registrystack.org/explanation/architecture/'")) {
+  failures.push('footer is missing the documentation page on architecture');
+}
+for (const [file, route] of [['src/pages/solutions/index.astro', '/architecture/headless/'], ['src/pages/fr/solutions/index.astro', '/fr/architecture/headless/']]) {
+  if (!readSource(file).includes(`href="${route}"`)) failures.push(`${file} is missing ${route}`);
 }
 
 for (const staleRoute of supersededRoutes) {
@@ -720,11 +728,12 @@ const mediaPlacements = [
   { file: 'src/pages/customization.astro', component: 'Illustration', name: 'ai-drafted-change' },
 ];
 // Every media file in the public repository is used: it belongs to a picture
-// or film in src/data/media.ts, or a page links it directly. Films are large,
-// so an unused one should not be committed by accident.
+// or film in src/data/media.ts, a page links it directly, or build-og.mjs draws
+// it on a social card. Films are large, so an unused one should not be committed
+// by accident.
 const mediaFileSet = new Set(Object.entries(mediaNames).flatMap(([component, names]) =>
   [...names].flatMap((name) => [...mediaFiles[component](name), ...frenchMediaFiles[component](name)])));
-const pageSources = listAstroFiles('src').map(readSource).join('\n');
+const pageSources = [...listAstroFiles('src'), 'scripts/build-og.mjs'].map(readSource).join('\n');
 const mediaFolders = ['public/illustrations', 'public/illustrations/fr', 'public/films'];
 for (const folder of mediaFolders) {
   for (const entry of existsSync(resolve(folder)) ? readdirSync(resolve(folder)) : []) {

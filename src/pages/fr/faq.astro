@@ -7,6 +7,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import DocsHandoff from '../../components/DocsHandoff.astro';
 import { askQuestionHref, describeServiceHref } from '../../data/contact';
+import { guides, quickstart } from '../../data/quickstart';
 
 const pageTitle = 'Questions fréquentes | Registry Stack';
 const pageDescription =
@@ -110,7 +111,7 @@ const groups = [
     items: [
       {
         q: 'Le logiciel donne-t-il lieu à une redevance de licence ?',
-        a: 'Base Registry Engine, Registry Evidence (nommé Evidence Gateway dans les conditions d’utilisation) et Registry Casework sont open source, sous licence Apache 2.0, sans redevance de licence. La mise en œuvre et l’assistance technique sont des prestations payantes. Des produits distincts, comme Registry Studio, ont leurs propres conditions.',
+        a: 'Base Registry Engine, Registry Evidence (anciennement Evidence Gateway), Registry Casework, Registry Render, Registry Messaging, Registry Scheduling, Registry Manifest, Registry Document Store, Registry Coordinator, Registry Adapter et Registry Discovery sont open source, sous licence Apache 2.0, sans redevance de licence. La mise en œuvre et l’assistance technique sont des prestations payantes. Des produits distincts, comme Registry Studio, ont leurs propres conditions.',
         link: { label: 'Lire le résumé des licences (en anglais)', href: '/terms/#terms-license-title', lang: 'en' },
       },
       {
@@ -120,8 +121,8 @@ const groups = [
       },
       {
         q: 'Quel est le niveau de maturité du logiciel ?',
-        a: 'Registry Stack est diffusé en versions numérotées, accompagnées de notes de version et d’une documentation publiées. Votre organisation ou un prestataire que vous désignez l’exploite ; nous pouvons aussi l’exploiter pour votre compte. Les responsabilités d’hébergement, d’assistance technique et de mise à niveau sont convenues par écrit avant le début des travaux.',
-        link: { label: 'Lire les limites connues dans la documentation (en anglais)', href: 'https://docs.registrystack.org/explanation/known-limitations/', lang: 'en' },
+        a: `Registry Stack ${quickstart.release} est une version bêta. Les API et les conditions de déploiement peuvent changer avant la version 1.0. Nous publions des versions numérotées que vous hébergez vous-même. Utilisez le logiciel et la documentation d’une même version. Si vous achetez nos services, nous convenons par écrit, avant le début des travaux, de qui assure l’hébergement, l’assistance technique et les mises à niveau.`,
+        link: { label: 'Lire les limites connues dans la documentation (en anglais)', href: guides.limitations, lang: 'en' },
       },
       {
         q: 'Comment nos équipes techniques peuvent-elles évaluer le logiciel ?',
@@ -130,7 +131,7 @@ const groups = [
       },
       {
         q: 'Quels services de mise en œuvre et d’assistance technique proposez-vous ?',
-        a: 'Avec la mise en œuvre d’un registre pilote, nous mettons en place avec votre équipe un registre et le service associé, configurés selon vos règles et testés avec vos agents. La proposition précise ce qui est inclus et si le registre pilote fonctionne avec des données de test ou avec des fiches réelles. Une assistance technique annuelle est proposée aux équipes qui mettent en œuvre et exploitent elles-mêmes Registry Stack. Les travaux, les responsabilités et le forfait sont convenus par écrit au préalable.',
+        a: 'GovTech Studio by Aubex peut configurer un registre pilote avec votre équipe et tester le service avec vos agents. Notre environnement de développement et de test est réservé aux données fictives. L’hébergement et l’exploitation en production font l’objet d’un devis distinct. Vous pouvez aussi souscrire une assistance technique annuelle, que le service soit exploité par votre équipe ou par un opérateur de votre choix. Les travaux, les responsabilités et le prix sont convenus par écrit au préalable.',
         link: { label: 'Voir les tarifs de mise en œuvre et d’assistance technique', href: '/fr/pricing/' },
       },
       {

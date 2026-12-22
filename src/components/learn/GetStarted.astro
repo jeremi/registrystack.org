@@ -42,6 +42,8 @@ const [localSearch, otherSearch] = quickstart.list.split('\n');
             </>
           )}
         </div>
+        <p>{t(`${quickstart.release} is a Beta. APIs can change before 1.0. Read the`, `La ${quickstart.release} est une version bêta. Les API peuvent changer avant la version 1.0. Consultez les`)}
+          <ExploreLink href={guides.limitations}>{t('known limitations', 'limites connues')}</ExploreLink>.</p>
         {active && <p>Want to try the sample register first? <a href="#trials">See the launcher commands</a>.</p>}
       </div>
       <figure class="example-model">

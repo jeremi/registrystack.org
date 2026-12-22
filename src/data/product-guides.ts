@@ -75,7 +75,7 @@ export const productGuides = (locale: Locale): Record<ProductKey, ProductGuide> 
       ),
       api: docs + '/reference/breg-api/',
       links: [
-        { href: '/ai/#directory', label: t('Add an internal extension', 'Ajouter un numéro de poste interne') },
+        { href: '/ai/#directory', label: t('Add a phone extension field', 'Ajouter un numéro de poste') },
         { href: docs + '/tutorials/change-a-registry-with-an-action/', label: t('Change a contact’s email', 'Modifier le courriel d’un contact') },
         { href: '/products/casework/', label: t('Add a staff review', 'Faire examiner la demande par un agent') },
         { href: docs + '/operate/breg/', label: t('Run the register on PostgreSQL', 'Exploiter le registre avec PostgreSQL') },

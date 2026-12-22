@@ -46,6 +46,8 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
           <span>{t('Self-hosted', 'Auto-hébergé')}</span>
           <span>{locale === 'en' ? <a href="/terms/#terms-license-title">Apache 2.0 core</a> : 'Apache 2.0'}</span>
         </p>
+        <p class="limits">{t('APIs can change before 1.0. Read the', 'Les API peuvent changer avant la version 1.0. Consultez les')}
+          <ExploreLink href={guides.limitations}>{t('known limitations', 'limites connues')}</ExploreLink>.</p>
       </div>
       <nav class="directory" aria-label={t('Choose a component', 'Choisir un composant')}>
         {Object.values(catalog).map(({ product }) => (
@@ -200,6 +202,7 @@ const connectedTutorial = 'https://docs.registrystack.org/tutorials/review-an-ap
     margin: 18px 0 0;
   }
   .release > span::before { content: '·' / ''; margin-right: 12px; }
+  .limits { margin: 12px 0 0; font-size: 1rem; }
   .directory {
     background: #090e19;
     border: 1px solid #526788;
