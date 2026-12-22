@@ -4,7 +4,7 @@ import Icon from '../Icon.astro';
 import StartPanel from './StartPanel.astro';
 import Standards from './Standards.astro';
 import WhatIs from './WhatIs.astro';
-import Solmara from './Solmara.astro';
+import IntroFilm from './IntroFilm.astro';
 import Principles from './Principles.astro';
 import Foundations from './Foundations.astro';
 import District from './District.astro';
@@ -21,6 +21,7 @@ import { guides, quickstart } from '../../data/quickstart';
 import { repository } from '../../data/developer';
 import { MARKETPLACE_ORIGIN } from '../../lib/marketplace-routes.mjs';
 import { homepage, notes } from '../../data/home';
+import { introFilm } from '../../data/media';
 import '../../styles/home.css';
 
 const locale = localeForPath(Astro.url.pathname);
@@ -52,8 +53,9 @@ const community = [
             </a>
           </span>
           {locale === 'en' && (
-            <a class="watch-film" href="#film" aria-label="Watch demo of Registry Stack, 58 seconds">
-              <Icon name="play" size={15} /> Watch <span class="demo">demo</span> <time datetime="PT58S">58s</time>
+            <a class="watch-film" href={introFilm.watch} aria-label={'Watch demo, ' + introFilm.length + ' on YouTube'}>
+              <Icon name="play" size={15} /> Watch <span class="demo">demo</span>
+              <span class="where"><time datetime={introFilm.duration}>{introFilm.length}</time> on YouTube</span>
             </a>
           )}
           <h1 id="hero-title">{locale === 'fr' ? (
@@ -87,7 +89,7 @@ const community = [
         </div>
       </div>
     </section>
-    {locale === 'en' && <Solmara />}
+    {locale === 'en' && <IntroFilm />}
     {/* Say what it is and what it is made of before showing any code. */}
     {locale === 'en' ? (
       <>

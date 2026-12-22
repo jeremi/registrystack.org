@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { assistantGuide, launcher } from '../src/data/launcher.ts';
 import { govTechLinks } from '../src/data/govtech.ts';
 import { localizedPath } from '../src/i18n.ts';
+import { introFilm } from '../src/data/media.ts';
 
 async function checkStandardsBanner(page, js) {
   const banner = page.locator('[data-banner]');
@@ -155,44 +156,39 @@ export async function checkDeveloperJourney(browser, origin) {
       const main = page.locator('main');
       await checkCard('image');
       if (lang === 'en') {
-        const watch = main.locator('a[href="#film"]');
-        const player = main.locator('#film video');
-        assert.equal(await player.count(), 1);
-        assert.equal(await player.getAttribute('preload'), 'none');
-        assert.equal(await player.locator('track[kind="captions"][srclang="en"]').count(), 1);
-        assert.match(await player.locator('track').getAttribute('src'), /-sounds\.vtt$/);
-        assert.ok(await main.locator('#film a[download]').count());
-        assert.ok(await player.evaluate(v => !v.autoplay && v.paused && v.controls && v.playsInline));
+        const watch = main.locator('.watch-film');
+        const film = main.locator('#film');
+        const contacted = [];
+        page.on('request', request => {
+          if (/youtube|ytimg|googlevideo/.test(new URL(request.url()).hostname)) contacted.push(request.url());
+        });
+        await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: 'film' }));
+        assert.equal(await watch.getAttribute('href'), introFilm.watch, 'the link works without JavaScript');
         const release = await main.locator('.release').boundingBox();
         const watchBox = await watch.boundingBox();
         assert.ok(Math.abs(release.y - watchBox.y) < 8, 'watch and release actions share a row');
-        await watch.focus();
-        await page.keyboard.press('Enter');
-        await player.waitFor();
-        await main.locator('#film summary').click();
-        assert.match(await main.locator('#film details').innerText(), /All seven steps passed/);
+        assert.equal(await film.isVisible(), false);
         if (js) {
-          assert.ok(await main.locator('dialog[open] #film').isVisible());
+          const player = film.locator('iframe');
+          assert.equal(await player.count(), 0);
+          assert.deepEqual(contacted, [], 'YouTube is not contacted before the click');
+          await watch.focus();
+          await page.keyboard.press('Enter');
+          await film.waitFor();
+          assert.equal(await player.getAttribute('src'), introFilm.player);
+          await film.locator('summary').click();
+          assert.match(await film.locator('details').innerText(), /Is this company registered\?/);
           await page.keyboard.press('Escape');
-          await player.waitFor({ state: 'hidden' });
+          await film.waitFor({ state: 'hidden' });
+          assert.equal(await player.count(), 0, 'closing the film stops it');
           await page.waitForFunction(() => document.querySelector('.watch-film') === document.activeElement);
           await watch.click();
-          await main.locator('#film-close').click();
-          assert.ok(await player.evaluate(v => v.paused), 'Close must stop audio immediately');
-        } else {
-          await main.locator('#film-close').click();
-          await player.waitFor({ state: 'hidden' });
+          await film.locator('#film-close').click();
+          await film.waitFor({ state: 'hidden' });
+          assert.equal(await player.count(), 0, 'closing the film stops it');
+          assert.deepEqual([...new Set(contacted)], [introFilm.player]);
         }
-        assert.ok(await player.evaluate(v => v.paused));
-        await page.goto(home + '#film');
-        await player.waitFor();
-        if (await player.evaluate(v => !!v.canPlayType('video/mp4; codecs="avc1.64001f"'))) {
-          await player.evaluate(v => v.play());
-        }
-        await main.locator('#film-close').focus();
-        await page.keyboard.press('Enter');
-        await player.waitFor({ state: 'hidden' });
-        assert.ok(await player.evaluate(v => v.paused), 'direct links must stop audio when closed');
+        await page.unroute('https://www.youtube-nocookie.com/**');
       }
       const title = await main.locator('h1').textContent();
       assert.equal(title.replace(/\s+/g, ' ').trim(), homepage(lang).headline);

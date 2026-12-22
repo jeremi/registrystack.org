@@ -57,7 +57,7 @@
   display: inline-flex; align-items: center; gap: 5px; margin-left: 14px; min-height: 36px;
   color: #d6e6ff; font-weight: 600; font-size: .84rem; text-decoration: none;
 }
-.landing .watch-film time { font: .77rem var(--dev-mono); color: #adc2e6; }
+.landing .watch-film .where { font: .77rem var(--dev-mono); color: #adc2e6; }
 .landing .watch-film svg { color: #85b6ff; fill: currentColor; }
 .landing .watch-film:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 440px) {
@@ -65,10 +65,9 @@
   .landing .release .notes { padding-inline: 8px; }
   .landing .release .notes span { gap: 4px; }
   .landing .watch-film { font-size: .78rem; gap: 3px; margin-left: 6px; }
-  .landing .watch-film time { font-size: .72rem; }
+  .landing .watch-film .where { display: none; }
 }
 @media (max-width: 385px) {
-  .landing .watch-film time { display: none; }
   .landing .release .version::before { display: none; }
 }
 @media (max-width: 344px) {

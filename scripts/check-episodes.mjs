@@ -80,7 +80,7 @@ assert.deepEqual(outsideContent('<script type="module" src="https://cdn.example/
   const privacy = textOf(await page$(dist, 'privacy'));
   assert.doesNotMatch(privacy, /email updates/i, 'the privacy page says nothing of email updates with no episodes, even with the setting present');
   assert.equal(await page$(dist, 'privacy').then((html) => html.includes('privacy-email-updates')), false);
-  assert.ok(privacy.includes('Effective date: December 9, 2026.'), 'the privacy date is unchanged with no addition on');
+  assert.ok(privacy.includes('Effective date: December 22, 2026.'), 'the privacy date is unchanged with no addition on');
   assert.doesNotMatch(privacy, /video (channel|service)/i, 'the privacy page says nothing of a video service with no addition on');
   assert.doesNotMatch(output, /warn/i, 'a build with no episodes logs no warning');
 }
@@ -129,7 +129,7 @@ assert.deepEqual(outsideContent('<script type="module" src="https://cdn.example/
   assert.doesNotMatch(home.match(/<a href="https:\/\/video\.example\.test\/channel"[^>]*>/)[0], /hreflang/);
   const fixturePrivacy = textOf(await page$(dist, 'privacy'));
   assert.doesNotMatch(fixturePrivacy, /email updates/i, 'the privacy page says nothing of email updates without the setting');
-  assert.ok(fixturePrivacy.includes('It also links to our video channel and to films on it, which a separate video service hosts; this site does not embed that service’s player.'));
+  assert.ok(fixturePrivacy.includes('It also links to our video channel and to films on it, which a separate video service hosts; the episodes pages do not embed that service’s player.'));
   assert.ok(fixturePrivacy.includes('Effective date: December 1, 2026.'));
 }
 
@@ -193,7 +193,7 @@ try {
   assert.ok(textOf(privacy).includes('The notes carry no open or click tracking.'));
   assert.ok(textOf(privacy).includes('Signing up does not turn on optional visit tracking: the sign-up sends no browser identifier and does not attach your current visits. If you have also sent us an enquiry or request with the same address, Mautic can keep both on one contact record, together with any visit history already attached to it.'));
   assert.ok(textOf(privacy).includes('Email update details are kept in our self-hosted Mautic system while you are signed up. Unsubscribing stops the notes but does not automatically delete those details; you can request their deletion through the privacy contact form.'));
-  assert.ok(textOf(privacy).includes('It also links to our video channel and to films on it, which a separate video service hosts; this site does not embed that service’s player.'));
+  assert.ok(textOf(privacy).includes('It also links to our video channel and to films on it, which a separate video service hosts; the episodes pages do not embed that service’s player.'));
   assert.ok(textOf(privacy).includes('Effective date: December 1, 2026.'));
   assert.match(privacy, /There is no automatic marketing signup\./, 'the enquiry wording stays');
   assert.match(privacy, /Submitting an enquiry does not sign you up for email\s+marketing\./, 'the contact form still subscribes nobody');

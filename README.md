@@ -222,11 +222,11 @@ in either mode. In the Pages build, the repository variable
 `GOVTECH_STUDIO_LIVE` must be `true` to enable the public origin. Leave it
 unset while testing. This switch does not change the Marketplace migration.
 
-The 58-second Solmara film is available from the English release row and
-at `/#film`. It has English text in the picture, a sound caption track
-and downloadable timed text. Keep these in sync with the on-demand
-720p file in `public/films/`. An open player should stop when closed.
-The existing explainer films are separate.
+The introduction film plays from YouTube when a visitor chooses "Watch demo"
+on the English homepage. Its address, length and transcript are in
+`introFilm` in `src/data/media.ts`. The page contacts YouTube only after that
+click, and closing the player stops the film. Do not add the video file to
+this repository. The existing explainer films are separate.
 
 The model guide and the tool selector use `src/data/home.ts`. The
 Marketplace owns the models, their access terms and version information.
