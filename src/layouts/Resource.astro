@@ -1,0 +1,20 @@
+---
+// Reference pages in the developer theme: security, contact, field notes and
+// Studio. They keep the shared section and card markup, and
+// styles/resource.css gives it the homepage's type, column and rounded cards.
+import type { ComponentProps } from 'astro/types';
+import Base from './Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/developer.css';
+import '../styles/resource.css';
+
+type Props = Omit<ComponentProps<typeof Base>, 'developer'>;
+---
+<Base {...Astro.props} developer>
+  <SiteHeader slot="header" />
+  <main id="main-content" class="developer resource" tabindex="-1">
+    <slot />
+  </main>
+  <SiteFooter />
+</Base>

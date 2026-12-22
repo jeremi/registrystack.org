@@ -79,8 +79,9 @@ const captionId = `${id}-caption`;
   .day-kicker, .step-product { color: var(--registry-blue); font: var(--type-2xs)/1.5 var(--registry-mono); margin: 0; text-transform: uppercase; }
   .step-product a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .step-product a:hover, .step-product a:focus-visible { text-decoration-thickness: 2px; }
-  .day-pause { background: var(--registry-white); border: 1px solid var(--registry-slate-rule); color: var(--registry-body); cursor: pointer; flex: none; font: 600 var(--type-sm)/1.2 inherit; min-height: 36px; padding: 8px 14px; }
-  .day-pause:hover, .day-pause:focus-visible { border-color: var(--registry-blue); color: var(--registry-blue); }
+  /* The script creates this button, so a scoped selector would not reach it. */
+  .day-intro :global(.day-pause) { background: var(--registry-white); border: 1px solid var(--registry-slate-rule); color: var(--registry-body); cursor: pointer; flex: none; font: 600 var(--type-sm)/1.2 var(--registry-font); min-height: 36px; padding: 8px 14px; }
+  .day-intro :global(.day-pause:is(:hover, :focus-visible)) { border-color: var(--registry-blue); color: var(--registry-blue); }
   .day-steps { display: grid; gap: 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
   .day-step { background: var(--registry-white); border: 1px solid var(--registry-slate-rule); border-top: 3px solid var(--registry-slate-rule); display: grid; gap: 10px; grid-template-rows: auto auto auto auto 1fr; min-width: 0; padding: 18px 18px 20px; transition: border-top-color 0.4s ease, background-color 0.4s ease; }
   .day-step.is-active { background: var(--registry-blue-tint); border-top-color: var(--registry-blue); }

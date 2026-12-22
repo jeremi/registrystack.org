@@ -15,6 +15,11 @@ const choices = setup(locale, active);
 const skillUrl = 'https://registrystack.org' + skillHref;
 // Use the same text for display and copy. Let long release URLs wrap at slashes.
 const commandParts = installing ? /(^ *(?:rstack|curl|bash|export|npx|claude|codex)(?= )|try breg|registrystack-skills@registrystack|https:\/\/\S+)/m : /(^rstack|https:\/\/\S+)/;
+// Names with a hyphen would otherwise break after it, and paths anywhere.
+// A line continuation stays with the last word on its line.
+const words = (text: string) => text.split(/(\S*[-/]\S*(?: \\(?=\n))?)/);
+const segments = (address: string) => address.match(/https:\/\/[^/]+\/|[^/]+\/?|\//g) ?? [];
+const agent = (id: string) => id === 'claude' || id === 'codex';
 ---
 <div id="developers" class:list={['dock', { installing, trials: active }]} data-switch>
   <script is:inline>
@@ -82,19 +87,26 @@ const commandParts = installing ? /(^ *(?:rstack|curl|bash|export|npx|claude|cod
               {installing && !active && (item.id === 'claude' || item.id === 'codex') && (
                 <p class="hint"><a href="/get-started/#install">Install the CLI and BReg</a> first. Then create a project with the {item.label} skill.</p>
               )}
-              <div class="line">
+              <div class:list={['line', { command: agent(item.id) || (installing && item.id === 'cli') }]}>
                 <span class="prompt" aria-hidden="true">$</span>
                 {installing && item.id === 'cli' && <Copy label="Copy installation command" text />}
+                {agent(item.id) && <Copy label={t('Copy command for ', 'Copier la commande pour ') + item.label} text />}
                 <code data-copy-text lang="en">{item.code.split(commandParts).map((part, index) => {
-                  if (index % 2 === 0) return part;
-                  if (part === 'try breg' || part.includes('@registrystack')) return <span class="argument">{part}</span>;
-                  if (part === skillUrl) return <span data-skill-url>{part}</span>;
+                  if (index % 2 === 0) {
+                    return words(part).map((word, position) => position % 2 === 0 ? word
+                      : segments(word).map(segment => <span class="word">{segment}</span>));
+                  }
+                  if (part.includes('@registrystack')) return part.split(/(?=@)/).map(name => <span class="argument">{name}</span>);
+                  if (part === 'try breg') return <span class="argument">{part}</span>;
                   if (part.startsWith('https://')) {
-                    return part.match(/https:\/\/[^/]+\/|[^/]+\/?/g)?.map(segment => <span class="path">{segment}</span>);
+                    // The preview script replaces the origin, which is the first segment.
+                    return segments(part).map((segment, position) => (
+                      <span class="path" data-skill-url={part === skillUrl && position === 0 ? '' : undefined}>{segment}</span>
+                    ));
                   }
                   return <b>{part}</b>;
                 })}</code>
-                {(!installing || item.id !== 'cli') && <Copy label={t('Copy command for ', 'Copier la commande pour ') + item.label} text />}
+                {!agent(item.id) && (!installing || item.id !== 'cli') && <Copy label={t('Copy command for ', 'Copier la commande pour ') + item.label} text />}
               </div>
               {item.id === 'npx' && <div class="next">
                 <a href="/get-started/#trials"><Icon name="terminal" size={16} />Node.js 22.20+, Git and Docker</a>
@@ -157,7 +169,7 @@ const commandParts = installing ? /(^ *(?:rstack|curl|bash|export|npx|claude|cod
   .switches button:hover { background: #173565; color: white; }
   .switches button[aria-pressed=true] { background: #12366b; color: white; border-color: #569dff; box-shadow: inset 0 0 0 1px #5c95fe1c; }
   .line {
-    display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) 82px; gap: 10px;
+    display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) auto; gap: 10px;
     padding: 19px 14px 19px 21px; min-height: 86px; color: #ebf2ff;
     border: 1px solid #304978; border-radius: 12px; background: #060e1f; box-shadow: var(--offset-md);
     font: 400 clamp(.86rem,3.05cqi,1.06rem)/1.65 var(--dev-mono);
@@ -165,23 +177,22 @@ const commandParts = installing ? /(^ *(?:rstack|curl|bash|export|npx|claude|cod
   .line code { font-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
   .line b { font-weight: 600; color: var(--dev-green); }
   .hint { color: #c2d3ef; font-size: .9rem; margin: 0 0 12px; line-height: 1.5; }
-  .installing #quick-cli .line { position: relative; display: flow-root; padding-left: 40px; font-size: .86rem; }
-  .installing #quick-cli .prompt { position: absolute; left: 19px; }
-  .installing #quick-cli .line :global(.copy) { float: right; margin-left: 8px; }
-  .installing[data-loading] #quick-cli :global(.copy[hidden]) { display: inline-flex !important; visibility: hidden; }
-  .installing #quick-cli code { display: block; color: #e1edff; }
-  .path { display: inline-block; white-space: nowrap; color: #a8ccff; }
+  .line.command { position: relative; display: flow-root; padding-left: 40px; font-size: .86rem; }
+  .command .prompt { position: absolute; left: 19px; }
+  .command :global(.copy) { float: right; margin-left: 8px; }
+  .dock[data-loading] .command :global(.copy[hidden]) { display: inline-flex !important; visibility: hidden; }
+  .command code { display: block; color: #e1edff; }
+  .path, .word { display: inline-block; white-space: nowrap; }
+  .path { color: #a8ccff; }
   .installing .line:not(.brief) :global(.copy) { min-height: 34px; margin-top: -4px; }
   .installing .next a:last-child { color: #e1edff; }
   .installing .next a:hover { color: white; }
   .prompt { color: #87a4ce; }
   .line :global(.copy) {
-    justify-self: end; min-height: 38px;
+    justify-self: end; min-height: 38px; white-space: nowrap;
     font: 500 .82rem/1.4 var(--registry-font); background: #121d33; border: 1px solid #324565; border-radius: 7px;
   }
   .line :global(.copy:hover) { background: #1c3255; border-color: #688dcc; }
-  #quick-claude .line, #quick-codex .line { align-items: start; font-size: .85rem; }
-  #quick-claude [data-skill-url], #quick-codex [data-skill-url] { color: #a2c6ff; }
   .brief { font: 500 .95rem/1.45 var(--registry-font); }
   .brief details code { display: block; padding: 18px 0 8px; font: 400 .85rem/1.5 var(--dev-mono); }
   .brief:has([open]) { align-items: start; }
@@ -194,8 +205,8 @@ const commandParts = installing ? /(^ *(?:rstack|curl|bash|export|npx|claude|cod
     .next a { font-size: .815rem; }
   }
   @container (max-width: 449px) {
-    .installing #quick-cli .line { padding-left: 28px; }
-    .installing #quick-cli .prompt { left: 12px; }
+    .line.command { padding-left: 28px; }
+    .command .prompt { left: 12px; }
     .switches button { flex-flow: column; padding-inline: 5px; font-size: .75rem; min-height: 58px; }
     .line { padding: 13px 10px 13px 14px; min-height: 74px; gap: 7px; grid-template-columns: auto minmax(0,1fr) 41px; }
     .line :global(.copy > span:not(.feedback)) { display: none; }
@@ -206,13 +217,13 @@ const commandParts = installing ? /(^ *(?:rstack|curl|bash|export|npx|claude|cod
     .line { font-size: .8rem; }
   }
   @container (max-width: 390px) {
-    .installing #quick-cli .line { font-size: .8rem; }
+    .line.command { font-size: .8rem; }
     .installing .hint { font-size: .84rem; }
   }
   @container (max-width: 314px) {
     .switches button { flex: 1 0 28%; min-height: 50px; font-size: .72rem; }
     .installing .switches button { flex-basis: auto; }
-    .installing #quick-cli .line, #quick-cli .line { font-size: .75rem; }
+    .line.command, #quick-cli .line { font-size: .75rem; }
     .line { grid-template-columns: auto minmax(0,1fr) 40px; padding-left: 10px; gap: 5px; }
   }
 </style>

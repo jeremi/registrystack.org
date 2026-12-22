@@ -132,7 +132,7 @@ for (const viewport of viewports) {
   const label = `${route.name} ${viewport.name}`;
   const page = await browser.newPage({ viewport });
   await page.goto(`http://127.0.0.1:${port}${route.path}`);
-  if (route.name === 'home') {
+  if (route.name === 'home' || route.name === 'fr-home') {
     const artwork = await page.locator('.mast').evaluate(mast => ({
       grid: getComputedStyle(mast, '::before').backgroundImage,
       skyline: mast.querySelector('.skyline') !== null,
@@ -140,16 +140,7 @@ for (const viewport of viewports) {
         /\/illustrations\/city(?:-small|-medium)?\.png$/.test(new URL(entry.name).pathname)),
     }));
     if (artwork.grid !== 'none' || artwork.skyline || artwork.loadedCity) {
-      failures.push(`${label}: keep the English hero free of the grid and skyline assets`);
-    }
-  }
-  if (route.name === 'fr-home') {
-    const expected = { mobile: 'city-small.png', tablet: 'city-medium.png', desktop: 'city.png' };
-    const skyline = await page.locator('.skyline img').evaluate(img => ({
-      source: new URL(img.currentSrc).pathname, width: img.naturalWidth,
-    }));
-    if (!skyline.width || skyline.source !== '/illustrations/' + expected[viewport.name]) {
-      failures.push(`${label}: wrong or missing skyline (${skyline.source})`);
+      failures.push(`${label}: keep the hero free of the grid and skyline assets`);
     }
   }
   // Each explainer picture loads as it scrolls into view and keeps the shape
@@ -495,6 +486,105 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 720 }
     await context.close();
   }
 }
+
+// Choosing another tool must leave the row of tabs under the pointer.
+for (const path of ['/', '/fr/']) {
+  for (const width of [1440, 1024, 390]) {
+    const start = await browser.newPage({ viewport: { width, height: 900 } });
+    await start.goto(`http://127.0.0.1:${port}${path}`);
+    await start.evaluate(() => document.fonts.ready);
+    const tabs = start.locator('#start-testing .switches button');
+    const tops = new Set();
+    for (let index = 0; index < await tabs.count(); index += 1) {
+      await tabs.nth(index).click();
+      tops.add(await start.locator('#start-testing .switches').evaluate((row) => Math.round(row.getBoundingClientRect().top + scrollY)));
+    }
+    if (tops.size !== 1) failures.push(`${path} ${width}px: choosing a tool moves the tabs (${[...tops].join(', ')})`);
+    await start.close();
+  }
+  // The agent commands wrap between words and path segments, with no gap that
+  // looks like an empty line.
+  for (const width of [390, 320]) {
+    const start = await browser.newPage({ viewport: { width, height: 900 } });
+    await start.goto(`http://127.0.0.1:${port}${path}`);
+    await start.evaluate(() => document.fonts.ready);
+    for (const id of ['claude', 'codex']) {
+      await start.locator(`#start-testing [data-choice="${id}"]`).click();
+      const { broken, gaps, clipped } = await start.locator(`#quick-${id} code`).evaluate((code) => {
+        const nodes = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+        const broken = [];
+        const tops = [];
+        while (nodes.nextNode()) {
+          const text = nodes.currentNode;
+          for (const part of text.data.matchAll(/@?[^\s/@]+/g)) {
+            const range = document.createRange();
+            range.setStart(text, part.index);
+            range.setEnd(text, part.index + part[0].length);
+            const lines = [...new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)))];
+            if (lines.length > 1) broken.push(part[0]);
+            tops.push(...lines);
+          }
+        }
+        const lineHeight = parseFloat(getComputedStyle(code).lineHeight);
+        const rows = [...new Set(tops)].sort((left, right) => left - right);
+        return {
+          broken,
+          gaps: rows.filter((top, index) => index > 0 && top - rows[index - 1] > lineHeight * 1.5).length,
+          clipped: code.scrollWidth > code.clientWidth + 1,
+        };
+      });
+      if (broken.length) failures.push(`${path} ${width}px: the ${id} command breaks inside ${broken.join(', ')}`);
+      if (gaps) failures.push(`${path} ${width}px: the ${id} command shows an empty line`);
+      if (clipped) failures.push(`${path} ${width}px: the ${id} command is cut off`);
+    }
+    await start.close();
+  }
+}
+
+// A note between the lead and the buttons keeps its distance from both.
+for (const width of [1440, 390]) {
+  const guide = await browser.newPage({ viewport: { width, height: 900 } });
+  await guide.goto(`http://127.0.0.1:${port}/for-institutions/`);
+  const gap = await guide.locator('.hero-note').evaluate((note) =>
+    note.nextElementSibling.getBoundingClientRect().top - note.getBoundingClientRect().bottom);
+  if (gap < 16) failures.push(`/for-institutions/ ${width}px: ${gap}px between the note and the buttons`);
+  await guide.close();
+}
+
+// The script adds the pause button, so its styles must reach it.
+{
+  const week = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await week.goto(`http://127.0.0.1:${port}/solutions/licensing/`);
+  const { border, height } = await week.locator('.day-pause').evaluate((button) => ({
+    border: getComputedStyle(button).borderTopStyle,
+    height: button.getBoundingClientRect().height,
+  }));
+  if (border !== 'solid' || height < 36) failures.push(`the pause button is unstyled (${border} border, ${height}px tall)`);
+  await week.close();
+}
+
+// These pages share the dark developer theme and its 1200px column.
+for (const path of ['/security/', '/contact/', '/blog/', '/blog/choose-a-registry-interface/', '/products/studio/',
+  '/fr/security/', '/fr/contact/', '/fr/products/studio/']) {
+  const themed = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await themed.goto(`http://127.0.0.1:${port}${path}`);
+  const { light, left } = await themed.evaluate(() => {
+    const luminance = (color) => {
+      const [red, green, blue, alpha = 1] = color.match(/[\d.]+/g).map(Number);
+      return alpha < 0.5 ? 0 : (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255;
+    };
+    return {
+      light: [document.documentElement, document.body, ...document.querySelectorAll('main, main > *, main article, main input, main textarea')]
+        .filter((element) => luminance(getComputedStyle(element).backgroundColor) > 0.2)
+        .map((element) => element.className || element.tagName),
+      left: document.querySelector('main h1').getBoundingClientRect().left,
+    };
+  });
+  if (light.length) failures.push(`${path} still has light surfaces: ${light.join(', ')}`);
+  if (Math.abs(left - 120) > 1) failures.push(`${path} title starts at ${left}px, not on the 1200px column`);
+  await themed.close();
+}
+
 await browser.close();
 server.close();
 

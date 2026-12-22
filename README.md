@@ -179,7 +179,9 @@ skill commands expect that installation. Keep each licensing excerpt and its
 first line in sync with the linked file in the matching release. The standards banner
 and directory use the scoped entries in `src/data/interoperability.ts`.
 The header, product pages, self-hosting guide, examples and community share
-the developer theme in `src/layouts/Developer.astro`. The service overview
+the developer theme in `src/layouts/Developer.astro`. Security, contact, the
+blog and the Studio page use the same theme through `src/layouts/Resource.astro`
+and `src/styles/resource.css`. The service overview
 for institutions lives at `/for-institutions/` and `/fr/for-institutions/`.
 The footer links to that overview, solutions, implementation support and pricing.
 

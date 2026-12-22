@@ -1,8 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import Base from './Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+import Resource from './Resource.astro';
 import DocsHandoff from '../components/DocsHandoff.astro';
 import { authorFor } from '../data/authors.ts';
 
@@ -42,7 +40,7 @@ const updatedIso = updatedAt?.toISOString();
 const byline = authorFor(author);
 ---
 
-<Base
+<Resource
   title={`${title} | Registry Stack`}
   description={description}
   type="article"
@@ -52,72 +50,68 @@ const byline = authorFor(author);
   ogImagePath="/blog-field-notes-og.png"
   ogImageAlt="Registry Stack Field Notes: Define the question. Choose the boundary. Preserve the evidence."
 >
-  <SiteHeader current="blog" />
-  <main id="main-content" tabindex="-1">
-    <header class="article-header">
-      <div class="article-header-inner">
-        <p class="eyebrow"><span class="reg-no">Field notes</span> · {category}</p>
-        <h1>{title}</h1>
-        <p class="article-standfirst">{description}</p>
-        {byline.kind === 'person' && <p class="article-byline">By {byline.name}</p>}
-        <dl class="article-meta">
-          <div>
-            <dt>Published</dt>
-            <dd><time datetime={publishedIso}>{dateFormatter.format(publishedAt)}</time></dd>
-          </div>
-          <div>
-            <dt>For</dt>
-            <dd>{audience}</dd>
-          </div>
-          <div>
-            <dt>Reading time</dt>
-            <dd>{readingMinutes} minutes</dd>
-          </div>
-        </dl>
-        {
-          updatedAt && (
-            <p class="article-updated">
-              Materially updated <time datetime={updatedIso}>{dateFormatter.format(updatedAt)}</time>.
-            </p>
-          )
-        }
-      </div>
-    </header>
-
-    <div class="article-frame">
-      <article class="article-body">
-        <slot />
-        {
-          byline.kind === 'person' && (
-            <aside class="article-author" aria-label="About the author">
-              <p>{byline.bio}</p>
-            </aside>
-          )
-        }
-      </article>
-
+  <header class="article-header">
+    <div class="article-header-inner">
+      <p class="eyebrow"><span class="reg-no">Field notes</span> · {category}</p>
+      <h1>{title}</h1>
+      <p class="article-standfirst">{description}</p>
+      {byline.kind === 'person' && <p class="article-byline">By {byline.name}</p>}
+      <dl class="article-meta">
+        <div>
+          <dt>Published</dt>
+          <dd><time datetime={publishedIso}>{dateFormatter.format(publishedAt)}</time></dd>
+        </div>
+        <div>
+          <dt>For</dt>
+          <dd>{audience}</dd>
+        </div>
+        <div>
+          <dt>Reading time</dt>
+          <dd>{readingMinutes} minutes</dd>
+        </div>
+      </dl>
       {
-        visibleHeadings.length > 2 && (
-          <aside class="article-contents" aria-labelledby="article-contents-title">
-            <p class="eyebrow" id="article-contents-title">On this page</p>
-            <ol>
-              {visibleHeadings.map((heading) => (
-                <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
-              ))}
-            </ol>
-          </aside>
+        updatedAt && (
+          <p class="article-updated">
+            Materially updated <time datetime={updatedIso}>{dateFormatter.format(updatedAt)}</time>.
+          </p>
         )
       }
     </div>
+  </header>
 
-    <DocsHandoff
-      eyebrow="Next step"
-      heading="See the software run before you decide."
-      body="The technical documentation has step-by-step tutorials that your technical team can run. If you want help with a first deployment, we can help you implement your pilot register. Annual support contracts are also available."
-      primaryLabel="Read the documentation"
-      primaryHref="https://docs.registrystack.org/"
-      emphasis="docs"
-    />
-  </main>
-  <SiteFooter />
-</Base>
+  <div class="article-frame">
+    <article class="article-body">
+      <slot />
+      {
+        byline.kind === 'person' && (
+          <aside class="article-author" aria-label="About the author">
+            <p>{byline.bio}</p>
+          </aside>
+        )
+      }
+    </article>
+
+    {
+      visibleHeadings.length > 2 && (
+        <aside class="article-contents" aria-labelledby="article-contents-title">
+          <p class="eyebrow" id="article-contents-title">On this page</p>
+          <ol>
+            {visibleHeadings.map((heading) => (
+              <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+            ))}
+          </ol>
+        </aside>
+      )
+    }
+  </div>
+
+  <DocsHandoff
+    eyebrow="Next step"
+    heading="See the software run before you decide."
+    body="The technical documentation has step-by-step tutorials that your technical team can run. If you want help with a first deployment, we can help you implement your pilot register. Annual support contracts are also available."
+    primaryLabel="Read the documentation"
+    primaryHref="https://docs.registrystack.org/"
+    emphasis="docs"
+  />
+</Resource>

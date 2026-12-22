@@ -66,6 +66,10 @@ const t = translator(locale);
   const title = panel?.querySelector<HTMLElement>('#tracking-preferences-title');
 
   if (panel && acceptButton && rejectButton && signalMessage && errorMessage) {
+    // Pages that pass the header in the main slot print it after this bar.
+    // Keep the bar right after the header, a few Tab presses from the start.
+    const header = document.querySelector('.site-header');
+    if (header && header.nextElementSibling !== panel) header.after(panel);
     const mauticUrl = panel.dataset.mauticUrl;
     const canonicalUrl = panel.dataset.canonicalUrl;
     if (!mauticUrl || !canonicalUrl) throw new Error('Tracking preferences are missing their configuration.');
@@ -77,14 +81,33 @@ const t = translator(locale);
       referrer: document.referrer,
     });
     const browserDeniesTracking = trackingDeniedByBrowser();
+    // Reserve the bar's height at the end of the page and when scrolling to a
+    // focused element, so the bar covers neither. Nothing above it moves.
+    const reserveSpace = () => {
+      const root = document.documentElement;
+      root.classList.toggle('consent-open', !panel.hidden);
+      root.style.setProperty('--consent-height', `${panel.offsetHeight}px`);
+    };
+    new ResizeObserver(reserveSpace).observe(panel);
+    let opener: HTMLElement | null = null;
     const openPreferences = (moveFocus = false) => {
       signalMessage.hidden = !browserDeniesTracking;
       acceptButton.disabled = browserDeniesTracking;
       panel.hidden = false;
+      reserveSpace();
       if (moveFocus) title?.focus();
     };
+    // Hand focus back only when it was in the bar: to the control that opened
+    // the bar, or to the main content on a first visit.
     const closePreferences = () => {
+      const heldFocus = panel.contains(document.activeElement);
       panel.hidden = true;
+      reserveSpace();
+      if (heldFocus) {
+        if (opener) opener.focus();
+        else document.querySelector<HTMLElement>('#main-content')?.focus({ preventScroll: true });
+      }
+      opener = null;
     };
     const showError = (error?: unknown) => {
       openPreferences();
@@ -121,7 +144,10 @@ const t = translator(locale);
     for (const control of document.querySelectorAll<HTMLElement>('[data-tracking-preferences-open]')) {
       const container = control.closest<HTMLElement>('[data-tracking-preferences-control]');
       if (container) container.hidden = false;
-      control.addEventListener('click', () => openPreferences(true));
+      control.addEventListener('click', () => {
+        opener = control;
+        openPreferences(true);
+      });
     }
 
     acceptButton.addEventListener('click', async () => {
@@ -152,21 +178,23 @@ const t = translator(locale);
 </script>
 
 <style>
+  /* One bar for every page. It sits over the foot of the window, so opening it
+     never moves the page, and it takes the colours of the header and footer. */
   .tracking-preferences {
-    align-items: end;
-    background: var(--registry-white);
-    border: 2px solid var(--registry-ink);
-    bottom: 16px;
-    box-shadow: var(--offset-md);
+    align-items: center;
+    background: #0d1627;
+    border-top: 1px solid #4a628c;
+    bottom: 0;
+    color: #c8d3e6;
     display: grid;
-    gap: 18px;
+    gap: 12px clamp(24px, 4vw, 56px);
     grid-template-columns: minmax(0, 1fr) auto;
-    left: 50%;
-    max-width: min(860px, calc(100vw - 32px));
-    padding: 20px;
+    left: 0;
+    max-height: 60dvh;
+    overflow-y: auto;
+    padding: 14px max(clamp(16px, 5vw, 88px), (100% - 1200px) / 2);
     position: fixed;
-    transform: translateX(-50%);
-    width: 100%;
+    right: 0;
     z-index: 40;
   }
 
@@ -174,46 +202,67 @@ const t = translator(locale);
     display: none;
   }
 
+  /* The title runs into the text to keep the bar low. */
+  .tracking-preferences-copy h2,
+  .tracking-preferences-copy h2 + p {
+    display: inline;
+  }
+
   .tracking-preferences-copy h2 {
-    color: var(--registry-ink);
-    font-size: var(--type-body);
-    margin: 0 0 6px;
+    color: #eff4fd;
+    font-size: var(--type-base);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .tracking-preferences-copy h2::after {
+    content: '. ';
   }
 
   .tracking-preferences-copy p {
-    font-size: var(--type-sm);
-    line-height: 1.55;
+    font-size: var(--type-base);
+    line-height: 1.5;
     margin: 0;
-    max-width: 640px;
   }
 
-  .tracking-preferences-copy p + p {
-    margin-top: 8px;
+  .tracking-preferences-copy p:not(h2 + p) {
+    margin-top: 6px;
+  }
+
+  .tracking-preferences-copy a {
+    color: #9cbeff;
   }
 
   .tracking-preferences-error {
-    color: var(--registry-stamp);
+    color: #ffba68;
     font-weight: 700;
+  }
+
+  .tracking-preferences :focus-visible {
+    outline-color: #ffba68;
   }
 
   .tracking-preferences-actions {
     display: grid;
-    gap: 8px;
-    grid-template-columns: repeat(2, minmax(140px, 1fr));
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tracking-choice {
-    background: var(--registry-white);
-    border: 2px solid var(--registry-blue);
-    color: var(--registry-blue);
+    background: #14264a;
+    border: 1px solid #7996c1;
+    border-radius: 8px;
+    color: #eff4fd;
     cursor: pointer;
-    font-weight: 700;
+    font-size: var(--type-base);
+    font-weight: 600;
+    line-height: 1.3;
     min-height: 44px;
-    padding: 8px 14px;
+    padding: 6px 14px;
   }
 
   .tracking-choice:hover:not(:disabled) {
-    background: var(--registry-active);
+    background: #1d3a74;
   }
 
   .tracking-choice:disabled {
@@ -221,51 +270,39 @@ const t = translator(locale);
     opacity: 0.55;
   }
 
-  @media (max-width: 720px) {
-    .tracking-preferences {
-      align-items: stretch;
-      bottom: 8px;
-      gap: 14px;
-      grid-template-columns: 1fr;
-      max-width: calc(100vw - 16px);
-      padding: 16px;
-    }
-  }
-
-  @media (max-width: 420px) {
-    .tracking-preferences-actions {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Keep the first commands usable while the optional choice is open. */
-  :global(.terminal-page) .tracking-preferences {
-    position: static;
-    transform: none;
-    box-shadow: none;
-    margin: 0;
-    max-width: none;
-    border: none;
-    border-bottom: 1px solid var(--dev-line);
-    background: var(--dev-panel);
-    color: var(--dev-muted);
-    padding: 18px max(var(--dev-gutter), (100% - 1200px) / 2);
-    align-items: center;
-  }
-  :global(.terminal-page) .tracking-preferences-copy h2 { color: var(--dev-text); }
-  :global(.terminal-page) .tracking-preferences-copy p { color: var(--dev-muted); }
-  :global(.terminal-page) .tracking-preferences-copy a { color: var(--dev-blue); }
-  :global(.terminal-page) .tracking-preferences-copy .tracking-preferences-error { color: var(--dev-accent); }
-  :global(.terminal-page) .tracking-choice {
-    background: var(--dev-bg);
-    color: var(--dev-text);
-    border: 1px solid #7996c1;
-    font-size: .875rem;
-  }
-  :global(.terminal-page) .tracking-choice:hover:not(:disabled) { background: #183479; }
-  :global(.terminal-page) .tracking-preferences :focus-visible { outline-color: var(--dev-accent); }
   @media (max-width: 980px) {
-    :global(.terminal-page) .tracking-preferences { grid-template-columns: 1fr; gap: 12px; }
-    :global(.terminal-page) .tracking-preferences-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tracking-preferences {
+      gap: 10px;
+      grid-template-columns: 1fr;
+      padding-block: 10px 12px;
+    }
+
+    .tracking-preferences-copy h2,
+    .tracking-preferences-copy p,
+    .tracking-choice {
+      font-size: var(--type-sm);
+    }
+
+    .tracking-preferences-copy h2,
+    .tracking-preferences-copy p {
+      line-height: 1.42;
+    }
+
+    .tracking-choice {
+      padding-inline: 8px;
+    }
+  }
+
+  :global(.consent-open) {
+    scroll-padding-bottom: calc(var(--consent-height, 0px) + 12px);
+  }
+
+  :global(.consent-open body) {
+    padding-bottom: var(--consent-height, 0);
+  }
+
+  /* An open menu ends above the bar and scrolls inside. */
+  :global(.consent-open .site-header .nav-group-panel) {
+    max-height: calc(100dvh - 92px - var(--consent-height, 0px));
   }
 </style>

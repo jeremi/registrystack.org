@@ -864,6 +864,12 @@ code {
   margin: 12px 0 0;
 }
 
+/* A note keeps clear of the buttons, above or below them. */
+.hero-cover .hero-actions + .hero-note,
+.hero-note + .hero-actions {
+  margin-top: 24px;
+}
+
 /* Inline links inside the muted hero note are underlined so they stay
    distinguishable from the surrounding text without relying on color. */
 .hero-note a {

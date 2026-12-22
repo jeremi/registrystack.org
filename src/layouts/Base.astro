@@ -117,13 +117,8 @@ const umamiDomains = import.meta.env.PUBLIC_UMAMI_DOMAINS?.trim() || 'registryst
   </head>
   <body>
     <slot name="header" />
-    {mauticUrl && developer && (
-      <TrackingPreferences mauticUrl={mauticUrl} canonicalUrl={canonicalUrl} />
-    )}
+    {mauticUrl && <TrackingPreferences mauticUrl={mauticUrl} canonicalUrl={canonicalUrl} />}
     <slot />
-    {mauticUrl && !developer && (
-      <TrackingPreferences mauticUrl={mauticUrl} canonicalUrl={canonicalUrl} />
-    )}
     <script is:inline>
       // Progressive enhancement only: the nav disclosure works without it,
       // and analytics is skipped when Umami is not loaded.
