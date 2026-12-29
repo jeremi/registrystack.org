@@ -61,7 +61,7 @@ export const companionServices = [
     key: 'booking', name: 'Registry Booking',
     job: 'defines capacity, holds and appointment-booking rules',
     href: 'https://docs.registrystack.org/start/scheduling/',
-    status: 'released',
+    status: 'candidate',
   },
   {
     key: 'manifest', name: 'Registry Manifest',
