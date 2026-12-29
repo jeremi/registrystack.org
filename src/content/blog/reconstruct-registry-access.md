@@ -231,9 +231,7 @@ identifier or source value.
 | Permitted disclosure | `predicate`                                                     |
 | Must not disclose    | Source row, name, contact details, land parcels, household data |
 
-<a id="evidence-gateway-review-view"></a>
-
-### Registry Evidence review view
+### <span id="evidence-gateway-review-view">Registry Evidence review view</span>
 
 | Audit concept at publication   | Sanitised observation                                                                              |
 | ------------------------------ | -------------------------------------------------------------------------------------------------- |
