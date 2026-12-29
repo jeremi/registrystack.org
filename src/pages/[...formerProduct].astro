@@ -1,0 +1,31 @@
+---
+import { productRedirects } from '../lib/product-redirects.mjs';
+
+export function getStaticPaths() {
+  return Object.entries(productRedirects).map(([from, destination]) => ({
+    params: { formerProduct: from.slice(1, -1) },
+    props: { destination },
+  }));
+}
+
+const { destination } = Astro.props;
+const french = destination.startsWith('/fr/');
+const label = french ? 'Voir la nouvelle page du produit' : 'Go to the new product page';
+---
+<!doctype html>
+<html lang={french ? 'fr' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(destination, Astro.site)} />
+    <title>{label} | Registry Stack</title>
+    <script is:inline define:vars={{ destination }}>
+      window.location.replace(destination + window.location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${destination}`} /></noscript>
+  </head>
+  <body>
+    <main><a href={destination}>{label}</a></main>
+  </body>
+</html>

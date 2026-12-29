@@ -40,12 +40,12 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
   </section>
   <SolutionFit
     area={area}
-    heading="Connect Evidence Gateway to the register you already use."
+    heading="Connect Registry Evidence to the register you already use."
     jobs={{
       'evidence-gateway': 'It answers a question using information from your register. Then it digitally signs the result. The answer can be yes or no, or a value from a list you define.',
     }}
     extra={[
-      { term: 'Staff keep using your register', body: 'Your technical team connects Evidence Gateway to your existing system or to a read-only extract. Staff keep maintaining records in that system. Base Registry Engine is optional. It is the product that keeps a register’s records, permissions and history.' },
+      { term: 'Staff keep using your register', body: 'Your technical team connects Registry Evidence to your existing system or to a read-only extract. Staff keep maintaining records in that system. Base Registry Engine is optional. It is the product that keeps a register’s records, permissions and history.' },
     ]}
   >
     <p>Start with a question your team answers often. Agree who may ask it and what information the answer can contain. Agree how recent that information must be.</p>
@@ -55,7 +55,7 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
     items={[
       {
         q: 'Do we have to move our register?',
-        a: 'No. Your technical team connects Evidence Gateway to your existing register or to an extract from it. Answers reflect the information available through that connection. If you use an extract, the implementation must account for any delay in updating it.',
+        a: 'No. Your technical team connects Registry Evidence to your existing register or to an extract from it. Answers reflect the information available through that connection. If you use an extract, the implementation must account for any delay in updating it.',
         link: { href: 'https://docs.registrystack.org/start/concepts/', label: 'Read how Registry Stack sits beside existing systems' },
       },
       {
@@ -69,7 +69,7 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
       },
       {
         q: 'How recent is the information?',
-        a: 'The answer says when Evidence Gateway made the check and when the answer expires. Those dates do not show when the source record was last updated. If the connection uses an extract, its publication time and refresh schedule affect how recent the information is. You and the receiving service agree how recent the information must be for the check.',
+        a: 'The answer says when Registry Evidence made the check and when the answer expires. Those dates do not show when the source record was last updated. If the connection uses an extract, its publication time and refresh schedule affect how recent the information is. You and the receiving service agree how recent the information must be for the check.',
       },
       {
         q: 'Where does our technical team start?',

@@ -33,10 +33,10 @@ const sweptFiles = [
 // Product pages live under /products/<slug>/.
 const productPages = [
   { key: 'base-registry', route: '/products/base-registry/', file: 'src/pages/products/base-registry.astro' },
-  { key: 'evidence-gateway', route: '/products/evidence-gateway/', file: 'src/pages/products/evidence-gateway.astro' },
+  { key: 'evidence-gateway', route: '/products/evidence/', file: 'src/pages/products/evidence.astro' },
   { key: 'casework', route: '/products/casework/', file: 'src/pages/products/casework.astro' },
-  { key: 'render', route: '/products/render/', file: 'src/pages/products/render.astro' },
-  { key: 'messaging', route: '/products/messaging/', file: 'src/pages/products/messaging.astro' },
+  { key: 'document-generation', route: '/products/document-generation/', file: 'src/pages/products/document-generation.astro' },
+  { key: 'notifications', route: '/products/notifications/', file: 'src/pages/products/notifications.astro' },
 ];
 
 // Solution areas come from src/data/solutions.ts. The script reads the source
@@ -64,6 +64,9 @@ const retiredIaRoutes = [
   '/solutions/casework/',
 ];
 const supersededRoutes = [
+  '/products/render/',
+  '/products/messaging/',
+  '/products/evidence-gateway/',
   '/notary/',
   '/relay/',
   '/products/registry-relay/',
@@ -253,20 +256,20 @@ for (const oldPage of ['notary', 'relay', 'manifest', 'problem', 'ecosystem', 'h
     failures.push(`superseded marketing page still exists: src/pages/${oldPage}.astro`);
   }
 }
-const redirectsSource = readSource('astro.config.mjs');
+const redirectsSource = readSource('astro.config.mjs') + readSource('src/lib/product-redirects.mjs');
 const expectedRedirects = [
   "'/why/': '/'",
   "'/problem/': '/'",
   "'/ecosystem/': '/'",
   "'/how-it-fits/': '/'",
   "'/use-cases/': '/solutions/'",
-  "'/notary/': '/products/evidence-gateway/'",
-  "'/relay/': '/products/evidence-gateway/'",
-  "'/products/registry-relay/': '/products/evidence-gateway/'",
+  "'/notary/': '/products/evidence/'",
+  "'/relay/': '/products/evidence/'",
+  "'/products/registry-relay/': '/products/evidence/'",
   "'/solutions/base-registry/': '/products/base-registry/'",
-  "'/solutions/evidence-gateway/': '/products/evidence-gateway/'",
+  "'/solutions/evidence-gateway/': '/products/evidence/'",
   "'/solutions/casework/': '/products/casework/'",
-  "'/solutions/protected-registry-apis/': '/products/evidence-gateway/'",
+  "'/solutions/protected-registry-apis/': '/products/evidence/'",
   "'/manifest/': 'https://docs.registrystack.org/products/registry-manifest/'",
 ];
 for (const redirect of expectedRedirects) {
@@ -280,6 +283,12 @@ if (!/<meta\b[^>]*http-equiv=["']refresh["']/i.test(pilotRedirect) ||
     !pilotRedirect.includes('/pricing/') || !/rel=["']canonical["']/.test(pilotRedirect) ||
     /<Base\b|<SiteHeader\b|<DocsHandoff\b|<section\b/.test(pilotRedirect)) {
   failures.push('pilot route must be a redirect-only document with canonical pricing and a native refresh fallback');
+}
+
+const productRedirect = readSource('src/pages/[...formerProduct].astro');
+if (!productRedirect.includes('http-equiv="refresh"') || !productRedirect.includes('rel="canonical"') ||
+    !productRedirect.includes('window.location.hash') || /<Base\b|<SiteHeader\b|<DocsHandoff\b|<section\b/.test(productRedirect)) {
+  failures.push('former product routes need a redirect-only page with section support and a native refresh fallback');
 }
 
 // Product pages explain the product before handing developers to a tutorial.
@@ -303,7 +312,7 @@ for (const { file } of productPages) {
 
 // Registry Relay was retired upstream on 2026-10-03 and the site no longer
 // markets it. Pages, components and data must not mention it, and its former
-// routes redirect to Evidence Gateway. A blog post that discusses it carries
+// routes redirect to Registry Evidence. A blog post that discusses it carries
 // a dated note linking the retirement decision.
 const relayDecision = 'https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/';
 const listFiles = (relativeDir, suffix) =>
@@ -450,6 +459,7 @@ const handoffExempt = new Set([
   'src/pages/pricing.astro',
   'src/pages/contact.astro',
   'src/pages/pilot.astro',
+  'src/pages/[...formerProduct].astro',
   'src/pages/privacy.astro',
   'src/pages/terms.astro',
   'src/pages/imprint.astro',

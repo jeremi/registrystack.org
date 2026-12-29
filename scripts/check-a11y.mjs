@@ -45,10 +45,10 @@ const failures = [];
 const paths = [
   '/',
   '/products/',
-  '/products/render/',
-  '/products/messaging/',
+  '/products/document-generation/',
+  '/products/notifications/',
   '/products/base-registry/',
-  '/products/evidence-gateway/',
+  '/products/evidence/',
   '/products/casework/',
   '/solutions/',
   '/products/studio/',

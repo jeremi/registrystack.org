@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { productRedirects } from './src/lib/product-redirects.mjs';
 import startersData from './src/data/starters.json' with { type: 'json' };
 import { assertMarketplaceIndexingDecision, inspectMarketplace, marketplaceMigrationEnabled } from './src/lib/marketplace-routes.mjs';
 
@@ -22,27 +23,22 @@ export default defineConfig({
   // Static output renders each redirect as a meta-refresh page, which is what
   // GitHub Pages can serve.
   redirects: {
-    // Starter source pages own their fragment-aware migration documents.
+    // Product and starter source pages own their fragment-aware redirects.
     // Config redirects would replace those pages with bare meta refreshes.
     '/why/': '/',
     '/problem/': '/',
     '/ecosystem/': '/',
     '/use-cases/': '/solutions/',
     '/how-it-fits/': '/',
-    '/notary/': '/products/evidence-gateway/',
-    '/relay/': '/products/evidence-gateway/',
-    // Registry Relay was retired upstream on 2026-10-03; Evidence Gateway
-    // carries the retirement note.
-    '/products/registry-relay/': '/products/evidence-gateway/',
     '/solutions/base-registry/': '/products/base-registry/',
-    '/solutions/evidence-gateway/': '/products/evidence-gateway/',
     '/solutions/casework/': '/products/casework/',
-    '/solutions/protected-registry-apis/': '/products/evidence-gateway/',
     '/manifest/': 'https://docs.registrystack.org/products/registry-manifest/',
   },
-  // The compatibility page redirects visitors and should not be indexed.
+  // Keep compatibility pages and tracking infrastructure out of search.
   integrations: [sitemap({ filter: (page) => {
     const pathname = new URL(page).pathname;
-    return !['/pilot/', '/tracking-bridge/'].includes(pathname) && !(migrateStarters && pathname.startsWith('/starters/'));
+    return !Object.hasOwn(productRedirects, pathname) &&
+      !['/pilot/', '/tracking-bridge/'].includes(pathname) &&
+      !(migrateStarters && pathname.startsWith('/starters/'));
   } })],
 });

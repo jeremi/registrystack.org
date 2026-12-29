@@ -1,12 +1,12 @@
 ---
 import Product from '../../layouts/Product.astro';
 import { products } from '../../data/products';
-const product = products.find((p) => p.key === 'messaging')!;
+const product = products.find((p) => p.key === 'notifications')!;
 ---
 <Product
   product={product}
-  heading="Registry Messaging sends notices from your public service by email and SMS."
-  description="It sends email and SMS from your approved templates. It uses the providers you configure. Your application chooses the recipient and when to send. Messaging prepares each message, sends it to the provider and records the outcome."
+  heading="Registry Notifications sends notices from your public service by email and SMS."
+  description="It sends email and SMS from your approved templates. It uses the providers you configure. Your application chooses the recipient and when to send. The software prepares each message, sends it to the provider and records the outcome."
   note="Open-source software for a new service or one you already run."
 >
   <section id="product-example" class="section section-muted" aria-labelledby="messaging-example-title">
@@ -14,7 +14,7 @@ const product = products.find((p) => p.key === 'messaging')!;
       <div class="section-heading">
         <p class="eyebrow">Example: a licence document is ready</p>
         <h2 id="messaging-example-title">Tell the applicant where to find their licence document.</h2>
-        <p>The licensing service has prepared and stored the licence document. It asks Messaging to send an email from the authority’s approved template. The email tells the applicant to sign in to the official service to view the document.</p>
+        <p>The licensing service has prepared and stored the licence document. It asks Registry Notifications to send an email from the authority’s approved template. The email tells the applicant to sign in to the official service to view the document.</p>
       </div>
       <figure class="messaging-example" aria-labelledby="messaging-example-caption">
         <section class="request-panel" aria-labelledby="messaging-request-title">
@@ -28,7 +28,7 @@ const product = products.find((p) => p.key === 'messaging')!;
           <p class="panel-note">The application decides when to send and which address to use.</p>
         </section>
         <section class="message-panel" aria-labelledby="messaging-message-title">
-          <p class="panel-owner">Prepared by: Registry Messaging</p>
+          <p class="panel-owner">Prepared by: Registry Notifications</p>
           <div class="email-message">
             <p class="message-channel">Email notice</p>
             <h3 id="messaging-message-title">Your licence document is ready</h3>
@@ -48,7 +48,7 @@ const product = products.find((p) => p.key === 'messaging')!;
   <section class="section" aria-labelledby="messaging-capabilities-title">
     <div class="section-inner">
       <div class="section-heading">
-        <p class="eyebrow">What Messaging does</p>
+        <p class="eyebrow">How it works</p>
         <h2 id="messaging-capabilities-title">Keep your notices consistent and follow their progress.</h2>
       </div>
       <div class="product-facts">
@@ -62,13 +62,13 @@ const product = products.find((p) => p.key === 'messaging')!;
     <div class="section-inner product-fit">
       <div class="section-heading compact">
         <p class="eyebrow">How it fits your service</p>
-        <h2 id="messaging-fit-title">Your application asks Messaging to send a message when it needs one.</h2>
-        <p>Connect Messaging to your application or workflow. Use it for acknowledgements, requests for information, reminders or decision notices. The calling service owns the process. Messaging handles each requested message through the configured provider.</p>
+        <h2 id="messaging-fit-title">Your application decides when to send a notice.</h2>
+        <p>Connect Registry Notifications to your application or workflow. Use it for acknowledgements, requests for information, reminders or decision notices. The calling service owns the process. The provider handles delivery.</p>
       </div>
       <dl>
         <dt>Your application chooses why, when and to whom</dt><dd>Contact details and permission to contact someone stay in your service. Your service supplies the recipient, template and message data with each request.</dd>
         <dt>The implementation connects the provider</dt><dd>Agree the sender, provider account and credentials. Agree the templates and the links back to the official service. Documents and their access controls stay with that service.</dd>
-        <dt>Choose who runs it</dt><dd>Your own team or a provider you appoint can host and operate Messaging. Or we run it for you. We quote hosting and operation separately in the proposal.</dd>
+        <dt>Choose who runs it</dt><dd>Your own team or a provider you appoint can host and operate Registry Notifications. Or we run it for you. We quote hosting and operation separately in the proposal.</dd>
       </dl>
     </div>
   </section>
@@ -77,7 +77,7 @@ const product = products.find((p) => p.key === 'messaging')!;
       <div class="section-heading compact">
         <p class="eyebrow">Evaluate the software</p>
         <h2 id="messaging-developers-title">Send a message on your own computer and inspect it.</h2>
-        <p>The tutorial uses a local email inbox and a mock SMS provider. Use it to inspect messages and their status. When you connect the providers you choose, read the <a href="https://docs.registrystack.org/start/messaging/">Messaging overview</a> and the <a href="https://docs.registrystack.org/operate/messaging/">operations guide</a>.</p>
+        <p>The tutorial uses a local email inbox and a mock SMS provider. Use it to inspect messages and their status. When you connect the providers you choose, read the <a href="https://docs.registrystack.org/start/messaging/">Registry Notifications overview</a> and the <a href="https://docs.registrystack.org/operate/messaging/">operations guide</a>.</p>
         <p><a class="inline-cta" href={product.tutorialHref}>{product.tutorialLabel} →</a></p>
       </div>
     </div>

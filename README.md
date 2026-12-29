@@ -170,7 +170,9 @@ only when `SITE_TEST_FIXTURES=episodes` is set, a switch for tests alone.
 
 Routes, navigation and solution and product memberships live in
 `src/data/solutions.ts`, `src/data/products.ts`, `src/components/SiteHeader.astro`
-and `src/components/SiteFooter.astro`. Redirects live in `astro.config.mjs`.
+and `src/components/SiteFooter.astro`. Product redirects live in `src/lib/product-redirects.mjs`. The generated
+pages preserve section bookmarks with JavaScript and use a native refresh to
+open the matching page without it. Other route redirects live in `astro.config.mjs`.
 
 ## Commands
 

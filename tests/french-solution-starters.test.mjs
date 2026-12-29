@@ -28,7 +28,7 @@ test('RegisterWeek and RegisterDay follow the locale', () => {
 });
 
 test('the French register-week data names the same products as the English', () => {
-  for (const key of ['base-registry', 'casework', 'evidence-gateway', 'render', 'messaging']) {
+  for (const key of ['base-registry', 'casework', 'evidence-gateway', 'document-generation', 'notifications']) {
     assert.deepEqual(fr.weekProduct(key), en.weekProduct(key));
   }
   assert.throws(() => fr.weekProduct('missing'), /Unknown product/);

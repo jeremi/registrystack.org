@@ -18,9 +18,9 @@ const MAX_ROUTES = 5;
 // are expected to recur. A sentence or phrase is dropped when nothing is left
 // after removing product names and boilerplate strings.
 const PRODUCT_NAMES = [
-  'registry stack', 'registry base', 'registry relay', 'registry notary', 'registry render',
-  'registry messaging', 'registry scheduling', 'registry manifest', 'registry studio',
-  'registry', 'stack', 'base', 'relay', 'notary', 'render', 'messaging', 'scheduling', 'manifest', 'studio',
+  'registry stack', 'registry base', 'registry relay', 'registry notary', 'registry document generation', 'registry evidence',
+  'registry notifications', 'registry booking', 'registry manifest', 'registry discovery', 'registry studio',
+  'registry', 'stack', 'base', 'relay', 'notary', 'document generation', 'notifications', 'booking', 'evidence', 'discovery', 'manifest', 'studio',
 ];
 const BOILERPLATE = [
   'ask a question',

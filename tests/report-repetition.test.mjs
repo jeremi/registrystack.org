@@ -90,7 +90,7 @@ test('a six-word phrase on only two pages is not reported', () => {
 test('ignored boilerplate is not reported', () => {
   for (const s of [
     'Ask a question, ask a question, ask a question, ask a question.',
-    'Registry Stack Registry Relay Registry Notary Registry Base Registry Render.',
+    'Registry Stack Registry Relay Registry Notary Registry Base Registry Document Generation.',
   ]) {
     const result = findRepeats([page('/a/', s), page('/b/', s), page('/c/', s)]);
     assert.deepEqual(result.sentences, [], s);

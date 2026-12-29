@@ -12,7 +12,7 @@ featured: true
 status: published
 ---
 
-> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. The Relay-specific audit fields and the illustrated review views below are historical and must not be used as current implementation guidance. Audit formats have also changed since publication. Use the operating documentation for the version you deploy. Evidence Gateway continues, and the general reconstruction method still applies.
+> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. The Relay-specific audit fields and the illustrated review views below are historical and must not be used as current implementation guidance. Audit formats have also changed since publication. Use the operating documentation for the version you deploy. Registry Evidence continues, and the general reconstruction method still applies.
 
 “Every request is logged” sounds reassuring. It is not yet a review method.
 
@@ -76,7 +76,7 @@ Registry Stack applies the same discipline to the access path:
 
 - Registry Relay configuration (Relay was retired in October 2026) defined how an
   approved source could be read and which typed outputs existed.
-- Evidence Gateway configuration defines who can request a claim, for which
+- Registry Evidence configuration defines who can request a claim, for which
   purpose, and what disclosure modes are allowed.
 - Runtime audit records show which configured path was exercised.
 - The service and registry owners remain responsible for approving the
@@ -101,7 +101,7 @@ architecture review.
   decision already made by the source authority?
 - Was the question approved for this service, or merely technically possible?
 
-This prevents a common category error. An Evidence Gateway result can provide
+This prevents a common category error. A Registry Evidence result can provide
 evidence to a programme. It does not silently become the programme's decision.
 
 ### 2. Identify the requester without spreading more identifiers
@@ -114,7 +114,7 @@ evidence to a programme. It does not silently become the programme's decision.
 - Can the reviewer correlate repeated activity when permitted without storing
   raw subject identifiers throughout the logs?
 
-Evidence Gateway audit events use keyed hashes for principal and subject
+Registry Evidence audit events use keyed hashes for principal and subject
 references. The retired Registry Relay had its own product-specific audit record. Reviewers
 should be given an approved interpretation layer, not unrestricted access to
 every raw log or secret used to derive identifiers.
@@ -143,22 +143,22 @@ For a read through the retired Registry Relay:
 - How many rows or groups were returned?
 - What freshness statement can the operator support?
 
-For an Evidence Gateway evaluation that was backed by Relay (historical design):
+For a Registry Evidence evaluation that was backed by Relay (historical design):
 
-- Which consultation identifier did Evidence Gateway invoke?
+- Which consultation identifier did Registry Evidence invoke?
 - Did Relay (retired) return `match`, `no_match`, or `ambiguous`?
 - Which typed outputs were made available to the claim?
-- Did Evidence Gateway preserve source, denial, verification, and availability
+- Did Registry Evidence preserve source, denial, verification, and availability
   failures instead of converting them to `false`?
 
-In the Relay design, Evidence Gateway and Relay kept separate audit authority. Their evaluation and
+In the Relay design, Registry Evidence and Relay kept separate audit authority. Their evaluation and
 consultation identifiers provided the restricted bridge for reconstruction.
 Do not join the logs by raw subject identifier.
 
 ### 5. Identify exactly what left the boundary
 
 - Did the access layer (Relay, in the retired design) return selected fields, records, a relationship, or an aggregate?
-- Did Evidence Gateway return `value`, `predicate`, or `redacted`?
+- Did Registry Evidence return `value`, `predicate`, or `redacted`?
 - Which object fields were redacted?
 - Was the response a plain evaluation result, a credential, or a signed
   federation result?
@@ -205,7 +205,7 @@ was useful evidence, with these boundaries:
   backup, and recovery are operator responsibilities.
 - Audit fail-closed is a deployment capability. Review which protected route
   families use it and whether the running posture confirms it.
-- In the retired Relay design, Relay and Evidence Gateway used separate audit keys and chains. Reusing secrets or
+- In the retired Relay design, Relay and Registry Evidence used separate audit keys and chains. Reusing secrets or
   storage across trust domains weakens the boundary.
 
 Ask the operator to demonstrate the integrity and retention controls for the
@@ -215,7 +215,7 @@ phrase “tamper-proof log” as evidence.
 ## A sanitised reconstruction example
 
 The example below is a reviewer-facing view assembled from Registry Relay (retired in October 2026) and
-Evidence Gateway concepts as they were when this article was written. It is not a raw production log and contains no personal
+Registry Evidence concepts as they were when this article was written. It is not a raw production log and contains no personal
 identifier or source value.
 
 ### Approved question
@@ -231,7 +231,7 @@ identifier or source value.
 | Permitted disclosure | `predicate`                                                     |
 | Must not disclose    | Source row, name, contact details, land parcels, household data |
 
-### Evidence Gateway review view
+### <span id="evidence-gateway-review-view">Registry Evidence review view</span>
 
 | Audit concept at publication   | Sanitised observation                                                                              |
 | ------------------------------ | -------------------------------------------------------------------------------------------------- |
@@ -250,7 +250,7 @@ identifier or source value.
 | Audit concept at publication                 | Sanitised observation                                                                          |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `request_id`                                 | The consultation request has a server-owned correlation identifier                             |
-| `principal_id` and `auth_mode`               | The configured Evidence Gateway workload was authenticated through the approved mode           |
+| `principal_id` and `auth_mode`               | The configured Registry Evidence workload was authenticated through the approved mode           |
 | `dataset_id` and route context               | The farmer-registration dataset and declared consultation path were used                       |
 | `scopes_used` and `purpose`                  | The expected dataset scope and purpose were checked                                            |
 | Policy identifiers and hashes                | The governed access policy and evaluated rules can be identified where the PDP profile is used |
@@ -259,7 +259,7 @@ identifier or source value.
 
 ### Result and decision
 
-The Evidence Gateway response disclosed a predicate. The reviewer can establish that the
+The Registry Evidence response disclosed a predicate. The reviewer can establish that the
 source row was not returned through that response.
 
 The agricultural support programme then made its own voucher decision. That

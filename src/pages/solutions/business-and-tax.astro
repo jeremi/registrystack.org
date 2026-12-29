@@ -49,9 +49,9 @@ const steps: WeekStep[] = [
   },
   {
     when: 'Company notified',
-    ...weekProduct('messaging'),
+    ...weekProduct('notifications'),
     title: 'The company is told about the change',
-    text: 'After the company record is updated, your filing service asks Registry Messaging to send the reviewed email template. Registry Messaging sends only when an authorised service asks it to. It returns the delivery result to your filing service.',
+    text: 'After the company record is updated, your authorised filing service asks Registry Notifications to send the approved email. The provider can accept the request before it confirms delivery.',
     card: { kind: 'notice', channel: 'Email', to: 'Company secretary', subject: 'Change of address recorded, BR-20417', status: 'Delivered' },
   },
 ];
@@ -85,7 +85,7 @@ const steps: WeekStep[] = [
       <div class="product-facts">
         <article><h3>Link a business to its registrations</h3><p>Staff can record company registrations, tax registrations and authorisations against a business entry. When another institution holds a registration, the implementation must agree how to identify the business. It must also agree how to connect that information.</p><a class="inline-cta" href="/products/base-registry/">Read how the register holds an entry <span aria-hidden="true">→</span></a></article>
         <article><h3>Check a registration without the full file</h3><p>A bank or a procurement team receives only the answer your office permits, for example whether the business is registered. Filing history, addresses and owners stay in the register.</p><a class="inline-cta" href="/solutions/check-a-fact/">Read how a service checks a fact <span aria-hidden="true">→</span></a></article>
-        <article><h3>Reproduce a certificate when another copy is needed</h3><p>When it is given the same issue details, Registry Render reproduces the certificate. A later copy then matches the original. Your application software decides when a certificate or an extract may be issued.</p><a class="inline-cta" href="https://docs.registrystack.org/explanation/render-determinism/">Read how Registry Render reproduces a document <span aria-hidden="true">↗</span></a></article>
+        <article><h3>Reproduce a certificate when another copy is needed</h3><p>When it is given the same issue details, Registry Document Generation reproduces the certificate. A later copy then matches the original. Your application software decides when a certificate or an extract may be issued.</p><a class="inline-cta" href="https://docs.registrystack.org/explanation/render-determinism/">Read how Registry Document Generation reproduces a document <span aria-hidden="true">↗</span></a></article>
       </div>
     </div>
   </section>

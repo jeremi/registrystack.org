@@ -41,7 +41,7 @@ https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/
 - [ ] The source binding and freshness expectation are known.
 - [ ] The approved lookup and permitted source response can be inspected.
 - [ ] Match, no match, ambiguity, denial, and source failure remain distinct.
-- [ ] Evidence Gateway records and the source consultations they relied on can be correlated without joining on a raw subject identifier.
+- [ ] Registry Evidence records and the source consultations they relied on can be correlated without joining on a raw subject identifier.
 
 ## 5. Disclosure
 
@@ -59,7 +59,7 @@ https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/
 
 ## 7. Audit continuity and operation
 
-- [ ] Evidence Gateway uses the audit format and key controls documented for the deployed version.
+- [ ] Registry Evidence uses the audit format and key controls documented for the deployed version.
 - [ ] Retained audit records can be interpreted using that version’s operating procedure.
 - [ ] The off-host shipping or anchoring posture matches the stated threat model.
 - [ ] Retention, access control, backup, and recovery owners are named.

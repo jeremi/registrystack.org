@@ -46,7 +46,7 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
       'evidence-gateway': 'Répond à une question à partir des informations de votre registre, puis signe numériquement le résultat. La réponse peut être oui ou non, ou une valeur tirée d’une liste définie par votre institution.',
     }}
     extra={[
-      { term: 'Vos agents continuent d’utiliser leur registre', body: 'Votre équipe technique relie Evidence Gateway au système existant ou à une extraction en lecture seule. Les agents continuent de tenir les fiches dans ce système. Base Registry Engine est facultatif.' },
+      { term: 'Vos agents continuent d’utiliser leur registre', body: 'Votre équipe technique relie Registry Evidence au système existant ou à une extraction en lecture seule. Les agents continuent de tenir les fiches dans ce système. Base Registry Engine est facultatif.' },
     ]}
   >
     <p>Commencez par une question à laquelle votre équipe répond souvent. Fixez d’un commun accord qui peut la poser, ce que la réponse peut contenir et l’ancienneté maximale des informations.</p>
@@ -56,7 +56,7 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
     items={[
       {
         q: 'Devons-nous déplacer notre registre ?',
-        a: 'Non. Votre équipe technique relie Evidence Gateway à votre registre existant ou à une extraction de celui-ci. Les réponses reflètent les informations disponibles par cette connexion : la mise en œuvre doit donc tenir compte de tout délai de mise à jour d’une extraction.',
+        a: 'Non. Votre équipe technique relie Registry Evidence à votre registre existant ou à une extraction de celui-ci. Les réponses reflètent les informations disponibles par cette connexion : la mise en œuvre doit donc tenir compte de tout délai de mise à jour d’une extraction.',
         link: { href: 'https://docs.registrystack.org/start/concepts/', label: 'Comment il fonctionne aux côtés des systèmes existants (en anglais)' },
       },
       {
@@ -70,7 +70,7 @@ const evidence = products.find((p) => p.key === 'evidence-gateway')!;
       },
       {
         q: 'De quand datent les informations ?',
-        a: 'La réponse indique la date de la vérification par Evidence Gateway et sa propre date d’expiration. Ces dates n’indiquent pas la dernière mise à jour de la fiche source. Si la connexion passe par une extraction, son heure de publication et son rythme d’actualisation influent sur l’ancienneté des informations. Votre institution et le service destinataire fixent ensemble l’ancienneté acceptable pour cette vérification.',
+        a: 'La réponse indique la date de la vérification par Registry Evidence et sa propre date d’expiration. Ces dates n’indiquent pas la dernière mise à jour de la fiche source. Si la connexion passe par une extraction, son heure de publication et son rythme d’actualisation influent sur l’ancienneté des informations. Votre institution et le service destinataire fixent ensemble l’ancienneté acceptable pour cette vérification.',
       },
       {
         q: 'Par où l’équipe technique peut-elle commencer ?',

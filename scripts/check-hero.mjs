@@ -14,6 +14,12 @@ const server = createServer(async (request, response) => {
   const { readFile } = await import('node:fs/promises');
   const { extname, join, normalize } = await import('node:path');
   const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+  // A static directory server adds the trailing slash before serving index.html.
+  if (!url.pathname.endsWith('/') && existsSync(join(resolve('dist'), url.pathname, 'index.html'))) {
+    response.writeHead(301, { location: url.pathname + '/' });
+    response.end();
+    return;
+  }
   const pathname = url.pathname.endsWith('/') ? `${url.pathname}index.html` : url.pathname;
   const relative = normalize(pathname).replace(/^\/+/, '');
   const filePath = join(resolve('dist'), relative);
@@ -43,10 +49,10 @@ const failures = [];
 
 const products = [
   { path: '/products/base-registry/', name: 'Base Registry Engine', tutorial: '/tutorials/first-breg/' },
-  { path: '/products/evidence-gateway/', name: 'Evidence Gateway', tutorial: '/tutorials/first-evidence-assertion/' },
+  { path: '/products/evidence/', name: 'Registry Evidence', tutorial: '/tutorials/first-evidence-assertion/' },
   { path: '/products/casework/', name: 'Registry Casework', tutorial: '/tutorials/review-breg-changes-in-casework/' },
-  { path: '/products/render/', name: 'Registry Render', tutorial: '/tutorials/first-render-document/' },
-  { path: '/products/messaging/', name: 'Registry Messaging', tutorial: '/tutorials/first-messaging/' },
+  { path: '/products/document-generation/', name: 'Registry Document Generation', tutorial: '/tutorials/first-render-document/' },
+  { path: '/products/notifications/', name: 'Registry Notifications', tutorial: '/tutorials/first-messaging/' },
 ];
 // The Products menu starts with the service overview, then products, authoring and evaluation.
 // Each core product also has a concise detail link in the homepage evaluation section.
@@ -72,7 +78,23 @@ const familySolutionHrefs = new Set(
     .filter((match) => match[2] === 'register-family')
     .map((match) => match[1]),
 );
+const movedProducts = [
+  ['/products/render/', '/products/document-generation/'],
+  ['/products/messaging/', '/products/notifications/'],
+  ['/products/evidence-gateway/', '/products/evidence/'],
+];
+const productRedirects = [
+  ...movedProducts,
+  ...movedProducts.map(([from, to]) => [`/fr${from}`, `/fr${to}`]),
+  ['/notary/', '/products/evidence/'],
+  ['/relay/', '/products/evidence/'],
+  ['/products/registry-relay/', '/products/evidence/'],
+  ['/solutions/evidence-gateway/', '/products/evidence/'],
+  ['/solutions/protected-registry-apis/', '/products/evidence/'],
+];
 const redirects = [
+  ...productRedirects,
+  ...productRedirects.map(([from, to]) => [from.slice(0, -1) + '#developers', to + '#developers']),
   ['/why/', '/'],
   ['/problem/', '/'],
   ['/ecosystem/', '/'],
@@ -82,12 +104,7 @@ const redirects = [
   ['/pilot/#support', '/pricing/#support'],
   ['/pilot/#scope', '/pricing/#scope'],
   ['/pilot/#stewardship', '/pricing/'],
-  ['/notary/', '/products/evidence-gateway/'],
-  ['/relay/', '/products/evidence-gateway/'],
-  ['/products/registry-relay/', '/products/evidence-gateway/'],
   ['/solutions/base-registry/', '/products/base-registry/'],
-  ['/solutions/evidence-gateway/', '/products/evidence-gateway/'],
-  ['/solutions/protected-registry-apis/', '/products/evidence-gateway/'],
   ['/solutions/casework/', '/products/casework/'],
 ];
 
@@ -103,6 +120,35 @@ const isContactRoute = (href, type, context) => {
   const contexts = target.searchParams.getAll('context');
   return context === undefined ? contexts.length === 0 : contexts.length === 1 && contexts[0] === context;
 };
+
+// Check what crawlers see in the static build, before any client scripts run.
+const sitemap = readFileSync(resolve('dist/sitemap-0.xml'), 'utf8');
+const llms = readFileSync(resolve('dist/llms.txt'), 'utf8');
+const retiredNames = /Registry (?:Scheduling|Render|Messaging)\b|Evidence Gateway/;
+if (retiredNames.test(llms)) failures.push('llms.txt uses a retired product name');
+for (const prefix of ['', '/fr']) {
+  for (const [oldPath, path] of movedProducts) {
+    const route = prefix + path;
+    const title = products.find((product) => product.path === path).name;
+    const canonical = `https://registrystack.org${route}`;
+    const html = readFileSync(resolve(`dist${route}index.html`), 'utf8');
+    const redirect = readFileSync(resolve(`dist${prefix}${oldPath}index.html`), 'utf8');
+    if (retiredNames.test(html) || !html.includes(`<title>${title} | Registry Stack</title>`) ||
+        !html.includes(`property="og:title" content="${title} | Registry Stack"`) ||
+        !sitemap.includes(`<loc>${canonical}</loc>`) || sitemap.includes(prefix + oldPath) ||
+        !redirect.includes('name="robots" content="noindex"') ||
+        !redirect.includes(`rel="canonical" href="${canonical}"`)) {
+      failures.push(`${route} has inconsistent search or redirect metadata`);
+    }
+    if (!prefix && !llms.includes(`[${title}](${canonical})`)) failures.push(`llms.txt is missing ${title}`);
+  }
+  const overview = readFileSync(resolve(`dist${prefix}/products/index.html`), 'utf8');
+  if (retiredNames.test(overview)) failures.push(`${prefix}/products/ uses a retired product name`);
+  for (const label of ['Registry Booking', 'Registry Manifest', 'Registry Discovery',
+    prefix ? 'Publication et découverte' : 'Publication and Discovery']) {
+    if (!overview.includes(label)) failures.push(`${prefix}/products/ is missing ${label}`);
+  }
+}
 
 // Exploring solutions, describing a service, understanding the products,
 // trying a tutorial, and finding paid help must all work without JavaScript
@@ -609,11 +655,14 @@ for (const options of [
     await page.goto(new URL(from, url).href);
     const target = new URL(to, url);
     // Static refresh cannot carry an incoming fragment without JavaScript.
-    // Its fallback still opens the full pricing page and readable scope.
-    if (options.javaScriptEnabled === false && from.startsWith('/pilot/')) target.hash = '';
+    // The no-script fallback still opens the matching page in the same language.
+    if (options.javaScriptEnabled === false) target.hash = '';
     try {
       await page.waitForURL(target.href, { timeout: 5000 });
       if (!await page.locator('main h1').isVisible()) fail(`${from} redirects to a missing page`);
+      if (from.endsWith('#developers') && !await page.locator('#developers').isVisible()) {
+        fail(`${from} redirects to a missing developers section`);
+      }
       if (from.startsWith('/pilot/')) {
         const section = new URL(to, url).hash || '#scope';
         if (!await page.locator(section).isVisible()) fail(`${from} redirects without readable ${section} content`);

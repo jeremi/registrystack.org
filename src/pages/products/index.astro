@@ -27,7 +27,26 @@ import { describeServiceHref } from '../../data/contact';
         <article><h3>Registry Coordinator runs calls and waits for reviews</h3><p>It runs reviewed sequences of product calls. These can include waits for a staff decision. Each product still checks the permissions for its own operation.</p><a class="inline-cta" href="https://docs.registrystack.org/start/coordinator/">Read the Coordinator documentation <span aria-hidden="true">↗</span></a></article>
         <article><h3>Registry Adapter lets you keep your existing source of records</h3><p>It exposes configured operations over a system you already run. The source system keeps its records and its authority. The integration defines which operations are available.</p><a class="inline-cta" href="https://github.com/registrystack/registry-stack/blob/v0.46.0/products/adapter/CONSULTATION.md">Read the Adapter integration contract <span aria-hidden="true">↗</span></a></article>
       </div>
-      <p class="additional-parts">If your service includes appointments, <a href="https://docs.registrystack.org/start/scheduling/">Registry Scheduling</a> manages capacity and bookings. Where participating sources publish information-provider descriptions, <a href="https://docs.registrystack.org/start/discovery/">Registry Discovery</a> helps technical teams find them.</p>
+      <p class="additional-parts">The current release supports <a href="https://docs.registrystack.org/start/scheduling/">appointment booking</a>. The development version calls this service Registry Booking. Check availability, hold a time and confirm an appointment against the same capacity limit.</p>
+    </div></section>
+
+    <section class="section" id="publication-and-discovery" aria-labelledby="publication-title"><div class="section-inner">
+      <div class="section-heading">
+        <h2 id="publication-title">Publication and Discovery</h2>
+        <p>A licensing office can describe how to check a licence without publishing anyone’s record. An employer’s application can then find the office that offers the check. You can use either tool on its own.</p>
+      </div>
+      <div class="connection-grid">
+        <article>
+          <h3>Publish a description with Registry Manifest</h3>
+          <p>Registry Manifest is a toolkit for validating descriptions offline and publishing standard files without running Discovery.</p>
+          <a class="inline-cta" href="https://docs.registrystack.org/products/registry-manifest/">Read the Registry Manifest documentation <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <h3>Find a provider with Registry Discovery</h3>
+          <p>Registry Discovery is a search building block that can index approved DCAT sources without Manifest. Finding a service does not grant access to it.</p>
+          <a class="inline-cta" href="https://docs.registrystack.org/start/discovery/">Read the Registry Discovery documentation <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
     </div></section>
 
     <section class="section" id="evaluation" aria-labelledby="evaluation-title"><div class="section-inner adoption-grid">

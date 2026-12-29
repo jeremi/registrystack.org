@@ -27,7 +27,7 @@ const productText: readonly ProductText[] = [
     key: 'evidence-gateway',
     solution: 'Vérification d’informations',
     intent: 'Permettre à des services autorisés de vérifier une information du registre',
-    description: 'Permettez à des services autorisés de vérifier une information de votre registre. Seule la réponse convenue est renvoyée, signée par l’émetteur.',
+    description: 'Demandez une réponse signée qui se limite aux faits nécessaires. L’institution reste responsable de sa décision.',
     tutorialLabel: 'Suivre le tutoriel de vérification (en anglais)',
     firstResult: 'Examiner le projet prédéfini de vérification de la majorité, demander sa réponse signée à une source de données fictives, puis vérifier la réponse JWS.',
   },
@@ -40,18 +40,18 @@ const productText: readonly ProductText[] = [
     firstResult: 'Préparer et valider la configuration d’une modification de registre qui doit être examinée par un agent.',
   },
   {
-    key: 'render',
+    key: 'document-generation',
     solution: 'Documents d’autorisation',
     intent: 'Produire et signer numériquement des documents PDF',
-    description: 'Autorisations et certificats PDF issus des données fournies et de modèles approuvés. Cachet électronique de l’institution, horodatage en option.',
+    description: 'Générez un PDF à partir d’un modèle validé et apposez un cachet si nécessaire. Conservez le fichier séparément.',
     tutorialLabel: 'Suivre le tutoriel des documents (en anglais)',
     firstResult: 'Produire un exemple de lettre en local, puis demander le document par HTTP.',
   },
   {
-    key: 'messaging',
+    key: 'notifications',
     solution: 'Notifications du service',
     intent: 'Envoyer des notifications approuvées par courriel et SMS',
-    description: 'Envoyez des notifications approuvées par courriel ou SMS via votre fournisseur. Chaque demande est enregistrée et son statut d’envoi suivi.',
+    description: 'Envoyez un message à partir d’un modèle approuvé. L’acceptation par le prestataire ne suffit pas à confirmer la remise au destinataire.',
     tutorialLabel: 'Suivre le tutoriel des notifications (en anglais)',
     firstResult: 'Envoyer une notification à partir d’un modèle via un fournisseur fictif local, puis consulter son statut.',
   },
@@ -69,8 +69,8 @@ export const products = englishProducts.map((product) => ({
 }));
 
 const companionText: readonly { key: string; job: string }[] = [
-  { key: 'scheduling', job: 'définit les capacités, les réservations provisoires et les règles de prise de rendez-vous' },
-  { key: 'manifest', job: 'publie la description du contenu du registre sous forme de catalogue lisible par d’autres services' },
+  { key: 'booking', job: 'définit les capacités, les réservations provisoires et les règles de prise de rendez-vous' },
+  { key: 'manifest', job: 'vous aide à vérifier et à publier les descriptions de votre registre et de ses services' },
 ];
 
 export const companionServices = englishCompanionServices.map((service) => ({
