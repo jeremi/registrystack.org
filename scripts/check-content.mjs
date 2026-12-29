@@ -256,7 +256,7 @@ for (const oldPage of ['notary', 'relay', 'manifest', 'problem', 'ecosystem', 'h
     failures.push(`superseded marketing page still exists: src/pages/${oldPage}.astro`);
   }
 }
-const redirectsSource = readSource('astro.config.mjs');
+const redirectsSource = readSource('astro.config.mjs') + readSource('src/lib/product-redirects.mjs');
 const expectedRedirects = [
   "'/why/': '/'",
   "'/problem/': '/'",
@@ -283,6 +283,12 @@ if (!/<meta\b[^>]*http-equiv=["']refresh["']/i.test(pilotRedirect) ||
     !pilotRedirect.includes('/pricing/') || !/rel=["']canonical["']/.test(pilotRedirect) ||
     /<Base\b|<SiteHeader\b|<DocsHandoff\b|<section\b/.test(pilotRedirect)) {
   failures.push('pilot route must be a redirect-only document with canonical pricing and a native refresh fallback');
+}
+
+const productRedirect = readSource('src/pages/[...formerProduct].astro');
+if (!productRedirect.includes('http-equiv="refresh"') || !productRedirect.includes('rel="canonical"') ||
+    !productRedirect.includes('window.location.hash') || /<Base\b|<SiteHeader\b|<DocsHandoff\b|<section\b/.test(productRedirect)) {
+  failures.push('former product routes need a redirect-only page with section support and a native refresh fallback');
 }
 
 // Product pages explain the product before handing developers to a tutorial.
@@ -453,6 +459,7 @@ const handoffExempt = new Set([
   'src/pages/pricing.astro',
   'src/pages/contact.astro',
   'src/pages/pilot.astro',
+  'src/pages/[...formerProduct].astro',
   'src/pages/privacy.astro',
   'src/pages/terms.astro',
   'src/pages/imprint.astro',

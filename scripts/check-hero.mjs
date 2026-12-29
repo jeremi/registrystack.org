@@ -14,6 +14,12 @@ const server = createServer(async (request, response) => {
   const { readFile } = await import('node:fs/promises');
   const { extname, join, normalize } = await import('node:path');
   const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+  // A static directory server adds the trailing slash before serving index.html.
+  if (!url.pathname.endsWith('/') && existsSync(join(resolve('dist'), url.pathname, 'index.html'))) {
+    response.writeHead(301, { location: url.pathname + '/' });
+    response.end();
+    return;
+  }
   const pathname = url.pathname.endsWith('/') ? `${url.pathname}index.html` : url.pathname;
   const relative = normalize(pathname).replace(/^\/+/, '');
   const filePath = join(resolve('dist'), relative);
@@ -77,9 +83,18 @@ const movedProducts = [
   ['/products/messaging/', '/products/notifications/'],
   ['/products/evidence-gateway/', '/products/evidence/'],
 ];
-const redirects = [
+const productRedirects = [
   ...movedProducts,
   ...movedProducts.map(([from, to]) => [`/fr${from}`, `/fr${to}`]),
+  ['/notary/', '/products/evidence/'],
+  ['/relay/', '/products/evidence/'],
+  ['/products/registry-relay/', '/products/evidence/'],
+  ['/solutions/evidence-gateway/', '/products/evidence/'],
+  ['/solutions/protected-registry-apis/', '/products/evidence/'],
+];
+const redirects = [
+  ...productRedirects,
+  ...productRedirects.map(([from, to]) => [from.slice(0, -1) + '#developers', to + '#developers']),
   ['/why/', '/'],
   ['/problem/', '/'],
   ['/ecosystem/', '/'],
@@ -89,12 +104,7 @@ const redirects = [
   ['/pilot/#support', '/pricing/#support'],
   ['/pilot/#scope', '/pricing/#scope'],
   ['/pilot/#stewardship', '/pricing/'],
-  ['/notary/', '/products/evidence/'],
-  ['/relay/', '/products/evidence/'],
-  ['/products/registry-relay/', '/products/evidence/'],
   ['/solutions/base-registry/', '/products/base-registry/'],
-  ['/solutions/evidence-gateway/', '/products/evidence/'],
-  ['/solutions/protected-registry-apis/', '/products/evidence/'],
   ['/solutions/casework/', '/products/casework/'],
 ];
 
@@ -645,11 +655,14 @@ for (const options of [
     await page.goto(new URL(from, url).href);
     const target = new URL(to, url);
     // Static refresh cannot carry an incoming fragment without JavaScript.
-    // Its fallback still opens the full pricing page and readable scope.
-    if (options.javaScriptEnabled === false && from.startsWith('/pilot/')) target.hash = '';
+    // The no-script fallback still opens the matching page in the same language.
+    if (options.javaScriptEnabled === false) target.hash = '';
     try {
       await page.waitForURL(target.href, { timeout: 5000 });
       if (!await page.locator('main h1').isVisible()) fail(`${from} redirects to a missing page`);
+      if (from.endsWith('#developers') && !await page.locator('#developers').isVisible()) {
+        fail(`${from} redirects to a missing developers section`);
+      }
       if (from.startsWith('/pilot/')) {
         const section = new URL(to, url).hash || '#scope';
         if (!await page.locator(section).isVisible()) fail(`${from} redirects without readable ${section} content`);

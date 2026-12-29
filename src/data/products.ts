@@ -19,7 +19,7 @@ export const products = [
   {
     key: 'evidence-gateway', name: 'Registry Evidence', solution: 'Registry Evidence', shortName: 'Evidence', featured: true, menu: true,
     intent: 'Let services you authorise check your register',
-    description: 'Registry Evidence lets services you authorise check your register. They get the agreed answer, not the whole record. A digital signature shows the issuer.',
+    description: 'Request a signed answer limited to the facts needed. The institution keeps responsibility for its decision.',
     href: '/products/evidence/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-evidence-assertion/',
     tutorialLabel: 'Run the evidence tutorial',
@@ -37,7 +37,7 @@ export const products = [
   {
     key: 'document-generation', name: 'Registry Document Generation', solution: 'Licence documents', shortName: 'Document Generation', featured: false, menu: true,
     intent: 'Generate and digitally sign PDF documents',
-    description: 'Registry Document Generation creates PDF licences and certificates from your data and approved templates. It can add a digital seal and a timestamp.',
+    description: 'Generate a PDF from a reviewed template and optionally apply a seal. Store the file separately.',
     href: '/products/document-generation/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-render-document/',
     tutorialLabel: 'Run the document tutorial',
@@ -46,7 +46,7 @@ export const products = [
   {
     key: 'notifications', name: 'Registry Notifications', solution: 'Service notices', shortName: 'Notifications', featured: false, menu: true,
     intent: 'Send approved email and SMS notices',
-    description: 'Registry Notifications asks your provider to send an approved email or SMS. Staff can check whether the provider accepted the request.',
+    description: 'Send a message from an approved template. Provider acceptance alone does not confirm delivery.',
     href: '/products/notifications/',
     tutorialHref: 'https://docs.registrystack.org/tutorials/first-messaging/',
     tutorialLabel: 'Run the notifications tutorial',
