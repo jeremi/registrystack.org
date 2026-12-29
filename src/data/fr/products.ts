@@ -40,7 +40,7 @@ const productText: readonly ProductText[] = [
     firstResult: 'Préparer et valider la configuration d’une modification de registre qui doit être examinée par un agent.',
   },
   {
-    key: 'render',
+    key: 'document-generation',
     solution: 'Documents d’autorisation',
     intent: 'Produire et signer numériquement des documents PDF',
     description: 'Autorisations et certificats PDF issus des données fournies et de modèles approuvés. Cachet électronique de l’institution, horodatage en option.',
@@ -48,7 +48,7 @@ const productText: readonly ProductText[] = [
     firstResult: 'Produire un exemple de lettre en local, puis demander le document par HTTP.',
   },
   {
-    key: 'messaging',
+    key: 'notifications',
     solution: 'Notifications du service',
     intent: 'Envoyer des notifications approuvées par courriel et SMS',
     description: 'Envoyez des notifications approuvées par courriel ou SMS via votre fournisseur. Chaque demande est enregistrée et son statut d’envoi suivi.',
@@ -69,8 +69,8 @@ export const products = englishProducts.map((product) => ({
 }));
 
 const companionText: readonly { key: string; job: string }[] = [
-  { key: 'scheduling', job: 'définit les capacités, les réservations provisoires et les règles de prise de rendez-vous' },
-  { key: 'manifest', job: 'publie la description du contenu du registre sous forme de catalogue lisible par d’autres services' },
+  { key: 'booking', job: 'définit les capacités, les réservations provisoires et les règles de prise de rendez-vous' },
+  { key: 'manifest', job: 'vous aide à vérifier et à publier les descriptions de votre registre et de ses services' },
 ];
 
 export const companionServices = englishCompanionServices.map((service) => ({

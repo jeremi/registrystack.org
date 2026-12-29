@@ -2,12 +2,12 @@
 // French twin of the English page of the same name.
 import Product from '../../../layouts/Product.astro';
 import { products } from '../../../data/fr/products';
-const product = products.find((p) => p.key === 'messaging')!;
+const product = products.find((p) => p.key === 'notifications')!;
 ---
 <Product
   product={product}
   heading="Envoyez des notifications depuis vos services publics."
-  description="Registry Messaging envoie des courriels et des SMS à partir de modèles approuvés, par l’intermédiaire des fournisseurs que vous configurez. Votre application choisit le destinataire et le moment de l’envoi ; Messaging prépare le message, l’expédie et consigne le résultat."
+  description="Registry Notifications envoie des courriels et des SMS à partir de modèles approuvés, par l’intermédiaire des fournisseurs que vous configurez. Votre application choisit le destinataire et le moment de l’envoi. Le logiciel prépare le message, l’expédie et consigne le résultat."
   note="Messagerie open source pour un nouveau service ou un service que vous exploitez déjà."
 >
   <section id="product-example" class="section section-muted" aria-labelledby="messaging-example-title">
@@ -15,7 +15,7 @@ const product = products.find((p) => p.key === 'messaging')!;
       <div class="section-heading">
         <p class="eyebrow">Un exemple : un document d’autorisation est prêt</p>
         <h2 id="messaging-example-title">Indiquez au demandeur où trouver son document.</h2>
-        <p>Le service de délivrance des autorisations a préparé et conservé le document d’autorisation. Il demande à Registry Messaging d’envoyer un courriel à partir du modèle approuvé de l’autorité. La notification invite le demandeur à se connecter au service officiel pour consulter son document.</p>
+        <p>Le service de délivrance des autorisations a préparé et conservé le document d’autorisation. Il demande à Registry Notifications d’envoyer un courriel à partir du modèle approuvé de l’autorité. La notification invite le demandeur à se connecter au service officiel pour consulter son document.</p>
       </div>
       <figure class="messaging-example" aria-labelledby="messaging-example-caption">
         <section class="request-panel" aria-labelledby="messaging-request-title">
@@ -29,7 +29,7 @@ const product = products.find((p) => p.key === 'messaging')!;
           <p class="panel-note">L’application décide du moment de l’envoi et de l’adresse à utiliser.</p>
         </section>
         <section class="message-panel" aria-labelledby="messaging-message-title">
-          <p class="panel-owner">Préparé par : Registry Messaging</p>
+          <p class="panel-owner">Préparé par : Registry Notifications</p>
           <div class="email-message">
             <p class="message-channel">Notification par courriel</p>
             <h3 id="messaging-message-title">Votre document d’autorisation est prêt</h3>
@@ -64,12 +64,12 @@ const product = products.find((p) => p.key === 'messaging')!;
       <div class="section-heading compact">
         <p class="eyebrow">Comment il s’intègre à votre service</p>
         <h2 id="messaging-fit-title">Envoyez des messages au moment voulu par votre application.</h2>
-        <p>Messaging se relie à votre application ou à votre flux de travail et sert aux accusés de réception, aux demandes d’informations, aux rappels ou aux notifications de décision. Le service appelant garde la maîtrise du processus ; Messaging traite chaque message demandé en passant par le fournisseur configuré.</p>
+        <p>Registry Notifications se relie à votre application ou à votre flux de travail et sert aux accusés de réception, aux demandes d’informations, aux rappels ou aux notifications de décision. Le service appelant garde la maîtrise du processus. Le logiciel traite chaque message demandé en passant par le fournisseur configuré.</p>
       </div>
       <dl>
         <dt>L’application choisit pourquoi, quand et à qui</dt><dd>Les coordonnées d’une personne et l’autorisation de la contacter restent dans votre service. La demande d’envoi fournit le destinataire, le modèle et les données du message.</dd>
         <dt>La mise en œuvre relie le fournisseur</dt><dd>L’expéditeur, le compte chez le fournisseur, les identifiants, les modèles et les liens de retour vers le service officiel sont à convenir. Les documents et leurs contrôles d’accès restent dans ce service.</dd>
-        <dt>Choisissez qui l’exploite</dt><dd>Votre institution ou un prestataire désigné peut héberger et exploiter Messaging, ou nous pouvons l’exploiter pour vous. L’hébergement et l’exploitation font l’objet d’un devis distinct dans notre proposition.</dd>
+        <dt>Choisissez qui l’exploite</dt><dd>Votre institution ou un prestataire désigné peut héberger et exploiter Registry Notifications, ou nous pouvons l’exploiter pour vous. L’hébergement et l’exploitation font l’objet d’un devis distinct dans notre proposition.</dd>
       </dl>
     </div>
   </section>
@@ -78,7 +78,7 @@ const product = products.find((p) => p.key === 'messaging')!;
       <div class="section-heading compact">
         <p class="eyebrow">Évaluer le logiciel</p>
         <h2 id="messaging-developers-title">Envoyez un message en local et examinez-le.</h2>
-        <p>Le tutoriel s’appuie sur une boîte de courriel locale et un fournisseur de SMS fictif pour examiner les messages et leur statut. Poursuivez avec la <a href="https://docs.registrystack.org/start/messaging/" hreflang="en">présentation de Messaging (en anglais)</a> et le <a href="https://docs.registrystack.org/operate/messaging/" hreflang="en">guide d’exploitation (en anglais)</a> pour relier les fournisseurs que vous avez choisis.</p>
+        <p>Le tutoriel s’appuie sur une boîte de courriel locale et un fournisseur de SMS fictif pour examiner les messages et leur statut. Poursuivez avec la <a href="https://docs.registrystack.org/start/messaging/" hreflang="en">présentation de Registry Notifications (en anglais)</a> et le <a href="https://docs.registrystack.org/operate/messaging/" hreflang="en">guide d’exploitation (en anglais)</a> pour relier les fournisseurs que vous avez choisis.</p>
         <p><a class="inline-cta" href={product.tutorialHref} hreflang="en">{product.tutorialLabel} →</a></p>
       </div>
     </div>

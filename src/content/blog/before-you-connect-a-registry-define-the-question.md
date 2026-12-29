@@ -12,7 +12,7 @@ featured: true
 status: published
 ---
 
-> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. The Relay-specific product routes and audit boundaries below are historical and must not be used as current implementation guidance. Evidence Gateway continues, and the guidance here on agreeing questions and reviewing access still applies.
+> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. The Relay-specific product routes and audit boundaries below are historical and must not be used as current implementation guidance. Registry Evidence continues, and the guidance here on agreeing questions and reviewing access still applies.
 
 A service team asks a civil registry for access. The first response is often a
 list of fields: name, date of birth, address, family status, and perhaps a copy
@@ -166,13 +166,13 @@ path.
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Publish a protected, read-only view of selected entities or fields | Registry Relay (retired in October 2026) exposed declared routes over an existing source, checked the caller's dataset scope, limited filters and projections, and recorded the request                        |
 | Return a configured aggregate                                      | Registry Relay (retired) served the declared aggregate route. The deployment still needed to consider repeated-query disclosure because Relay did not provide a longitudinal privacy budget |
-| Return a boolean or bounded value instead of a record              | Evidence Gateway evaluates the configured evidence claim and applies the claim's disclosure policy (this article's original design used a compiler-pinned Relay consultation, now retired)                                   |
-| Issue a portable credential from registry-backed evidence          | Evidence Gateway can issue the configured SD-JWT VC profile and deliver it to a wallet through a separate OID4VCI service. External wallet and verifier compatibility must be tested for the intended pilot |
+| Return a boolean or bounded value instead of a record              | Registry Evidence evaluates the configured evidence claim and applies the claim's disclosure policy (this article's original design used a compiler-pinned Relay consultation, now retired)                                   |
+| Issue a portable credential from registry-backed evidence          | Registry Evidence can issue the configured SD-JWT VC profile and deliver it to a wallet through a separate OID4VCI service. External wallet and verifier compatibility must be tested for the intended pilot |
 | Describe datasets, policies, and evidence offerings for discovery  | [Registry Manifest](https://docs.registrystack.org/products/registry-manifest/) validates a metadata description and renders portable catalogue files. Publishing those files grants no access and enforces no policy |
 
-In the retired Relay design, Relay and Evidence Gateway wrote separate audit records because they owned
-different boundaries. Relay owned source access and adaptation. Evidence
-Gateway owned evidence authorisation, evaluation, disclosure, and issuance. Their correlation
+In the retired Relay design, Relay and Registry Evidence wrote separate audit records because they owned
+different boundaries. Relay owned source access and adaptation. Registry Evidence
+owned evidence authorisation, evaluation, disclosure, and issuance. Their correlation
 identifiers supported restricted reconciliation without merging the products into
 one undifferentiated log.
 
@@ -238,6 +238,6 @@ for policy, programme, registry, security, and integration teams to review the
 same object.
 
 The next step is setting the question up in
-[Evidence Gateway](/products/evidence-gateway/), or, where the worksheet calls
+[Registry Evidence](/products/evidence/), or, where the worksheet calls
 for a protected read of the records, granting that read on the register that
 holds them.

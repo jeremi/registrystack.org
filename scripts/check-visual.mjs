@@ -68,10 +68,10 @@ const viewports = [
 const routes = [
   { name: 'home', path: '/' },
   { name: 'products', path: '/products/' },
-  { name: 'render', path: '/products/render/' },
-  { name: 'messaging', path: '/products/messaging/' },
+  { name: 'document-generation', path: '/products/document-generation/' },
+  { name: 'notifications', path: '/products/notifications/' },
   { name: 'base-registry', path: '/products/base-registry/' },
-  { name: 'evidence-gateway', path: '/products/evidence-gateway/' },
+  { name: 'evidence-gateway', path: '/products/evidence/' },
   { name: 'casework', path: '/products/casework/' },
   { name: 'solutions', path: '/solutions/' },
   { name: 'studio', path: '/products/studio/' },

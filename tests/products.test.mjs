@@ -7,7 +7,7 @@ test('the companion services state their availability and point at maintained do
   assert.deepEqual(
     companionServices.map(({ key, name, status }) => ({ key, name, status })),
     [
-      { key: 'scheduling', name: 'Registry Scheduling', status: 'released' },
+      { key: 'booking', name: 'Registry Booking', status: 'released' },
       { key: 'manifest', name: 'Registry Manifest', status: 'released' },
     ],
   );

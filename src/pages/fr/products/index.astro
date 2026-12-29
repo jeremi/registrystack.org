@@ -28,7 +28,26 @@ import { describeServiceHref } from '../../../data/contact';
         <article><h3>Coordonner les appels et attendre les examens</h3><p>Registry Coordinator enchaîne des appels aux produits selon des séquences examinées au préalable, y compris l’attente de la décision d’un agent. Chaque produit continue de vérifier lui-même les droits d’accès à l’opération qui lui est demandée.</p><a class="inline-cta" href="https://docs.registrystack.org/start/coordinator/" hreflang="en">Découvrir la coordination des flux de travail (en anglais) <span aria-hidden="true">↗</span></a></article>
         <article><h3>Conserver une source de fiches existante</h3><p>Registry Adapter donne accès à un système que votre institution exploite déjà, au moyen d’opérations configurées. La source conserve ses fiches et son autorité ; l’intégration détermine les opérations disponibles.</p><a class="inline-cta" href="https://github.com/registrystack/registry-stack/blob/v0.46.0/products/adapter/CONSULTATION.md" hreflang="en">Lire le contrat d’intégration de l’Adapter (en anglais) <span aria-hidden="true">↗</span></a></article>
       </div>
-      <p class="additional-parts">Si un service comprend des rendez-vous, <a href="https://docs.registrystack.org/start/scheduling/" hreflang="en">Registry Scheduling (en anglais)</a> gère les capacités et les réservations. Lorsque des sources participantes publient des descriptions de fournisseurs d’informations, <a href="https://docs.registrystack.org/start/discovery/" hreflang="en">Registry Discovery (en anglais)</a> aide les équipes techniques à les trouver.</p>
+      <p class="additional-parts">Si les titulaires retirent leur autorisation au guichet, <a href="https://docs.registrystack.org/start/scheduling/" hreflang="en">Registry Booking (en anglais)</a> leur permet de réserver un créneau parmi ceux que votre service propose.</p>
+    </div></section>
+
+    <section class="section" id="publication-and-discovery" aria-labelledby="publication-title"><div class="section-inner">
+      <div class="section-heading">
+        <h2 id="publication-title">Publication et découverte</h2>
+        <p>Une administration peut décrire comment vérifier une autorisation d’exercice sans publier les fiches des titulaires. L’application d’un employeur peut alors trouver le service qui propose cette vérification. Les deux outils s’utilisent indépendamment.</p>
+      </div>
+      <div class="connection-grid">
+        <article>
+          <h3>Publier une description avec Registry Manifest</h3>
+          <p>Cette boîte à outils permet à votre équipe de préparer et de vérifier hors ligne des descriptions normalisées. Vous pouvez publier les fichiers sur votre site sans exploiter d’index de recherche.</p>
+          <a class="inline-cta" href="https://docs.registrystack.org/products/registry-manifest/" hreflang="en">Lire la documentation de Registry Manifest (en anglais) <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <h3>Trouver un fournisseur avec Registry Discovery</h3>
+          <p>Cette brique technique permet aux applications de consulter un index en lecture seule des sources que vous approuvez. Elle accepte les descriptions DCAT 3 d’autres éditeurs sans nécessiter Registry Manifest. Le fournisseur décide toujours qui peut demander une vérification.</p>
+          <a class="inline-cta" href="https://docs.registrystack.org/start/discovery/" hreflang="en">Lire la documentation de Registry Discovery (en anglais) <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
     </div></section>
 
     <section class="section" id="evaluation" aria-labelledby="evaluation-title"><div class="section-inner adoption-grid">

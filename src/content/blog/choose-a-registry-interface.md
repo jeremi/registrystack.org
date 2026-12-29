@@ -12,14 +12,14 @@ featured: true
 status: published
 ---
 
-> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. Evidence Gateway continues, and the decision guidance in this article describes the current product boundary.
+> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. Registry Evidence continues, and the decision guidance in this article describes the current product boundary.
 
 Most registry integrations start with the wrong question. "Which API do we
 need?" assumes the answer is an API. Two questions come first: who maintains the
 records, and what does the service actually need from them?
 
 Registry Stack has a product for each. **Base Registry Engine maintains records.
-Evidence Gateway answers questions about them.** Many services need both.
+Registry Evidence answers questions about them.** Many services need both.
 
 ## 1. Does anyone maintain these records?
 
@@ -50,9 +50,9 @@ or one licence.
 It does not need the household record, and if it receives one it has to protect
 it.
 
-That is **Evidence Gateway**. The registry owner writes the questions it is
-willing to answer and what each answer may contain. A service asks one. The
-gateway checks who is asking and why, consults the registry, and **returns the
+That is **Registry Evidence**. The registry owner writes the questions it is
+willing to answer and what each answer may contain. A service asks one. Registry Evidence
+checks who is asking and why, consults the registry, and **returns the
 answer and nothing more**. The school-meal service gets "active enrolment: yes",
 keeps its own decision, and never sees the household.
 
@@ -81,7 +81,7 @@ needs to know whether the person is an adult should not ask for the extract. It
 should ask that.
 
 An answer can also be returned as a verifiable credential a person can carry and
-show elsewhere. Evidence Gateway produces it. The apps that hold it, the parties
+show elsewhere. Registry Evidence produces it. The apps that hold it, the parties
 that check it and its withdrawal are a separate programme. The
 [credential tutorial](https://docs.registrystack.org/tutorials/request-evidence-as-sd-jwt-vc/)
 shows the boundary.
@@ -107,12 +107,12 @@ neither an error to retry nor a refusal to act on.
 ## Choosing
 
 **Nobody maintains the records:** Base Registry Engine. **The service needs an
-answer:** Evidence Gateway. **The service needs records:** publish them
+answer:** Registry Evidence. **The service needs records:** publish them
 deliberately, field by field, from a register you hold. Registry Casework has
 its own page.
 
 Check against the [Base Registry Engine](/products/base-registry/) and
-[Evidence Gateway](/products/evidence-gateway/) pages and the
+[Registry Evidence](/products/evidence/) pages and the
 [known limitations](https://docs.registrystack.org/explanation/known-limitations/).
 If the service question is still fuzzy, start with
 [Before you connect a registry, define the question](/blog/before-you-connect-a-registry-define-the-question/).

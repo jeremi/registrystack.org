@@ -51,9 +51,9 @@ const steps: WeekStep[] = [
   },
   {
     when: 'Extrait demandé',
-    ...weekProduct('render'),
+    ...weekProduct('document-generation'),
     title: 'Le nouveau titulaire reçoit un extrait imprimé',
-    text: 'Le service demande un extrait à partir de la version enregistrée et en conserve l’empreinte. À partir des mêmes données d’émission, Registry Render reproduit l’extrait afin qu’une copie ultérieure corresponde à l’original.',
+    text: 'Le service demande un extrait à partir de la version enregistrée et en conserve l’empreinte. À partir des mêmes données d’émission, Registry Document Generation reproduit l’extrait afin qu’une copie ultérieure corresponde à l’original.',
     card: { kind: 'document', documentType: 'Extrait de titre foncier', title: 'Parcelle P-11-0482, extrait des droits', fields: [
       { label: 'Titulaire', value: 'Tel qu’enregistré dans la version 9' },
       { label: 'Version', value: '9' },
@@ -91,7 +91,7 @@ const steps: WeekStep[] = [
       <div class="product-facts">
         <article><h3>Enregistrez le titulaire de chaque droit</h3><p>Les agents consignent chaque droit ou détenteur dans la fiche de la parcelle, du bâtiment, du véhicule ou du navire concerné, avec la quote-part et la période d’application. Un service d’évaluation foncière lit le titulaire et la quote-part tels qu’ils figurent dans votre registre.</p><a class="inline-cta" href="/fr/products/base-registry/">Comment d’autres services s’appuient sur le registre <span aria-hidden="true">→</span></a></article>
         <article><h3>Votre législation détermine ce qui est public</h3><p>Votre institution décide quelles informations sont publiques et lesquelles ne sont accessibles qu’aux agents ou aux services connectés autorisés. Les droits d’accès sont définis pour le registre en fonction des responsabilités de chaque lecteur.</p><a class="inline-cta" href="/fr/security/">Qui est responsable de quoi <span aria-hidden="true">→</span></a></article>
-        <article><h3>Reproduisez un extrait quand une autre copie est nécessaire</h3><p>À partir des mêmes données d’émission, Registry Render reproduit l’extrait afin que la copie ultérieure corresponde à l’original. Le service de l’institution détermine à quel moment un extrait peut être délivré et quels effets juridiques il produit.</p><a class="inline-cta" href="https://docs.registrystack.org/explanation/render-determinism/" hreflang="en">Comment Registry Render reproduit un document (en anglais) <span aria-hidden="true">↗</span></a></article>
+        <article><h3>Reproduisez un extrait quand une autre copie est nécessaire</h3><p>À partir des mêmes données d’émission, Registry Document Generation reproduit l’extrait afin que la copie ultérieure corresponde à l’original. Le service de l’institution détermine à quel moment un extrait peut être délivré et quels effets juridiques il produit.</p><a class="inline-cta" href="https://docs.registrystack.org/explanation/render-determinism/" hreflang="en">Comment Registry Document Generation reproduit un document (en anglais) <span aria-hidden="true">↗</span></a></article>
       </div>
     </div>
   </section>

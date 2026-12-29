@@ -50,9 +50,9 @@ const steps: WeekStep[] = [
   },
   {
     when: 'Notification demandée',
-    ...weekProduct('messaging'),
+    ...weekProduct('notifications'),
     title: 'L’entreprise est informée',
-    text: 'Une fois la fiche de l’entreprise mise à jour, le service de dépôt fait appel à Messaging pour envoyer un courriel établi à partir du modèle relu. Messaging n’envoie rien sans la demande d’un appelant autorisé, puis transmet le résultat de l’envoi au service de dépôt.',
+    text: 'Une fois la fiche de l’entreprise mise à jour, le service de dépôt autorisé demande à Registry Notifications d’envoyer le courriel approuvé. Le fournisseur peut accepter la demande sans encore confirmer la livraison.',
     card: { kind: 'notice', channel: 'Email', to: 'Représentant de l’entreprise', subject: 'Changement de siège social enregistré, BR-20417', status: 'Remis' },
   },
 ];
@@ -86,7 +86,7 @@ const steps: WeekStep[] = [
       <div class="product-facts">
         <article><h3>Reliez une entreprise à ses immatriculations</h3><p>Les agents peuvent consigner, dans la fiche d’une entreprise, ses immatriculations au registre du commerce, ses immatriculations fiscales et ses autorisations. Lorsqu’une immatriculation relève d’une autre institution, il faut convenir, lors de la mise en œuvre, du mode d’identification de l’entreprise et du rattachement de cette information.</p><a class="inline-cta" href="/fr/products/base-registry/">Comment le registre tient une fiche <span aria-hidden="true">→</span></a></article>
         <article><h3>Vérifiez une immatriculation sans le dossier complet</h3><p>Une banque ou un service des marchés publics reçoit seulement la réponse que votre institution autorise, par exemple si l’entreprise est immatriculée. L’historique des dépôts, les adresses et les propriétaires restent dans votre registre.</p><a class="inline-cta" href="/fr/solutions/check-a-fact/">Comment un service vérifie une information <span aria-hidden="true">→</span></a></article>
-        <article><h3>Reproduisez un certificat quand une autre copie est nécessaire</h3><p>À partir des mêmes données d’émission, Registry Render reproduit le certificat afin que la copie ultérieure corresponde à l’original. L’application décide quand un certificat ou un extrait peut être délivré.</p><a class="inline-cta" href="https://docs.registrystack.org/explanation/render-determinism/" hreflang="en">Comment Registry Render reproduit un document (en anglais) <span aria-hidden="true">↗</span></a></article>
+        <article><h3>Reproduisez un certificat quand une autre copie est nécessaire</h3><p>À partir des mêmes données d’émission, Registry Document Generation reproduit le certificat afin que la copie ultérieure corresponde à l’original. L’application décide quand un certificat ou un extrait peut être délivré.</p><a class="inline-cta" href="https://docs.registrystack.org/explanation/render-determinism/" hreflang="en">Comment Registry Document Generation reproduit un document (en anglais) <span aria-hidden="true">↗</span></a></article>
       </div>
     </div>
   </section>

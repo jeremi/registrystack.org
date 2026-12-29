@@ -29,15 +29,21 @@ export default defineConfig({
     '/ecosystem/': '/',
     '/use-cases/': '/solutions/',
     '/how-it-fits/': '/',
-    '/notary/': '/products/evidence-gateway/',
-    '/relay/': '/products/evidence-gateway/',
-    // Registry Relay was retired upstream on 2026-10-03; Evidence Gateway
+    '/products/render/': '/products/document-generation/',
+    '/fr/products/render/': '/fr/products/document-generation/',
+    '/products/messaging/': '/products/notifications/',
+    '/fr/products/messaging/': '/fr/products/notifications/',
+    '/products/evidence-gateway/': '/products/evidence/',
+    '/fr/products/evidence-gateway/': '/fr/products/evidence/',
+    '/notary/': '/products/evidence/',
+    '/relay/': '/products/evidence/',
+    // Registry Relay was retired upstream on 2026-10-03; Registry Evidence
     // carries the retirement note.
-    '/products/registry-relay/': '/products/evidence-gateway/',
+    '/products/registry-relay/': '/products/evidence/',
     '/solutions/base-registry/': '/products/base-registry/',
-    '/solutions/evidence-gateway/': '/products/evidence-gateway/',
+    '/solutions/evidence-gateway/': '/products/evidence/',
     '/solutions/casework/': '/products/casework/',
-    '/solutions/protected-registry-apis/': '/products/evidence-gateway/',
+    '/solutions/protected-registry-apis/': '/products/evidence/',
     '/manifest/': 'https://docs.registrystack.org/products/registry-manifest/',
   },
   // The compatibility page redirects visitors and should not be indexed.
