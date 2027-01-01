@@ -151,7 +151,7 @@ test('only the expected English and French pages are delivered with matching ind
       assert.ok(links(header).includes(targetRoute(target)), file + ' navigation to ' + target);
     }
     const topic = baseFile === 'service-designer/index.html' ? 'Service+Designer'
-      : baseFile === 'service-builder/index.html' ? 'Service+Builder' : 'GovTech+Studio';
+      : ['service-builder/index.html', 'registry-studio/index.html'].includes(baseFile) ? 'Service+Builder' : 'GovTech+Studio';
     assert.ok(links(header).includes(baseFile === 'contact/index.html' ? '#brief' : targetRoute('contact/?type=preview&context=' + topic)), file);
     assert.ok(!links(header).includes(targetRoute('registry-studio/')), file);
     assert.ok(links(header).includes(targetRoute('solutions/#marketplace')), 'Catalogue link on ' + file);

@@ -23,7 +23,8 @@ const topics = page.key === 'contact' ? [
   ...serviceOptions.map(({id, name}) => [id === 'hosting' ? 'Hosting and operations' : name, frenchOptions.find(p => p.id === id)!.name]),
 ].map(([en, local]) => fr ? [local, en] : [en, local]) : undefined;
 const comparisons = page.key === 'services' ? comparisonTopics.map(({key}) => key) : undefined;
-const product = productPages.find(item => item.key === page.key);
+const productKey = page.key === 'registry-studio' ? 'service-builder' : page.key;
+const product = productPages.find(item => item.key === productKey);
 const active = (href: string) => page.href === href ? 'page' : undefined;
 const resources = [
   [t('Interactive AI demo', 'Démo interactive avec l’IA'), '/govtech/demo/'],

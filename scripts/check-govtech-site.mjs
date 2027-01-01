@@ -509,6 +509,12 @@ try {
     await page.locator('main a[href="' + route('demo/#outputs') + '"]').first().click();
     await page.waitForURL(new URL('demo/#outputs', base).href);
     for (const locale of ['', 'fr/']) {
+      await load(page, locale + 'registry-studio/');
+      const access = page.locator('header .nav-emphasis');
+      if (!await access.isVisible()) await openMenu();
+      await access.click();
+      await page.waitForURL(url => url.pathname === route(locale + 'contact/'));
+      assert.equal(await page.locator('#context').inputValue(), 'Service Builder');
       await load(page, locale + 'contact/?type=preview&context=Registry+Studio');
       assert.equal(await page.locator('#context').inputValue(), 'Service Builder');
       assert.match(await page.locator('#brief-heading').innerText(), /Service Builder/);
