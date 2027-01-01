@@ -3,95 +3,6 @@
 Static Astro site for `registrystack.org`, the public website for Registry Stack.
 Contributors follow [AGENTS.md](AGENTS.md).
 
-## GovTech Studio
-
-This checkout builds GovTech Studio in English at `/govtech/` and in French
-at `/govtech/fr/`. Both editions share the same 29 routes and section IDs.
-The language switch opens the corresponding page. With scripts enabled, it
-retains the section and any recognised pricing or contact topic. It does not
-transfer a visitor’s draft.
-Software access at `/govtech/pricing/` is distinct from optional implementation
-at `/govtech/services/`. Maintain the annual Starter and Pro rates per active
-service, the Service Build Week starting fee and the World Bank classification
-in `src/lib/govtech-pricing.ts`. Check the year, country groups and rate tests
-together. The public institution’s country sets the rate even if a partner pays.
-The local quote draft looks up the annual fee from the product, plan and
-country. With no country selected, the request omits the amount. All rates
-are available without scripts.
-
-Selected organisations and partners can request an invitation to evaluate the
-tools at `/govtech/evaluation/`. The demo at `/govtech/demo/` is open to everyone.
-The optional five-day workshop at `/govtech/services/#build-week` includes
-12 months of Service Builder Starter, which includes Service Designer.
-
-The five interactive examples and the configuration search live at
-`/govtech/solutions/`. The searchable directory at `/govtech/sectors/`
-links to eight sector guides. Each guide has an example and a section
-on adapting the service, with links to the live Registry Stack Marketplace.
-Maintain the guides in `src/data/govtech-sectors.ts` and its French counterpart
-in `src/data/fr/`. The school enrolment example starts at
-`/govtech/services/#worked-example` and continues at `/govtech/customization/`.
-
-The preview is excluded from indexing. Run `npm run build` and
-`node scripts/check-govtech-static.mjs` from the repository root.
-Set `PUBLIC_REGISTRY_STACK_URL` to a loopback origin with an explicit port
-when reviewing against a separate local Registry Stack build. The default
-uses the public developer site. For a coordinated preview, run the link checks
-with the same value so that the sector links use the bilingual Examples pages
-from the new developer site. Unset the variable for a production export and
-check both live sites after publication.
-
-For a standalone preview, export to a new absolute directory with
-`node scripts/build-govtech-root.mjs /absolute/path/to/preview`. Check the
-result with `node scripts/check-govtech-static.mjs --root /absolute/path/to/preview`.
-Serve it at the root of a local HTTP origin. The two browser checks are
-`node scripts/check-govtech.mjs PORT --root` and
-`node scripts/check-govtech-site.mjs PORT --root`. Omit `--root` for the
-nested preview. The checks use Chromium by default. Set `GOVTECH_BROWSER`
-to `webkit` or `firefox` for the other engines.
-
-To build the public files, unset `PUBLIC_REGISTRY_STACK_URL`, run
-`npm run build` again and run
-`node scripts/build-govtech-root.mjs --production /absolute/path/to/new-output`.
-Only that output directory belongs at the root of `https://govtech.studio/`.
-The two editions at `/` and `/fr/` have their own canonical URLs, reciprocal
-language links and localised social previews. They share robots.txt and a sitemap.
-The parent Astro build also contains unrelated Registry Stack pages.
-The export does not publish files or change any service.
-Run `node scripts/check-govtech-static.mjs --root /absolute/path/to/new-output`
-to check the exported files offline. The production sitemap selects the
-public metadata checks. Preview exports must keep their noindex tags.
-
-To check the deployed public site manually, use the local production sitemap
-with `node scripts/check-govtech-indexing.mjs --public /absolute/path/to/new-output/sitemap.xml`.
-For an offline rehearsal, serve the production output at the root of
-`http://127.0.0.1:PORT/` and replace `--public` with `--local PORT`.
-Only the explicit public command contacts govtech.studio.
-
-The check requests robots.txt and the 58 listed pages with GET and requires
-HTTP 200 without redirects. It expects the export’s allow-all policy and
-sitemap declaration, one matching public canonical per page, language links
-for English, French and the default (English), and no
-`noindex` or `none` in X-Robots-Tag or robots meta tags. It checks all
-header scopes and meta names containing bot, crawler, spider or slurp.
-It reads the static HTML and headers served to this client.
-It cannot establish how a particular crawler is served, whether the remote
-sitemap is current or whether a search engine has indexed the pages.
-
-The sector and implementation guides reuse related cover illustrations
-from `public/illustrations/govtech/prints/` for their social previews.
-The Service Builder film page uses the Stall 12 PNG cover.
-The Stall 12 player uses the 720p film, WebP cover, English captions,
-French subtitles and both descriptive transcripts in `public/films/`.
-Keep all seven files together when updating the film.
-
-The Service Designer and Service Builder pages each use an English and
-a French cut. For each cut, keep the fast-start 720p MP4, WebP poster,
-WebVTT captions and descriptive transcript together under `public/films/`
-with the prefix `govtech-{designer,builder}-{en,fr}`. The two narrations
-have different timings. Use the captions made for that cut. The standalone
-export includes the transcripts in the HTML and loads video on demand.
-
 ## Site implementation
 
 The seven Marketplace families in `src/data/solutions.ts` supply the directory at
@@ -304,7 +215,16 @@ and rebuild to return to the native installer. These choices leave French
 onboarding unchanged. Keep the two trials and six prompts aligned with the
 corresponding tools when updating the release.
 
-GovTech Studio hosts the sector guides, implementation, support, service design and paid customisation. Publish and verify the English and French GovTech pages first. The default destination is `https://govtech.studio/`. For a joint local preview, set `PUBLIC_GOVTECH_STUDIO_URL` to a loopback URL such as `http://127.0.0.1:8080/govtech/` when building and checking Registry Stack. Set `PUBLIC_REGISTRY_STACK_URL` to the developer site’s loopback origin when running GovTech Studio.
+[GovTech Studio](https://govtech.studio/) hosts the sector guides, service design,
+implementation and support. Its [source](https://github.com/jeremi/govtech.studio)
+and deployment are separate. A Registry Stack build links to those pages in
+English and French. Verify the destination pages and sections before changing
+their links or redirects here.
+
+For a local review, serve GovTech Studio at the root of a separate loopback
+origin. Set `PUBLIC_GOVTECH_STUDIO_URL` to that origin with its trailing slash,
+for example `http://127.0.0.1:8080/`, when building and checking Registry Stack.
+The default is `https://govtech.studio/`.
 
 `src/data/site-moves.ts` maps former paths and known sections. GitHub Pages serves static redirect documents. Scripts preserve recognised sections. With scripts disabled, a native refresh opens the replacement page. Neither path forwards incoming query strings. Implementation pricing belongs at `/services/#pricing` on GovTech Studio. Its separate `/pricing/` page covers software subscriptions. These moves are independent of the Marketplace migration.
 

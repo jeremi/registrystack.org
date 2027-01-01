@@ -50,7 +50,7 @@ test('every former page has a compatibility document outside the language switch
     assert.equal(alternatePaths(path), null);
     const file = 'src/pages' + path.slice(0, -1) + (path.endsWith('/solutions/') ? '/index' : '') + '.astro';
     assert.match(readFileSync(file, 'utf8'), /<SiteMove/);
-    const url = siteMove(path, 'http://localhost:9000/govtech/').href;
-    assert.ok(url.startsWith('/') || url.startsWith('http://localhost:9000/govtech/' + (path.startsWith('/fr/') ? 'fr/' : '')));
+    const url = siteMove(path, 'http://localhost:9000/').href;
+    assert.ok(url.startsWith('/') || url.startsWith('http://localhost:9000/' + (path.startsWith('/fr/') ? 'fr/' : '')));
   }
 });

@@ -41,7 +41,6 @@ export default defineConfig({
   // The compatibility page redirects visitors and should not be indexed.
   integrations: [sitemap({ filter: (page) => {
     const pathname = new URL(page).pathname;
-    return pathname !== '/tracking-bridge/' && !pathname.startsWith('/govtech/') &&
-      !movedPaths.includes(pathname) && !Object.hasOwn(starterRedirects, pathname);
+    return pathname !== '/tracking-bridge/' && !movedPaths.includes(pathname) && !Object.hasOwn(starterRedirects, pathname);
   } })],
 });

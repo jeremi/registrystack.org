@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { movedPaths, siteMove } from '../src/data/site-moves.ts';
 import { govTechLinks } from '../src/data/govtech.ts';
 import { htmlHrefs } from './check-links-http.mjs';
 
 export function checkServiceLinks(directory, base = process.env.PUBLIC_GOVTECH_STUDIO_URL) {
+  assert.ok(!existsSync(join(directory, 'govtech')), 'The developer build must not publish a second copy of GovTech Studio');
   const page = (route) => readFileSync(join(directory, route, 'index.html'), 'utf8');
   const main = (route) => page(route).split('<main')[1]?.split('</main>')[0] ?? '';
   const link = (route, href) => assert.ok([...htmlHrefs(main(route))].includes(href), route + ' must link to ' + href);

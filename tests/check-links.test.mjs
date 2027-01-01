@@ -2,16 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import test from 'node:test';
 
-import { developerDestination, checkExternalLink, htmlHrefs, isVerifiedBotBlock, mapWithConcurrency } from '../scripts/check-links-http.mjs';
-
-test('absolute developer links in the Studio build belong to the separate developer site', () => {
-  const page = 'govtech/fr/sectors/licensing/index.html';
-  const href = 'https://registrystack.org/fr/examples/#models-licensing';
-  assert.equal(developerDestination(page, href), href);
-  assert.equal(developerDestination('products/index.html', href), undefined);
-  assert.equal(developerDestination(page, '/govtech/fr/services/'), undefined);
-  assert.equal(developerDestination(page, 'https://marketplace.registrystack.org/'), undefined);
-});
+import { checkExternalLink, htmlHrefs, isVerifiedBotBlock, mapWithConcurrency } from '../scripts/check-links-http.mjs';
 
 test('link checks follow the same Service Builder enquiry as the browser', () => {
   const html = '<a href="https://govtech.studio/fr/contact/?type=preview&amp;context=Service+Builder">Accès</a>' +

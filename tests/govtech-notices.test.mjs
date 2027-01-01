@@ -28,7 +28,15 @@ test('the public GovTech demo and the private workspace have distinct privacy di
   assert.match(section, /email app/);
   assert.match(section, /no analytics/);
   assert.match(section, /synthetic data/);
-  assert.match(section, /14 days/);
+  const paragraphs = section.split('<p>').slice(1).map(block => block.split('</p>')[0]);
+  const publicLog = paragraphs.find(text => text.includes('GitHub Pages'));
+  const toolLog = paragraphs.find(text => text.includes('14 days'));
+  assert.ok(publicLog, 'Explain logging on the public Studio site');
+  assert.match(publicLog, /IP address.*security/i);
+  assert.doesNotMatch(publicLog, /14 days/);
+  assert.ok(toolLog, 'Explain how long Aubex keeps the entry log for the hosted tools');
+  assert.match(toolLog, /hosted tools.*subdomains.*14 days/i);
+  assert.doesNotMatch(copy, /requests to govtech\.studio and its subdomains|keep the govtech\.studio access logs/i);
   assert.match(section, /hour after your last edit and when you sign out/);
   assert.doesNotMatch(section, /youtube/i);
   assert.match(copy, /YouTube only when you choose to watch it/);

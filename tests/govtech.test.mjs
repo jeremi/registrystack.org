@@ -22,12 +22,12 @@ test('Pages builds point to the public site and both languages keep their destin
   }
 });
 
-test('a local review build can use the nested Studio preview', () => {
-  const links = govTechLinks('en', 'http://127.0.0.1:8080/govtech/');
-  assert.equal(links.operations, 'http://127.0.0.1:8080/govtech/services/#running');
-  assert.equal(links.builder, 'http://127.0.0.1:8080/govtech/service-builder/');
-  const french = govTechLinks('fr', 'http://127.0.0.1:8080/govtech/');
-  assert.equal(french.builderAccess, 'http://127.0.0.1:8080/govtech/fr/contact/?type=preview&context=Service+Builder');
+test('a local review build can link to both languages on a separate Studio server', () => {
+  const links = govTechLinks('en', 'http://127.0.0.1:8080/');
+  assert.equal(links.operations, 'http://127.0.0.1:8080/services/#running');
+  assert.equal(links.builder, 'http://127.0.0.1:8080/service-builder/');
+  const french = govTechLinks('fr', 'http://127.0.0.1:8080/');
+  assert.equal(french.builderAccess, 'http://127.0.0.1:8080/fr/contact/?type=preview&context=Service+Builder');
 });
 
 test('bad origins, ambiguous paths and tracking parameters never become enquiry links', () => {
@@ -35,7 +35,7 @@ test('bad origins, ambiguous paths and tracking parameters never become enquiry 
     'https://govtech.studio.invalid/', 'http://govtech.studio/', '//govtech.studio/',
     'https://govtech.studio/contact/', 'https://user@govtech.studio/',
     'https://govtech.studio/?campaign=sample', 'https://govtech.studio/#other',
-    'http://127.0.0.1:8080/govtech', 'https://govtech.studio:4430/',
+    'http://127.0.0.1:8080/govtech', 'http://127.0.0.1:8080/govtech/', 'https://govtech.studio:4430/',
     'http://localhost:0/', 'http://127.0.0.1:65536/',
   ]) assert.throws(() => govTechLinks('en', input), /PUBLIC_GOVTECH_STUDIO_URL/);
 });
