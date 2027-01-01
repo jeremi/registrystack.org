@@ -1,3 +1,5 @@
+import { quoteMessage, type readQuote } from './govtech-pricing.ts';
+
 // Client-side drafting is independent of the developer site's submission and tracking scripts.
 export function publicTopic(input: string) {
   const topic = input.trim();
@@ -67,6 +69,30 @@ export function enquiryDefaults(params: URLSearchParams): { type: EnquiryType; c
     type: intent === 'partner' || intent === 'proposal' || intent === 'preview' ? intent : 'service',
     context: intent === 'preview' && context === 'Registry Studio' ? 'Service Builder' : context,
   };
+}
+
+// Build the language link from public choices only. Never copy free text to it.
+export function contactIntent(
+  type: EnquiryType, context: string, topics: ReadonlyMap<string, string>,
+  quote: ReturnType<typeof readQuote>, fr: boolean,
+) {
+  const params = new URLSearchParams({ type });
+  const parts = context.split(' / ');
+  if (parts.length <= 2 && parts.every(item => topics.has(item))) {
+    params.set('context', parts.map(item => topics.get(item)).join(' / '));
+  }
+  if (type === 'proposal' && quote && quote.context === context) {
+    params.set('plan', quote.plan);
+    if (quote.country) params.set('country', quote.country);
+    return { params, suggestion: quoteMessage(quote, fr) };
+  }
+  return { params, suggestion: '' };
+}
+
+export function hasDraftEdits(fields: FormData, intent: ReturnType<typeof contactIntent>) {
+  return fields.get('message') !== intent.suggestion
+    || (!!fields.get('context') && !intent.params.has('context'))
+    || ['organisation', 'name', 'email'].some(field => fields.get(field));
 }
 
 // Use a fixed subject. The visitor's text belongs only in the encoded body.

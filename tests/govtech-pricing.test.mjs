@@ -62,18 +62,32 @@ test('a quote names one product and plan. Only the local annual rate can reach t
   assert.doesNotMatch(quoteMessage(generic, false), /\$/);
 });
 
-test('both plans distinguish the planned hosted allowance from external coding agent fees', () => {
+test('quote requests ask about AI usage and renewal without assuming an allowance', () => {
+  for (const context of ['Service Designer', 'Service Builder']) {
+    for (const plan of ['Starter', 'Pro']) {
+      const quote = { context, plan };
+      assert.match(quoteMessage(quote, false), /How much hosted AI use.*included.*\?.*terms.*renewal/i);
+      assert.match(quoteMessage(quote, true), /Quel volume.*IA hébergée.*inclus.*\?.*conditions.*renouvellement/i);
+    }
+  }
+});
+
+test('both plans show quoted AI terms and the reasons to choose Pro', () => {
   const copy = readFileSync(new URL('../src/components/govtech/Pricing.astro', import.meta.url), 'utf8');
   const features = copy.split('const features = [')[1].split('];')[0];
-  assert.match(features, /Shared AI allowance \(planned\)/);
-  assert.match(features, /Forfait d’IA partagé \(prévu\)/);
-  assert.match(copy, /remaining AI allowance/);
-  assert.match(copy, /solde du forfait d’IA/);
+  assert.match(features, /Shared AI allowance.*quote/i);
+  assert.match(features, /Forfait d’IA partagé.*devis/i);
+  assert.doesNotMatch(copy, /\(planned\)|\(prévu\)|automatically|automatiquement|integration tests|tests entre systèmes|version comparison|par version|connected test systems|version précédente/i);
+  assert.match(copy, /quote[^.]*whether[^.]*remaining AI allowance/i);
+  assert.match(copy, /devis[^.]*si[^.]*solde du forfait d’IA/i);
+  const pro = copy.split('When would we need Pro?')[1].split('</details>')[0];
+  assert.match(pro, /several rounds of review and approval.*larger AI allowance.*priority support/i);
+  assert.match(pro, /plusieurs étapes de relecture et de validation.*forfait d’IA plus important.*assistance prioritaire/i);
   const terms = copy.split('How much AI can we use?')[1].split('</details>')[0];
-  assert.match(terms, /quote[^.]*hosted AI[^.]*annual allowance[^.]*rate/i);
+  assert.match(terms, /written quote[^.]*hosted AI[^.]*annual allowance[^.]*rate/i);
   assert.match(terms, /devis[^.]*IA hébergée[^.]*forfait annuel[^.]*tarif/i);
-  assert.match(terms, /plan to pause[^.]*automatically[^.]*limit.*edit and export/i);
-  assert.match(terms, /prévoyons de suspendre automatiquement[^.]*forfait épuisé.*modifier et exporter/i);
+  assert.match(terms, /only charge[^.]*you approve/i);
+  assert.match(terms, /facturons[^.]*avec votre accord/i);
   assert.match(terms, /allowance excludes[^.]*external AI coding agents/i);
   assert.match(terms, /forfait ne couvre pas[^.]*assistants de programmation externes/i);
 });

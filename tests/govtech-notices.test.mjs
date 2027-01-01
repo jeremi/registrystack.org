@@ -20,6 +20,9 @@ test('the public GovTech demo and the private workspace have distinct privacy di
   const section = copy.split('id="privacy-govtech-title"')[1].split('<h2')[0];
   assert.match(section, /public website.*demo.*by invitation/i);
   assert.match(section, /directly from govtech\.studio/);
+  assert.match(section, /films play directly from govtech\.studio/i);
+  assert.match(section, /Service Designer.*sav.*project/i);
+  assert.match(section, /Service Builder.*Git working copy.*saved but not committed/i);
   assert.match(section, /searches.*drafts.*browser/);
   assert.match(section, /country, product and plan/);
   assert.match(section, /email app/);

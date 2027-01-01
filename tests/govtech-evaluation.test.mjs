@@ -20,6 +20,7 @@ test('the invitation request and public examples have separate localised routes'
 
 test('both editions explain invitation terms and an independent handover', async () => {
   const page = await readFile(file, 'utf8');
+  assert.doesNotMatch(page, /Download the specification as a PDF|Téléchargez le cahier des charges au format PDF/i);
   for (const [en, fr] of [
     [/by invitation/i, /sur invitation/i],
     [/invitation.*how long/i, /invitation.*durée/i],
@@ -28,6 +29,7 @@ test('both editions explain invitation terms and an independent handover', async
     [/before any paid use/i, /avant tout engagement payant/i],
     [/fictional data/i, /données fictives/i],
     [/blank public forms/i, /formulaires publics vierges/i],
+    [/browser.*print.*Save as PDF/i, /impression.*navigateur.*Enregistrer au format PDF/i],
     [/any platform/i, /plateforme de son choix/i],
     [/your own specification/i, /votre propre cahier des charges/i],
     [/without (?:your )?help/i, /sans (?:votre )?aide/i],

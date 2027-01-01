@@ -1,0 +1,80 @@
+Ouvrir son étal plus simplement
+Service Designer · GovTech Studio par Aubex
+
+Cet exemple fictif porte sur un permis de vente au marché. Les écrans sont illustrés. Une seule voix raconte l’histoire et lit les dialogues et les messages.
+
+00:00   Voix off
+[Sous l’auvent rayé de l’étal 12, la commerçante suit des yeux la tomate que l’inspecteur vient de prendre. Quelques chants d’oiseaux se mêlent aux cordes pincées.]
+Obtenir son permis sans quitter son étal, c’est possible ?
+
+00:03   Voix off
+[Au centre du groupe, la commerçante tient le rapport au coin jaune et indique le trajet sur un plan. À ses côtés, le concepteur et l’inspecteur suivent son geste. Un crayon coche la case « Conforme » sur le rapport d’inspection.]
+Elle montre au concepteur la suite des démarches.
+
+00:07   Voix off
+[On entend ses pas sur la place. Rapport en main, elle se dirige vers le dôme de la mairie.]
+Elle doit traverser la ville pour déposer le rapport.
+
+00:10   La commerçante
+[Par la fenêtre de la mairie, elle aperçoit son étal vide. Elle se tourne vers l’agente chargée des permis.]
+Chaque heure que je passe ici, c’est une heure loin de mes clients.
+
+00:14   Voix off
+[Le concepteur déplie une feuille. La commerçante indique le trajet du marché à la mairie. L’inspecteur et l’agente suivent son geste.]
+Ensemble, ils retracent son parcours.
+
+00:17   La commerçante
+[Elle présente son rapport et montre la case cochée.]
+Pourquoi l’inspecteur ne peut-il pas envoyer le rapport directement ?
+
+00:21   Voix off
+[Dans Service Designer, hébergé par Aubex, l’équipe saisit sa demande et sélectionne « Demander à l’IA ».]
+Dans Service Designer, ils demandent à l’IA de comparer leurs notes, le formulaire et le règlement.
+
+00:27   Voix off
+[L’analyse renvoie à trois sources. L’équipe ouvre l’article 4 du règlement du marché et surligne « Joindre le rapport. »]
+L’agente vérifie le texte. Il exige le rapport.
+
+00:31   Voix off
+[L’agente examine le document.]
+Rien ne dit qui doit le transmettre.
+
+00:33   Voix off
+[Sous « Proposition de l’IA », le rapport au coin jaune passe directement de l’inspecteur à la mairie.]
+L’IA propose un trajet plus court.
+
+00:36   Voix off
+[Un crayon trace une flèche de l’étal à la mairie.]
+Ils testent son idée sur papier.
+
+00:38   La commerçante
+[La commerçante prend la maquette en papier et montre l’enveloppe dessinée sur la bande jaune.]
+Comment savoir si la mairie l’a bien reçu ?
+
+00:41   Voix off
+[La pointe du crayon s’engage dans l’œillet de la languette. Le papier glisse dans un froissement et le message apparaît.]
+Ils ajoutent un message. Elle réessaie.
+
+00:44   Message
+[Les deux lignes se dévoilent l’une après l’autre. La commerçante les lit et sourit à l’agente.]
+Rapport reçu. Permis en attente.
+
+00:47   Question de l’IA
+[L’IA affiche une question à l’écran.]
+Et si le rapport tarde à arriver ?
+
+00:49   Voix off
+[L’équipe sélectionne la relance. Une coche confirme ce choix.]
+L’équipe choisit de relancer l’inspecteur.
+
+00:52   Voix off
+[Sur le cahier des charges du permis de vente au marché, l’équipe coche le parcours, les exigences, les décisions et les cas de test.]
+Ils relisent ensemble le cahier des charges.
+
+00:56   Voix off
+[La commerçante et l’agente soulèvent ensemble le dossier et échangent un sourire.]
+Ils peuvent le confier au partenaire de leur choix.
+
+00:59   Voix off
+[Service Designer · GovTech Studio par Aubex · govtech.studio. Lettres blanches sur fond bleu marine. La musique s’achève.]
+Concevez les services publics avec celles et ceux qui les utilisent.

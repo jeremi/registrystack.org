@@ -68,6 +68,11 @@ test('both languages separate the website film from the hosted service privacy n
   assert.match(privacy, /directement (?:depuis|sur) ce site/);
   assert.match(privacy, /by invitation/);
   assert.match(privacy, /sur invitation/);
+  for (const product of ['designer', 'builder']) {
+    assert.ok(page.includes("/govtech/service-" + product + "/#film"));
+  }
+  assert.match(page, /films.*English and French/i);
+  assert.match(page, /films.*français et en anglais/i);
   assert.match(page, /14 jours/);
   assert.match(page, /une heure après votre dernière modification/);
   assert.match(page, /autres membres du projet/i);

@@ -72,14 +72,14 @@ export function quoteMessage({ country, context, plan }: Quote, fr: boolean) {
   const amount = group && money(priceFor(group, context, plan), fr);
   const builder = context === 'Service Builder';
   return (fr ? [
-    `Nous souhaitons un devis pour ${product} pour une démarche${place}.`,
+    `Merci de nous adresser un devis pour une démarche active avec ${product}${place}.`,
     builder && 'Service Builder comprend Service Designer.',
     amount && `Le tarif annuel indiqué est de ${amount} hors taxes.`,
-    'Pouvez-vous préciser le forfait d’IA inclus et les conditions de renouvellement ?',
+    'Quel volume d’utilisation de l’IA hébergée est inclus ? Quelles sont les conditions d’utilisation et de renouvellement ?',
   ] : [
-    `Please quote for ${product} for one active service${place}.`,
+    `Please send us a quote for one active service using ${product}${place}.`,
     builder && 'Service Builder includes Service Designer.',
     amount && `The annual price shown is ${amount} before tax.`,
-    'Please confirm the shared AI allowance and renewal terms.',
+    'How much hosted AI use is included? What are the terms of use and renewal?',
   ]).filter(Boolean).join('\n');
 }

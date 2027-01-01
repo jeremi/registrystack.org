@@ -76,8 +76,8 @@ const page = (fr ? frenchPages : studioPages).find(option => option.key === 'con
 </section>
 
 <script>
-  import { accessHeading, draftMailto, enquiryDefaults, enquiryTypesFor, formatEnquiry, type EnquiryType } from '../../lib/govtech-draft';
-  import { quoteMessage, readQuote } from '../../lib/govtech-pricing';
+  import { accessHeading, contactIntent, draftMailto, enquiryDefaults, enquiryTypesFor, formatEnquiry, hasDraftEdits, type EnquiryType } from '../../lib/govtech-draft';
+  import { readQuote } from '../../lib/govtech-pricing';
 
   const form = document.querySelector<HTMLFormElement>('#enquiry');
   if (form) {
@@ -100,7 +100,20 @@ const page = (fr ? frenchPages : studioPages).find(option => option.key === 'con
     const accessIntro = fr
       ? 'Décrivez une démarche et les personnes concernées. Vous pouvez partir d’une idée ou d’une procédure existante.'
       : 'Tell us about one service and who needs it. You can start with a new idea or an existing process.';
+    const alternate = document.querySelector<HTMLAnchorElement>('header .language')!;
+    const topics = new Map<string, string>(JSON.parse(alternate.dataset.topics!));
+    const quote = defaults.type === 'proposal' ? readQuote(params) : null;
+    const intent = () => contactIntent(selected(), topic.value, topics, quote, fr);
+    let edited = !!message.value;
     function showQuestion() {
+      const { params, suggestion } = intent();
+      const other = new URL(alternate.href);
+      other.search = params.toString();
+      alternate.setAttribute('href', other.pathname + other.search + other.hash);
+      if (!edited && message.value !== suggestion) {
+        message.value = suggestion;
+        message.setCustomValidity('');
+      }
       const access = selected() === 'preview';
       title.textContent = access ? accessHeading(topic.value, fr) : original.title;
       intro.textContent = access ? accessIntro : original.intro;
@@ -109,24 +122,15 @@ const page = (fr ? frenchPages : studioPages).find(option => option.key === 'con
       document.getElementById('hint')!.textContent = prompt.hint;
     }
     topic.value = defaults.context;
-    // Keep the product selected when a bookmarked access request changes language.
-    if (defaults.type === 'preview' && defaults.context === 'Service Builder') {
-      const alternate = document.querySelector<HTMLAnchorElement>('header .language')!;
-      const other = new URL(alternate.href);
-      other.searchParams.set('context', defaults.context);
-      alternate.href = other.href;
-    }
-    const quote = defaults.type === 'proposal' && readQuote(params);
-    if (quote) {
-      if (!message.value) message.value = quoteMessage(quote, fr);
-      // Recreate the quote in the other language without copying the edited message.
-      const alternate = document.querySelector<HTMLAnchorElement>('header .language')!;
-      const other = new URL(alternate.href);
-      other.searchParams.set('plan', quote.plan);
-      if (quote.country) other.searchParams.set('country', quote.country);
-      alternate.href = other.href;
-    }
-    topic.addEventListener('change', showQuestion);
+    topic.addEventListener('input', showQuestion);
+    alternate.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (!hasDraftEdits(new FormData(form), intent())) return;
+      const warning = fr
+        ? 'Si vous passez à l’anglais, vous perdrez les informations saisies. Voulez-vous continuer ?'
+        : 'If you switch to French, you’ll lose the details you entered. Do you want to continue?';
+      if (!window.confirm(warning)) event.preventDefault();
+    });
     types.forEach(input => {
       input.checked = input.value === defaults.type;
       input.addEventListener('change', showQuestion);
@@ -142,7 +146,11 @@ const page = (fr ? frenchPages : studioPages).find(option => option.key === 'con
       email.addEventListener('invalid', () => email.setCustomValidity('Saisissez une adresse électronique valide.'));
       email.addEventListener('input', () => email.setCustomValidity(''));
     }
-    message.addEventListener('input', () => message.setCustomValidity(''));
+    message.addEventListener('input', () => {
+      // Even clearing the suggested text is a deliberate edit.
+      edited = true;
+      message.setCustomValidity('');
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!message.value.trim()) {

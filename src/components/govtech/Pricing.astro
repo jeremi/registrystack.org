@@ -25,9 +25,9 @@ const tools = [
   },
 ] as const;
 const features = [
-  [t('Design review', 'Conception'), t('Review rules together', 'Relecture en équipe'), t('Track changes and approvals', 'Suivi des révisions et des validations')],
-  [t('Testing in Builder', 'Tests dans Builder'), t('Test individual cases', 'Tests par scénario'), t('Integration tests and version comparison', 'Tests entre systèmes et par version')],
-  [t('Shared AI allowance (planned)', 'Forfait d’IA partagé (prévu)'), t('Standard', 'Standard'), t('Higher', 'Étendu')],
+  [t('Shared AI allowance in your quote', 'Forfait d’IA partagé selon le devis'), t('Standard', 'Standard'), t('Higher', 'Étendu')],
+  [t('Design review', 'Examen des règles'), t('Review rules together', 'Relecture en équipe'), t('Coordinate reviews and approvals', 'Coordination des relectures et des validations')],
+  [t('Testing in Builder', 'Tests dans Builder'), t('Test individual cases', 'Tests par scénario'), t('Test individual cases', 'Tests par scénario')],
   [t('Support for the tools', 'Assistance sur les outils'), t('Standard', 'Standard'), t('Priority', 'Prioritaire')],
 ];
 const week = link('/govtech/services/#build-week');
@@ -89,7 +89,7 @@ const week = link('/govtech/services/#build-week');
   <div class="included">
     <p><Icon name="check" size={19}/>{t('Unlimited collaborators', 'Nombre illimité de participants')}</p>
     <p><Icon name="check" size={19}/>{t('Export your work on either plan', 'Export inclus dans les deux formules')}</p>
-    <p><Icon name="check" size={19}/>{t('Extra AI spending only with your approval', 'Dépenses d’IA supplémentaires soumises à votre accord')}</p>
+    <p><Icon name="check" size={19}/>{t('No extra AI charges without your approval', 'Aucun surcoût lié à l’IA sans votre accord')}</p>
   </div>
   <div class="invitation">
     <p>{t('We invite selected organisations and partners to try both tools.', 'Nous invitons les organisations et partenaires sélectionnés à tester les deux outils.')} <a href={link('/govtech/evaluation/')}>{t('How invitations work', 'Modalités d’accès')}</a></p>
@@ -153,16 +153,16 @@ const week = link('/govtech/services/#build-week');
     </details>
     <details>
       <summary>{t('What counts as one active service?', 'Comment compter les démarches en cours ?')}</summary>
-      <p>{t('Pharmacy licensing is one service. Its forms, staff reviews and tests all count together. Once you archive the project, you can use the time left and any remaining AI allowance in your quote for another service.', 'L’autorisation d’ouverture d’une pharmacie compte pour une démarche, du formulaire à l’instruction du dossier, tests compris. Après avoir archivé le projet, vous pouvez consacrer le temps restant et le solde du forfait d’IA prévu au devis à une autre démarche.')}</p>
+      <p>{t('Pharmacy licensing is one service. Its forms, staff reviews and tests all count together. Once you archive a project, check your quote to see whether you can transfer the time left and any remaining AI allowance to another service.', 'L’autorisation d’ouverture d’une pharmacie compte pour une démarche, du formulaire à l’instruction du dossier, tests compris. Une fois le projet archivé, consultez votre devis pour savoir si vous pouvez transférer le temps restant et le solde du forfait d’IA à une autre démarche.')}</p>
     </details>
     <details>
       <summary>{t('When would we need Pro?', 'Quand choisir Pro ?')}</summary>
-      <p>{t('With Starter, your team can complete and export its work. Pro helps when rules change. In Designer, trace a policy change to the affected requirements and coordinate approvals. In Builder, run the agreed tests against connected test systems and compare the results with the previous version.', 'Avec Starter, vous pouvez mener votre projet à terme et en exporter les fichiers. Pro facilite les mises à jour. Dans Designer, repérez les exigences touchées par un changement de réglementation et coordonnez les validations. Dans Builder, relancez les tests avec les systèmes partenaires en environnement de test et comparez les résultats à ceux de la version précédente.')}</p>
+      <p>{t('With Starter, your team can complete and export its work. Choose Pro if a change to the rules needs several rounds of review and approval. Your Pro quote includes a larger AI allowance and priority support.', 'Avec Starter, vous pouvez mener votre projet à terme et en exporter les fichiers. Choisissez Pro si une modification des règles exige plusieurs étapes de relecture et de validation. Le devis Pro comprend un forfait d’IA plus important et une assistance prioritaire.')}</p>
     </details>
     <details>
       <summary>{t('How much AI can we use?', 'Comment fonctionne le forfait d’IA ?')}</summary>
-      <p>{t('Your quote specifies which hosted AI features it covers, the annual allowance your team shares and the rate for extra usage. The allowance excludes fees for external AI coding agents.', 'Le devis précise les fonctions d’IA hébergée qu’il couvre, le forfait annuel partagé par votre équipe et le tarif des utilisations supplémentaires. Le forfait ne couvre pas les frais liés aux assistants de programmation externes.')}</p>
-      <p>{t('We plan to pause hosted AI automatically at the limit. You would still be able to edit and export your work. We only charge for additional usage you approve.', 'Nous prévoyons de suspendre automatiquement l’IA hébergée une fois le forfait épuisé. Vous pourriez toujours modifier et exporter votre travail. Toute consommation supplémentaire nécessite votre accord.')}</p>
+      <p>{t('Your written quote lists the hosted AI features it covers, the annual allowance your team shares and the rate for extra use. The allowance excludes fees for external AI coding agents.', 'Le devis précise les fonctions d’IA hébergée incluses, le forfait annuel partagé par votre équipe et le tarif en cas de dépassement. Le forfait ne couvre pas les frais liés aux assistants de programmation externes.')}</p>
+      <p>{t('We only charge for extra use you approve.', 'Nous ne facturons les dépassements qu’avec votre accord.')}</p>
     </details>
     <details>
       <summary>{t('What happens when the subscription ends?', 'Que se passe-t-il à la fin de l’abonnement ?')}</summary>

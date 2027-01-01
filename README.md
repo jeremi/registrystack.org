@@ -27,7 +27,7 @@ The optional five-day workshop at `/govtech/services/#build-week` includes
 The five interactive examples and the configuration search live at
 `/govtech/solutions/`. The searchable directory at `/govtech/sectors/`
 links to eight sector guides. Each guide has an example and a section
-on adapting the service, with links to developer models on Registry Stack.
+on adapting the service, with links to the live Registry Stack Marketplace.
 Maintain the guides in `src/data/govtech-sectors.ts` and its French counterpart
 in `src/data/fr/`. The school enrolment example starts at
 `/govtech/services/#worked-example` and continues at `/govtech/customization/`.
@@ -84,6 +84,13 @@ The Service Builder film page uses the Stall 12 PNG cover.
 The Stall 12 player uses the 720p film, WebP cover, English captions,
 French subtitles and both descriptive transcripts in `public/films/`.
 Keep all seven files together when updating the film.
+
+The Service Designer and Service Builder pages each use an English and
+a French cut. For each cut, keep the fast-start 720p MP4, WebP poster,
+WebVTT captions and descriptive transcript together under `public/films/`
+with the prefix `govtech-{designer,builder}-{en,fr}`. The two narrations
+have different timings. Use the captions made for that cut. The standalone
+export includes the transcripts in the HTML and loads video on demand.
 
 ## Site implementation
 

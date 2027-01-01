@@ -5,6 +5,7 @@ import { studioLocale } from '../../lib/govtech-locale';
 import { registryStack } from '../../lib/govtech-links';
 import Icon from './ProductIcon.astro';
 import ProductSample from './ProductSample.astro';
+import ProductFilm from './ProductFilm.astro';
 
 interface Props { page: StudioPage }
 const { page } = Astro.props;
@@ -36,10 +37,12 @@ const handover = designer ? [
         </a>
       </div>
     </div>
+    <ProductFilm designer={designer}>
     <img src={'/illustrations/govtech/prints/' + page.key + '.webp'}
       srcset={'/illustrations/govtech/prints/' + page.key + '-sm.webp 768w, /illustrations/govtech/prints/' + page.key + '.webp 1536w'}
       sizes="(max-width: 520px) 90vw, (max-width: 840px) 480px, (max-width: 1320px) 45vw, 600px" width="1536" height="1024" fetchpriority="high"
       alt={designer ? t('Two colleagues trace a procedure from a form to a diagram.', 'Deux collègues schématisent les étapes d’une démarche à partir d’un formulaire.') : t('Two colleagues compare a mobile application with service tests on a laptop.', 'Deux collègues comparent l’application mobile aux résultats des tests sur un ordinateur portable.')} />
+    </ProductFilm>
   </div>
 </section>
 
@@ -122,6 +125,7 @@ const handover = designer ? [
     gap: clamp(32px, 5vw, 88px);
   }
   .product-hero { padding-block: clamp(54px, 6vw, 105px); }
+  .product-hero:has(details[open]) { align-items: start; }
   .product-name, .actions, .text-link { display: flex; align-items: center; gap: 10px; }
   .product-name { font-size: clamp(1.05rem, 1.4vw, 1.25rem); color: var(--registry-blue); font-weight: 700; margin-bottom: 20px; letter-spacing: -.025em; }
   h1 { font-size: clamp(2.6rem, 4.65vw, 4.65rem); line-height: 1.045; }

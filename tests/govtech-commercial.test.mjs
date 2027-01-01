@@ -144,10 +144,14 @@ test('institutions and partners can choose either hosted tool without buying imp
   assert.match(pricing, /no licence fee/i);
 });
 
-test('project members can check who can read their saved work before committing it', () => {
+test('the two tools explain when a private draft becomes visible to the team', () => {
   const about = read('components/govtech/About.astro').split('id="privacy"')[1].split('</section>')[0];
   const security = read('components/govtech/Security.astro').split('id="responsibilities"')[1].split('</section>')[0];
   for (const page of [about, security]) {
+    assert.match(page, /Service Designer[^.]*private[^.]*save/i);
+    assert.match(page, /Service Builder[^.]*working cop/i);
+    assert.match(page, /Service Designer[^.]*privé[^.]*enregistr/i);
+    assert.match(page, /Service Builder[^.]*copie de travail/i);
     assert.match(page, /uncommitted|before you commit|without committing|saved but not committed/i);
     assert.match(page, /project members|members of (?:your|the) project/i);
     assert.match(page, /(?:an|one) hour after your last edit/i);

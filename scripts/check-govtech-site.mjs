@@ -67,6 +67,41 @@ const audit = async (page, name) => {
 };
 try {
   for (const enabled of [true, false]) {
+    const filmContext = await testContext(enabled ? 390 : 1024, enabled);
+    const page = await filmContext.newPage();
+    for (const lang of ['en', 'fr']) {
+      for (const product of ['designer', 'builder']) {
+        const path = (lang === 'fr' ? 'fr/' : '') + 'service-' + product + '/';
+        const requests = [];
+        const watch = request => { if (request.url().endsWith('.mp4')) requests.push(request.url()); };
+        page.on('request', watch);
+        await (enabled ? load : loadWithoutScripts)(page, path);
+        const video = page.locator('#film video');
+        assert.equal(await video.count(), 1, path);
+        assert.equal(requests.length, 0, 'No film downloaded before play');
+        if (enabled) {
+          await page.locator('#film button[aria-controls="product-video"]').click();
+          await page.waitForFunction(() => document.querySelector('#product-video').currentTime > 0);
+          await video.evaluate(el => {
+            if (!(el instanceof HTMLVideoElement)) throw new Error('Expected the product film');
+            el.pause();
+            el.textTracks[0].mode = 'showing';
+          });
+          await page.waitForFunction(() => document.querySelector('#product-video').textTracks[0].cues?.length > 0);
+          assert.ok(requests.every(url => url.endsWith('/govtech-' + product + '-' + lang + '-720.mp4')));
+          assert.ok(requests.length > 0);
+        }
+        assert.ok(await video.isVisible());
+        assert.ok(await video.evaluate(el => el.controls && !el.autoplay));
+        await page.locator('#film summary').click();
+        assert.match(await page.locator('#film details').innerText(), lang === 'fr' ? /exemple fictif/i : /fictional/i);
+        await checkWidth(page, enabled ? 390 : 1024, path + ' transcript');
+        page.off('request', watch);
+      }
+    }
+    await filmContext.close();
+  }
+  for (const enabled of [true, false]) {
     const narrow = await testContext(1001, enabled);
     const page = await narrow.newPage();
     for (const path of ['pricing/', 'fr/pricing/']) {
@@ -123,6 +158,16 @@ try {
   const switchContext = await testContext(390);
   const bilingual = await switchContext.newPage();
   const changeLanguage = () => bilingual.locator('header a[hreflang]').click();
+  async function switchWithEdits(accept, warning) {
+    let message;
+    bilingual.once('dialog', async dialog => {
+      message = dialog.message();
+      if (accept) await dialog.accept();
+      else await dialog.dismiss();
+    });
+    await changeLanguage();
+    assert.match(message, warning);
+  }
   await load(bilingual, 'solutions/');
   await bilingual.locator('main a[href="' + route('sectors/') + '"]').click();
   await bilingual.locator('#sector-search').fill('clinic');
@@ -178,6 +223,8 @@ try {
   const chunks = [];
   for await (const chunk of await file.createReadStream()) chunks.push(chunk);
   assert.equal(Buffer.concat(chunks).toString(), draft);
+  await switchWithEdits(false, /perdrez/);
+  assert.equal(await bilingual.locator('#draft-text').textContent(), draft);
   await bilingual.locator('#edit').click();
   assert.equal(await bilingual.locator('#message').inputValue(), frenchMessage);
   await bilingual.locator('#message').fill('é'.repeat(4000));
@@ -209,11 +256,31 @@ try {
   assert.match(await bilingual.locator('#draft-text').innerText(), /14\s400\s\$\sUS/);
   await bilingual.locator('#edit').click();
   await bilingual.locator('#message').fill('Private draft');
-  await changeLanguage();
+  await switchWithEdits(false, /perdrez/);
+  assert.equal(await bilingual.locator('#message').inputValue(), 'Private draft');
+  await switchWithEdits(true, /perdrez/);
   await bilingual.waitForURL(url => url.pathname === route('contact/'));
   await bilingual.locator('#enquiry').waitFor();
   assert.match(await bilingual.locator('#message').inputValue(), /Service Builder Pro.*Senegal[\s\S]*US\$14,400/);
   assert.doesNotMatch(bilingual.url(), /Private|draft/);
+  const message = bilingual.locator('#message');
+  const suggestion = await message.inputValue();
+  await bilingual.check('input[value="preview"]');
+  assert.equal(await message.inputValue(), '');
+  const alternate = () => bilingual.locator('header a[hreflang]').getAttribute('href');
+  assert.doesNotMatch(await alternate(), /country=|plan=|proposal/);
+  await bilingual.check('input[value="proposal"]');
+  assert.equal(await message.inputValue(), suggestion);
+  await bilingual.fill('#context', 'Private custom topic');
+  assert.equal(await message.inputValue(), '');
+  assert.doesNotMatch(await alternate(), /Private|context=|country=|plan=/);
+  await bilingual.fill('#context', 'Service Builder');
+  assert.equal(await message.inputValue(), suggestion);
+  await message.fill('We want to design a new service.');
+  await bilingual.check('input[value="partner"]');
+  assert.equal(await message.inputValue(), 'We want to design a new service.');
+  await switchWithEdits(false, /lose the details/);
+  assert.equal(await message.inputValue(), 'We want to design a new service.');
   await load(bilingual, 'pricing/?country=SN');
   await bilingual.locator('#country').selectOption('FR');
   assert.match(await bilingual.locator('#designer-pro').innerText(), /4,000/);

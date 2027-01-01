@@ -1,0 +1,80 @@
+A better way to open a market stall
+Service Designer · GovTech Studio by Aubex
+
+A fictional market permit service. The screens are illustrations. One narrator reads the dialogue and the messages.
+
+00:00   Narrator
+[An inspector lifts a tomato into the light. The trader watches under the striped awning at Stall 12. Birds call over plucked strings.]
+Could she get her permit without leaving her stall?
+
+00:03   Narrator
+[At her counter the trader holds the yellow-cornered report and traces the route on a map. The designer and inspector lean in beside her. A pencil ticks “Passed” on the inspection report.]
+She shows the designer what happens after inspection.
+
+00:06   Narrator
+[Footsteps cross the square. She carries the paper to the domed council building.]
+She has to carry the report across town.
+
+00:10   Trader
+[Through the arched window she sees her empty stall. She turns to the permit officer.]
+Every hour I spend here is an hour away from my customers.
+
+00:13   Narrator
+[The designer unfolds a sheet. The trader points to the route from the market to the council. The inspector and officer follow her hand.]
+Together, they draw out each step.
+
+00:17   Trader
+[She lifts the report and points to the inspection mark.]
+Why can’t the inspector send the report directly?
+
+00:20   Narrator
+[The team types a request in Service Designer, hosted by Aubex, and selects “Ask AI”.]
+In Service Designer, they ask AI to compare their notes, the form and the rules.
+
+00:25   Narrator
+[The comparison cites three sources. The team opens section 4 of the market rules and highlights “Attach the report.”]
+The officer checks the rule. It requires the report.
+
+00:29   Narrator
+[The officer studies the paper.]
+It doesn’t say who delivers it.
+
+00:31   Narrator
+[Under “AI suggestion”, the yellow-cornered report moves directly from inspector to permit office.]
+AI sketches a shorter route.
+
+00:34   Narrator
+[A pencil draws an arrow from the stall straight to the council.]
+They try her idea on paper.
+
+00:36   Trader
+[The trader holds a paper prototype and points to the envelope on its yellow strip.]
+How will I know they’ve received it?
+
+00:38   Narrator
+[A pencil catches the eyelet of a sliding tab. Paper rustles as the message comes into view.]
+They add a message. She tries again.
+
+00:41   Message
+[The tab reveals two lines in turn. The trader reads them and smiles at the officer.]
+Report received. Permit pending.
+
+00:45   Question from the AI
+[A question from the AI appears on the screen.]
+What if the report is late?
+
+00:47   Narrator
+[The team selects a reminder. A check mark confirms the choice.]
+The team chooses to remind the inspector.
+
+00:50   Narrator
+[On the market stall permit specification, they check the service flow, requirements, decisions and test cases.]
+They review the specification together.
+
+00:53   Narrator
+[The trader and the permit officer lift the finished file together and exchange a smile.]
+They can take it to any partner they choose.
+
+00:56   Narrator
+[Service Designer · GovTech Studio by Aubex · govtech.studio. White letters on navy. The music settles.]
+Design public services with the people who use them.

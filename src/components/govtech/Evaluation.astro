@@ -37,7 +37,7 @@ const { t, link } = studioLocale(Astro.url.pathname);
       <div>
         <h3><a href={link('/govtech/service-designer/')}><Icon name="decision" /> Service Designer <Icon name="arrow" size={18} /></a></h3>
         <p>{t('Agree a rule with an officer. In the fictional pharmacy example, a director can apply without an appointment letter. How will the officer check her appointment?', 'Définissez une règle avec un agent. Dans l’exemple fictif de la pharmacie, une dirigeante peut déposer sa demande sans lettre de nomination. Comment l’agent vérifiera-t-il son mandat ?')}</p>
-        <p>{t('Download the specification as a PDF. Your partner can use it to build the service on any platform.', 'Téléchargez le cahier des charges au format PDF. Votre partenaire peut s’en servir pour développer le service sur la plateforme de son choix.')}</p>
+        <p>{t('Open the specification in your browser. Select Print, then Save as PDF. Your partner can use it to build the service on any platform.', 'Pour conserver le cahier des charges, ouvrez le menu d’impression de votre navigateur et choisissez « Enregistrer au format PDF ». Votre partenaire peut s’en servir pour développer le service sur la plateforme de son choix.')}</p>
       </div>
       <div>
         <h3><a href={link('/govtech/service-builder/')}><Icon name="build" /> Service Builder <Icon name="arrow" size={18} /></a></h3>
@@ -52,7 +52,7 @@ const { t, link } = studioLocale(Astro.url.pathname);
 <section class="section-inner split terms" aria-labelledby="invitation-title">
   <div>
     <h2 id="invitation-title">{t('How invitations work.', 'Comment fonctionne l’invitation ?')}</h2>
-    <p>{t('Aubex reviews each request. If we invite your team, the invitation explains which tools you can use and how long you have access. It also says whether your team shares an AI allowance.', 'Aubex examine chaque demande. Si votre équipe est retenue, l’invitation précise les outils mis à votre disposition et la durée de l’accès. Elle indique aussi si votre équipe bénéficie d’un forfait d’IA partagé.')}</p>
+    <p>{t('Aubex reviews each request. If we invite your team, the invitation explains which tools you can use and how long you have access. It also says whether your team shares an AI allowance and how much hosted AI use that covers.', 'Aubex examine chaque demande. Si votre équipe est retenue, l’invitation précise les outils mis à votre disposition et la durée de l’accès. Elle indique aussi si votre équipe bénéficie d’un forfait d’IA hébergée et précise le volume que vous pouvez partager.')}</p>
     <p>{t('Use only fictional data and blank public forms. Before sharing a document with AI, check who processes it and how long they keep it.', 'Utilisez uniquement des données fictives et des formulaires publics vierges. Avant de confier un document à l’IA, vérifiez qui le traite et combien de temps il sera conservé.')}</p>
     <a class="inline-cta" href={link('/govtech/security/#responsibilities')}>{t('Who can read your drafts?', 'Qui peut lire vos brouillons ?')} <Icon name="arrow" size={17} /></a>
   </div>

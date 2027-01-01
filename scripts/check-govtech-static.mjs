@@ -56,7 +56,7 @@ const selfHosting = developer.origin === 'https://registrystack.org'
   ? 'https://docs.registrystack.org/operate/'
   : new URL('/self-hosting/', developer).href;
 
-test('sector stories lead to the right developer models, implementation offer and public enquiry', () => {
+test('sector stories lead to published configurations, implementation and public enquiry', () => {
   for (const locale of ['', 'fr/']) {
     const target = path => route(locale + path);
     assert.ok(links(main(locale + 'solutions/')).includes(target('sectors/')));
@@ -67,8 +67,14 @@ test('sector stories lead to the right developer models, implementation offer an
       assert.ok(links(directory).includes(target(path)));
       const sector = main(locale + path);
       for (const id of ['example', 'fit']) assert.ok(sector.includes('id="' + id + '"'), path);
-      const hash = slug === 'local-government' ? '#models' : '#models-' + slug;
-      assert.ok(links(sector).includes(developer.origin + '/' + locale + 'examples/' + hash), path);
+      if (developer.origin === 'https://registrystack.org') {
+        const collection = slug === 'local-government' ? '' : 'collections/' + slug + '/';
+        assert.ok(links(sector).includes('https://marketplace.registrystack.org/' + collection), path);
+        assert.ok(!links(sector).some(href => href.includes('/examples/#models')), path);
+      } else {
+        const hash = slug === 'local-government' ? '#models' : '#models-' + slug;
+        assert.ok(links(sector).includes(developer.origin + '/' + locale + 'examples/' + hash), path);
+      }
       assert.ok(links(sector).includes(target('customization/')));
       assert.ok(links(sector).includes(target('services/?for=' + key)));
       assert.ok(links(sector).some(href => href.startsWith(target('contact/?type=service&context='))));
@@ -105,7 +111,14 @@ test('only the expected English and French pages are delivered with matching ind
       const urls = [...read(join(dist, 'sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
       assert.deepEqual(urls.sort(), editions.map(page => studioOrigin + page.href.slice('/govtech'.length)).sort());
     }
-    assert.deepEqual(readdirSync(join(dist, 'films')).sort(), films.map(name => 'govtech-stall-12-' + name).sort());
+    const expected = films.map(name => 'govtech-stall-12-' + name);
+    for (const product of ['designer', 'builder']) {
+      for (const lang of ['en', 'fr']) {
+        const cut = 'govtech-' + product + '-' + lang;
+        expected.push(cut + '-720.mp4', cut + '-poster.webp', cut + '.vtt');
+      }
+    }
+    assert.deepEqual(readdirSync(join(dist, 'films')).sort(), expected.sort());
   } else {
     assert.doesNotMatch(read(join(dist, 'sitemap-0.xml')), /\/govtech\//);
   }
@@ -381,6 +394,26 @@ test('a booked inspection holds the permit, a pass only enables an officer’s d
   assert.match(visible(example), /council approves/i);
   assert.match(visible(example), /officer decides/i);
   assert.match(visible(example), /local partner/i);
+});
+
+test('each product page serves only its own localised film with text and a link to the companion film', () => {
+  for (const lang of ['en', 'fr']) {
+    const locale = lang === 'fr' ? 'fr/' : '';
+    for (const product of ['designer', 'builder']) {
+      const doc = main(locale + 'service-' + product + '/');
+      const prefix = '/films/govtech-' + product + '-' + lang;
+      const tags = [...doc.matchAll(/<video\b[^>]*>/g)];
+      assert.equal(tags.length, 1, prefix);
+      const video = tags[0][0];
+      assert.ok(video.includes(prefix + '-720.mp4') && video.includes(prefix + '-poster.webp'));
+      assert.ok(video.includes('controls') && video.includes('playsinline') && video.includes('preload="none"'));
+      assert.doesNotMatch(video, /autoplay|muted/);
+      assert.ok(doc.includes('srclang="' + lang + '"') && doc.includes(prefix + '.vtt'));
+      assert.ok(doc.includes('id="film"') && doc.includes('00:00') && doc.includes('['));
+      const other = product === 'designer' ? 'builder' : 'designer';
+      assert.ok(links(doc).includes(route(locale + 'service-' + other + '/#film')));
+    }
+  }
 });
 
 test('both film pages retain their bookmarks and lead to Service Builder', () => {

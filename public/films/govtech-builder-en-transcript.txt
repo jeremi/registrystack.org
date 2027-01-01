@@ -1,0 +1,92 @@
+From specification to a working service
+Service Builder · GovTech Studio by Aubex
+
+A fictional market permit service. The screens are illustrations. One narrator reads the dialogue and the messages.
+
+00:00   Narrator
+[Over a soft plucked rhythm the inspection report with its yellow corner travels across the square to the domed council building. The trader checks her phone among her produce.]
+This time, the report crosses town. The trader stays at her stall.
+
+00:04   Narrator
+[The market permit specification lists the service flow, requirements, decisions and test cases. The developer and officer sit together at a laptop.]
+A local developer and a council officer start with the agreed specification.
+
+00:08   Narrator
+[At the keyboard, the developer asks for a draft based on the specification. Aubex hosts Service Builder.]
+In Service Builder, the developer asks AI to draft the configuration.
+
+00:13   Narrator
+[The proposed approval workflow reserves the permit decision for the officer.]
+She checks the register, the inspection form and who can approve a permit.
+
+00:17   Narrator
+[She checks the receipt and decision notifications, then selects “Accept changes”.]
+She reviews the messages and accepts the changes.
+
+00:20   Narrator
+[A trial opens for Stall 12.]
+They try it with fictional data.
+
+00:22   Narrator
+[A fingertip touches “Send” on the inspector’s tablet. The yellow-cornered report follows a path across the square.]
+The inspector sends the report. It reaches the permit office.
+
+00:26   Narrator
+[It arrives in the officer’s workspace for review. At her stall, the trader looks down.]
+On the trader’s phone, a message.
+
+00:28   Message
+[The phone shows the trial notification. The permit is still pending.]
+Report received. Permit pending.
+
+00:31   Permit officer
+[The officer turns from the laptop to the developer.]
+Can we tell her when she’ll hear back?
+
+00:33   Narrator
+[They review and select the proposed wording, ready for another trial.]
+With AI’s help, they make it clearer.
+
+00:36   Message
+[The revised notification fills the phone screen.]
+We’ll notify you as soon as the officer decides.
+
+00:39   Narrator
+[Four checks from the specification pass. The report arrives, the trader gets a message, only the officer can approve, and a missing report leaves the permit pending.]
+They run the tests again. No report? The permit stays pending.
+
+00:43   Narrator
+[At the keyboard, the team connects inspections to the permit register.]
+Local developers connect the council’s systems.
+
+00:46   Narrator
+[The council keeps the files. Registry Stack’s core is open source. The service code is open source by default unless the parties expressly agree otherwise.]
+The team keeps the code, configuration and tests.
+
+00:49   Narrator
+[One by one the server indicators light up. Market permits are in service.]
+They deploy on servers the council controls.
+
+00:52   Narrator
+[Birdsong returns. At Stall 12 the inspector taps “Send”. The trial label is gone.]
+Back at the market, the inspector sends the report.
+
+00:55   Narrator
+[Her phone shows “Report received. Permit pending.”]
+She sees it’s arrived.
+
+00:57   Narrator
+[The officer reads the inspection report, checks that the stall passed and signs the permit in ink. Only then does “Approved” appear.]
+The officer checks the report and signs.
+
+01:00   Message
+[A check mark and the decision appear on the trader’s phone.]
+Permit approved.
+
+01:02   Narrator
+[She looks up and smiles. The wicker creaks as her customer takes the weight of the basket. She lets go and rests her hands on the counter.]
+And here’s her first customer.
+
+01:06   Narrator
+[Service Builder · GovTech Studio by Aubex · govtech.studio. White letters on navy. The music settles.]
+Build public services your team can own and evolve.
