@@ -83,7 +83,7 @@ const t = translator(locale);
     <div class="guide-stack">
       <div>
         <h3>{t('For the new contact directory', 'Pour le nouvel annuaire')}</h3>
-        <p>{t('You can skip this edit and run the directory as it is. To try a change before the first run, add a phone extension to', 'Avant le premier démarrage, ajoutez un numéro de poste facultatif à')}
+        <p>{t('You can skip this edit and run the directory as it is. To try a change before the first run, add a phone extension to', 'Vous pouvez lancer l’annuaire tel quel. Pour le modifier avant le premier démarrage, ajoutez un numéro de poste facultatif à')}
           <code>recordTypes.contact</code>. {t('Apply the changes below to both files by hand. The tests should let', 'Modifiez les deux fichiers à la main comme indiqué ci-dessous. Les tests doivent permettre à')}
           <code>editor</code> {t('read back', 'de relire')} <code>extension: "042"</code>.
           {t('For the same contact ID,', 'Pour le même identifiant de fiche,')} <code>foreign-editor</code>
@@ -139,7 +139,7 @@ const t = translator(locale);
   <div>
     <p class="dev-kicker">04 / {t('Local tests', 'Tests locaux')}</p>
     <h2 id="run-title">{t('Test access and run locally.', 'Testez les accès en local.')}</h2>
-    {locale === 'en' && <p>For a Marketplace model, follow its <code>README.md</code> for local tests. The steps here use <code>my-register</code>.</p>}
+    <p>{t('For a Marketplace model, follow its', 'Pour les tests locaux d’un modèle du catalogue, suivez son fichier')} <code>README.md</code>{t(' for local tests. The steps here use', '. Les étapes ci-dessous concernent')} <code>my-register</code>.</p>
     <p>{t('Adapt the startup tests in', 'Adaptez les tests de démarrage dans')} <code>dev-journeys.yaml</code>.
       {t('Use fictional data and the test accounts defined in', 'Utilisez des données fictives et les comptes de test définis dans')} <code>dev.yaml</code>.
     </p>
@@ -159,15 +159,14 @@ const t = translator(locale);
     ) : <p><a href="#start">Essayer un exemple à part avec deux agents</a></p>}
   </div>
   <div class="guide-stack">
-    {locale === 'en' && <>
-      <p>Check the local setup and startup tests before starting Docker. This validates the plan without running the tests.</p>
-      <CodeBlock label="Check the development plan" text={modelStart.checkPlan} />
-    </>}
+    <p>{t('Check the local setup and startup tests before starting Docker. This validates the plan without running the tests.',
+      'Vérifiez la configuration locale avant de lancer Docker. Cette commande vérifie le scénario de démarrage sans l’exécuter.')}</p>
+    <CodeBlock label={t('Check the development plan', 'Vérifier le scénario')} text={modelStart.checkPlan} />
     <p>{t('Start Docker. The first run executes your startup tests.', 'Lancez Docker. Le registre exécute vos tests au premier démarrage.')}</p>
     <CodeBlock label={t('Start the register', 'Lancer le registre')} text={modelStart.run} />
     <p>{t('Look for', 'Cherchez')} <code>ready</code> {locale === 'en'
         ? <>and a passing journey. For the contact directory, expect <code>Journey directory-contact passed</code>.</>
-        : 'et vérifiez le résultat de chaque test.'}
+        : <>et vérifiez que le scénario a réussi. Pour l’annuaire, cherchez <code>Journey directory-contact passed</code>.</>}
       {t('A failed test can leave the register running.', 'En cas d’échec, le registre peut rester actif.')}
       <ExploreLink href={guides.recovery}>{t('Read the run report', 'Lire le rapport de démarrage')}</ExploreLink>
     </p>

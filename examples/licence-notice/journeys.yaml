@@ -4,11 +4,12 @@ journeys:
   - id: tell-the-holder
     steps:
       - id: send-in-english
-        product: messaging
+        product: notifications
         as: application
         method: POST
         path: /v1/messages
-        headers: {Idempotency-Key: reinstated-SUR-0042-en}
+        # These random keys are fixed for the local test. Generate a fresh one for each new notice.
+        headers: {Idempotency-Key: 1eb3716289280f41c2245bbe2e3e67b0}
         body:
           senderProfile: licence-office
           to: {email: amina.diallo@example.org}
@@ -20,11 +21,11 @@ journeys:
           message: {type: pointer, pointer: /id}
       # The application lost the answer and repeats the request. It gets the same message.
       - id: repeat-the-request
-        product: messaging
+        product: notifications
         as: application
         method: POST
         path: /v1/messages
-        headers: {Idempotency-Key: reinstated-SUR-0042-en}
+        headers: {Idempotency-Key: 1eb3716289280f41c2245bbe2e3e67b0}
         body:
           senderProfile: licence-office
           to: {email: amina.diallo@example.org}
@@ -33,11 +34,11 @@ journeys:
           data: {holder: Amina Diallo, reference: SUR-0042, date: "2026-12-22"}
         expect: {status: [200, 202], json: {/id: "{{message}}"}}
       - id: send-in-french
-        product: messaging
+        product: notifications
         as: application
         method: POST
         path: /v1/messages
-        headers: {Idempotency-Key: reinstated-SUR-0042-fr}
+        headers: {Idempotency-Key: 646912eb8bf1eb038fbd359c9f11e814}
         body:
           senderProfile: licence-office
           to: {email: amina.diallo@example.org}
@@ -46,7 +47,7 @@ journeys:
           data: {holder: Amina Diallo, reference: SUR-0042, date: "2026-12-22"}
         expect: {status: 202}
       - id: notice-is-delivered
-        product: messaging
+        product: notifications
         as: application
         method: GET
         path: /v1/messages/{{message}}

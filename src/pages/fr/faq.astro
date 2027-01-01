@@ -2,16 +2,15 @@
 // French twin of src/pages/faq.astro. The FAQPage structured data is built from
 // the same array as the visible questions. Links to pages that exist only in
 // English carry their language.
-import Base from '../../layouts/Base.astro';
-import SiteHeader from '../../components/SiteHeader.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
-import DocsHandoff from '../../components/DocsHandoff.astro';
-import { askQuestionHref, describeServiceHref } from '../../data/contact';
+import Resource from '../../layouts/Resource.astro';
+import { govTechLinks } from '../../data/govtech';
+import { askQuestionHref } from '../../data/contact';
 import { guides, quickstart } from '../../data/quickstart';
 
+const studio = govTechLinks('fr');
 const pageTitle = 'Questions fréquentes | Registry Stack';
 const pageDescription =
-  'Réponses pour les équipes de l’administration : adéquation au service, maîtrise des fiches, configurations de départ, mise en œuvre, coûts, assistance.';
+  'Choisissez les composants d’un registre, vérifiez qui contrôle les fiches et préparez l’hébergement. Retrouvez les modèles et les conditions de licence.';
 
 // Regroupées pour que le lecteur retrouve sa préoccupation. Chaque réponse reste
 // courte et renvoie à la page qui détaille le sujet.
@@ -21,68 +20,73 @@ const groups = [
     items: [
       {
         q: 'À quoi peut nous servir Registry Stack ?',
-        a: 'Les institutions s’en servent pour tenir des registres, instruire les demandes qui exigent la décision d’un agent et permettre à d’autres services de vérifier une information. Par exemple, une autorité qui délivre des autorisations d’exercice peut tenir les fiches des autorisations, confier les demandes de renouvellement à des agents et permettre à un autre service de vérifier le statut enregistré d’une autorisation.',
-        link: { label: 'Découvrir les domaines de solutions', href: '/fr/solutions/' },
+        a: 'Vous pouvez tenir un registre et confier des demandes à des agents. Par exemple, un agent examine une demande de correction d’autorisation. Son approbation consigne une décision. Seul un agent ou un service habilité peut ensuite modifier la fiche.',
+        link: { label: 'Suivre une correction', href: '/fr/examples/review-changes/' },
       },
       {
         q: 'De quels produits avons-nous besoin ?',
-        a: 'Tout dépend du travail que votre service doit accomplir : tenir des fiches, examiner des demandes, générer un document, envoyer une notification ou vérifier une information. Vous pouvez utiliser un seul produit ou en relier plusieurs à vos systèmes existants.',
+        a: 'Choisissez les composants selon les tâches à effectuer. Vous pouvez utiliser un seul composant pour tenir des fiches ou en relier plusieurs pour instruire une demande et envoyer la décision.',
         link: { label: 'Comparer les produits', href: '/fr/products/' },
       },
       {
         q: 'Registry Stack convient-il à une administration nationale, régionale ou locale ?',
-        a: 'Il peut servir à chacun de ces trois niveaux. Une autorité de régulation nationale, une administration régionale ou une collectivité territoriale peut adapter les fiches, les règles d’accès et les étapes d’examen à ses responsabilités. Décrivez-nous le service qu’il vous faut, par exemple la délivrance d’autorisations, l’immatriculation des entreprises ou la tenue d’un registre des agriculteurs.',
-        link: { label: 'Voir les domaines de solutions', href: '/fr/solutions/' },
+        a: 'Oui. Une autorité nationale peut tenir un registre des autorisations et une commune un registre des équipements publics. Chacune définit ses fiches, ses règles d’accès et ses procédures d’examen.',
+        link: { label: 'Comparer les modèles de registre', href: '/fr/examples/#models' },
       },
       {
-        q: 'Qui est derrière Registry Stack ?',
-        a: 'Aubex Consulting LLC développe Registry Stack et en assure l’assistance technique. La société propose des prestations payantes de mise en œuvre et d’assistance technique ; elle est établie à San Francisco, aux États-Unis.',
-        link: { label: 'Lire les informations sur l’entreprise (en anglais)', href: '/imprint/', lang: 'en' },
+        q: 'Qui maintient Registry Stack ?',
+        a: 'Aubex Consulting LLC développe et maintient Registry Stack. La société est établie à San Francisco, aux États-Unis.',
+        link: { label: 'À propos d’Aubex', href: '/fr/about/' },
       },
       {
         q: 'Pouvons-nous conserver notre registre actuel ?',
-        a: 'Oui, si votre système peut fournir les informations nécessaires. Par exemple, Registry Evidence peut permettre à un autre service de vérifier le statut d’immatriculation d’un fournisseur sans que votre registre quitte son système actuel. L’équipe de mise en œuvre étudie la façon de relier les systèmes. Votre institution décide de ce qu’un autre service peut recevoir ; l’équipe configure ces règles en conséquence.',
+        a: 'Oui, si votre système peut fournir les informations nécessaires. Par exemple, Registry Evidence peut vérifier l’immatriculation d’un fournisseur à partir de votre registre. Vous configurez les questions autorisées pour chaque service et le contenu de chaque réponse.',
         link: { label: 'Découvrir Registry Evidence', href: '/fr/products/evidence-gateway/' },
       },
       {
         q: 'Que faut-il ajouter pour disposer d’un service opérationnel ?',
-        a: 'Les produits de base gèrent les fiches, l’examen par les agents et la vérification d’informations. Il faut y ajouter des écrans pour les utilisateurs, un dispositif de connexion, des liaisons avec d’autres systèmes et une organisation de l’hébergement et de l’assistance technique. Ces travaux sont assurés par votre équipe ou par un partenaire de mise en œuvre. La mise en œuvre d’un registre pilote peut inclure les éléments convenus avec nous.',
-        link: { label: 'Voir les options de mise en œuvre', href: '/fr/pricing/' },
+        a: 'Prévoyez les écrans, l’authentification et les connexions aux autres systèmes. Vous pouvez adapter les écrans open source de Registry Stack App Blocks ou conserver votre application. Désignez aussi les responsables de l’hébergement et de la maintenance.',
+        link: { label: 'Relier une application existante', href: '/fr/architecture/headless/' },
       },
     ],
   },
   {
-    heading: 'Vos fiches et la mise en œuvre',
+    heading: 'Fiches et accès',
     items: [
       {
+        q: 'Peut-on importer les fiches existantes ?',
+        a: 'Oui. Vérifiez le fichier à l’aide des règles du registre. Si la création d’une fiche exige une proposition, un opérateur doit ouvrir une période d’importation limitée pour le chargement initial. Si l’importation s’interrompt, vérifiez son état avant de la reprendre.',
+        link: { label: 'Importer des fiches (en anglais)', href: 'https://docs.registrystack.org/operate/breg-data/', lang: 'en' },
+      },
+      {
         q: 'Qui garde la maîtrise de nos fiches ?',
-        a: 'Votre institution fixe les règles d’accès : qui peut consulter, ajouter ou modifier des fiches, et ce que d’autres services peuvent recevoir. Le logiciel est exploité par vous ou par un prestataire que vous désignez. Votre équipe garde la maîtrise des systèmes auxquels le déploiement se connecte.',
-        link: { label: 'Lire la page sur la sécurité et les responsabilités', href: '/fr/security/' },
+        a: 'Votre institution décide qui peut consulter, ajouter ou modifier des fiches. Vous déterminez aussi ce que les autres services peuvent recevoir. Vous gardez cette responsabilité même si vous confiez l’exploitation à un prestataire.',
+        link: { label: 'Consulter les mesures de sécurité', href: '/fr/security/' },
       },
       {
         q: 'Que devra faire notre institution ?',
-        a: 'Votre institution définit les règles du service, approuve qui peut accéder aux informations ou les recevoir, et désigne les responsables du service et de ses fiches. Vous convenez aussi de la manière de vérifier que le service répond à vos exigences. La proposition répartit le reste des travaux de réalisation et de transfert entre votre équipe, nous ou un autre prestataire.',
-        link: { label: 'Parler de mise en œuvre et d’assistance technique', href: '/fr/pricing/' },
+        a: 'Votre institution définit les règles du service. Elle approuve les droits d’accès et désigne les responsables des fiches. Convenez avec eux de cas à tester, y compris les demandes que le registre doit refuser.',
+        link: { label: 'Évaluer Registry Stack en équipe', href: '/fr/for-institutions/' },
       },
       {
         q: 'Pouvons-nous partir d’un tableur ou d’une base de données existante ?',
-        a: 'Oui, à condition de préparer les données. Votre équipe peut préparer les données existantes en vue d’un nouveau registre ou de vérifications d’informations précises. La mise en œuvre doit préciser la correspondance des champs, le contrôle des erreurs et la tenue à jour des données. Ce travail est convenu dans le cadre de la mise en œuvre.',
-        link: { label: 'Voir comment nous adaptons un service', href: '/fr/customization/' },
+        a: 'Oui. Faites correspondre chaque colonne à un champ du registre. Vérifiez les données sur un échantillon et corrigez les erreurs avant l’importation. Si le système existant reste la source de référence, précisez comment maintenir les données à jour.',
+        link: { label: 'Définir les fiches et les règles d’accès', href: '/fr/products/base-registry/' },
       },
       {
         q: 'Une même connexion peut-elle servir à plusieurs vérifications d’informations ?',
         a: 'Oui, lorsque les vérifications reposent sur le même système source et les mêmes modalités d’accès. Une connexion à un registre du commerce pourrait ainsi servir à vérifier à la fois le statut d’immatriculation et l’adresse enregistrée. Votre institution définit néanmoins ce que chaque vérification peut renvoyer et qui peut la demander. D’autres sources peuvent exiger des connexions distinctes.',
-        link: { label: 'Découvrir la vérification d’informations', href: '/fr/solutions/check-a-fact/' },
+        link: { label: 'Découvrir la vérification d’informations', href: '/fr/examples/check-a-fact/' },
       },
       {
         q: 'Comment savoir si une information est à jour ?',
-        a: 'L’heure de vérification d’une réponse n’est pas celle de la mise à jour de la fiche source. La mise en œuvre doit fixer des règles sur l’ancienneté acceptable des informations, en particulier lorsque le service s’appuie sur une copie d’un registre. Une signature numérique permet au service destinataire de vérifier qui a émis la réponse et si elle a été modifiée ; elle ne prouve pas que les informations de la source sont à jour ou exactes.',
-        link: { label: 'Lire la page sur la vérification d’informations et les dates', href: '/fr/solutions/check-a-fact/#faq' },
+        a: 'La date de vérification ne donne pas la date de mise à jour de la fiche. Si vous utilisez une copie du registre, vérifiez sa date et sa fréquence de mise à jour. Une signature numérique confirme l’origine et l’intégrité de la réponse. Elle ne garantit ni l’exactitude ni l’actualité des informations.',
+        link: { label: 'Vérifier la date des informations', href: '/fr/examples/check-a-fact/#faq' },
       },
       {
         q: 'Pouvons-nous délivrer des attestations vérifiables ?',
-        a: 'Oui. Un ordre professionnel peut délivrer une déclaration signée numériquement sur le statut d’une autorisation d’exercice. Le professionnel la conserve dans un portefeuille numérique et la présente à un employeur. Avant le lancement, la mise en œuvre prévoit le choix du portefeuille et un test du parcours complet, y compris du service de l’employeur qui reçoit l’attestation. Une attestation indique le statut de l’autorisation au jour de son émission et reste valable jusqu’à la date d’expiration que vous fixez.',
-        link: { label: 'Découvrir les attestations vérifiables', href: '/fr/solutions/verifiable-credentials/' },
+        a: 'Oui. Un ordre professionnel peut délivrer une déclaration signée numériquement sur le statut d’une autorisation d’exercice. Le professionnel la conserve dans un portefeuille numérique et la présente à un employeur. Avant le lancement, la mise en œuvre prévoit le choix du portefeuille et un test du parcours complet, y compris du service de l’employeur qui reçoit l’attestation. L’autorisation peut changer avant l’expiration de l’attestation. L’employeur peut demander une nouvelle vérification à l’ordre pour connaître le statut actuel de l’autorisation.',
+        link: { label: 'Découvrir les attestations vérifiables', href: '/fr/examples/verifiable-credentials/' },
       },
     ],
   },
@@ -91,37 +95,37 @@ const groups = [
     items: [
       {
         q: 'Qu’est-ce qu’une configuration de départ ?',
-        a: 'Une configuration de départ, appelée « starter » dans le catalogue, définit les fiches, les modifications autorisées et les rôles d’accès pour un type de registre. Votre équipe peut l’adapter aux règles de votre institution. C’est un point de départ pour un service ; les écrans, les connexions entre systèmes et les dispositions d’exploitation restent à prévoir.',
-        link: { label: 'Parcourir les configurations de départ (en anglais)', href: 'https://marketplace.registrystack.org/', lang: 'en' },
+        a: 'Une configuration de départ définit les fiches, les modifications autorisées et les rôles d’accès pour un type de registre. Vous pouvez l’adapter à vos règles. Il reste à prévoir les écrans, les connexions et l’exploitation du service.',
+        link: { label: 'Parcourir les modèles', href: '/fr/examples/#models' },
       },
       {
         q: 'Comment accéder à une configuration de départ ?',
-        a: 'L’accès aux configurations de départ est gratuit. Faites une demande d’accès depuis la page de la configuration dans le catalogue ; si vous ne savez pas laquelle convient, exposez-nous vos besoins. Nous examinerons votre demande et vous répondrons.',
+        a: 'L’accès est gratuit sur demande. Ouvrez la fiche du modèle dans le catalogue Marketplace. Vérifiez la version visée avant de demander l’accès.',
         link: { label: 'Trouver une configuration de départ (en anglais)', href: 'https://marketplace.registrystack.org/', lang: 'en' },
       },
       {
-        q: 'Faut-il choisir une configuration avant de vous contacter ?',
-        a: 'Non. Décrivez-nous le service, ses futurs utilisateurs et ce qu’il doit permettre de faire. Nous pouvons vous aider à repérer une configuration de départ adaptée et examiner avec vous les modifications nécessaires.',
-        link: { label: 'Décrire votre service', href: describeServiceHref('un service qui demande une configuration de départ', 'fr') },
+        q: 'Faut-il choisir un modèle avant de commencer ?',
+        a: 'Non. Vous pouvez lancer le registre des autorisations sur votre ordinateur avec des données fictives. Vous n’avez pas besoin de demander l’accès à un modèle.',
+        link: { label: 'Lancer le premier exemple', href: '/fr/get-started/' },
       },
     ],
   },
   {
-    heading: 'Coûts, évaluation et assistance technique',
+    heading: 'Licence et évaluation',
     items: [
       {
         q: 'Le logiciel donne-t-il lieu à une redevance de licence ?',
-        a: 'Base Registry Engine, Registry Evidence (anciennement Evidence Gateway), Registry Casework, Registry Render, Registry Messaging, Registry Scheduling, Registry Manifest, Registry Document Store, Registry Coordinator, Registry Adapter et Registry Discovery sont open source, sous licence Apache 2.0, sans redevance de licence. La mise en œuvre et l’assistance technique sont des prestations payantes. Des produits distincts, comme Registry Studio, ont leurs propres conditions.',
+        a: 'Base Registry Engine, Registry Evidence (anciennement Evidence Gateway), Registry Casework, Registry Document Generation, Registry Notifications, Registry Booking, Registry Manifest, Registry Document Store, Registry Flow, Registry Adapter et Registry Discovery sont open source, sous licence Apache-2.0, sans redevance de licence. Vous pouvez organiser la mise en œuvre et l’assistance séparément. Des produits distincts, comme Service Builder, ont leurs propres conditions.',
         link: { label: 'Lire le résumé des licences (en anglais)', href: '/terms/#terms-license-title', lang: 'en' },
       },
       {
         q: 'Faut-il souscrire une assistance technique pour utiliser le logiciel ?',
         a: 'Non. Vous pouvez utiliser le logiciel de base avec votre propre équipe ou avec un prestataire de votre choix. Il vous revient alors d’organiser l’hébergement et la maintenance, et les obligations de licence et d’attribution fournies avec le logiciel s’appliquent toujours.',
-        link: { label: 'Utiliser Registry Stack avec votre propre équipe', href: '/fr/pricing/#self-service' },
+        link: { label: 'Utiliser Registry Stack avec votre propre équipe', href: '/fr/self-hosting/' },
       },
       {
         q: 'Quel est le niveau de maturité du logiciel ?',
-        a: `Registry Stack ${quickstart.release} est une version bêta. Les API et les conditions de déploiement peuvent changer avant la version 1.0. Nous publions des versions numérotées que vous hébergez vous-même. Utilisez le logiciel et la documentation d’une même version. Si vous achetez nos services, nous convenons par écrit, avant le début des travaux, de qui assure l’hébergement, l’assistance technique et les mises à niveau.`,
+        a: `Registry Stack ${quickstart.release} est une version bêta. Les API et les conditions de déploiement peuvent changer avant la version 1.0. Nous publions des versions numérotées que vous hébergez vous-même. Utilisez le logiciel et la documentation d’une même version. Consultez les notes de version avant de modifier une installation.`,
         link: { label: 'Lire les limites connues dans la documentation (en anglais)', href: guides.limitations, lang: 'en' },
       },
       {
@@ -130,19 +134,34 @@ const groups = [
         link: { label: 'Choisir un tutoriel d’introduction', href: '/fr/examples/#catalogue' },
       },
       {
-        q: 'Quels services de mise en œuvre et d’assistance technique proposez-vous ?',
-        a: 'GovTech Studio by Aubex peut configurer un registre pilote avec votre équipe et tester le service avec vos agents. Notre environnement de développement et de test est réservé aux données fictives. L’hébergement et l’exploitation en production font l’objet d’un devis distinct. Vous pouvez aussi souscrire une assistance technique annuelle, que le service soit exploité par votre équipe ou par un opérateur de votre choix. Les travaux, les responsabilités et le prix sont convenus par écrit au préalable.',
-        link: { label: 'Voir les tarifs de mise en œuvre et d’assistance technique', href: '/fr/pricing/' },
+        q: 'Quelles prestations sont payantes ?',
+        a: 'GovTech Studio by Aubex propose la mise en œuvre et une assistance technique annuelle, que le service soit exploité par votre équipe ou par un opérateur de votre choix. L’environnement de développement et de test est réservé aux données fictives. L’hébergement et l’exploitation en production font l’objet d’un devis distinct.',
+        link: { label: 'Voir les tarifs de GovTech Studio', href: studio.pricing },
       },
       {
-        q: 'L’IA peut-elle nous aider à concevoir ou à adapter un service ?',
-        a: 'Oui. L’IA aide votre équipe à rédiger une note de cadrage à partir de ses recherches et des exigences du service, en s’appuyant au besoin sur vos formulaires existants. Lorsque nous mettons en œuvre votre registre pilote, nous utilisons l’IA pour produire une première version de la configuration et des cas de test pour vos fiches, vos formulaires et vos étapes d’examen. Votre institution examine et approuve les règles ; le service configuré n’a besoin d’aucun modèle d’IA pour fonctionner. Dans Registry Studio, disponible en préversion, les équipes métier et technique peuvent examiner ensemble le modèle de données et les étapes du service.',
-        link: { label: 'Voir la place de l’IA dans les services publics', href: '/fr/ai/#uses' },
+        q: 'L’IA peut-elle nous aider à adapter un service ?',
+        a: 'Oui. Un assistant de programmation peut proposer des modifications de la configuration et des tests. Votre équipe examine ces changements et approuve les règles. Le service configuré fonctionne sans modèle d’IA.',
+        link: { label: 'Essayer un exercice avec un assistant', href: '/fr/ai/' },
       },
       {
         q: 'Un usager peut-il passer par un assistant d’IA pour faire une demande ?',
         a: 'Oui, dans le cadre d’une intégration en préversion, pour un service configuré avec Base Registry Engine. Un assistant approuvé aide une personne connectée à préparer une demande de modification et à en suivre l’état. La personne vérifie puis envoie la demande sur le site de l’institution. L’assistant ne peut ni envoyer une demande, ni l’approuver, ni modifier une fiche. L’institution choisit les assistants et les actions qu’elle autorise.',
         link: { label: 'Découvrir l’accès des citoyens par un assistant', href: '/fr/ai/citizen-access/' },
+      },
+    ],
+  },
+  {
+    heading: 'Installation et compatibilité',
+    items: [
+      {
+        q: 'Peut-on mettre à jour une installation existante ?',
+        a: `La version ${quickstart.release} exige une nouvelle installation. Créez des répertoires et des bases de données distincts. Conservez l’ancienne installation avec ses données et son journal d’audit.`,
+        link: { label: 'Vérifier la compatibilité', href: '/fr/products/#compatibility' },
+      },
+      {
+        q: 'Que deviennent les dossiers ouverts dans Registry Coordinator ?',
+        a: 'Terminez leur traitement dans l’installation d’origine. Registry Flow est en préversion. Il permet de définir de nouvelles procédures au sein d’un seul service. Il ne peut ni importer ni reprendre les dossiers de Coordinator.',
+        link: { label: 'Essayer une procédure avec Registry Flow', href: '/fr/products/flow/' },
       },
     ],
   },
@@ -166,56 +185,52 @@ const faqSchema = {
 };
 ---
 
-<Base title={pageTitle} description={pageDescription}>
-  <SiteHeader current="faq" />
+<Resource title={pageTitle} description={pageDescription}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <section class="hero" aria-labelledby="faq-hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">FAQ</p>
+        <h1 id="faq-hero-title">Questions fréquentes.</h1>
+        <p class="hero-lead">Choisissez vos composants, vérifiez qui garde la maîtrise des fiches et préparez l’exploitation du service.</p>
+        <nav class="faq-topics" aria-label="Thèmes">
+          {groups.map((group, index) => <a href={'#faq-group-' + index}>{group.heading}</a>)}
+        </nav>
+      </div>
+    </div>
+  </section>
 
-  <main id="main-content" tabindex="-1">
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-    <section class="hero" aria-labelledby="faq-hero-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">Questions fréquentes</p>
-          <h1 id="faq-hero-title">Questions fréquentes.</h1>
-          <p class="hero-lead">
-            Découvrez comment Registry Stack peut répondre aux besoins de votre service,
-            qui garde la maîtrise de vos fiches, et ce que comprennent la mise en œuvre
-            et l’assistance technique.
-          </p>
+  {groups.map((group, index) => (
+    <section class={index % 2 === 1 ? 'section section-muted' : 'section'} aria-labelledby={`faq-group-${index}`}>
+      <div class="section-inner">
+        <div class="section-heading">
+          <h2 id={`faq-group-${index}`}>{group.heading}</h2>
+        </div>
+        <div class="faq-list">
+          {group.items.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <div class="faq-answer">
+                <p>{item.a}</p>
+                <a class="inline-cta" href={item.link.href} hreflang={item.link.lang}>{item.link.label} &rarr;</a>
+              </div>
+            </details>
+          ))}
         </div>
       </div>
     </section>
+  ))}
 
-    {groups.map((group, index) => (
-      <section class={index % 2 === 1 ? 'section section-muted' : 'section'} aria-labelledby={`faq-group-${index}`}>
-        <div class="section-inner">
-          <div class="section-heading">
-            <h2 id={`faq-group-${index}`}>{group.heading}</h2>
-          </div>
-          <div class="faq-list">
-            {group.items.map((item) => (
-              <details class="faq-item">
-                <summary>{item.q}</summary>
-                <div class="faq-answer">
-                  <p>{item.a}</p>
-                  <a class="inline-cta" href={item.link.href} hreflang={item.link.lang}>{item.link.label} &rarr;</a>
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-    ))}
-  </main>
-
-  <DocsHandoff
-    heading="Une question ?"
-    body="Parlez-nous du service qu’il vous faut et de ce que vous aimeriez savoir."
-    primaryLabel="Posez une question"
-    primaryHref={askQuestionHref('Registry Stack', 'fr')}
-    emphasis="docs"
-  />
-  <SiteFooter />
-</Base>
+  <section class="final-cta" aria-labelledby="handoff-title">
+    <div class="section-inner">
+      <h2 id="handoff-title">Une autre question sur le logiciel ?</h2>
+      <div class="hero-actions">
+        <a class="button button-primary" href={askQuestionHref('Registry Stack', 'fr')}>Poser une question</a>
+        <a class="button button-secondary" href="/fr/community/">Consulter les ressources de la communauté</a>
+      </div>
+    </div>
+  </section>
+</Resource>
 
 <style>
   .faq-list {

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { products } from '../src/data/products.ts';
+import { exampleDocs, quickstart } from '../src/data/quickstart.ts';
 import { productRules } from '../src/data/licence-example.ts';
 import { productGuides, renewalSteps } from '../src/data/product-guides.ts';
 
@@ -9,7 +10,21 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const en = productGuides('en');
 const fr = productGuides('fr');
 
-test('every product has one bilingual guide with the same API and next steps', () => {
+test('recorded responses use the capture version and installation steps use the download version', () => {
+  for (const component of ['LicenceTrace', 'BregExplorer', 'BregRecord', 'casework/ReviewApi', 'casework/ReviewFile', 'messaging/NoticeExplorer', 'messaging/NoticePreview', 'render/Letter', 'render/Explorer', 'evidence-gateway/LicenceAnswer', 'evidence-gateway/Explorer', 'documents/Grant']) {
+    assert.match(read('src/components/products/' + component + '.astro'), /\{captureRelease\}/, component);
+  }
+  assert.match(read('src/components/products/BregExercise.astro'), /Local test.*\{quickstart\.release\}/);
+  for (const component of ['BregExercise', 'GuideExercise']) {
+    const exercise = read('src/components/products/' + component + '.astro');
+    const setup = component === 'BregExercise' ? "'/get-started/#install'" : 'installation';
+    const download = exercise.split('href={localizedPath(' + setup + ', locale)}')[1]?.split('</a>')[0];
+    assert.ok(download?.includes('quickstart.release'), component);
+    assert.match(exercise, /new installation/i);
+  }
+});
+
+test('the product pages keep the matching guide data and handoffs', () => {
   for (const { key } of products) {
     const guide = en[key];
     const translated = fr[key];
@@ -18,7 +33,7 @@ test('every product has one bilingual guide with the same API and next steps', (
     // The English pages show the licence example. Its own test compares it with
     // the captured files.
     assert.equal(guide.example, undefined);
-    // Say what it does, then show one short rule. The page has no other sample.
+    // The shared introduction and the licence walkthrough use one short rule per product.
     assert.equal(guide.plain.points.length, 4, key);
     for (const { title, body } of [...guide.plain.points, guide.plain.rule]) assert.ok(title && body, key);
     assert.ok(guide.plain.rule.link.href && guide.plain.rule.link.label, key);
@@ -38,7 +53,10 @@ test('every product has one bilingual guide with the same API and next steps', (
     assert.ok(guide.links.some(l => l.href.startsWith('https://docs.registrystack.org/')));
     for (const lang of ['', 'fr/']) {
       const page = read(`src/pages/${lang}products/${key}.astro`);
-      assert.ok(page.includes(`productKey="${key}"`));
+      if (key === 'base-registry') {
+        assert.match(page, /<BregExplorer \/>[\s\S]*<BregFit \/>/);
+        assert.match(read('src/components/products/BregFit.astro'), /productGuides\('en'\)\['base-registry'\]/);
+      } else assert.ok(page.includes(`productKey="${key}"`));
     }
   }
 });
@@ -50,11 +68,15 @@ test('the examples distinguish an empty list, a missing fact, a denied task and 
   assert.deepEqual(outcomes('evidence-gateway'), ['yes', 'no', 'unavailable']);
   assert.match(fr['evidence-gateway'].example.file.excerpt, /observationTimezone: Asia\/Bangkok/);
   assert.deepEqual(outcomes('casework'), ['403', '204', 'confirmed']);
+  assert.match(fr.casework.example.file.excerpt, /decidingProfiles: \[staff\]\n    excludeInitiator: false\n    requiredApprovals: 1/);
+  assert.match(productRules.casework.rules[0].code, /excludeInitiator: true/);
   assert.ok(en.casework.links.some(l => l.href.endsWith('/tutorials/review-breg-changes-in-casework/')));
-  assert.deepEqual(outcomes('render'), ['identical', 'render.issued-at-missing']);
-  assert.ok(en.render.links.some(l => l.href.endsWith('/operate/registry-render/#seal-documents')));
+  assert.deepEqual(outcomes('render'), ['identical', 'document-generation.issued-at-missing']);
+  assert.ok(en.render.links.some(l => l.href.endsWith('/operate/registry-document-generation/#seal-documents')));
   assert.deepEqual(outcomes('messaging'), ['delivered', 'submitted']);
   assert.match(fr.messaging.example.choices[1].detail, /unavailable/);
+  assert.ok(en.messaging.links.some(link => link.href.endsWith('/configure/casework-task-hooks/#send-an-email-with-registry-notifications')));
+  assert.match(en.casework.integration, /separately authorised/);
   assert.doesNotMatch(en.messaging.product.firstResult, /two provider reports/);
 });
 
@@ -72,28 +94,33 @@ test('each step of the French renewal links to the right component', () => {
   assert.match(renewalSteps[3].body, /cachet/);
 });
 
-test('the bilingual index keeps the Studio preview separate and removes the unsupported drafting claim', () => {
+test('the bilingual index keeps the Service Builder preview separate and removes the unsupported drafting claim', () => {
   for (const lang of ['', 'fr/']) {
     assert.match(read(`src/pages/${lang}products/index.astro`), /<ProductIndex/);
-    assert.doesNotMatch(read(`src/pages/${lang}products/studio.astro`), /Studio includes AI-assisted drafting|Studio comprend une aide à la rédaction/);
+    assert.doesNotMatch(read(`src/pages/${lang}products/studio.astro`), /Service Builder includes AI-assisted drafting|Service Builder comprend une aide à la rédaction/);
   }
   const index = read('src/components/products/ProductIndex.astro');
-  assert.match(index, /\/products\/studio\//);
-  assert.match(index, /Preview/);
-  assert.match(index, /préversion/i);
-  for (const id of ['service-example', 'connections', 'evaluation']) assert.ok(index.includes(`id="${id}"`));
+  assert.match(index, /<Applications page="products"/);
+  const applications = read('src/components/home/Applications.astro');
+  assert.match(applications, /\/products\/studio\//);
+  assert.match(applications, /optional commercial workspace/);
+  assert.match(index, /0\.63/);
+  for (const [component, id] of [['LicenceTrace', 'service-example'], ['ComponentDirectory', 'connections'], ['FlowPreview', 'evaluation']]) {
+    assert.ok(index.includes('<' + component));
+    assert.ok(read('src/components/products/' + component + '.astro').includes('id="' + id + '"'));
+  }
 });
 
 test('the product directory connects external tools to their owning components', () => {
-  const connections = read('src/components/products/ProductIndex.astro').split('id="connections"')[1];
-  assert.match(connections, /service\.key === 'adapter'[\s\S]*href=\{govStackReads\}[\s\S]*href=\{mifosPayments\}>Mifos Payment Hub EE/);
-  assert.match(connections, /service\.key === 'discovery'[\s\S]*href=\{dspCatalogue\}[\s\S]*Dataspace Protocol 2025-1/);
+  const connections = read('src/components/products/ComponentDirectory.astro').split('id="connections"')[1];
+  assert.match(connections, /part\.key === 'adapter'[\s\S]*href=\{govStackReads\}[\s\S]*href=\{mifosPayments\}[^>]*>Mifos Payment Hub EE/);
+  assert.match(connections, /part\.key === 'discovery'[\s\S]*href=\{dspCatalogue\}[\s\S]*Dataspace Protocol 2025-1/);
   const exchange = read('src/pages/data-spaces.astro');
   assert.match(exchange, /Registry Discovery.*href=\{dspCatalogue\}.*Dataspace Protocol 2025-1/);
   assert.match(exchange, /experimental.*connector.*agreements.*transfers/i);
 });
 
-test('the English layout shows one sample and the French layout keeps its example', () => {
+test('the shared layout keeps the French exercise separate from the legacy introduction', () => {
   const layout = read('src/layouts/Product.astro');
   assert.match(layout, /\{plain && <ProductIntro/);
   assert.match(layout, /\{example && <ProductExample/);
@@ -114,19 +141,26 @@ test('examples work without a script and keep product deep links, tagged files a
   assert.doesNotMatch(preview, /<script/);
 });
 
+test('operations for the downloaded projects stay on the release with their current names', () => {
+  const base = 'https://docs.registrystack.org/v/' + quickstart.release.slice(1) + '/operate/';
+  assert.equal(exampleDocs(en.messaging.operations), base + 'notifications/');
+  assert.equal(exampleDocs(en.render.operations), base + 'registry-document-generation/');
+  assert.equal(exampleDocs(en.render.operations + '#seal-documents'), base + 'registry-document-generation/#seal-documents');
+});
+
 test('the deployment link targets the selected product in both languages', () => {
   for (const guides of [en, fr]) {
     assert.equal(guides['base-registry'].operations, '/self-hosting/');
     assert.equal(guides['evidence-gateway'].operations, 'https://docs.registrystack.org/tutorials/integrate-evidence-candidate-with-docker-compose/');
-    for (const [product, route] of [['casework', 'casework'], ['render', 'registry-render'], ['messaging', 'messaging']]) {
+    for (const [product, route] of [['casework', 'casework'], ['render', 'registry-document-generation'], ['messaging', 'notifications']]) {
       assert.equal(guides[product].operations, 'https://docs.registrystack.org/operate/' + route + '/');
     }
   }
 });
 
 test('the Evidence walkthrough connects its clock rule to the example and names deployment prerequisites', () => {
-  const product = read('src/layouts/Product.astro');
+  const product = read('src/components/products/evidence-gateway/Fit.astro');
   assert.ok(product.includes('/examples/#midnight'));
-  assert.match(product, /packaged project/i);
+  assert.match(product, /package with Docker Compose/i);
   assert.match(product, /signing proxy/i);
 });

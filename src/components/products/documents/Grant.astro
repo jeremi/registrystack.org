@@ -1,0 +1,110 @@
+---
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import letter from '../../../../examples/licence-letter/responses/letter-page-1.png';
+import { access as accessEn } from '../../../data/documents-guide';
+import { access as accessFr } from '../../../data/fr/documents-guide';
+import { licence } from '../../../data/render-guide';
+import { captureRelease } from '../../../data/quickstart';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const access = locale === 'fr' ? accessFr : accessEn;
+---
+<figure id="document-grant" data-switch data-initial="active">
+  <figcaption>
+    <strong><Icon name="file" size={18} /> {t('Licence ', 'Autorisation ')}{licence.reference}</strong>
+    <span>{t('Access simulation', 'Simulation d’accès')}</span>
+  </figcaption>
+  <a class="document" href={l('/products/render/#licence-letter')}>
+    <span class="paper">
+      <img src={letter.src} width={letter.width} height={letter.height} alt="" />
+    </span>
+    <span>
+      <strong>{t('Reinstatement letter', 'Levée de la suspension')}</strong>
+      <span class="source">{t('Fictional PDF · ', 'PDF fictif en anglais · ')}{captureRelease}</span>
+      <span class="view">{t('View the letter', 'Voir le courrier')} <Icon name="arrow" size={15} /></span>
+    </span>
+  </a>
+  <h2 id="access-heading">{t('Who can download each copy?', 'Qui peut télécharger chaque copie ?')}</h2>
+  <div data-controls hidden role="group" aria-labelledby="access-heading">
+    {access.map(({ id, label }) => (
+      <button type="button" data-choice={id} aria-controls={'access-' + id}>{label}</button>
+    ))}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {access.map(({ id, label, approved, original, custodian, note }) => (
+      <div id={'access-' + id} data-pane={id}>
+        <h3>{label}</h3>
+        <dl>
+          {[
+            [t('Officer · reviewed copy', 'Agent · copie validée'), approved],
+            [t('Officer · earlier copy', 'Agent · copie initiale'), original],
+            [t('Custodian · reviewed copy', 'Service · copie validée'), custodian],
+          ].map(([who, status]) => (
+            <div>
+              <dt>{who}</dt>
+              <dd class:list={{ allowed: status === 200 }}>{status === 200 ? '200 PDF' : t('404 Not found', '404 Introuvable')}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>{note}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+<style>
+  figure {
+    margin: 0; min-width: 0; padding: 0 5% 4%; background: #08152b;
+    border: 1px solid #4d71ac; border-radius: 16px; box-shadow: var(--offset-lg);
+  }
+  figcaption, figcaption strong, .view, dl div { display: flex; align-items: center; gap: 8px; }
+  figcaption, dl div { justify-content: space-between; }
+  figcaption { flex-wrap: wrap; padding-block: 16px; }
+  figcaption strong { font-size: 1rem; }
+  figcaption :global(svg) { color: var(--dev-blue); }
+  figcaption span, .source { color: #b7cfef; font: .78rem/1.5 var(--dev-mono); }
+  .document {
+    display: grid; grid-template-columns: 39% minmax(0, 1fr); align-items: center; gap: 6%;
+    padding: 16px 5%; border-radius: 9px; background: linear-gradient(140deg, #224d91, #10275a);
+  }
+  .document strong { display: block; color: white; font-size: 1.12rem; line-height: 1.3; letter-spacing: -.025em; }
+  .source { display: block; margin-top: 4px; }
+  .view { margin-top: 10px; font-size: .92rem; color: #c1dbff; font-weight: 600; }
+  .document:hover { text-decoration: none; }
+  .document:hover .view { text-decoration: underline; text-underline-offset: .2em; }
+  .paper {
+    display: block; overflow: hidden; aspect-ratio: 1.55; border-radius: 4px;
+    box-shadow: var(--offset-md);
+  }
+  img { display: block; width: 100%; height: auto; }
+  h2 { font-size: 1.1rem; letter-spacing: -.02em; margin: 22px 0 13px; }
+  [data-controls] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  button {
+    min-height: 44px; padding: 5px 3px; border: 1px solid #385684; border-radius: 7px;
+    background: #0c1d3c; color: var(--dev-muted); font: 600 .94rem/1.3 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  h3 { margin: 20px 0 0; font-size: 1rem; }
+  [data-active] h3 { display: none; }
+  dl { margin: 10px 0 14px; }
+  dl div { padding: 8px 0; border-bottom: 1px solid #2b446c; }
+  dt { font-size: .96rem; line-height: 1.35; }
+  dd { margin: 0; color: #ffce90; font: 500 .85rem/1.45 var(--dev-mono); white-space: nowrap; }
+  .allowed { color: var(--dev-green); }
+  p { margin: 0; text-wrap: pretty; font-size: .96rem; }
+  @media (max-width: 480px) {
+    figcaption { padding-block: 12px; }
+    figcaption strong, dt { font-size: .86rem; }
+    figcaption span, .source { font-size: .7rem; }
+    .document { padding-block: 12px; grid-template-columns: 32% minmax(0, 1fr); gap: 9%; }
+    .document strong, h2 { font-size: 1rem; }
+    .paper { aspect-ratio: .95; }
+    .view { font-size: .85rem; margin-top: 6px; }
+    button { font-size: .81rem; }
+    dd { font-size: .75rem; }
+    p { font-size: .92rem; }
+  }
+</style>

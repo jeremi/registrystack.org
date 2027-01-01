@@ -2,7 +2,7 @@
   "as": "officer",
   "request": {
     "method": "PATCH",
-    "path": "/v1/records/licences/59759dfe-8aad-4048-9d00-aa584d390cc8",
+    "path": "/v1/records/licences/128e571b-cfed-47db-ba45-fc15982ea1a9",
     "contentType": "application/json-patch+json",
     "body": [
       {
@@ -13,15 +13,14 @@
     ]
   },
   "response": {
-    "status": 400,
+    "status": 409,
     "contentType": "application/problem+json",
     "body": {
-      "code": "request.invalid",
-      "detail": "The request is invalid.",
-      "status": 400,
-      "title": "Bad Request",
-      "traceId": "01a29c85436524b8b893749fcf823775",
-      "type": "https://id.registrystack.org/problems/registry-breg/request/invalid"
+      "code": "mutation.proposal-required",
+      "detail": "This change needs a Proposal. The Record type does not accept it as a direct write. The actions member lists the Actions you may start instead.",
+      "status": 409,
+      "title": "Conflict",
+      "type": "https://id.registrystack.org/problems/registry-breg/mutation/proposal-required"
     }
   }
 }

@@ -1,12 +1,11 @@
 ---
-import { describeServiceHref } from '../data/contact';
+import { govTechLinks } from '../data/govtech';
 import { localeForPath, translator } from '../i18n';
 
 interface Props {
   eyebrow: string;
   heading: string;
   lead: string;
-  context: string;
   exampleHref: string;
   exampleLabel: string;
   note?: string;
@@ -14,7 +13,7 @@ interface Props {
 }
 
 const {
-  eyebrow, heading, lead, context, exampleHref, exampleLabel, note, exampleNote,
+  eyebrow, heading, lead, exampleHref, exampleLabel, note, exampleNote,
 } = Astro.props;
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
@@ -29,7 +28,7 @@ const headingSentences = heading.split(/(?<=\.)\s+/);
       <h1 id="ai-hero-title">{headingSentences.map((sentence, index) => <>{index > 0 && ' '}<span class="heading-sentence">{sentence}</span></>)}</h1>
       <p class="hero-lead">{lead}</p>
       <div class="hero-actions">
-        <a class="button button-primary" href={describeServiceHref(context, locale)} data-journey="service-inquiry">{t('Discuss your service', 'Décrivez votre service')}</a>
+        <a class="button button-primary" href={govTechLinks(locale).project} data-journey="service-inquiry">{t('Discuss your service with GovTech Studio', 'Contacter GovTech Studio')}</a>
         <a class="button button-secondary" href={exampleHref}>{exampleLabel}</a>
       </div>
       {note && <p class="hero-note">{note}</p>}

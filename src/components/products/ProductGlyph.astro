@@ -1,5 +1,6 @@
 ---
-import type { ProductKey } from '../../data/product-guides';
+import type { platformParts } from '../../data/platform';
+type ProductKey = typeof platformParts[number]['key'];
 interface Props { productKey: ProductKey; compact?: boolean }
 const { productKey, compact = false } = Astro.props;
 ---
@@ -93,6 +94,69 @@ const { productKey, compact = false } = Astro.props;
       <path fill="#2556d6" d="M18 30h5v3h5v3h5v3h5v3h5v3h10v-3h5v-3h5v-3h5v-3h5v-3h5v29H18z" />
       <path fill="#183b9c" d="M18 58h5v-3h5v-3h5v-3h5v-3h5v-3h10v3h5v3h5v3h5v3h5v3h5v3H18z" />
       <path fill="#427fff" d="M18 61h5v-3h5v-3h5v-3h5v-3h5v-3h10v3h5v3h5v3h5v3h5v3h5v1H18z" />
+    </g>
+  )}
+  {productKey === 'documents' && (
+    <g>
+      <path fill="#183c9b" d="M10 19h26v6h42v38H10z" />
+      <path fill="#5f92ff" d="M10 15h24v4h5v5h38v9H10z" />
+      <path fill="#b9d6ff" d="M24 10h30v6h7v25H24z" />
+      <path fill="#548dff" d="M28 17h20v3H28zM28 23h26v3H28z" />
+      <path fill="#2b63df" d="M6 30h76v14h-5v21H11V44H6z" />
+      <path fill="#83b6ff" d="M6 30h76v5H6zM11 45h66v3H11z" />
+      <path fill="#1944af" d="M11 60h66v5H11zM30 40h28v13H30z" />
+      <path fill="#ffbf64" d="M34 43h20v6H34z" />
+    </g>
+  )}
+  {productKey === 'booking' && (
+    <g>
+      <path fill="#2144a0" d="M8 16h72v50H8z" />
+      <path fill="#b9d6ff" d="M8 12h70v49H8z" />
+      <path fill="#2764ed" d="M8 12h70v14H8zM21 32h8v6h-8zM38 32h8v6h-8zM55 32h8v6h-8zM21 44h8v6h-8zM38 44h8v6h-8z" />
+      <path fill="#80b1ff" d="M20 6h7v14h-7zM58 6h7v14h-7z" />
+      <path fill="#ffbb62" d="M51 42h24v5h5v16h-5v5H51v-5h-5V47h5z" />
+      <path fill="#193678" d="M60 47h5v8h7v4H60z" />
+    </g>
+  )}
+  {productKey === 'flow' && (
+    <g>
+      <path fill="#84b4ff" d="M41 18h6v22h22v18h-5V45H24v13h-5V40h22z" />
+      <path fill="#2045a8" d="M26 7h36v19H26zM5 51h31v16H5zM52 51h31v16H52z" />
+      <path fill="#669aff" d="M26 4h36v18H26zM5 49h31v14H5zM52 49h31v14H52z" />
+      <path fill="#c6e1ff" d="M32 11h24v4H32zM11 54h19v4H11zM58 54h19v4H58z" />
+      <path fill="#ffbf64" d="M40 27h8v4h4v4h4v8h-4v4h-4v4h-8v-4h-4v-4h-4v-8h4v-4h4z" />
+    </g>
+  )}
+  {productKey === 'adapter' && (
+    <g>
+      <path fill="#20479e" d="M3 31h22v14H3zM63 31h22v14H63z" />
+      <path fill="#709fff" d="M2 32h22v4H2zM64 32h22v4H64z" />
+      <path fill="#2458df" d="M14 24h9v-6h15v40H23v-6h-9zM50 18h15v6h9v28h-9v6H50z" />
+      <path fill="#93baff" d="M14 24h9v-6h15v6H27v6H14zM50 18h15v6h9v6H61v-6H50z" />
+      <path fill="#ffbe67" d="M37 27h12v6H37zM37 43h12v6H37z" />
+      <path fill="#c3ddff" d="M26 31h5v15h-5zM57 31h5v15h-5z" />
+    </g>
+  )}
+  {productKey === 'manifest' && (
+    <g>
+      <path fill="#2a56b3" d="M13 18h44v49H13zM21 8h46v55H21z" />
+      <path fill="#92bbff" d="M17 22h39v41H17z" />
+      <path fill="#d2e6ff" d="M24 8h31v6h6v6h6v40H24z" />
+      <path fill="#699bf8" d="M54 8h4v4h5v5h4v4H54z" />
+      <path fill="#3268db" d="M30 19h14v4H30zM30 30h29v4H30zM30 39h21v4H30zM30 48h16v4H30z" />
+      <path fill="#ffbf64" d="M60 35h8v5h6v6h6v6H68v14h-8V52H48v-6h6v-6h6z" />
+    </g>
+  )}
+  {productKey === 'discovery' && (
+    <g>
+      <path fill="#3166df" d="M5 14h54v44H5z" />
+      <path fill="#90beff" d="M5 14h54v5H5zM11 25h5v5h-5zM11 36h5v5h-5zM11 47h5v5h-5z" />
+      <path fill="#c9e6ff" d="M22 25h25v5H22zM22 36h25v5H22zM22 47h25v5H22z" />
+      <path fill="#173685" d="M45 24h21v5h6v6h5v17h-5v6h-6v4H45v-4h-6v-6h-5V35h5v-6h6z" />
+      <path stroke="#ffbf64" stroke-width="7" d="m66 54 14 14" />
+      <path fill="#9ad1ff" d="M46 26h19v4h6v6h4v14h-4v6h-6v4H46v-4h-6v-6h-4V36h4v-6h6z" />
+      <path fill="#2255bd" d="M47 32h17v4h5v14h-5v4H47v-4h-5V36h5z" />
+      <path fill="#ccf0ff" d="M48 36h9v4h-6v5h-4v-8z" />
     </g>
   )}
 </svg>

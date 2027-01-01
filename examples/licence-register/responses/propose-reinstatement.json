@@ -6,7 +6,7 @@
     "contentType": "application/json",
     "body": {
       "input": {
-        "licence": "a120202f-524b-4317-b66e-d06f9cf08131",
+        "licence": "5732432a-0eb9-471b-a95c-2aad3210fa71",
         "reason": "Outstanding fees paid"
       }
     }
@@ -16,11 +16,11 @@
     "contentType": "application/json",
     "body": {
       "actionId": "reinstate-licence",
-      "actionRevision": "sha256:805e9dd13bae3c7c8290b627442e6bc81e9c3de3887cb245c472f107da38cbfc",
-      "createdAt": "2026-12-22T05:17:15.697821Z",
-      "id": "694a4bca-7e1c-4cf3-b1e2-0c28b5e36099",
+      "actionRevision": "sha256:8783d5290de5dfb1172a8347a4e8702c4275402791a80418579ec367592b8ed0",
+      "createdAt": "2027-01-01T14:04:23.177288Z",
+      "id": "6ff556d3-2636-4956-b1b8-3bd38adc62e2",
       "input": {
-        "licence": "a120202f-524b-4317-b66e-d06f9cf08131",
+        "licence": "5732432a-0eb9-471b-a95c-2aad3210fa71",
         "reason": "Outstanding fees paid"
       },
       "links": {
@@ -32,7 +32,7 @@
           },
           "method": "GET",
           "operation": "get",
-          "path": "/v1/proposals/694a4bca-7e1c-4cf3-b1e2-0c28b5e36099"
+          "path": "/v1/proposals/6ff556d3-2636-4956-b1b8-3bd38adc62e2"
         },
         "submit": {
           "accessProfile": "officer",
@@ -40,10 +40,10 @@
             "available": true,
             "observedRevision": 1
           },
-          "ifMatch": "\"breg-proposal-hmac-sha256:970ee36850099eb8b646690fff99d997fdc162640e5f3d17438bd3d90f77ade8\"",
+          "ifMatch": "\"breg-proposal-hmac-sha256:ef5b1d58055445e5141e9f0f119dbb92e388cd084715357a86ab07db07275a2a\"",
           "method": "POST",
           "operation": "submit",
-          "path": "/v1/proposals/694a4bca-7e1c-4cf3-b1e2-0c28b5e36099/submit"
+          "path": "/v1/proposals/6ff556d3-2636-4956-b1b8-3bd38adc62e2/submit"
         }
       },
       "revision": 1,

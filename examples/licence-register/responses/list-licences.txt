@@ -1,10 +1,10 @@
 Visible licences
-  801fab04-2ebe-48c6-afd2-57beeb8f7d5c
+  01e3cd7a-5cae-49c8-9bc9-1b7bc39a7b5e
     holder      Joseph Mensah
     profession  Surveyor
     reference   SUR-0043
     status      suspended
-  f0012ae3-71a1-4854-b6cd-19e4fbffab42
+  5732432a-0eb9-471b-a95c-2aad3210fa71
     holder      Amina Diallo
     profession  Surveyor
     reference   SUR-0042

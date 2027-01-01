@@ -2,7 +2,6 @@
 import Base from './Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { localeForPath } from '../i18n';
 import '../styles/developer.css';
 
 interface Props {
@@ -14,7 +13,7 @@ interface Props {
 }
 
 const path = Astro.url.pathname;
-const guide = localeForPath(path) === 'en' && path !== '/';
+const guide = !['/', '/fr/'].includes(path);
 ---
 <Base {...Astro.props} developer>
   <SiteHeader slot="header" />

@@ -1,31 +1,17 @@
 ---
-// French twin of src/pages/products/studio.astro. Reader: a programme team or implementer assessing the authoring workspace.
-import Resource from '../../../layouts/Resource.astro';
+import Developer from '../../../layouts/Developer.astro';
 import Film from '../../../components/Film.astro';
-import { askQuestionHref } from '../../../data/contact';
+import StudioGuide from '../../../components/products/studio/StudioGuide.astro';
 ---
-<Resource title="Registry Studio (préversion) | Registry Stack" description="Examinez et configurez des registres et des services avec votre équipe technique. Registry Studio est un espace de conception en préversion.">
-  <section class="hero" aria-labelledby="studio-title"><div class="hero-inner"><div class="hero-copy">
-    <p class="eyebrow">Registry Studio · Préversion</p>
-    <h1 id="studio-title">Examinez et configurez ensemble les registres et les services.</h1>
-    <p class="hero-lead">Un espace de conception pour les équipes de programme et les équipes de mise en œuvre. Il permet de comprendre les fiches et les étapes du service, d’examiner les modifications proposées et d’enregistrer les fichiers de configuration que votre équipe technique utilise pour exploiter le service.</p>
-    <div class="hero-actions"><a class="button button-primary" href={askQuestionHref('Registry Studio', 'fr')}>Posez une question sur Studio</a><a class="button button-secondary" href="#workspace">Découvrez l’espace de travail</a></div>
-  </div></div></section>
-
-  <section class="section" id="workspace" aria-labelledby="model-title"><div class="section-inner">
-    <div class="section-heading"><h2 id="model-title">Visualisez le service que votre équipe définit.</h2><p>Examinez le modèle des fiches, les modifications qui peuvent être demandées et les étapes de traitement d’un service. Les échanges entre l’équipe de programme et l’équipe technique peuvent ainsi s’appuyer sur les mêmes définitions.</p></div>
-    <div class="value-grid"><article><h3>Fiches</h3><p>Consultez les informations conservées par le registre et examinez les modifications de sa structure.</p></article><article><h3>Modifications permises</h3><p>Identifiez les actions qui peuvent modifier une fiche et les règles que votre équipe doit confirmer.</p></article><article><h3>Étapes du service</h3><p>Suivez le plan du service et examinez l’organisation du travail.</p></article></div>
+<Developer
+  title="Service Builder | Registry Stack"
+  description="Concevez un service public en équipe. Comparez deux façons de présenter une demande et testez une modification dans la préversion de Service Builder, accessible sur invitation."
+>
+  <StudioGuide>
     <Film
       name="registry-stack-studio-film"
-      title="Registry Stack Studio : construire un service avec les mêmes composants"
-      caption="Une ville fictive construit dans Studio un service d’autorisation d’emplacement de marché. Un approbateur signe avant le transfert, et une modification ultérieure passe par les mêmes vérifications et la même approbation."
+      title="Créer un service dans Service Builder en réutilisant les mêmes composants"
+      caption="Une commune fictive ajoute une inspection à la procédure d’autorisation des étals de marché. Un outil d’IA externe peut proposer la modification. La commune l’examine dans Service Builder."
     />
-  </div></section>
-
-  <section class="section section-muted" id="fit" aria-labelledby="review-title"><div class="section-inner approach-split">
-    <div class="section-heading"><h2 id="review-title">Examinez chaque modification avant de l’enregistrer.</h2><p>Studio applique les contrôles du produit aux modifications proposées. S’ils sont concluants, vous pouvez enregistrer les modifications dans les fichiers de configuration du produit. L’équipe chargée d’exploiter le service utilise ces fichiers.</p><p>Studio sert à concevoir la configuration. Votre équipe d’exploitation reste responsable du déploiement et de l’exploitation du service.</p></div>
-    <div class="editorial-callout"><h3>Précisez ce que le service doit faire</h3><p>Une prestation de conception distincte peut vous aider à préparer une note de cadrage et des scénarios de test à partir de vos documents. Votre institution les examine et décide des règles à mettre en œuvre.</p><a class="inline-cta" href="/fr/ai/service-design/">Voir la démarche de conception du service <span aria-hidden="true">→</span></a></div>
-  </div></section>
-
-  <section class="final-cta" aria-labelledby="access-title"><div class="section-inner"><h2 id="access-title">Parlez de Studio avec Aubex.</h2><p>Studio est en préversion ; pour y accéder, contactez Aubex. C’est un outil de conception commercial, soumis à des conditions de licence distinctes ; la licence Apache-2.0 du cœur du logiciel d’exécution ne couvre pas Studio. Vous n’avez pas besoin de Studio pour exploiter ou modifier un service : il écrit les mêmes fichiers de configuration que votre équipe peut examiner et modifier sans lui.</p><div class="section-links"><a class="button button-primary" href={askQuestionHref('Registry Studio', 'fr')}>Posez une question sur Studio</a><a class="button button-secondary" href="/fr/customization/">Découvrez l’aide à la mise en œuvre</a></div></div></section>
-</Resource>
+  </StudioGuide>
+</Developer>

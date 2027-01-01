@@ -2,7 +2,7 @@
   "as": "officer",
   "request": {
     "method": "GET",
-    "path": "/v1/records/licences/a120202f-524b-4317-b66e-d06f9cf08131/revisions",
+    "path": "/v1/records/licences/5732432a-0eb9-471b-a95c-2aad3210fa71/revisions",
     "body": null
   },
   "response": {
@@ -11,8 +11,8 @@
     "body": {
       "items": [
         {
-          "actorReference": "hmac-sha256:c9c3478a13510b9b26834eaacf8ec545b39774cd1f62b66078dcacc49090a67b",
-          "createdAt": "2026-12-22T05:17:19.688626Z",
+          "actorReference": "hmac-sha256:fc02351c60475bc399ca8969a1adb78d6415c9db0805b8f342bee1ece05e99db",
+          "createdAt": "2027-01-01T14:04:24.594718Z",
           "domainData": {
             "holder": "Amina Diallo",
             "profession": "Surveyor",
@@ -22,20 +22,20 @@
           "lifecycle": "active",
           "mutationKind": "patch",
           "operationIdentifier": "records.licence.patch",
-          "packageRevision": "5aaa71ef-163d-4953-92aa-3683e9b5eb17",
+          "packageRevision": "80e4222a-880c-4a30-a3e6-f5ed5744c360",
           "predecessorRevision": 1,
           "proposal": {
             "actionId": "reinstate-licence",
-            "proposalId": "694a4bca-7e1c-4cf3-b1e2-0c28b5e36099",
+            "proposalId": "6ff556d3-2636-4956-b1b8-3bd38adc62e2",
             "submissionVersion": 1
           },
-          "recordId": "a120202f-524b-4317-b66e-d06f9cf08131",
-          "requestReference": "hmac-sha256:5829add81820c6c539b6819df70525083f538fb09b4f9a10f45a2b99b47d7f3c",
+          "recordId": "5732432a-0eb9-471b-a95c-2aad3210fa71",
+          "requestReference": "hmac-sha256:61417bcab11a443c7a74aa385100ef97299ef87342d628e4564d219380e9bf1d",
           "revisionId": "2"
         },
         {
-          "actorReference": "hmac-sha256:8605dd9e16a57a8a9ea63c45773699a2286307a80645bbe8e899a50561c19b01",
-          "createdAt": "2026-12-22T05:17:15.620975Z",
+          "actorReference": "hmac-sha256:3cfc7fab8c5e10dbaa21bf23da334719bc3277153e8502109424f47d0c2ac413",
+          "createdAt": "2027-01-01T14:04:23.111688Z",
           "domainData": {
             "holder": "Amina Diallo",
             "profession": "Surveyor",
@@ -45,10 +45,10 @@
           "lifecycle": "active",
           "mutationKind": "create",
           "operationIdentifier": "records.licence.create",
-          "packageRevision": "5aaa71ef-163d-4953-92aa-3683e9b5eb17",
+          "packageRevision": "80e4222a-880c-4a30-a3e6-f5ed5744c360",
           "predecessorRevision": null,
-          "recordId": "a120202f-524b-4317-b66e-d06f9cf08131",
-          "requestReference": "hmac-sha256:f7d5aaba7a90d45a74bb988da438d3003051eb9fc728008489af0312fcb7a319",
+          "recordId": "5732432a-0eb9-471b-a95c-2aad3210fa71",
+          "requestReference": "hmac-sha256:b7df28464f84e6d2442227dd4f4362ac31d2f267d8f56bb3e2bea3477dd80028",
           "revisionId": "1"
         }
       ],

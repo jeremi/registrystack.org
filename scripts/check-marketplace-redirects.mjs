@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { registerFamilies, startersData } from './marketplace-inputs.mjs';
-import { marketplaceCollectionHref, marketplaceMigrationEnabled, marketplaceRedirects } from '../src/lib/marketplace-routes.mjs';
+import { isArchiveOnlyStarter, marketplacePackHref, marketplaceCollectionHref, marketplaceMigrationEnabled, marketplaceRedirects } from '../src/lib/marketplace-routes.mjs';
 
 const args = new Map();
 for (let i = 2; i < process.argv.length; i += 2) args.set(process.argv[i], process.argv[i + 1]);
@@ -97,10 +97,18 @@ for (const source of sources) {
   }
 }
 
-for (const area of registerFamilies) {
-  const html = await read(`${area.slug.slice(1)}index.html`);
-  assert.ok(html.includes(`href="${marketplaceCollectionHref(area.key)}"`), `${area.slug}: matching collection`);
-  assert.doesNotMatch(html, /class="starter-card/, `${area.slug}: no full pack list`);
+for (const locale of ['', 'fr/']) {
+  const examples = await read(locale + 'examples/index.html');
+  for (const { key, starters } of registerFamilies) {
+    const section = examples.split('id="models-' + key + '"')[1]?.split('</section>')[0];
+    assert.ok(section, locale + 'examples: missing family ' + key);
+    assert.ok(section.includes('href="' + marketplaceCollectionHref(key) + '"'), key + ': matching collection');
+    for (const id of starters) {
+      if (isArchiveOnlyStarter(id)) continue;
+      assert.ok(section.includes('href="' + marketplacePackHref(id) + '"'), key + ': missing model ' + id);
+    }
+  }
+  assert.ok(examples.includes('href="/starters/firearms-possessors/"'), 'retain the archived reference');
 }
 console.log(`Verified ${mode}: all 85 legacy routes, seven collections, 83 active packs and one archived-only snapshot${mode === 'default' ? ', all 84 individual titles/summaries/record-field-role counts/source links' : ', exact refresh/fallback destinations and sitemap membership'}.`);
 if (mode === 'migration') {

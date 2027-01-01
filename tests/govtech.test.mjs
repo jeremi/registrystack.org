@@ -3,31 +3,31 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { govTechLinks } from '../src/data/govtech.ts';
 
-test('the Pages build only opts into the fixed public Studio origin once it is live', () => {
+test('Pages builds point to the public site and both languages keep their destination', () => {
   const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
-  const build = workflow.split('run: npm run check')[1].split('- name:')[0];
-  assert.ok(build.includes("PUBLIC_GOVTECH_STUDIO_URL: ${{ vars.GOVTECH_STUDIO_LIVE == 'true' && 'https://govtech.studio/' || '' }}"));
-});
-
-test('without a published destination the existing local journeys stay available', () => {
-  assert.equal(govTechLinks('en', ''), undefined);
-  assert.equal(govTechLinks('fr', 'https://govtech.studio/'), undefined);
-});
-
-test('English links go directly to the corresponding GovTech Studio pages', () => {
-  assert.deepEqual(govTechLinks('en', 'https://govtech.studio'), {
-    operations: 'https://govtech.studio/services/#running',
-    services: 'https://govtech.studio/services/',
-    studio: 'https://govtech.studio/registry-studio/',
-    project: 'https://govtech.studio/contact/',
-    partners: 'https://govtech.studio/partners/',
-  });
+  assert.ok(workflow.includes('PUBLIC_GOVTECH_STUDIO_URL: https://govtech.studio/'));
+  for (const locale of ['en', 'fr']) {
+    const links = govTechLinks(locale, '');
+    const root = 'https://govtech.studio/' + (locale === 'fr' ? 'fr/' : '');
+    assert.deepEqual(links, govTechLinks(locale, 'https://govtech.studio'));
+    assert.equal(links.root, root);
+    for (const [key, path] of Object.entries({
+      services: 'services/', project: 'contact/', builder: 'service-builder/',
+      builderAccess: 'contact/?type=preview&context=Service+Builder',
+      sectors: 'sectors/', customization: 'customization/', partners: 'partners/',
+      operations: 'services/#running', design: 'services/#design',
+      implementation: 'services/#implementation', pricing: 'services/#pricing',
+      support: 'services/#support', hosting: 'services/#hosting',
+    })) assert.equal(links[key], root + path);
+  }
 });
 
 test('a local review build can use the nested Studio preview', () => {
   const links = govTechLinks('en', 'http://127.0.0.1:8080/govtech/');
   assert.equal(links.operations, 'http://127.0.0.1:8080/govtech/services/#running');
-  assert.equal(links.studio, 'http://127.0.0.1:8080/govtech/registry-studio/');
+  assert.equal(links.builder, 'http://127.0.0.1:8080/govtech/service-builder/');
+  const french = govTechLinks('fr', 'http://127.0.0.1:8080/govtech/');
+  assert.equal(french.builderAccess, 'http://127.0.0.1:8080/govtech/fr/contact/?type=preview&context=Service+Builder');
 });
 
 test('bad origins, ambiguous paths and tracking parameters never become enquiry links', () => {

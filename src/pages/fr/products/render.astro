@@ -1,5 +1,25 @@
 ---
-// French twin of the English page of the same name.
-import Product from '../../../layouts/Product.astro';
+import Developer from '../../../layouts/Developer.astro';
+import GuideHero from '../../../components/products/GuideHero.astro';
+import GuideExercise from '../../../components/products/GuideExercise.astro';
+import Letter from '../../../components/products/render/Letter.astro';
+import Explorer from '../../../components/products/render/Explorer.astro';
+import Integration from '../../../components/products/render/Integration.astro';
 ---
-<Product productKey="render" />
+<Developer
+  title="Registry Document Generation | Registry Stack"
+  description="Créez un courrier PDF à partir d’un modèle Typst et de la fiche d’une géomètre. Comparez deux requêtes et découvrez comment ajouter un cachet électronique et un horodatage."
+>
+  <GuideHero
+    productKey="render"
+    title="Générez un courrier PDF"
+    accent="à partir d’une fiche."
+    lead="Préparez un modèle de courrier ou d’attestation. Pour chaque document, votre application fournit les données, la date et l’heure d’émission. Le service peut ajouter le cachet électronique de votre institution et un horodatage de confiance."
+    exploreLabel="Explorer le modèle"
+  >
+    <Letter />
+  </GuideHero>
+  <Explorer />
+  <GuideExercise productKey="render" />
+  <Integration />
+</Developer>

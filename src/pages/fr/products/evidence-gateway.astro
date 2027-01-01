@@ -1,5 +1,27 @@
 ---
-// French twin of the English page of the same name.
-import Product from '../../../layouts/Product.astro';
+import Developer from '../../../layouts/Developer.astro';
+import GuideHero from '../../../components/products/GuideHero.astro';
+import GuideExercise from '../../../components/products/GuideExercise.astro';
+import LicenceAnswer from '../../../components/products/evidence-gateway/LicenceAnswer.astro';
+import Explorer from '../../../components/products/evidence-gateway/Explorer.astro';
+import Preview from '../../../components/products/evidence-gateway/Preview.astro';
+import Fit from '../../../components/products/evidence-gateway/Fit.astro';
 ---
-<Product productKey="evidence-gateway" />
+<Developer
+  title="Registry Evidence | Registry Stack"
+  description="Vérifiez une autorisation d’exercer sans consulter la fiche complète. Comparez deux réponses signées et voyez comment réagir si le registre ne répond pas."
+>
+  <GuideHero
+    productKey="evidence-gateway"
+    title="Vérifiez une information."
+    accent="Obtenez une réponse signée."
+    lead="Pour vérifier l’autorisation d’exercer d’une géomètre, le service de l’urbanisme n’a pas besoin de sa fiche. Le responsable du registre définit qui peut poser la question et dans quel but. Registry Evidence signe chaque réponse et indique quand elle expire."
+    exploreLabel="Explorer l’API"
+  >
+    <LicenceAnswer />
+  </GuideHero>
+  <Explorer />
+  <GuideExercise productKey="evidence-gateway" />
+  <Preview />
+  <Fit />
+</Developer>

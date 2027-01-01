@@ -13,13 +13,13 @@ const stack = readFileSync(new URL('./registry-stack.svg', import.meta.url), 'ut
 
 const cards = [
   { file: 'public/og-image.png', lines: ['Build public services', 'and the registers', 'behind them.'], artwork: 'stack' },
-  { file: 'public/og-image-fr.png', lang: 'fr', lines: ['Infrastructure open source', 'pour les registres publics.'], size: 73 },
+  { file: 'public/og-image-fr.png', lang: 'fr', lines: ['Créez des services publics', 'et les registres', 'qui les alimentent.'], artwork: 'stack', size: 56, path: '/fr/' },
   { file: 'public/og-build.png', lines: ['Let your assistant write the rule.', 'Let a test check it.'], size: 60, path: '/ai/' },
-  { file: 'public/og-build-fr.png', lang: 'fr', lines: ['Concevez un registre', 'avec l’IA.'], path: '/fr/ai/' },
+  { file: 'public/og-build-fr.png', lang: 'fr', lines: ['Demandez une règle à votre assistant.', 'Vérifiez-la avec un test.'], size: 56, path: '/fr/ai/' },
   { file: 'public/og-ai.png', lines: ['Design, adapt and access', 'public services with AI.'], size: 68 },
 ];
 
-const stackStyles = `
+const stackStyles = (size = 72) => `
   body {
     position: relative; width: 1200px; height: 630px; padding: 64px 72px;
     background: radial-gradient(ellipse 59% 99% at 84% 40%, #123368, transparent 92%),
@@ -37,12 +37,12 @@ const stackStyles = `
     position: absolute; left: 74px; bottom: 69px;
     color: #a9c6ee; font: 600 23px/1 'IBM Plex Mono', monospace; letter-spacing: -.6px;
   }
-  h1 { position: absolute; left: 72px; top: 199px; font-size: 72px; line-height: 1.045; letter-spacing: -.055em; }
+  h1 { position: absolute; left: 72px; top: 199px; font-size: ${size}px; line-height: 1.045; letter-spacing: -.055em; }
   strong { color: #75afff; font-weight: inherit; }
   svg { position: absolute; top: 99px; right: 45px; width: 441px; height: 432px; }
 `;
 
-const skylineStyles = (file, size) => `
+const skylineStyles = (file, size = 80) => `
   body {
     width: 1200px; height: 630px; padding: 62px 80px;
     background: radial-gradient(#63789640 0.65px, transparent 1px) 0 0 / 12px 12px, #06080e;
@@ -66,7 +66,7 @@ const skylineStyles = (file, size) => `
   img { position: absolute; bottom: 0; left: 0; width: 1200px; height: 263px; image-rendering: pixelated; }
 `;
 
-const html = ({ file, lines, artwork = 'skyline', lang = 'en', size = 80, path = '' }) => {
+const html = ({ file, lines, artwork = 'skyline', lang = 'en', size, path = '' }) => {
   const useStack = artwork === 'stack';
   const accent = useStack ? 0 : 1;
   const headline = lines.map((line, i) => i === accent ? `<strong>${line}</strong>` : line).join('<br>');
@@ -78,7 +78,7 @@ const html = ({ file, lines, artwork = 'skyline', lang = 'en', size = 80, path =
       @font-face { font-family: 'Public Sans'; font-weight: 700; src: url(data:font/woff2;base64,${sans}) format('woff2'); }
       @font-face { font-family: 'IBM Plex Mono'; font-weight: 600; src: url(data:font/woff2;base64,${mono}) format('woff2'); }
       * { box-sizing: border-box; margin: 0; }
-      ${useStack ? stackStyles : skylineStyles(file, size)}
+      ${useStack ? stackStyles(size) : skylineStyles(file, size)}
     </style>
   </head>
   <body>

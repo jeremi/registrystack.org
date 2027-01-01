@@ -1,0 +1,50 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import Developer from '../../layouts/Developer.astro';
+import GuideHero from './GuideHero.astro';
+import Icon from '../Icon.astro';
+import { quickstart } from '../../data/quickstart';
+import { references } from '../../data/fr/product-overview';
+import { catalogue } from '../../data/product-overview';
+import type { ProductKey } from '../../data/product-guides';
+
+interface Props {
+  productKey: Exclude<typeof catalogue[number]['key'], ProductKey>;
+  description: string;
+  title: string;
+  accent: string;
+  lead: string;
+  exploreLabel: string;
+}
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const { description, ...hero } = Astro.props;
+const product = catalogue.find(part => part.key === hero.productKey)!;
+---
+<Developer title={product.name + ' | Registry Stack'} description={description}>
+  <GuideHero {...hero}><slot name="hero" /></GuideHero>
+  <slot />
+  <nav class="resources" aria-label={t(product.name + ' resources', 'Ressources pour ' + product.name)}>
+    <div class="dev-wrap">
+      <div>
+        <p class="dev-kicker">Documentation · {quickstart.release}</p>
+        <h2>{product.name}</h2>
+      </div>
+      <div class="links">
+        <a class="dev-button" href={product.tutorial} hreflang="en">{t('Open the tutorial', 'Suivre le tutoriel (en anglais)')} <Icon name="out" size={16} /></a>
+        <a class="dev-link" href={product.reference} hreflang="en">{t(product.referenceLabel ?? 'API reference', (references[product.key] ?? 'Référence de l’API') + ' (en anglais)')} <Icon name="out" size={16} /></a>
+        <a class="dev-link" href={localizedPath('/products/#component-' + product.id, locale)}>{t('All components', 'Tous les composants')} <Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+  </nav>
+</Developer>
+
+<style>
+  .resources { border-top: 1px solid #293852; background: #0a162b; }
+  .dev-wrap, .links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 26px; }
+  .dev-wrap { justify-content: space-between; padding-block: clamp(44px, 6vw, 72px); row-gap: 26px; }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 0; }
+  .dev-kicker { margin: 0 0 12px; }
+  .links a { min-height: 44px; font-size: .97rem; }
+</style>

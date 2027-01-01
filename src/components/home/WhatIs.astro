@@ -1,86 +1,128 @@
 ---
-import { capabilityRows } from '../../data/developer';
+import { platformGroups, platformParts } from '../../data/platform';
+import { quickstart } from '../../data/quickstart';
+import { platformGroupsFr } from '../../data/fr/home';
+import { englishHreflang, localeForPath, localizedPath, translator } from '../../i18n';
+import Icon from '../Icon.astro';
 
-const groups = [
-  { key: 'records', name: 'Records', job: 'Keep the official list and the history of every change.' },
-  { key: 'services', name: 'Service delivery', job: 'Review requests, book appointments, send notices and issue documents.' },
-  { key: 'connect', name: 'Integration', job: 'Answer questions from other services and connect the systems you already run.' },
-] as const;
-const parts = (group: string) => capabilityRows.filter(row => row.group === group);
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
 ---
 <section class="dev-section" id="what-is" aria-labelledby="what-is-title">
-  <div class="dev-wrap">
-    <div class="intro">
-      <h2 id="what-is-title">What is Registry Stack?</h2>
-      <div>
-        <p>A set of open-source components for building public services and the registers behind them. A register is the official list that a service relies on: who holds a licence, who runs a farm, which schools are open.</p>
-        <p>Each component does one job. Run one alongside an existing system, or combine several through their APIs.</p>
+  <div class="dev-wrap" id="how-it-works">
+    <div class="intro" id="registers">
+      <div id="why">
+        <p class="dev-kicker">{'Architecture · ' + quickstart.release}</p>
+        <h2 id="what-is-title">{t('A platform you can use one component at a time.', 'Commencez par un seul composant.')}</h2>
       </div>
+      <p>{t(
+        'Start with the part your service needs. Build a register to keep the official record, or let another service check a fact in a system you already run. Connect the components through their APIs.',
+        'Créez un registre pour tenir les fiches officielles. Vous pouvez aussi permettre à un autre service de vérifier une information dans votre système actuel. Reliez les composants par leurs API.',
+      )}</p>
     </div>
-    <div class="map">
-      <p class="edge"><strong>Your application</strong> Start with our screens or build your own. You choose the sign-in.</p>
-      <div class="stack">
-        <p class="name">Registry Stack</p>
-        <ul class="groups">
-          {groups.map(group => (
+
+    <div id="products" class="map">
+      <p class="edge"><strong>{t('Your application', 'Votre application')}</strong> {t('App Blocks, SDKs or your own frontend', 'App Blocks, les SDK ou votre propre interface')}</p>
+      <div class="stack" id="how-a-register-runs">
+        <div class="bar">
+          <strong><span>RS</span> Registry Stack</strong>
+          <button type="button" data-highlight hidden aria-pressed="false" aria-controls="capabilities">
+            <Icon name="check" size={15} /> {t('Highlight the licence example', 'Repérer les cinq composants de l’exemple')}
+          </button>
+        </div>
+        <ul class="groups" id="capabilities">
+          {platformGroups.map(group => (
             <li class={group.key}>
-              <h3>{group.name}</h3>
-              <p>{group.job}</p>
+              <h3>{t(group.name, platformGroupsFr[group.key].name)}</h3>
+              <p>{t(group.job, platformGroupsFr[group.key].job)}</p>
               <ul>
-                {parts(group.key).map(row => (
-                  <li><a href={row.href}>{row.name.replace(/^Registry /, '')}</a></li>
+                {platformParts.filter(part => part.group === group.key).map(part => (
+                  <li>
+                    <a href={localizedPath(part.href, locale)} hreflang={englishHreflang(part.href, locale)} data-example={part.example ? '' : undefined}>
+                      <span>
+                        {part.name.replace(/^Registry /, '')}
+                        {part.key === 'flow' && <small>{t('Preview', 'Préversion')}</small>}
+                        {englishHreflang(part.href, locale) && <small class="language"> (en anglais)</small>}
+                      </span>
+                      <Icon name={part.href.startsWith('/') ? 'arrow' : 'out'} size={15} />
+                    </a>
+                  </li>
                 ))}
               </ul>
             </li>
           ))}
         </ul>
       </div>
-      <p class="edge"><strong>Your infrastructure</strong> Your servers, PostgreSQL and the systems you already run.</p>
+      <p class="edge"><strong>{t('Your infrastructure', 'Votre infrastructure')}</strong> {t('PostgreSQL, your identity provider and existing systems', 'PostgreSQL, votre fournisseur d’identité et vos systèmes actuels')}</p>
+    </div>
+    <div id="shared-work">
+      <p>{t(
+        'The licence project uses five components. Start with the register, then add a review, a signed answer, a letter and a notification.',
+        'L’exemple d’Amina utilise cinq composants. Commencez par le registre, puis ajoutez l’examen de la demande, une réponse signée, un courrier et une notification.',
+      )}</p>
+      <a class="dev-link" href="#example">{t('See the approval rule', 'Voir la règle d’approbation')} <Icon name="arrow" /></a>
     </div>
   </div>
 </section>
+<script>
+  const highlight = document.querySelector<HTMLButtonElement>('#what-is [data-highlight]');
+  if (highlight) {
+    highlight.addEventListener('click', () => {
+      highlight.setAttribute('aria-pressed', String(highlight.getAttribute('aria-pressed') !== 'true'));
+    });
+    highlight.hidden = false;
+  }
+</script>
 <style>
   #what-is { background: linear-gradient(180deg, #0b1733, #0a1122); border-top: 1px solid #213b72; }
-  .intro { display: grid; grid-template-columns: 5fr 7fr; gap: 24px 5%; margin-bottom: 44px; }
-  .intro h2 { margin: 0; }
-  .intro p { margin: 0; color: #d2e0fc; font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; text-wrap: pretty; }
-  .intro p + p { margin-top: 14px; }
-  .map { display: grid; gap: 14px; }
-  .edge {
-    margin: 0; padding: 16px 24px; border: 1px dashed #47639a; border-radius: 12px;
-    color: var(--dev-muted); font-size: 1rem; text-align: center;
-  }
-  .edge strong { margin-right: 8px; color: var(--dev-text); }
+  .intro { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px 6%; margin-bottom: 42px; align-items: end; }
+  h2, h3, p { margin: 0; }
+  .intro > p { line-height: 1.65; color: #d2e0fc; text-wrap: pretty; }
+  .intro .dev-kicker { margin-bottom: 14px; }
+  .edge, .bar, .bar strong, button, #shared-work, .groups a { display: flex; align-items: center; gap: 10px; }
+  .edge { justify-content: center; text-align: center; border: 1px dashed #47639a; border-radius: 10px; padding: 14px; font-size: 1rem; }
+  strong { color: #fff; }
   .stack {
-    padding: 20px 24px 24px; border: 1px solid #3c63b4; border-radius: 16px;
-    background: radial-gradient(ellipse at 50% 0%, #1a3f86, transparent 72%), #0b1a38;
+    position: relative; margin-block: 22px; padding: 18px 22px 22px; border: 1px solid #3c63b4; border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 0%, #163973, transparent 80%), #0b1a38;
   }
-  .stack > .name { margin: 0 0 16px; text-align: center; font-weight: 700; color: #fff; }
-  .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .stack::before, .stack::after {
+    content: ''; position: absolute; left: 50%; width: 1px; height: 23px; background: #688fd6;
+  }
+  .stack::before { bottom: 100%; }
+  .stack::after { top: 100%; }
+  .bar, #shared-work { justify-content: space-between; flex-wrap: wrap; }
+  .bar { margin-bottom: 18px; }
+  .bar strong { font-size: 1.16rem; letter-spacing: -.035em; }
+  .bar span { padding: .3em .45em; background: #2458e5; border-radius: 5px; font-size: .82rem; }
+  button { border: 1px solid #5272ab; background: #0c1932; font: 600 .87rem/1.35 var(--registry-font); border-radius: 7px; padding: 10px 12px; }
+  button :global(svg) { border: 1px solid #7396ce; border-radius: 3px; color: transparent; }
+  button[aria-pressed=true] :global(svg) { color: #051732; background: var(--dev-green); border-color: var(--dev-green); }
+  button:hover, button[aria-pressed=true] { border-color: var(--dev-green); }
   ul { margin: 0; padding: 0; list-style: none; }
-  .groups > li { --tone: #8bb8ff; padding: 20px; border: 1px solid #2c4b85; border-radius: 12px; background: #0a1429d9; }
+  .groups { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr; gap: 12px; }
+  .groups > li { --tone: #8bb8ff; padding: 18px; border: 1px solid #2c4b85; border-radius: 10px; background: #09162f; }
   .groups > .services { --tone: #ffc47d; }
   .groups > .connect { --tone: #86eccd; }
-  .groups h3 { margin: 0 0 8px; color: var(--tone); font-size: 1.25rem; }
-  .groups p { min-height: 3.1em; margin: 0 0 16px; color: #d2e0fc; font-size: 1rem; line-height: 1.55; }
-  .groups ul { display: flex; flex-wrap: wrap; gap: 8px; }
-  .groups a {
-    display: flex; align-items: center; min-height: 36px; padding: 6px 13px;
-    border: 1px solid #3a5284; border-radius: 8px; background: #101f3f;
-    color: var(--dev-text); font-size: .94rem; font-weight: 600; text-decoration: none;
-  }
-  .groups li:first-child > a { border-color: var(--tone); }
-  .groups a:hover { background: #1b3569; border-color: var(--tone); }
-  @media (max-width: 860px) {
-    .intro, .groups { grid-template-columns: minmax(0, 1fr); }
-    .intro { margin-bottom: 30px; }
-    .groups p { min-height: 0; }
-  }
-  @media (max-width: 560px) {
-    .stack { padding: 16px 12px 12px; }
-    .edge { padding: 14px 16px; }
-    .edge strong { display: block; margin: 0 0 2px; }
-    .groups > li { padding: 16px; }
-    .groups a { min-height: 40px; }
+  .groups > .publish { --tone: #cbb4ff; }
+  h3 { font-size: 1.21rem; color: var(--tone); }
+  .groups p { margin: 10px 0 16px; font-size: .95rem; line-height: 1.5; text-wrap: pretty; }
+  .groups ul { display: grid; gap: 6px; }
+  .groups a { padding: 8px 10px; min-height: 40px; font-size: .91rem; line-height: 1.35; font-weight: 600; color: white; border: 1px solid #314c79; border-radius: 6px; background: #112347; }
+  .groups a :global(svg) { margin-left: auto; flex: none; color: var(--tone); }
+  small { margin-left: 10px; font: 500 .71rem var(--dev-mono); color: var(--tone); }
+  small.language { display: block; margin: 3px 0 0; font: 400 .8rem/1.35 var(--registry-font); color: var(--dev-muted); }
+  .stack:has([aria-pressed=true]) a[data-example] { border-color: var(--dev-green); background: #0d363f; box-shadow: inset 3px 0 var(--dev-green); }
+  .groups a:hover { border-color: var(--tone); background: #1b3569; text-decoration: underline; }
+  #shared-work { margin-top: 24px; }
+  #shared-work p { max-width: 67ch; font-size: .97rem; }
+  @media (max-width: 1080px) { .groups { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 800px) { .intro { grid-template-columns: 1fr; margin-bottom: 26px; } .edge { flex-direction: column; gap: 3px; } }
+  @media (max-width: 640px) {
+    .stack { padding: 16px 10px 10px; }
+    .bar { padding: 0 4px; }
+    .groups { grid-template-columns: 1fr; }
+    .groups > li { padding: 14px; }
+    button { font-size: .81rem; }
   }
 </style>

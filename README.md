@@ -5,10 +5,11 @@ Contributors follow [AGENTS.md](AGENTS.md).
 
 ## Site implementation
 
-Solution areas and their starter membership live in `src/data/solutions.ts`.
-The local-government page brings together municipal use cases without adding a
-new starter family. Product names, availability notes and tutorial destinations
-live in `src/data/products.ts`. Product pages share `src/layouts/Product.astro`.
+The seven Marketplace families in `src/data/solutions.ts` supply the directory at
+`/examples/#models` and `/fr/examples/#models`. The three technical walkthroughs
+live under Examples. The 0.63 component map lives in `src/data/platform.ts`.
+The product directory and tutorial destinations use `src/data/product-overview.ts`.
+Product guides share `src/layouts/Developer.astro`.
 
 Starter catalogue data in `src/data/starters.json` is generated, not hand-edited:
 
@@ -46,11 +47,10 @@ catalogue context; this compatibility is not permission to restore archive
 forms. See [server/README.md](server/README.md) for the two Mautic forms, narrow
 proxy routes, deployment and verification setup.
 
-All general contact links use `src/data/contact.ts`. `describeServiceHref`
-invites the service, its users and the result needed. `askQuestionHref` supports
-a lighter question. The pricing inquiry includes optional budget and timing.
-Print the email address beside mailto buttons so readers without an email app
-can still contact the team. The footer links to the service and question forms.
+General questions, privacy and terms use `src/data/contact.ts`. Older contact
+links retain their original request type. The footer sends new service
+and proposal enquiries to GovTech Studio. Model requests start on the
+corresponding Marketplace listing.
 
 The old `/starters/` index offers seven collection handoffs. Its 84 detail pages
 remain indexable reference snapshots labelled with their catalogue version.
@@ -69,11 +69,11 @@ layouts that work from mobile through desktop.
 ## French localization
 
 French pages live in `src/pages/fr/` under the same slug as their English page,
-so `/pricing/` becomes `/fr/pricing/`. `src/i18n.ts` lists the English paths
+so `/examples/` becomes `/fr/examples/`. `src/i18n.ts` lists the English paths
 that have a French version (`frenchPagePaths`) and provides the helpers:
 `localeForPath`, `localizedPath`, `alternatePaths`, `englishHreflang` and
 `translator`. Pages not in that list (starters, marketplace, blog, legal pages,
-pilot, 404 and the docs) stay English.
+404 and the docs) stay English.
 
 - `Base.astro` sets `<html lang>`, the canonical URL and reciprocal `hreflang`
   alternates (`en`, `fr`, and `x-default` pointing to English) for every listed
@@ -171,31 +171,37 @@ only when `SITE_TEST_FIXTURES=episodes` is set, a switch for tests alone.
 
 ## Pages
 
-`src/components/home/Home.astro` chooses the section order by language.
-The English installer and pillars use `src/data/home.ts`.
+`src/components/home/Home.astro` sets the section order for both languages.
+The installer, example command and coding prompt live in `src/data/home.ts`.
 The CLI tab uses the pinned command from `src/data/quickstart.ts` and adds
-the default executable directory to the current session. The default project
-skill commands expect that installation. The English homepage and
-product pages follow one surveyor's licence. The projects and their captured
-responses live in `examples/`. The build packs the projects, without the
-responses, into `/examples/licence.tar.gz` (`src/lib/archive.ts`). Get started,
-Build with AI, Examples and Client SDKs use the same folders. The French
-versions of those pages still use the contact directory. `src/data/licence-example.ts`
+the default executable directory to the current session. The example tab
+extracts the downloaded archive and starts the register from its first project
+folder. Pin the installer and the downloadable projects to the same release.
+
+Both homepages and five product guides follow one surveyor's licence. The
+projects and their captured responses live in `examples/`. The build packs the
+projects without their responses into `/examples/licence.tar.gz` using
+`src/lib/archive.ts`. Get started, Build with AI, Examples and Client SDKs use the
+same folders in English and French. The French pages also keep the contact
+directory exercises and their original bookmarks. `src/data/licence-example.ts`
 names the lines and fields to show. The build reads them from those files.
-Run the example again on each release, then replace the responses with
-`node scripts/import-example-responses.mjs CAPTURE_DIR vX.Y.Z`. A test fails
-until that release matches the one in `src/data/quickstart.ts`. Build with AI
+Run the downloadable journeys with the matching tools when the release changes.
+Keep the first-step results in sync with those runs, including the two failures.
+The recorded review, evidence, letter and notice are a separate set. Label them
+with their actual `captureRelease` in `src/data/quickstart.ts`. Update that value
+only after importing a new set with
+`node scripts/import-example-responses.mjs CAPTURE_DIR vX.Y.Z`. Build with AI
 uses the licensing excerpts in `src/data/home.ts`. Keep each one and its first
 line in sync with the linked file in the matching release. The standards banner
 and directory use the scoped entries in `src/data/interoperability.ts`.
 The header, product pages, self-hosting guide, examples and community share
-the developer theme in `src/layouts/Developer.astro`. Security, contact, the
-blog and the Studio page use the same theme through `src/layouts/Resource.astro`
-and `src/styles/resource.css`. The service overview
-for institutions lives at `/for-institutions/` and `/fr/for-institutions/`.
-The footer links to that overview, solutions, implementation support and pricing.
+the developer theme in `src/layouts/Developer.astro`. Security, Contact, About,
+FAQ and the blog use the same theme through `src/layouts/Resource.astro`
+and `src/styles/resource.css`. The guide at `/for-institutions/` and `/fr/for-institutions/` covers technical evaluation and independent deployment.
 
-The English launcher and agent commands live in `src/data/launcher.ts`.
+The standalone installer at `/get-started/#launcher` sets up only rstack.
+Each component guide then explains how to add the component used in its exercise.
+The English trial launcher and agent commands live in `src/data/launcher.ts`.
 The homepage, Get started, Build with AI, Examples, search results and
 `/llms.txt` share the build setting `REGISTRY_STACK_SETUP`. Leave it unset
 for the native installer and standalone skills. Set it to `preview` when
@@ -209,22 +215,14 @@ and rebuild to return to the native installer. These choices leave French
 onboarding unchanged. Keep the two trials and six prompts aligned with the
 corresponding tools when updating the release.
 
-For a joint English preview, set `PUBLIC_GOVTECH_STUDIO_URL` to the local
-GovTech Studio base URL, including its trailing slash, when building and
-running the checks. For example, use `http://127.0.0.1:8080/govtech/`.
-The homepage and deployment guide link to `services/#running`, product
-pages to `services/` and `registry-studio/`, delivery partners to
-`partners/` and project enquiries to `contact/`. No form values or tracking parameters travel in these links.
-Keep this setting empty until those destinations are live at
-`https://govtech.studio/`. An unset value retains the local pricing,
-operator and enquiry paths. Existing bookmarks and French routes work
-in either mode. In the Pages build, the repository variable
-`GOVTECH_STUDIO_LIVE` must be `true` to enable the public origin. Leave it
-unset while testing. This switch does not change the Marketplace migration.
+GovTech Studio hosts the sector guides, implementation, support, service design and paid customisation. Publish and verify the English and French GovTech pages first. The default destination is `https://govtech.studio/`. For a joint local preview, set `PUBLIC_GOVTECH_STUDIO_URL` to a loopback URL such as `http://127.0.0.1:8080/govtech/` when building and checking Registry Stack. Set `PUBLIC_REGISTRY_STACK_URL` to the developer site’s loopback origin when running GovTech Studio.
+
+`src/data/site-moves.ts` maps former paths and known sections. GitHub Pages serves static redirect documents. Scripts preserve recognised sections. With scripts disabled, a native refresh opens the replacement page. Neither path forwards incoming query strings. Implementation pricing belongs at `/services/#pricing` on GovTech Studio. Its separate `/pricing/` page covers software subscriptions. These moves are independent of the Marketplace migration.
 
 The introduction film plays from YouTube when a visitor chooses "Watch demo"
-on the English homepage. Its address, length and transcript are in
-`introFilm` in `src/data/media.ts`. The page contacts YouTube only after that
+or « Vidéo » on the homepage. Its address, length and English transcript are in
+`introFilm` in `src/data/media.ts`. The French transcript, licence tour and rule
+explanations are in `src/data/fr/home.ts`. The page contacts YouTube only after that
 click, and closing the player stops the film. Do not add the video file to
 this repository. The existing explainer films are separate.
 
@@ -233,8 +231,21 @@ Marketplace owns the models, their access terms and version information.
 The optional project skills in `public/skills/` are readable Markdown.
 `registry-model` helps a developer draft a model and plan tests before
 editing. `registry-district` covers a separate example with synthetic data.
-During loopback preview, the standalone skill commands fetch from that preview.
 
+The homepage, Products overview and individual guides share the same menu
+and component map in both languages. The French text for tasks, cards and
+licence steps lives in `src/data/fr/product-overview.ts`. The licence walkthrough uses the recorded
+exchanges in `src/data/licence-trace.ts`. The Base Registry Engine guide
+uses `src/data/breg-guide.ts` for the recorded revisions and API examples and
+`src/data/breg-starters.ts` to select fields from the starter catalogue. The
+other four component guides use `GuideHero.astro` and `GuideExercise.astro`.
+Their API examples use the captured responses. The release sections explain changes and link to the current documentation. Service Builder has its own
+authoring example and access terms. Flow, Booking, Document Store, Adapter,
+Manifest and Discovery use `PreviewGuide.astro`. Each has a 0.63 exercise in both languages.
+The English and French pages share commands and sample data. Flow remains a
+Preview for new procedures in one office.
+The licence tour and rule tabs use `src/data/licence-tour.ts` and
+`src/data/home-rules.ts`. The Flow simulation is separate from the archive.
 Navigation and component listings use `src/data/developer.ts` and
 `src/data/products.ts`. The product examples, operating guides and licence
 renewal sequence use `src/data/product-guides.ts`. Keep the two-file patch
@@ -266,7 +277,7 @@ built pages in `dist/`; run it after a build. It only reports and is not part of
 When the homepage headline or branding changes, update `scripts/build-og.mjs`
 and run `npm run build:og` before the final build. Commit the generated social
 images with their source. The generator uses bundled fonts and local artwork.
-The English homepage card uses `scripts/registry-stack.svg`. The other cards
+Both homepage cards use `scripts/registry-stack.svg`. The other cards
 use the skyline in `public/illustrations/city.png`.
 
 Optional analytics distinguishes tutorial and inquiry link clicks. A click is

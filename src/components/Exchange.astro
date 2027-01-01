@@ -4,11 +4,15 @@
 import { STATUS_CODES } from 'node:http';
 import { Code } from 'astro:components';
 import { formatJson, type Sample } from '../lib/examples';
+import { localeForPath, translator } from '../i18n';
+import { requestLabel } from '../data/fr/licence';
 import Icon from './Icon.astro';
 
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
 const languages: Record<string, 'yaml' | 'rust' | 'typst' | 'jinja'> = { yaml: 'yaml', rhai: 'rust', typ: 'typst', j2: 'jinja' };
 
-interface Props { sample: Sample }
+interface Props { sample: Sample; archive?: string }
 // Each line hangs from its own indent, so the rest of a wrapped line starts
 // further right than its beginning.
 const hanging = {
@@ -17,14 +21,18 @@ const hanging = {
     node.properties.style = `--indent: ${source.length - source.trimStart().length + 2}ch`;
   },
 };
-const { sample: { rules = [], request, responses = [] } } = Astro.props;
+const { archive, sample: { rules = [], request, responses = [] } } = Astro.props;
 ---
 <div class="exchange">
   {rules.map(rule => (
     <figure class="part rule" data-from={rule.source}>
       <figcaption>
         <span class="name"><Icon name="file" size={16} />{rule.name}</span>
-        <a href={rule.href} aria-label={'View ' + rule.name + ' on GitHub'}>View file <Icon name="out" size={15} /></a>
+        {archive ? (
+          <a href={archive} download>{t('Download project', 'Télécharger le projet')} <Icon name="down" size={15} /></a>
+        ) : (
+          <a href={rule.href} hreflang="en" aria-label={t('View ' + rule.name + ' on GitHub', 'Voir ' + rule.name + ' sur GitHub en anglais')}>{t('View file', 'Voir le fichier')} <Icon name="out" size={15} /></a>
+        )}
       </figcaption>
       <Code code={rule.code} lang={languages[rule.name.split('.').pop()!]} theme="github-dark" wrap transformers={[hanging]} />
     </figure>
@@ -32,8 +40,8 @@ const { sample: { rules = [], request, responses = [] } } = Astro.props;
   {request && (
     <figure class="part request" data-from={request.source}>
       <figcaption>
-        <span class="label">Request from {request.from}</span>
-        {request.shortened && <span class="cut">Shortened</span>}
+        <span class="label">{locale === 'fr' ? requestLabel(request.actor) : 'Request from ' + request.from}</span>
+        {request.shortened && <span class="cut">{t('Shortened', 'Extrait')}</span>}
       </figcaption>
       <p class="line"><b>{request.method}</b> <code>{request.path}</code></p>
       {request.body !== null && <Code code={formatJson(request.body)} lang="json" theme="github-dark" wrap transformers={[hanging]} />}
@@ -44,13 +52,13 @@ const { sample: { rules = [], request, responses = [] } } = Astro.props;
       {responses.map(({ source, status, body, shortened }) => (
         <figure class:list={['part', 'response', { refused: status >= 400 }]} data-from={source}>
           <figcaption>
-            <span class="label">Response</span>
-            {shortened && <span class="cut">Shortened</span>}
+            <span class="label">{t('Response', 'Réponse')}</span>
+            {shortened && <span class="cut">{t('Shortened', 'Extrait')}</span>}
           </figcaption>
           <p class="line status">
             <Icon name={status >= 400 ? 'close' : 'check'} size={16} />
             <b>{status}</b> {STATUS_CODES[status]}
-            {status >= 400 && <span class="verdict">Refused</span>}
+            {status >= 400 && <span class="verdict">{t('Refused', 'Refus')}</span>}
           </p>
           {body !== null && <Code code={formatJson(body)} lang="json" theme="github-dark" wrap transformers={[hanging]} />}
         </figure>

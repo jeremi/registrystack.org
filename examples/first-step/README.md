@@ -9,23 +9,26 @@ mutationPolicy:
   patch: proposal-required
 ```
 
-The officer gets 400, because the change needs a proposal. A person who may not edit licences at all gets 403.
+The officer gets 409, because the change needs a proposal. A person who may not edit licences at all gets 403.
 
 ## What you need
 
-- [rstack](https://docs.registrystack.org/configure/run-a-project-with-rstack-dev/) with the Base Registry Engine (`breg`) product
+- A fresh installation of [rstack v0.63.0](https://docs.registrystack.org/v/0.63.0/configure/run-a-project-with-rstack-dev/). Keep any earlier installation and its data separate.
 - Docker, running
 
 ## Start and stop
 
-In this folder:
+Run these commands in this folder.
 
 ```sh
+rstack install breg
+rstack dev check .
 rstack dev start .
-rstack dev stop
 ```
 
 The first start runs the steps in `journeys.yaml`. Look for `Journey first-licence passed`. Stopping keeps the local data.
+
+Run `rstack dev stop` in the same folder when you finish.
 
 ## Limits
 
@@ -35,7 +38,9 @@ The first start runs the steps in `journeys.yaml`. Look for `Journey first-licen
 
 ## Saved output
 
-In the repository, `responses/` holds what the runs on v0.60.0 printed, without paths, keys and log lines. `list-licences.txt` is the output of `rstack breg list licences --as officer`. `edit-the-record-directly.json` is the refused edit in the same register.
+These results and the review in `licence-register/responses/` use the 0.63 development build.
+
+In the repository, `responses/` holds what the runs printed, without paths, keys and log lines. `list-licences.txt` is the output of `rstack breg list licences --as officer`. `edit-the-record-directly.json` shows the refused request and the problem fields checked for that licence. It omits the trace identifier.
 
 - `start-without-the-rule.txt` is the run without the two lines above.
 - `add-a-clerk.diff` adds a clerk who can read licences and cannot change them. The test then passes.

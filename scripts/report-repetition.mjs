@@ -19,7 +19,7 @@ const MAX_ROUTES = 5;
 // after removing product names and boilerplate strings.
 const PRODUCT_NAMES = [
   'registry stack', 'registry base', 'registry relay', 'registry notary', 'registry render',
-  'registry messaging', 'registry scheduling', 'registry manifest', 'registry studio',
+  'registry messaging', 'registry scheduling', 'registry manifest', 'service builder',
   'registry', 'stack', 'base', 'relay', 'notary', 'render', 'messaging', 'scheduling', 'manifest', 'studio',
 ];
 const BOILERPLATE = [

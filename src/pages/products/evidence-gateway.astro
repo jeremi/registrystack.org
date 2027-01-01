@@ -1,4 +1,27 @@
 ---
-import Product from '../../layouts/Product.astro';
+import Developer from '../../layouts/Developer.astro';
+import GuideHero from '../../components/products/GuideHero.astro';
+import GuideExercise from '../../components/products/GuideExercise.astro';
+import LicenceAnswer from '../../components/products/evidence-gateway/LicenceAnswer.astro';
+import Explorer from '../../components/products/evidence-gateway/Explorer.astro';
+import Preview from '../../components/products/evidence-gateway/Preview.astro';
+import Fit from '../../components/products/evidence-gateway/Fit.astro';
 ---
-<Product productKey="evidence-gateway" />
+<Developer
+  title="Registry Evidence | Registry Stack"
+  description="Check a licence without copying the record. Compare two signed answers, see when they expire and learn how to handle an unavailable source."
+>
+  <GuideHero
+    productKey="evidence-gateway"
+    title="Check a fact."
+    accent="Get a signed answer."
+    lead="A planning office can check a surveyor’s licence without copying the record. The register owner decides who can ask and for what purpose. Registry Evidence signs each answer and says when it expires."
+    exploreLabel="Explore the API"
+  >
+    <LicenceAnswer />
+  </GuideHero>
+  <Explorer />
+  <GuideExercise productKey="evidence-gateway" />
+  <Preview />
+  <Fit />
+</Developer>

@@ -1,11 +1,8 @@
 apiVersion: id.registrystack.org/formats/rstack/dev/v1alpha1
 kind: RStackDev
 issuer: https://identity.solmara.example
-products:
-  messaging:
-    path: .
 audiences:
-  messaging: urn:solmara:notices
+  notifications: urn:solmara:notices
 people:
   application:
     subject: licence-application

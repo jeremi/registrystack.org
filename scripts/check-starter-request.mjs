@@ -255,9 +255,8 @@ try {
     await route.fulfill({ json: successfulMauticResponse(data), headers: { 'access-control-allow-origin': origin } });
   });
   submissions = [];
-  await page.goto(`${origin}/pricing/`);
-  await page.getByRole('link', { name: 'Request a proposal' }).click();
-  assert.equal(new URL(page.url()).searchParams.get('source'), '/pricing/');
+  // Existing proposal links may still be bookmarked after the pricing page moves.
+  await page.goto(origin + '/contact/?type=proposal&source=%2Fpricing%2F');
   const proposalForm = page.locator('[data-starter-request-form]');
   await proposalForm.getByRole('textbox', { name: 'Email address' }).fill('programme-owner@example.invalid');
   await proposalForm.getByRole('textbox', { name: 'What should the proposal cover?' }).fill('Scope a licensing implementation.');
@@ -265,6 +264,12 @@ try {
   await proposalForm.locator('[data-starter-request-success]').waitFor({ state: 'visible' });
   assert.equal(submissions[0]['mauticform[source_page]'], '/pricing/');
   assert.equal(submissions[0]['mauticform[request_type]'], 'proposal');
+
+  for (const prefix of ['', '/fr']) {
+    await page.goto(origin + prefix + '/contact/?type=question&context=Registry+Studio');
+    assert.match(await page.locator('[data-contact-context]').textContent(), /Service Builder$/);
+    assert.equal(await page.locator('[data-starter-request-form]').getAttribute('data-request-context'), 'Service Builder');
+  }
 
   // Direct contact URLs carry only bounded public context. Invalid source
   // values fall back to /contact/ and never forward queries or origins.

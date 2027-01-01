@@ -3,6 +3,8 @@
 function enhanceBanner(banner: HTMLElement) {
   const strip = banner.querySelector<HTMLElement>('.logos')!;
   const control = banner.querySelector<HTMLButtonElement>('[data-motion]')!;
+  const pauseLabel = control.getAttribute('aria-label')!;
+  const resumeLabel = control.dataset.resume!;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   let visible = false;
   let hovering = false;
@@ -38,7 +40,7 @@ function enhanceBanner(banner: HTMLElement) {
 
   function setPaused(paused: boolean) {
     control.toggleAttribute('data-paused', paused);
-    control.setAttribute('aria-label', paused ? 'Resume standards banner' : 'Pause standards banner');
+    control.setAttribute('aria-label', paused ? resumeLabel : pauseLabel);
     update();
   }
   control.addEventListener('click', () => setPaused(!control.hasAttribute('data-paused')));

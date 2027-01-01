@@ -18,8 +18,8 @@ test('accepts only an optional HTTPS Mautic origin', () => {
   }
 });
 
-test('solution handoffs link directly to canonical documentation without a referrer-losing redirect', async () => {
-  const directory = new URL('../src/pages/solutions/', import.meta.url);
+test('technical example handoffs link directly to canonical documentation without a referrer-losing redirect', async () => {
+  const directory = new URL('../src/pages/examples/', import.meta.url);
   const pages = (await readdir(directory)).filter(name => name.endsWith('.astro'));
   const sources = await Promise.all(pages.map(name => readFile(new URL(name, directory), 'utf8')));
   for (let index = 0; index < pages.length; index += 1) {

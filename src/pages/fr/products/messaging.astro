@@ -1,5 +1,25 @@
 ---
-// French twin of the English page of the same name.
-import Product from '../../../layouts/Product.astro';
+import Developer from '../../../layouts/Developer.astro';
+import GuideHero from '../../../components/products/GuideHero.astro';
+import GuideExercise from '../../../components/products/GuideExercise.astro';
+import NoticePreview from '../../../components/products/messaging/NoticePreview.astro';
+import NoticeExplorer from '../../../components/products/messaging/NoticeExplorer.astro';
+import Integration from '../../../components/products/messaging/Integration.astro';
 ---
-<Product productKey="messaging" />
+<Developer
+  title="Registry Notifications | Registry Stack"
+  description="Préparez un courriel ou un SMS à partir d’un modèle approuvé. Comparez les tentatives d’envoi et voyez ce que votre prestataire peut confirmer sur la remise du message."
+>
+  <GuideHero
+    productKey="messaging"
+    title="Envoyez une notification."
+    accent="Suivez chaque tentative."
+    lead="Votre application vérifie le consentement de la personne et fournit ses coordonnées. Registry Notifications complète un modèle approuvé et demande à votre prestataire d’envoyer un courriel ou un SMS."
+    exploreLabel="Comparer les requêtes"
+  >
+    <NoticePreview />
+  </GuideHero>
+  <NoticeExplorer />
+  <GuideExercise productKey="messaging" />
+  <Integration />
+</Developer>

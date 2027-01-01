@@ -20,30 +20,24 @@ const expectedPaths = [
   '/community/',
   '/self-hosting/',
   '/for-institutions/',
-  '/solutions/',
-  '/solutions/agriculture-food-and-environment/',
-  '/solutions/business-and-tax/',
-  '/solutions/check-a-fact/',
-  '/solutions/health-and-safety/',
-  '/solutions/land-property-and-assets/',
-  '/solutions/licensing/',
-  '/solutions/local-government/',
-  '/solutions/people-and-social-programmes/',
-  '/solutions/reference-registers/',
-  '/solutions/review-changes/',
-  '/solutions/verifiable-credentials/',
+  '/examples/check-a-fact/',
+  '/examples/review-changes/',
+  '/examples/verifiable-credentials/',
   '/products/',
   '/products/base-registry/',
   '/products/evidence-gateway/',
   '/products/casework/',
   '/products/render/',
   '/products/messaging/',
+  '/products/flow/',
+  '/products/documents/',
+  '/products/adapter/',
+  '/products/manifest/',
+  '/products/discovery/',
+  '/products/booking/',
   '/products/studio/',
   '/ai/',
-  '/ai/service-design/',
   '/ai/citizen-access/',
-  '/customization/',
-  '/pricing/',
   '/faq/',
   '/security/',
   '/about/',
@@ -88,8 +82,8 @@ test('every listed page maps both ways', () => {
 });
 
 test('localized links keep their query and fragment', () => {
-  assert.equal(localizedPath('/pricing/?source=menu#support', 'fr'), '/fr/pricing/?source=menu#support');
-  assert.equal(localizedPath('/fr/pricing/#support', 'en'), '/pricing/#support');
+  assert.equal(localizedPath('/examples/review-changes/?source=menu#fit', 'fr'), '/fr/examples/review-changes/?source=menu#fit');
+  assert.equal(localizedPath('/fr/examples/review-changes/#fit', 'en'), '/examples/review-changes/#fit');
   assert.equal(localizedPath('/#developers', 'fr'), '/fr/#developers');
   assert.equal(localizedPath('/contact/?type=question&context=Registry+Stack', 'fr'),
     '/fr/contact/?type=question&context=Registry+Stack');
@@ -131,7 +125,7 @@ test('a French page marks links that lead to English content', () => {
   for (const href of ['/privacy/', '/blog/', '/starters/farmer-registry/', 'https://docs.registrystack.org/', 'https://marketplace.registrystack.org/']) {
     assert.equal(englishHreflang(href, 'fr'), 'en', href);
   }
-  for (const href of ['/pricing/', '/fr/pricing/', '/#developers', '#faq', '/fr/contact/?type=question', 'mailto:hello@example.org']) {
+  for (const href of ['/examples/review-changes/', '/fr/examples/review-changes/', '/#developers', '#faq', '/fr/contact/?type=question', 'mailto:hello@example.org']) {
     assert.equal(englishHreflang(href, 'fr'), undefined, href);
   }
   assert.equal(englishHreflang('/privacy/', 'en'), undefined);

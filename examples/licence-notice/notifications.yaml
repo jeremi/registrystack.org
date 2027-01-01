@@ -1,5 +1,5 @@
-apiVersion: id.registrystack.org/formats/messaging/project/v1alpha1
-kind: MessagingProject
+apiVersion: id.registrystack.org/formats/notifications/project/v1alpha1
+kind: NotificationsProject
 project:
   id: licence-notices
   version: "1"
@@ -19,7 +19,7 @@ templates:
 accessProfiles:
   application:
     principalClaim: sub
-    requiredScopes: ["messaging:send"]
+    requiredScopes: ["notifications:send"]
     requesterClients: [licence-application]
     actorKind: service
     actsAs: sender

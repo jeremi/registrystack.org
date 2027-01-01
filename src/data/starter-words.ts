@@ -1,5 +1,5 @@
 // Plain words for the identifiers and codes in the starters catalogue, so a
-// starter page reads the way Registry Studio does: field names and types in
+// starter page reads the way Service Builder does: field names and types in
 // words on the surface, the identifiers themselves in technical details.
 import { contactHref } from './contact.ts';
 

@@ -1,7 +1,7 @@
 import { docs, repository } from './developer.ts';
 import { quickstart } from './quickstart.ts';
 
-function standard(id: string, name: string, en: string, fr: string | null, href = docs + 'reference/standards/#' + id) {
+function standard(id: string, name: string, en: string, fr: string, href = docs + 'reference/standards/#' + id) {
   return { id, name, href, en, fr };
 }
 
@@ -11,14 +11,14 @@ export const dspCatalogue = docs + 'configure/discovery/#add-a-dcat-or-dsp-catal
 
 // The draft GovStack read operations are documented by Registry Adapter.
 // Link directly to the implementation guide for that profile.
-// A missing translation leaves that item out of the corresponding page.
 export const standardsCatalogue = [
   {
     en: 'APIs and models', fr: 'API et modèles',
     items: [
       standard('openapi', 'OpenAPI', 'API contracts in 3.1', 'Contrats d’API en 3.1'),
       standard('json-schema', 'JSON Schema', 'Entity schemas (2020-12)', 'Schémas d’entités (2020-12)'),
-      standard('govstack-digital-registries', 'GovStack', 'Digital Registries draft · Retrieve, lookup, list and search records', null, govStackReads),
+      standard('govstack-digital-registries', 'GovStack', 'Digital Registries draft · Retrieve, lookup, list and search records',
+        'Digital Registries · Projet d’API pour la consultation, la recherche et la liste des fiches', govStackReads),
       standard('geojson', 'GeoJSON', 'Points, polygons and multipolygons', 'Points, polygones et multipolygones'),
       standard('shacl', 'SHACL', 'RDF shapes for entities', 'Formes RDF des entités'),
       standard('skos', 'SKOS', 'Flat code lists', 'Listes de codes à un seul niveau'),
@@ -34,7 +34,7 @@ export const standardsCatalogue = [
       standard('json-ld', 'JSON-LD', 'Linked catalogue data', 'Données liées du catalogue'),
       standard('odrl', 'ODRL', 'Policy descriptions only', 'Description des règles uniquement'),
       standard('eclipse-dsp', 'Dataspace Protocol', 'Eclipse DSP 2025-1 · Read public catalogue metadata (experimental)',
-        'Lecture des catalogues publics uniquement', dspCatalogue),
+        'Eclipse DSP 2025-1 · Lecture des métadonnées des catalogues publics (expérimental)', dspCatalogue),
     ],
   },
   {
@@ -60,7 +60,7 @@ export const standardsCatalogue = [
 const featured = ['openapi', 'json-schema', 'geojson', 'dcat', 'oid4vci', 'pdf-a'];
 export const standards = standardsCatalogue.flatMap(group => group.items).filter(item => featured.includes(item.id));
 
-// The English banner leads with the API, model and interoperability profiles.
+// The banner leads with the API, model and interoperability profiles.
 // Keep each link in the moving row exactly once, including for keyboard users.
 const bannerOrder = ['openapi', 'json-schema', 'govstack-digital-registries', 'eclipse-dsp', 'dcat', 'oid4vci'];
 const entries = standardsCatalogue.flatMap(group => group.items);
@@ -93,8 +93,8 @@ export const integrations = [
   {
     name: 'GovStack', group: 'read', href: govStackReads,
     en: 'Look up a record by identifier or search a collection through Registry Adapter.',
-    fr: null,
-    scope: { en: 'Digital Registries · Draft API', fr: null },
+    fr: 'Consultez une fiche par identifiant ou lancez une recherche dans une collection avec Registry Adapter.',
+    scope: { en: 'Digital Registries · Draft API', fr: 'Digital Registries · Projet d’API' },
   },
   {
     name: 'MOSIP eSignet', group: 'connect', href: docs + 'explanation/esignet-authentication-over-breg/',
@@ -111,13 +111,13 @@ export const integrations = [
   {
     name: 'OpenFn', group: 'connect', href: 'https://github.com/registrystack/openfn-language-registry-stack',
     en: 'Send a farm name correction to Casework for review. Apply it separately after approval.',
-    fr: 'Envoyez une correction proposée depuis un processus Lightning à un agent pour examen.',
-    scope: { en: 'Lightning workflow · Pilot', fr: 'Pilote antérieur · Registry Stack 0.45.0' },
+    fr: 'Soumettez à Casework une correction du nom d’une exploitation. Après approbation, appliquez la correction au registre.',
+    scope: { en: 'Lightning workflow · Pilot', fr: 'Procédure Lightning · Projet pilote' },
   },
   {
     name: 'Mifos Payment Hub EE', group: 'connect', href: mifosPayments,
     en: 'Submit an approved benefit payment and check the status Mifos reports.',
-    fr: null,
-    scope: { en: 'Your operator supplies the provider pack', fr: null },
+    fr: 'Transmettez un ordre de paiement de prestation déjà approuvé et vérifiez le statut renvoyé par Mifos.',
+    scope: { en: 'Your operator supplies the provider pack', fr: 'Votre opérateur fournit le module du prestataire de paiement' },
   },
 ] as const;

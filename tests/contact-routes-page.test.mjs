@@ -29,16 +29,22 @@ test('website enquiry prompts use contextual contact routes', async () => {
     assert.doesNotMatch(source, /mailto:contact@registrystack\.org|\bcontactEmail\b/, `${file} bypasses the contact form`);
   }
 
-  assert.match(sources.get('src/pages/for-institutions.astro'), /describeServiceHref\(\)/);
-  assert.match(sources.get('src/pages/pricing.astro'), /askQuestionHref\(\)/);
-  assert.match(sources.get('src/pages/pricing.astro'), /proposalHref\(\)/);
+  for (const prefix of ['', 'fr/']) {
+    const file = 'src/pages/' + prefix;
+    assert.match(sources.get(file + 'for-institutions.astro'), /<AdoptionGuide/);
+    const contact = sources.get(file + 'contact.astro');
+    assert.ok(contact.includes('/' + prefix + 'examples/#models'));
+    assert.ok(contact.includes('studio.proposal'));
+    for (const page of ['pricing', 'customization', 'pilot', 'ai/service-design']) {
+      assert.match(sources.get(file + page + '.astro'), /<SiteMove/);
+    }
+  }
   assert.match(sources.get('src/pages/faq.astro'), /askQuestionHref\(\)/);
   assert.match(sources.get('src/pages/privacy.astro'), /contactHref\('privacy'/);
   assert.match(sources.get('src/pages/terms.astro'), /contactHref\('terms'/);
 
-  const solutionPages = [...sources].filter(([file]) => file.startsWith('src/pages/solutions/'));
-  for (const [file, source] of solutionPages) {
-    assert.match(source, /describeServiceHref\(/, `${file} lacks a contextual service form route`);
+  for (const [file, source] of sources) {
+    if (file.includes('/solutions/')) assert.match(source, /<SiteMove/, file);
   }
 });
 

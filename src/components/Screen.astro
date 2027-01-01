@@ -1,9 +1,11 @@
 ---
+import { localeForPath } from '../i18n';
 import { screens } from '../data/screens';
 
 interface Props { name: keyof typeof screens; eager?: boolean }
 const { name, eager = false } = Astro.props;
-const { alt, wide, narrow } = screens[name];
+const { wide, narrow } = screens[name];
+const alt = localeForPath(Astro.url.pathname) === 'fr' ? screens[name].fr : screens[name].alt;
 const base = '/examples/screens/' + name;
 ---
 <picture>

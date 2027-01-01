@@ -1,11 +1,13 @@
 ---
+import { govTechLinks } from '../data/govtech';
 import Resource from '../layouts/Resource.astro';
 import StarterRequestForm from '../components/StarterRequestForm.astro';
 import { starterRequestEndpoint as parseStarterRequestEndpoint } from '../lib/starter-request';
 
+const studio = govTechLinks('en');
 const pageTitle = 'Contact Registry Stack';
 const pageDescription =
-  'Ask about implementation, support, privacy or website terms. Request a proposal here. Request free access to a model on its Marketplace page.';
+  'Ask about Registry Stack, privacy or website terms. Find a Marketplace model or request a proposal from GovTech Studio.';
 const endpoint = parseStarterRequestEndpoint(import.meta.env.PUBLIC_STARTER_REQUEST_ENDPOINT, 'kiosk');
 const trackedEndpoint = parseStarterRequestEndpoint(import.meta.env.PUBLIC_STARTER_REQUEST_TRACKED_ENDPOINT, 'consented');
 if (trackedEndpoint && !endpoint) {
@@ -27,10 +29,9 @@ if (endpoint && trackedEndpoint) {
       <div class="hero-copy">
         <p class="eyebrow">Contact</p>
         <h1 id="contact-title">Tell us what you need.</h1>
-        <p class="hero-lead">
-          Ask a question, describe a service or request a proposal. Do not include confidential records or personal case information.
-        </p>
-        <p class="hero-note">For a starting configuration, <a href="https://marketplace.registrystack.org/">find the model in the Marketplace</a> and request free access on its page.</p>
+        <p class="hero-lead">Ask a question about the project or the website. Do not include confidential records or personal case information.</p>
+        <p class="hero-note">To request free access, <a href="/examples/#models">find a Marketplace model</a> and use the request form on its page.</p>
+        <p class="hero-note">For implementation or support, <a href={studio.proposal}>request a proposal from GovTech Studio</a>.</p>
         <p class="hero-note" data-contact-context hidden></p>
       </div>
     </div>

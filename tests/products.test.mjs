@@ -8,10 +8,10 @@ test('the companion services state their availability and point at maintained do
   assert.deepEqual(
     companionServices.map(({ key, name, status }) => ({ key, name, status })),
     [
-      { key: 'scheduling', name: 'Registry Scheduling', status: 'released' },
+      { key: 'booking', name: 'Registry Booking', status: 'released' },
       { key: 'manifest', name: 'Registry Manifest', status: 'released' },
       { key: 'documents', name: 'Registry Document Store', status: 'released' },
-      { key: 'coordinator', name: 'Registry Coordinator', status: 'released' },
+      { key: 'flow', name: 'Registry Flow', status: 'preview' },
       { key: 'adapter', name: 'Registry Adapter', status: 'released' },
       { key: 'discovery', name: 'Registry Discovery', status: 'released' },
     ],
@@ -30,8 +30,8 @@ test('both product menus use the documented name and keep established product UR
       ['Base Registry Engine', '/products/base-registry/'],
       ['Registry Evidence', '/products/evidence-gateway/'],
       ['Registry Casework', '/products/casework/'],
-      ['Registry Render', '/products/render/'],
-      ['Registry Messaging', '/products/messaging/'],
+      ['Registry Document Generation', '/products/render/'],
+      ['Registry Notifications', '/products/messaging/'],
     ]);
     for (const product of entries) assert.ok(product.description.length < 155);
   }

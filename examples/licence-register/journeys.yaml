@@ -42,7 +42,7 @@ journeys:
         raw:
           contentType: application/json-patch+json
           base64: W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9kYXRhL3N0YXR1cyIsInZhbHVlIjoiYWN0aXZlIn1d
-        expect: {status: 400, code: request.invalid}
+        expect: {status: 409, code: mutation.proposal-required}
 
       # 2. The officer proposes the change, then tries to approve it.
       - id: propose-reinstatement

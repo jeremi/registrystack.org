@@ -1,8 +1,7 @@
 ---
-// Only the French page uses this guide. The English page has AssistantExercise.astro.
-import { skillHref, districtSkillHref, licensing, modelBrief } from '../../data/home';
+// Standalone model and district exercises on the French page.
+import { skillHref, districtSkillHref, modelBrief } from '../../data/home';
 import { districtResponses } from '../../data/developer';
-import { launcher } from '../../data/launcher';
 import { districtBrief, districtPatchHref, guides, quickstart } from '../../data/quickstart';
 import { localeForPath, localizedPath, translator } from '../../i18n';
 import Icon from '../Icon.astro';
@@ -13,73 +12,11 @@ import StopRun from './StopRun.astro';
 import './guide.css';
 
 const locale = localeForPath(Astro.url.pathname);
-const active = locale === 'en' && launcher;
-const approval = licensing.steps.find(step => step.key === 'approval');
-const journey = licensing.steps.find(step => step.key === 'tests');
-if (!approval || !journey) throw new Error('The AI guide needs the licensing approval rule and test.');
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
 ---
 
 <div class="learn-guide">
-  <header class="guide-hero">
-    <div class="dev-wrap dev-section guide-intro">
-      <div>
-        <p class="dev-kicker">{t('Build with AI', 'Créer avec l’IA')} / {quickstart.release}</p>
-        <h1 id="ai-title">{t('Design and test a register', 'Concevez un registre')} <span>{t('with AI.', 'avec l’IA.')}</span></h1>
-        <p class="dev-lead">{t(
-          'Can a reviewer approve a licence request they started? Ask your coding assistant to propose tests. Check them against the rule with the registry owner. The running service needs no AI model.',
-          'Demandez à votre assistant de programmation de proposer les fiches, les relations et les droits d’accès. Validez le modèle avec les responsables du registre. Le service fonctionne sans modèle d’IA.',
-        )}</p>
-        {locale === 'en' ? (
-          <p>Open the <a href={licensing.source}>licensing example</a> in your editor. Use the sample data. This prompt works without {active ? <a href="#skills">installing coding skills</a> : 'installing coding skills'}.</p>
-        ) : (
-          <div class="guide-actions">
-            <a class="dev-button" href="#model">Utiliser le skill <Icon name="down" /></a>
-            <a class="dev-link" href="#worked-example">Voir un exemple <Icon name="arrow" /></a>
-          </div>
-        )}
-      </div>
-      {locale === 'en' ? (
-        <div id="approval">
-          <CodeBlock brief label="Licensing prompt" text={approval.prompt} />
-          <div class="guide-actions">
-            <a class="dev-button" href="#review-tests">Check the proposed tests <Icon name="down" /></a>
-            <a class="dev-link" href="#model">Plan a register model <Icon name="arrow" /></a>
-          </div>
-        </div>
-      ) : (
-        <CodeBlock brief label="Consigne de modélisation" text={modelBrief(locale)} />
-      )}
-    </div>
-  </header>
-
-  {locale === 'en' && (
-    <section id="review-tests" class="dev-wrap guide-step" aria-labelledby="review-tests-title">
-      <div>
-        <p class="dev-kicker">Licensing example</p>
-        <h2 id="review-tests-title">Who can approve the request?</h2>
-        <p>The <a href={approval.href}>Casework rule in <code>{approval.file}</code></a> requires one reviewer.
-          With <code>excludeInitiator: true</code>, the person who started the request cannot approve it.</p>
-        <p>In this example <code>intake</code> sends the request on behalf of <code>applicant</code>.
-          The request names <code>applicant</code> as the initiator.</p>
-      </div>
-      <div class="guide-stack">
-        <div>
-          <h3>Existing test · Independent reviewer</h3>
-          <p>In <a href={journey.href}>{journey.file}</a>, a different person approves the request.
-            The <code>read-approval</code> step checks that the approval refers to the original application ID.
-            The example stops before anyone issues a licence.</p>
-        </div>
-        <div>
-          <h3>Proposed test · Self-approval</h3>
-          <p>For a new request, name the same <code>reviewer</code> as the initiator. Keep their role and queue membership.
-            Expect Casework to prevent them from approving it. If the test removes their reviewer role, a refusal tells you nothing about self-approval.</p>
-        </div>
-      </div>
-    </section>
-  )}
-
   <section class="dev-wrap guide-step" id="model" aria-labelledby="model-title">
     <div>
       <p class="dev-kicker">{t('Standalone exercise', 'Skill du projet')}</p>
@@ -87,24 +24,12 @@ const l = (href: string) => localizedPath(href, locale);
       <p>{t('What does one record represent? Describe it in your own words. Use synthetic examples and keep real data and credentials out of the conversation.',
         'Que représente une fiche ? Décrivez-la avec vos mots. Utilisez des exemples fictifs, sans données réelles ni identifiants de connexion.')}</p>
       <p><a href={skillHref} hreflang="en">{t('Read registry-model/SKILL.md', 'Lire registry-model/SKILL.md (en anglais)')}</a></p>
-      {locale === 'en' && <CodeBlock brief label="Model design prompt" text={modelBrief(locale)} />}
+      <CodeBlock brief label="Consigne de modélisation" text={modelBrief(locale)} />
     </div>
     <div class="guide-stack">
-      {locale === 'en' ? (
-        <>
-          {active ? (
-            <p>Use the prompt on its own or add <code>registry-model</code> to your project. This skill is separate from the six skills above. It proposes a design and tests for review without changing your files.</p>
-          ) : (
-            <p>Use the prompt on its own or install the skill. If you used the homepage command for Claude Code or Codex, open <code>my-register/</code> in that tool. The skill is already there.</p>
-          )}
-          <p>{active ? 'To install it, ' : 'Otherwise, '}<a href="/get-started/#model">create a local project</a> or work on a copy of a <a href="/get-started/#marketplace">Marketplace model</a>. Keep its attribution. Save the reviewed <code>SKILL.md</code> at the path for your tool below, starting from the project root.</p>
-        </>
-      ) : (
-        <>
-          <p>Utilisez la consigne seule ou installez le skill dans le projet. Si vous avez lancé la commande de l’accueil pour Claude Code ou Codex, ouvrez <code>my-register/</code> dans cet outil.</p>
-          <p>Vous partez d’un <a href={l('/get-started/#marketplace')}>modèle du catalogue</a> ? Après relecture, enregistrez le fichier dans votre copie de travail. Conservez les fichiers d’origine et les mentions de source.</p>
-        </>
-      )}
+      <p>Vous pouvez utiliser la consigne telle quelle. Pour installer le skill, <a href={l('/get-started/#model')}>créez un projet en local</a>, puis ouvrez le dossier <code>my-register/</code> dans Claude Code ou Codex.</p>
+      <p>Après relecture, enregistrez <code>SKILL.md</code> à la racine du projet en suivant le chemin indiqué pour votre outil. Le skill propose un modèle et des tests sans modifier vos fichiers.</p>
+      <p>Vous partez d’un <a href={l('/get-started/#marketplace')}>modèle du catalogue</a> ? Travaillez sur une copie. Conservez les fichiers d’origine et les mentions de source.</p>
       <ul class="skill-paths">
         <li><strong>Claude Code</strong> <code>/registry-model</code><br /><code>.claude/skills/registry-model/SKILL.md</code></li>
         <li><strong>Codex</strong> <code>$registry-model</code><br /><code>.agents/skills/registry-model/SKILL.md</code></li>
@@ -149,7 +74,6 @@ const l = (href: string) => localizedPath(href, locale);
     <div>
       <p class="dev-kicker">01 / {t('Local setup', 'Préparation')}</p>
       <h2 id="directory-title">{t('Create a fresh directory.', 'Créez un nouvel annuaire.')}</h2>
-      {active && <p>This exercise uses the native <code>rstack</code> command. The trial launcher leaves your <code>PATH</code> unchanged. Keep the trial project separate.</p>}
       <p>{t('You need Docker running locally and Base Registry Engine (BReg)', 'Il vous faut Docker en cours d’exécution et Base Registry Engine (BReg)')} {quickstart.release}.
         <a href={l('/get-started/#install')}>{t('Install BReg', 'Installez BReg')}</a>
         {t('and return here after the version check.', 'et revenez ici après avoir vérifié la version.')}
@@ -313,11 +237,11 @@ const l = (href: string) => localizedPath(href, locale);
     </p>
   </StopRun>
 
-  <section class="guide-band" aria-labelledby="uses-title">
+  <section class="guide-band" aria-labelledby="next-exercise-title">
     <div class="dev-wrap dev-section next-steps">
       <div>
         <p class="dev-kicker">{t('Next exercise', 'Exercice suivant')}</p>
-        <h2 id="uses-title">{t('Whose midnight counts?', 'Minuit dans quel fuseau horaire ?')}</h2>
+        <h2 id="next-exercise-title">{t('Whose midnight counts?', 'Minuit dans quel fuseau horaire ?')}</h2>
         <p>{t(
           'Test what happens when a benefits office and its age check use different clocks.',
           'Voyez comment un décalage horaire peut changer le résultat d’une vérification d’âge pour un service de prestations.',
@@ -326,20 +250,8 @@ const l = (href: string) => localizedPath(href, locale);
           <a class="dev-button" href={l('/examples/#midnight')}>{t('Try the age check', 'Tester la vérification d’âge')} <Icon name="arrow" /></a>
         </div>
       </div>
-      <div id="uses">
-        <h3>{t('Other uses of AI', 'Autres usages de l’IA')}</h3>
-        <ul class="more-links">
-          <li><a href={l('/ai/service-design/')}>{t('Service design with a delivery partner (paid)', 'Concevoir un service avec un partenaire')}</a></li>
-          <li><a href={l('/customization/')}>{t('How GovTech Studio uses AI in a paid pilot', 'Comment Aubex utilise l’IA lors de la mise en œuvre')}</a></li>
-          <li><a href={l('/products/studio/')}>{t('Review a project in Registry Studio (Preview)', 'Examiner un projet dans Registry Studio (préversion)')}</a></li>
-          <li id="citizen-access">
-            <a href={l('/ai/citizen-access/')}>{t('Citizen access with an assistant', 'Accès des citoyens avec un assistant')}</a>
-            <p>{t(
-              'This separate preview needs a configured service. An approved assistant can draft a request. The person checks and submits it on the official website.',
-              'Cette fonctionnalité en préversion nécessite un service configuré. Un assistant autorisé peut préparer une demande. La personne la vérifie et l’envoie sur le site officiel.',
-            )}</p>
-          </li>
-        </ul>
+      <div><h3>Revenir aux autres usages de l’IA</h3>
+        <p><a href="#uses">Conception de services, mise en œuvre et accès des citoyens</a></p>
       </div>
     </div>
   </section>
@@ -352,7 +264,6 @@ const l = (href: string) => localizedPath(href, locale);
   .learn-guide .dev-button:not(.secondary) { color: #fff; background: #285ce0; border-color: #698df3; }
   .learn-guide .dev-button:not(.secondary):hover { background: #315dc8; }
   .learn-guide .dev-kicker { color: var(--dev-blue); }
-  .learn-guide .guide-hero { background: radial-gradient(ellipse at 70% 20%, #103166,#070f21 80%); }
   .learn-guide .guide-display, .learn-guide :global([data-learn-code]) { border-radius: 12px; overflow: clip; box-shadow: none; }
   .skill-paths { padding: 0; margin: 0; list-style: none; }
   .skill-paths li { padding-block: 13px; border-block-start: 1px solid var(--dev-line); }
@@ -372,11 +283,9 @@ const l = (href: string) => localizedPath(href, locale);
   .reads > div + div strong { color: var(--dev-accent); }
   .reads code { letter-spacing: -0.02em; }
   .guide-stack strong { color: var(--dev-text); }
-  .file-changes, .statuses, .more-links { margin: 0; padding: 0; list-style: none; }
+  .file-changes, .statuses { margin: 0; padding: 0; list-style: none; }
   .file-changes li, .statuses li { color: var(--dev-muted); line-height: 1.55; }
   .file-changes li + li { margin-top: 1.1rem; }
-  .guide-intro p a { text-decoration: underline; text-underline-offset: 0.2em; }
-  #review-tests h3 { margin-top: 0; }
   #model :global([data-learn-code]) { margin-top: 1rem; }
   .learn-guide :is(.file-changes, .statuses) code {
     display: block;
@@ -407,10 +316,6 @@ const l = (href: string) => localizedPath(href, locale);
     border-top: 1px solid #344a74;
   }
   .next-steps h2 { max-width: 17ch; }
-  .more-links { margin-top: 1rem; }
-  .more-links li { border-top: 1px solid var(--dev-line); }
-  .more-links a { display: inline-block; padding-block: 0.8rem; font-weight: 600; }
-  .more-links p { font-size: 0.96rem; margin: 0; }
   @media (max-width: 850px) {
     .run-tests, .next-steps { grid-template-columns: minmax(0, 1fr); }
     .run-tests { gap: 1rem; }

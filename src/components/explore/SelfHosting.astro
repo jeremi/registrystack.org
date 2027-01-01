@@ -1,7 +1,9 @@
 ---
 import Developer from '../../layouts/Developer.astro';
+import { repository } from '../../data/developer';
 import { govTechLinks } from '../../data/govtech';
 import { docs } from '../../data/explore';
+import { productGuides } from '../../data/product-guides';
 import { guides, quickstart } from '../../data/quickstart';
 import { localeForPath, translator } from '../../i18n';
 import ExploreLink from './ExploreLink.astro';
@@ -9,6 +11,8 @@ import ExploreLink from './ExploreLink.astro';
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const studio = govTechLinks(locale);
+const operators = productGuides(locale);
+const imageGuide = `${repository}/blob/${quickstart.release}/release/SERVICE-RUNTIME.md#use-a-numbered-release`;
 ---
 
 <Developer
@@ -66,16 +70,21 @@ const studio = govTechLinks(locale);
     <div class="dev-wrap dev-section">
       <p class="dev-kicker">{t('Deployment', 'Déploiement')} / BReg</p>
       <h2 id="deployment-heading">{t('Put your register into service.', 'Du test local à la mise en service.')}</h2>
+      <p>{t(
+        `${quickstart.release} requires a fresh installation. Use separate directories and new databases. Keep the previous installation with its data and audit history.`,
+        `La version ${quickstart.release} exige une nouvelle installation. Utilisez des répertoires distincts et de nouvelles bases de données. Conservez l’installation précédente avec ses données et son journal d’audit.`,
+      )}</p>
+      <ExploreLink href={docs + '/operate/advanced/upgrade-and-retire/#install-v0630-separately'}>{t('Install this release separately', 'Installer cette version séparément')}</ExploreLink>
       <ol class="steps">
         <li>
           <h3>{t('Test the access rule', 'Vérifier les droits d’accès')}</h3>
           <div>
             <p>{t(
               'Run the licence example. Its test checks that the register refuses a direct edit. Agree the expected results with the owner. Keep development data and credentials separate. BReg sets the database’s deployment mode on first activation.',
-              'Dans l’annuaire fictif, comparez ce que deux agents voient de la même fiche. Convenez du résultat attendu avec le responsable. Isolez les données et les identifiants de test. La première activation fixe le mode de déploiement de la base.',
+              'Dans l’exemple des autorisations d’exercer, vérifiez que le registre refuse toute modification directe de la fiche. Convenez du résultat attendu avec le responsable. Isolez les données et les identifiants de test. La première activation fixe le mode de déploiement de la base.',
             )}</p>
             <div class="links">
-              <ExploreLink href="/get-started/#start">{t('Run the licence example', 'Essayer l’annuaire')}</ExploreLink>
+              <ExploreLink href={t('/get-started/#start', '/get-started/#licence-start')}>{t('Run the licence example', 'Tester le refus de la modification')}</ExploreLink>
               <ExploreLink href={docs + '/operate/deployment-posture/'}>{t('Development and production', 'Développement et production')}</ExploreLink>
             </div>
           </div>
@@ -84,20 +93,27 @@ const studio = govTechLinks(locale);
           <h3>{t('Verify the release', 'Vérifier la version')}</h3>
           <div>
             <p>{t(
-              `${quickstart.release} is a Beta. APIs and deployment requirements can change before 1.0. Follow the guide for the release you deploy. Before you start, read the`,
-              `La ${quickstart.release} est une version bêta. Les API et les conditions de déploiement peuvent changer avant la version 1.0. Suivez le guide de la version que vous déployez. Avant de commencer, consultez les`,
+              `${quickstart.release} is a Beta. APIs and deployment requirements can change before 1.0. Read the`,
+              `La version ${quickstart.release} est en bêta. Les API et les conditions de déploiement peuvent changer avant la version 1.0. Consultez les`,
             )}
               <ExploreLink href={guides.limitations}>{t('known limitations', 'limites connues')}</ExploreLink>.</p>
             <p>{t('Use matching versions of', 'Installez la même version de')} <code>breg</code>
               {t('and', 'et de')} <code>bregctl</code>.
               {t(
-                'Check the publisher’s signature and the files’ checksums. The native binaries run on macOS with Apple silicon and Linux x86-64 or Arm64 with glibc 2.34+. For the Linux x86-64 container, pin the image digest from the release manifest.',
-                'Vérifiez la signature de l’éditeur et les sommes de vérification des fichiers. Les binaires fonctionnent sur macOS avec puce Apple et sur Linux x86-64 ou Arm64 avec glibc 2.34 ou plus. Pour le conteneur Linux x86-64, fixez l’empreinte de l’image indiquée dans le manifeste.',
+                'Check the publisher’s signature and the files’ checksums. The native binaries run on macOS with Apple silicon and Linux x86-64 or Arm64 with glibc 2.34+.',
+                'Vérifiez la signature de l’éditeur et les sommes de vérification des fichiers. Les binaires fonctionnent sur macOS avec puce Apple et sur Linux x86-64 ou Arm64 avec glibc 2.34 ou plus.',
               )}
+            </p>
+            <p>{t('For Linux x86-64 containers, pin both digests from the same verified release manifest. Use',
+              'Pour les conteneurs Linux x86-64, fixez les deux empreintes à partir du même manifeste de version vérifié. Utilisez')}
+              <code>registry-service-runtime</code> {t('to run', 'pour exécuter')} <code>breg</code>
+              {t('and', 'et')} <code>registry-service-tools</code> {t('for', 'pour')} <code>bregctl</code>.
+              {t('Keep migration credentials out of the serving container.', 'Réservez les identifiants de migration au conteneur d’administration.')}
             </p>
             <div class="links">
               <ExploreLink href={guides.assets}>{t('Release files', 'Fichiers de la version') + ' ' + quickstart.release}</ExploreLink>
               <ExploreLink href={guides.verify}>{t('Verify the download', 'Vérifier les fichiers')}</ExploreLink>
+              <ExploreLink href={imageGuide}>{t('Verify both image digests', 'Vérifier les empreintes des deux images')}</ExploreLink>
             </div>
           </div>
         </li>
@@ -112,6 +128,10 @@ const studio = govTechLinks(locale);
               {t('outside the project. Refer to secrets by name and keep their values in the operator’s secret store.',
                 'hors du projet. Référencez les secrets par leur nom et laissez leurs valeurs dans le coffre de l’exploitant.')}
             </p>
+            <p>{t('In that file, set', 'Dans ce fichier, renseignez')} <code>listener.tlsTermination</code>
+              {t('to specify where TLS ends. Choose a', 'pour indiquer où se termine la connexion TLS. Choisissez pour')}
+              <code>listener.bind</code> {t('address that this setting and', 'une adresse compatible avec ce réglage et')}
+              <code>listener.networkExposure</code>{t(' allow.', '.')}</p>
             <div class="links">
               <ExploreLink href={docs + '/operate/breg/#write-the-runtime-configuration'}>{t('Runtime configuration', 'Configuration du service')}</ExploreLink>
               <ExploreLink href={docs + '/operate/advanced/connect-an-oidc-issuer/'}>{t('Connect the issuer', 'Configurer l’émetteur')}</ExploreLink>
@@ -122,11 +142,13 @@ const studio = govTechLinks(locale);
           <h3>{t('Test and activate the package', 'Tester et activer le paquet')}</h3>
           <div>
             <p>{t(
-              'Check the project with the production configuration. Test against a separate empty database using the issuer’s tokens. Package the tested version with its test receipt. Review the migration plan and back up the database before activation.',
-              'Vérifiez le projet avec la configuration de production. Testez-le sur une base vide distincte avec les jetons de l’émetteur. Créez le paquet avec le reçu du test. Examinez le plan de migration et sauvegardez la base avant l’activation.',
+              'Check the project with the production configuration. Test against a separate empty database using the issuer’s tokens. Build a new package with this release’s tools and the test receipt. Review the plan before the first activation.',
+              'Vérifiez le projet avec la configuration de production. Testez-le sur une base vide distincte avec les jetons de l’émetteur. Créez un nouveau paquet avec les outils de cette version et le reçu du test. Examinez le plan avant la première activation.',
             )}</p>
-            <p>{t('Run BReg under a supervisor that restarts it. Before routing traffic, check',
-              'Confiez le redémarrage de BReg à un superviseur. Avant d’ouvrir le service, vérifiez la réponse de')} <code>GET /ready</code>.
+            <p>{t('Run BReg under a supervisor that restarts it. For containers, use the tools image to run',
+              'Confiez le redémarrage de BReg à un superviseur. Pour un déploiement en conteneurs, utilisez l’image d’administration pour lancer')}
+              <code>bregctl verify</code> {t('and', 'et')} <code>bregctl doctor</code>.
+              {t('Before routing traffic, check', 'Avant d’ouvrir le service, vérifiez la réponse de')} <code>GET /ready</code>.
               <code>GET /health</code> {t('only tells you the process is alive.', 'indique seulement que le processus fonctionne.')}</p>
             <div class="links">
               <ExploreLink href={docs + '/operate/breg/'}>{t('Deploy and serve BReg', 'Déployer et démarrer BReg')}</ExploreLink>
@@ -136,6 +158,28 @@ const studio = govTechLinks(locale);
         </li>
       </ol>
     </div>
+  </section>
+
+  <section id="components" class="dev-wrap dev-section handoff" aria-labelledby="components-heading">
+    <div>
+      <p class="dev-kicker">{t('Optional components', 'Composants facultatifs')}</p>
+      <h2 id="components-heading">{t('What else does the service need?', 'Quels autres services déployer ?')}</h2>
+      <p>{t(
+        'The licence register can run on its own. If you also need a review, a letter, a notice or a signed answer, check the operating guide for that component.',
+        'Le registre des autorisations peut fonctionner seul. Si votre démarche prévoit aussi un examen du dossier, un courrier, une notification ou une réponse signée, consultez le guide du composant concerné.',
+      )}</p>
+      <ExploreLink href="/examples/#run">{t('See how the projects fit together', 'Voir comment les projets s’articulent')}</ExploreLink>
+    </div>
+    <ul class="operations">
+      {[
+        ['Registry Casework', t('Assign a case to a reviewer', 'Confier le dossier à un agent'), operators["casework"].operations],
+        ['Registry Document Generation', t('Produce a decision letter', 'Produire la lettre de décision'), operators["render"].operations],
+        ['Registry Notifications', t('Send a notice', 'Envoyer une notification'), operators["messaging"].operations],
+        ['Registry Evidence', t('Test a signed answer with Docker Compose', 'Tester une réponse signée avec Docker Compose'), operators["evidence-gateway"].operations],
+      ].map(([name, task, href]) => (
+        <li><ExploreLink href={href}>{name}</ExploreLink><span>{task}</span></li>
+      ))}
+    </ul>
   </section>
 
   <section id="handoff" class="dev-wrap dev-section handoff" aria-labelledby="handoff-heading">
@@ -148,9 +192,9 @@ const studio = govTechLinks(locale);
       )}</p>
       <div class="actions">
         <ExploreLink href={docs + '/operate/'} class="dev-button">{t('Open the operations guide', 'Guide d’exploitation')}</ExploreLink>
-        {locale === 'en' && <ExploreLink href={studio?.operations ?? '/pricing/#hosting'} class="dev-link">
-          {studio ? 'Hosting and operations with GovTech Studio' : 'Compare hosting and support'}
-        </ExploreLink>}
+        <ExploreLink href={studio.operations} class="dev-link">
+          {t('Hosting and operations with GovTech Studio', 'Hébergement et exploitation par GovTech Studio')}
+        </ExploreLink>
       </div>
     </div>
     <div class="checks">
@@ -179,12 +223,12 @@ const studio = govTechLinks(locale);
         <ExploreLink href={docs + '/operate/advanced/back-up-and-restore/'}>{t('Back up and restore', 'Sauvegarder et restaurer')}</ExploreLink>
       </details>
       <details>
-        <summary>{t('Prepare an upgrade and a rollback', 'Préparer la mise à jour et le retour en arrière')}</summary>
+        <summary>{t('Recover a container deployment', 'Rétablir un déploiement en conteneurs')}</summary>
         <p>{t(
-          'Test the release’s migration path. Keep the previous package and a compatible backup together. Never run an older binary against a database the newer release has changed. Reconcile any actions that occurred after the backup.',
-          'Testez la migration prévue pour la version. Conservez le paquet précédent et une sauvegarde compatible. Ne lancez jamais un ancien binaire sur une base modifiée par la nouvelle version. Faites le point sur les opérations effectuées depuis la sauvegarde.',
+          'Stop new requests and let current work finish. Restore the reviewed configuration and both verified images from the same release. Preserve the database and audit history. Check readiness and audit delivery before reopening.',
+          'Suspendez les nouvelles requêtes et laissez les tâches en cours se terminer. Rétablissez la configuration validée et les deux images vérifiées de la même version. Conservez la base et le journal d’audit. Avant de rouvrir le service, vérifiez sa disponibilité et la réception des traces d’audit.',
         )}</p>
-        <ExploreLink href={docs + '/operate/advanced/upgrade-and-retire/'}>{t('Review the upgrade path', 'Examiner la procédure de mise à jour')}</ExploreLink>
+        <ExploreLink href={`${repository}/blob/${quickstart.release}/release/SERVICE-RUNTIME.md#check-serving-and-rollback`}>{t('Check the recovery steps', 'Consulter la procédure de reprise')}</ExploreLink>
       </details>
     </div>
   </section>
@@ -280,6 +324,7 @@ const studio = govTechLinks(locale);
   .service strong { color: var(--dev-accent); }
   .deployment, .alternative { background: #0b101b; border-block: 1px dashed var(--dev-line); }
   .deployment h2 { max-width: 28ch; }
+  .deployment code { overflow-wrap: anywhere; }
   .steps { list-style: none; padding: 0; margin: 2.7rem 0 0; counter-reset: deploy; }
   .steps li {
     grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
@@ -295,6 +340,11 @@ const studio = govTechLinks(locale);
     color: var(--dev-accent);
     font-size: 0.9rem;
   }
+  .operations { margin: 0; padding: 0; list-style: none; }
+  .operations li { display: grid; gap: 0.3rem; padding: 1.15rem 0; border-top: 1px solid var(--dev-line); }
+  .operations :global(a) { font-weight: 600; }
+  .operations span { font-size: 1rem; color: var(--dev-muted); }
+  #handoff { border-top: 1px solid var(--dev-line); }
   .handoff h2 { max-width: 19ch; }
   .handoff p { margin-bottom: 1.5rem; }
   .checks { border-bottom: 1px solid var(--dev-line); align-self: start; }

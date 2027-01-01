@@ -767,7 +767,7 @@ async function runBridgeRecoveryScenario(browser, engine) {
     await configureContext(context, records, { bridgeControl });
     const page = await context.newPage();
     await page.clock.install();
-    await page.goto(`${mainOrigin}/solutions/licensing/`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${mainOrigin}/examples/review-changes/`, { waitUntil: 'domcontentloaded' });
     const documentToken = await page.evaluate(() => {
       window.__trackingRecoveryDocument = crypto.randomUUID();
       return window.__trackingRecoveryDocument;
@@ -874,7 +874,7 @@ async function runBrokerReadyBeforeLoadScenario(browser, engine, surface) {
 
     const page = await context.newPage();
     const pageUrl = surface === 'main'
-      ? `${mainOrigin}/solutions/licensing/`
+      ? `${mainOrigin}/examples/review-changes/`
       : `${docsOrigin}/start/concepts/`;
     const panel = page.locator(surface === 'main'
       ? '[data-tracking-preferences]'
@@ -1045,7 +1045,7 @@ async function runValidatedReadRecoveryScenario(browser, engine, surface) {
     const page = await context.newPage();
     await page.clock.install();
     const pageUrl = surface === 'main'
-      ? `${mainOrigin}/solutions/licensing/`
+      ? `${mainOrigin}/examples/review-changes/`
       : `${docsOrigin}/start/concepts/`;
     const panel = page.locator(surface === 'main'
       ? '[data-tracking-preferences]'
@@ -1145,7 +1145,7 @@ async function runAmbiguousPageviewRecoveryScenario(browser, engine, surface) {
 
     const page = await context.newPage();
     const pageUrl = surface === 'main'
-      ? `${mainOrigin}/solutions/licensing/`
+      ? `${mainOrigin}/examples/review-changes/`
       : `${docsOrigin}/start/concepts/`;
     const panel = page.locator(surface === 'main'
       ? '[data-tracking-preferences]'
@@ -1294,7 +1294,7 @@ async function runSplitStartupBudgetScenario(browser, engine) {
   try {
     await configureContext(context, records, { bridgeControl });
     const page = await context.newPage();
-    await page.goto(`${mainOrigin}/solutions/licensing/`);
+    await page.goto(`${mainOrigin}/examples/review-changes/`);
     const panel = page.locator('[data-tracking-preferences]');
     await panel.waitFor({ state: 'visible' });
     await panel.getByRole('button', { name: 'Accept optional cookies' }).click();
@@ -1683,7 +1683,7 @@ async function runLegacyConsentMigrationScenario(browser, engine) {
         const page = await context.newPage();
         const panel = page.locator(surface === 'main'
           ? '[data-tracking-preferences]' : '[data-registry-shared-tracking]');
-        await page.goto(`${origin}${surface === 'main' ? '/solutions/licensing/' : '/start/concepts/'}`);
+        await page.goto(`${origin}${surface === 'main' ? '/examples/review-changes/' : '/start/concepts/'}`);
         if (action === 'reuse-ready') {
           await waitFor(() => records.pageviews.length === 1, `${engine}: ${surface} did not reuse the confirmed legacy device.`);
           assert.equal(await panel.isVisible(), false);
@@ -1745,7 +1745,7 @@ async function runMarketplaceEnrollmentScenario(browser, engine) {
   try {
     await configureContext(context, records);
     const mainPage = await context.newPage();
-    await mainPage.goto(`${mainOrigin}/solutions/licensing/`);
+    await mainPage.goto(`${mainOrigin}/examples/review-changes/`);
     const mainPanel = mainPage.locator('[data-tracking-preferences]');
     await mainPanel.waitFor({ state: 'visible' });
     await mainPanel.getByRole('button', { name: 'Accept optional cookies' }).click();
@@ -1853,7 +1853,7 @@ async function runMarketplaceEnrollmentScenario(browser, engine) {
 // hides the focused element, and hands focus back after a choice.
 async function checkConsentBar(browser, engine) {
   const barSelector = '[data-tracking-preferences]';
-  for (const path of ['/', '/pricing/', '/security/', '/fr/']) {
+  for (const path of ['/', '/for-institutions/', '/security/', '/fr/']) {
     for (const viewport of [desktopViewport, mobileViewport, { width: 320, height: 640 }]) {
       const label = `${engine}: consent bar on ${path} at ${viewport.width}px`;
       const records = createRecords(engine);
@@ -2081,7 +2081,7 @@ async function runEngine(engine, browserType) {
     await configureContext(context, records);
     const mainPage = await context.newPage();
     await mainPage.goto(
-      `${mainOrigin}/solutions/licensing/?utm_source=conference&utm_medium=referral&utm_campaign=external-review&utm_content=brief&email=private%40example.invalid#secret`,
+      `${mainOrigin}/examples/review-changes/?utm_source=conference&utm_medium=referral&utm_campaign=external-review&utm_content=brief&email=private%40example.invalid#secret`,
     );
     const mainPanel = mainPage.locator('[data-tracking-preferences]');
     await mainPanel.waitFor({ state: 'visible' });
@@ -2100,7 +2100,7 @@ async function runEngine(engine, browserType) {
     await mainPanel.getByRole('button', { name: 'Accept optional cookies' }).click();
     await waitFor(() => records.pageviews.length === 1, `${engine}: main acceptance did not send one pageview.`);
     const acceptedMain = records.pageviews[0];
-    assert.equal(acceptedMain.page_url, `${mainOrigin}/solutions/licensing/`);
+    assert.equal(acceptedMain.page_url, `${mainOrigin}/examples/review-changes/`);
     assert.equal(acceptedMain.utm_source, 'conference');
     assert.equal(acceptedMain.utm_medium, 'referral');
     assert.equal(acceptedMain.utm_campaign, 'external-review');

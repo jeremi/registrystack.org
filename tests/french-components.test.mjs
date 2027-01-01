@@ -9,7 +9,7 @@ test('SolutionFit lists the French products and links to their French pages', ()
   assert.match(source, /from '\.\.\/data\/fr\/products'/);
   assert.match(source, /locale === 'fr' \? frenchProducts : englishProducts/);
   assert.match(source, /href=\{localizedPath\(product\.href, locale\)\}/);
-  assert.match(source, /localizedPath\('\/solutions\/review-changes\/#what-your-office-calls-it', locale\)/);
+  assert.doesNotMatch(source, /\/solutions\//);
 });
 
 test('SolutionExample localizes its link', () => {

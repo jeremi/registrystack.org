@@ -1,5 +1,6 @@
+import { platformParts } from '../src/data/platform.ts';
 import { marketplaceMigrationEnabled } from '../src/lib/marketplace-routes.mjs';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -16,10 +17,6 @@ if (!existsSync(htmlPath)) {
 mkdirSync(outputDir, { recursive: true });
 
 // The compact disclosure also carries the six links that sit beside it on desktop.
-const countMatches = (relativePath, pattern) => (readFileSync(resolve(relativePath), 'utf8').match(pattern) ?? []).length;
-const expectedCapabilities = countMatches('src/data/solutions.ts', /kind: 'cross-cutting'/g);
-// Product index, starter selection and self-hosting sit alongside product links.
-const expectedMenuLinks = 3 + countMatches('src/data/products.ts', /href: '\/products\//g);
 const headerMenus = ['Products'];
 const menuSlug = (name) => name.toLowerCase().replaceAll(' ', '-');
 
@@ -74,35 +71,30 @@ const routes = [
   { name: 'fr-self-hosting', path: '/fr/self-hosting/' },
   { name: 'fr-clients', path: '/fr/clients/' },
   { name: 'fr-examples', path: '/fr/examples/' },
+  ...['check-a-fact', 'review-changes', 'verifiable-credentials'].flatMap(slug => [
+    { name: 'examples-' + slug, path: `/examples/${slug}/` },
+    { name: 'fr-examples-' + slug, path: `/fr/examples/${slug}/` },
+  ]),
   { name: 'fr-ai', path: '/fr/ai/' },
+  { name: 'fr-ai-citizen-access', path: '/fr/ai/citizen-access/' },
+  { name: 'fr-contact', path: '/fr/contact/' },
+  { name: 'fr-headless', path: '/fr/architecture/headless/' },
+  { name: 'fr-digital-public-infrastructure', path: '/fr/digital-public-infrastructure/' },
+  { name: 'fr-data-spaces', path: '/fr/data-spaces/' },
+  { name: 'fr-security', path: '/fr/security/' },
+  { name: 'fr-faq', path: '/fr/faq/' },
+  { name: 'fr-about', path: '/fr/about/' },
   { name: 'fr-products', path: '/fr/products/' },
-  { name: 'fr-products-evidence-gateway', path: '/fr/products/evidence-gateway/' },
   { name: 'products', path: '/products/' },
-  { name: 'render', path: '/products/render/' },
-  { name: 'messaging', path: '/products/messaging/' },
-  { name: 'base-registry', path: '/products/base-registry/' },
-  { name: 'evidence-gateway', path: '/products/evidence-gateway/' },
-  { name: 'casework', path: '/products/casework/' },
-  { name: 'solutions', path: '/solutions/' },
+  ...platformParts.map(part => ({ name: part.key, path: part.href })),
+  ...platformParts.map(part => ({ name: 'fr-products-' + part.key, path: '/fr' + part.href })),
+  { name: 'fr-products-studio', path: '/fr/products/studio/' },
   { name: 'studio', path: '/products/studio/' },
   { name: 'ai', path: '/ai/' },
-  { name: 'ai-service-design', path: '/ai/service-design/' },
   { name: 'ai-citizen-access', path: '/ai/citizen-access/' },
-  { name: 'customization', path: '/customization/' },
   { name: 'headless', path: '/architecture/headless/' },
   { name: 'digital-public-infrastructure', path: '/digital-public-infrastructure/' },
   { name: 'data-spaces', path: '/data-spaces/' },
-  { name: 'solutions-local-government', path: '/solutions/local-government/' },
-  { name: 'solutions-licensing', path: '/solutions/licensing/' },
-  { name: 'solutions-business-and-tax', path: '/solutions/business-and-tax/' },
-  { name: 'solutions-people-and-social-programmes', path: '/solutions/people-and-social-programmes/' },
-  { name: 'solutions-land-property-and-assets', path: '/solutions/land-property-and-assets/' },
-  { name: 'solutions-agriculture-food-and-environment', path: '/solutions/agriculture-food-and-environment/' },
-  { name: 'solutions-health-and-safety', path: '/solutions/health-and-safety/' },
-  { name: 'solutions-reference-registers', path: '/solutions/reference-registers/' },
-  { name: 'solutions-check-a-fact', path: '/solutions/check-a-fact/' },
-  { name: 'solutions-review-changes', path: '/solutions/review-changes/' },
-  { name: 'solutions-verifiable-credentials', path: '/solutions/verifiable-credentials/' },
   { name: 'starters', path: '/starters/' },
   { name: 'starter-professional-licensing', path: '/starters/professional-licensing/' },
   { name: 'starter-health-facilities', path: '/starters/health-facilities/' },
@@ -116,7 +108,6 @@ const routes = [
   { name: 'imprint', path: '/imprint/' },
   { name: 'not-found', path: '/404.html' },
   { name: 'security', path: '/security/' },
-  { name: 'pricing', path: '/pricing/' },
   { name: 'contact', path: '/contact/' },
   { name: 'contact-proposal', path: '/contact/?type=proposal' },
   { name: 'contact-privacy', path: '/contact/?type=privacy&context=delete+tracked+information' },
@@ -132,6 +123,20 @@ for (const viewport of viewports) {
   const label = `${route.name} ${viewport.name}`;
   const page = await browser.newPage({ viewport });
   await page.goto(`http://127.0.0.1:${port}${route.path}`);
+  if (route.name === 'clients' || route.name === 'fr-clients') {
+    const toggle = page.locator('.commands details summary');
+    for (const separate of [true, false]) {
+      await toggle.click();
+      const commands = await page.locator('.commands pre:visible').evaluateAll(nodes =>
+        nodes.map(node => ({ text: node.textContent, clipped: node.scrollWidth > node.clientWidth + 1 })));
+      const setup = await page.locator('#run').innerText();
+      if (setup.includes('rstack install breg casework') === separate || setup.includes('rstack dev stop') === separate ||
+          commands.length !== 4 || commands.some(command => command.clipped) ||
+          commands.slice(0, 2).some(command => command.text.includes('--install-root') !== separate)) {
+        failures.push(`${label}: show only the selected installation steps and keep the full commands readable`);
+      }
+    }
+  }
   if (route.name === 'home' || route.name === 'fr-home') {
     const artwork = await page.locator('.mast').evaluate(mast => ({
       grid: getComputedStyle(mast, '::before').backgroundImage,
@@ -182,31 +187,38 @@ for (const viewport of viewports) {
         failures.push(`${label}: media file ${url} is not served (${response.status()} ${response.headers()['content-type']})`);
       }
     }
-    const captionCues = await page.locator('.media-figure track').evaluateAll((tracks) => Promise.all(tracks.map((element) =>
-      new Promise((done) => {
-        element.addEventListener('load', () => done(element.track.cues?.length ?? 0), { once: true });
-        element.addEventListener('error', () => done(0), { once: true });
-        element.track.mode = 'hidden';
-      }))));
+    // A default caption track may have loaded before the check starts.
+    const captions = page.locator('.media-figure track');
+    await captions.evaluateAll((tracks) => tracks.forEach(element => { element.track.mode = 'hidden'; }));
+    await page.waitForFunction(() => [...document.querySelectorAll('.media-figure track')]
+      .every(element => element.readyState === element.LOADED || element.readyState === element.ERROR));
+    const captionCues = await captions.evaluateAll((tracks) => tracks.map(element => element.track.cues?.length ?? 0));
     if (captionCues.some((count) => count === 0)) failures.push(`${label}: a film's captions did not load`);
   }
   // Include an expanded answer in the FAQ layout and clipping checks.
-  if (route.name === 'faq') {
+  const walkthrough = /^\/(?:fr\/)?examples\/[^/]+\/$/.test(route.path);
+  if (walkthrough || route.name === 'faq' || route.name === 'fr-faq') {
     await page.locator('.faq-item summary').first().click();
   }
   await page.screenshot({ path: resolve(outputDir, `${route.name}-${viewport.name}.png`), fullPage: true });
-  if (route.name === 'faq') {
-    await page.locator('main > section').nth(1).screenshot({ path: resolve(outputDir, `faq-answers-${viewport.name}.png`) });
+  if (route.name === 'faq' || route.name === 'fr-faq') {
+    await page.locator('main > section').nth(1).screenshot({ path: resolve(outputDir, `${route.name}-answers-${viewport.name}.png`) });
   }
-  if (route.name === 'solutions') {
-    await page.locator('#services').screenshot({ path: resolve(outputDir, `solutions-services-${viewport.name}.png`) });
+  if (route.path.endsWith('/examples/')) {
+    await page.locator('#models').screenshot({ path: resolve(outputDir, `${route.name}-models-${viewport.name}.png`) });
+  }
+  if (walkthrough) {
+    for (const id of ['example', 'fit']) {
+      await page.locator('#' + id).screenshot({ path: resolve(outputDir, `${route.name}-${id}-${viewport.name}.png`) });
+    }
   }
   if (route.name === 'starters') {
     await page.locator('.hero').screenshot({ path: resolve(outputDir, `starters-hero-${viewport.name}.png`) });
   }
-  if (route.path.startsWith('/products/') && route.path !== '/products/') {
-    await page.locator('.product-hero, .hero').screenshot({ path: resolve(outputDir, `${route.name}-hero-${viewport.name}.png`) });
-    await page.locator('#fit').screenshot({ path: resolve(outputDir, `${route.name}-fit-${viewport.name}.png`) });
+  if (/^\/(?:fr\/)?products\/[^/]+\/$/.test(route.path)) {
+    const section = platformParts.some(part => part.href === route.path.replace(/^\/fr\//, '/') && !part.example) ? 'walkthrough' : 'fit';
+    await page.locator('main > section:has(h1)').screenshot({ path: resolve(outputDir, `${route.name}-hero-${viewport.name}.png`) });
+    await page.locator('#' + section).screenshot({ path: resolve(outputDir, `${route.name}-${section}-${viewport.name}.png`) });
   }
 
   const metrics = await page.evaluate(() => ({
@@ -269,71 +281,34 @@ for (const viewport of viewports) {
     failures.push(`${label}: closing call-to-action buttons do not start on the heading's edge`);
   }
 
-  // Homepage link titles, descriptions and audiences must remain separate
-  // blocks, even when the page still fits inside the viewport without CSS.
-  if (route.path === '/for-institutions/') {
-    const layouts = await page.evaluate(() => {
-      const bounds = (element) => {
-        const { top, right, bottom, left } = element.getBoundingClientRect();
-        return { top, right, bottom, left };
-      };
+  // The local test sits beside the introduction on desktop and below it on smaller screens.
+  if (route.path.endsWith('/for-institutions/')) {
+    const layout = await page.locator('.guide-intro').evaluate((intro) => {
+      const lead = intro.querySelector('.dev-lead').getBoundingClientRect();
+      const actions = intro.querySelector('.guide-actions').getBoundingClientRect();
+      const test = intro.querySelector('#developers').getBoundingClientRect();
       return {
-        registers: [...document.querySelectorAll('.register-grid')].map((list) => ({
-          items: [...list.children].map((item) => ({
-            ...bounds(item),
-            marker: getComputedStyle(item).listStyleType,
-            parts: [...item.querySelectorAll('a > span')].map(bounds),
-          })),
-        })),
-        capabilities: [...document.querySelectorAll('#shared-work li')].map((item) => ({ ...bounds(item), marker: getComputedStyle(item).listStyleType })),
-        developers: [...document.querySelectorAll('.developer-grid > article')].map(bounds),
+        gap: actions.top - lead.bottom,
+        stacked: test.top >= actions.bottom + 16,
+        beside: test.left >= actions.right + 16 && test.top < actions.bottom,
       };
     });
-
-    const checkArrangement = (name, items, count, stacked) => {
-      if (items.length !== count) {
-        failures.push(`${label}: expected ${count} ${name} items, found ${items.length}`);
-        return;
-      }
-      const arranged = items.every((item, index) => {
-        if (index === 0) return true;
-        const previous = items[index - 1];
-        return stacked
-          ? item.top >= previous.bottom - 1 && Math.abs(item.left - previous.left) <= 1
-          : Math.abs(item.top - previous.top) <= 1 && item.left >= previous.right + 16;
-      });
-      if (!arranged) {
-        failures.push(`${label}: ${name} items must form ${stacked ? 'a vertical stack' : 'a spaced row'}`);
-      }
-    };
-
-    if (layouts.registers.length !== 1) {
-      failures.push(`${label}: expected one homepage solution link group`);
-    } else {
-      checkArrangement('solution', layouts.registers[0].items, 3, viewport.name !== 'desktop');
-      for (const [index, group] of layouts.registers.entries()) {
-        for (const [itemIndex, item] of group.items.entries()) {
-          const name = `homepage link group ${index + 1}, item ${itemIndex + 1}`;
-          if (item.marker !== 'none') failures.push(`${label}: ${name} has a default list marker`);
-          if (item.parts.length < 2 || item.parts.some((part, partIndex) =>
-            partIndex > 0 && part.top < item.parts[partIndex - 1].bottom + 3)) {
-            failures.push(`${label}: ${name} title and supporting text run together`);
-          }
-        }
-      }
+    if (layout.gap < 16) failures.push(`${label}: local test button too close to the introduction`);
+    if (viewport.name === 'desktop' ? !layout.beside : !layout.stacked) {
+      failures.push(`${label}: unexpected layout for the local test and introduction`);
     }
-    if (layouts.capabilities.length !== expectedCapabilities || layouts.capabilities.some(item => item.marker !== 'none')) {
-      failures.push(`${label}: related capability links are missing or have default markers`);
+    const links = await page.locator('#shared-work a').evaluateAll(nodes =>
+      nodes.map(node => node.getBoundingClientRect().toJSON()));
+    if (links.length !== 3 || links.some((link, index) => index > 0 && link.top < links[index - 1].bottom + 16)) {
+      failures.push(`${label}: expected three distinct walkthrough links`);
     }
-    checkArrangement('developer tutorial', layouts.developers, 2, viewport.name === 'mobile');
-
-    for (const section of ['registers', 'shared-work', 'developers']) {
+    for (const section of ['registers', 'open-source', 'developers']) {
       await page.locator(`#${section}`).screenshot({
-        path: resolve(outputDir, `home-${section}-${viewport.name}.png`),
+        path: resolve(outputDir, `${route.name}-${section}-${viewport.name}.png`),
       });
     }
     await page.locator('.site-footer').screenshot({
-      path: resolve(outputDir, `home-footer-${viewport.name}.png`),
+      path: resolve(outputDir, `${route.name}-footer-${viewport.name}.png`),
     });
   }
 
@@ -352,9 +327,11 @@ for (const viewport of viewports) {
         return { links, compact };
       }),
     );
+    // The overview, Studio, starter catalogue and hosting links accompany all components.
+    const expectedMenuLinks = 4 + platformParts.length;
     if (menus.length !== headerMenus.length ||
         menus.some(menu => menu.links.length !== expectedMenuLinks + (menu.compact ? 6 : 0) ||
-          !menu.links.some(link => link.href?.endsWith('/get-started/#marketplace')))) {
+          !menu.links.some(link => link.href?.endsWith('/examples/#models')))) {
       failures.push(`${label}: nav disclosure link counts do not match expected menus`);
     } else if (menus.flatMap((menu) => menu.links).some((rect) => rect.width < 36 || rect.height < 36)) {
       failures.push(`${label}: open nav menu links are below 36px`);
@@ -489,19 +466,19 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 720 }
 
 // The licence samples stay inside their boxes, and related parts sit side by
 // side where there is room.
-for (const path of ['/', '/products/base-registry/', '/products/casework/', '/products/evidence-gateway/',
+for (const path of ['/', '/products/', '/products/base-registry/', '/products/casework/', '/products/evidence-gateway/',
   '/products/render/', '/products/messaging/', '/get-started/']) {
   for (const width of [1440, 768, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(`http://127.0.0.1:${port}${path}`);
-    const { clipped, steps, flush, copied } = await page.evaluate(() => {
-      const top = selector => [...document.querySelectorAll(selector)].map(node => Math.round(node.getBoundingClientRect().top));
+    const inspect = () => {
+      const visible = selector => [...document.querySelectorAll(selector)].filter(node => !node.closest('[hidden]'));
       return {
-        clipped: [...document.querySelectorAll('.exchange :is(.part, pre, .line, figcaption)')]
+        clipped: visible('.exchange :is(.part, pre, .line, figcaption)')
           .filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent.trim().slice(0, 60)),
-        steps: top('#example li'),
+        steps: visible('#example .results li').map(node => Math.round(node.getBoundingClientRect().top)),
         // A continued line must start further right than its beginning.
-        flush: [...document.querySelectorAll('.exchange pre .line, .exchange .request p.line')].filter(row => {
+        flush: visible('.exchange pre .line, .exchange .request p.line').filter(row => {
           const range = document.createRange();
           range.selectNodeContents(row);
           const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
@@ -517,17 +494,54 @@ for (const path of ['/', '/products/base-registry/', '/products/casework/', '/pr
           const [first, ...rest] = [...lefts].sort((a, b) => a[0] - b[0]).map(([, left]) => left);
           return rest.some(left => left < first + 4);
         }).map(row => row.textContent.trim().slice(0, 60)),
-        copied: [...document.querySelectorAll('.exchange pre')].filter(block => {
+        copied: visible('.exchange pre').filter(block => {
           getSelection().selectAllChildren(block);
           return getSelection().toString().trimEnd() !== block.textContent.trimEnd();
         }).length,
       };
-    });
-    const label = `${path} samples at ${width}`;
-    if (flush.length) failures.push(`${label}: no hanging indent on ${flush.join(' | ')}`);
-    if (copied) failures.push(`${label}: ${copied} samples copy with different spaces`);
-    if (clipped.length) failures.push(`${label}: clipped ${clipped.join(' | ')}`);
-    if (path === '/' && steps.some((top, i) => i > 0 && top <= steps[i - 1])) failures.push(`${label}: the three steps are out of order`);
+    };
+    if (path === '/products/' && width === 1440) {
+      const operations = page.locator('#group-services article:nth-child(n+3) code');
+      const tops = await operations.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+      if (new Set(tops).size !== 1) failures.push('Products: misaligned service operations');
+    }
+    if (path === '/products/base-registry/') {
+      for (const summary of await page.locator('#starter-models summary').all()) {
+        const record = summary.locator('..');
+        if (!await record.locator('dl').isVisible()) await summary.press('Enter');
+        const broken = await record.locator('dl code').evaluateAll(nodes => nodes
+          .filter(node => node.getClientRects().length !== 1 || node.closest('li').scrollWidth > node.closest('li').clientWidth + 1)
+          .map(node => node.textContent));
+        if (broken.length) failures.push('BReg ' + width + ': split or clipped field labels ' + broken.join(', '));
+      }
+    }
+    if (width === 1440 && ['/products/casework/', '/products/messaging/'].includes(path)) {
+      const tabs = page.locator('#api-explorer [data-choice]');
+      await tabs.last().hover();
+      const markers = await tabs.evaluateAll(items => items.map(button => {
+        const { borderBottomColor, background, boxShadow } = getComputedStyle(button);
+        return [borderBottomColor, background, boxShadow].join(' ');
+      }));
+      if (markers[0] === markers.at(-1)) failures.push(path + ' hovering another call looks like a second selection');
+    }
+    // Hidden text cannot be selected. Inspect each snippet in its active tab.
+    const tabs = path === '/' ? ['records', 'permissions', 'reviews', 'tests']
+      : path === '/products/' ? ['request', 'review', 'register', 'verify', 'notify']
+      : path === '/products/base-registry/' ? ['records', 'permissions', 'validation', 'actions', 'proposals', 'history']
+      : path === '/products/casework/' ? ['claim', 'decision', 'history']
+      : path === '/products/render/' ? ['complete', 'missing']
+      : path === '/products/messaging/' ? ['first', 'retry', 'changed'] : [null];
+    for (const tab of tabs) {
+      if (path === '/') await page.locator('#customization [data-choice="' + tab + '"]').click();
+      if (path === '/products/') await page.locator('#service-example [data-stage="' + tab + '"]').click();
+      if (tab && path.startsWith('/products/') && path !== '/products/') await page.locator('#api-explorer [data-choice="' + tab + '"]').click();
+      const { clipped, steps, flush, copied } = await page.evaluate(inspect);
+      const label = `${path} samples at ${width} ${tab ?? ''}`;
+      if (flush.length) failures.push(`${label}: no hanging indent on ${flush.join(' | ')}`);
+      if (copied) failures.push(`${label}: ${copied} samples copy with different spaces`);
+      if (clipped.length) failures.push(`${label}: clipped ${clipped.join(' | ')}`);
+      if (path === '/' && (steps.length !== 4 || steps.some((top, i) => i > 0 && top <= steps[i - 1]))) failures.push(`${label}: the licence outcomes are out of order`);
+    }
     await page.close();
   }
 }
@@ -568,7 +582,8 @@ for (const path of ['/', '/fr/']) {
     const start = await browser.newPage({ viewport: { width, height: 900 } });
     await start.goto(`http://127.0.0.1:${port}${path}`);
     await start.evaluate(() => document.fonts.ready);
-    for (const id of ['claude', 'codex']) {
+    const commands = await start.locator('#quick-example').count() ? ['example'] : ['claude', 'codex'];
+    for (const id of commands) {
       await start.locator(`#start-testing [data-choice="${id}"]`).click();
       const { broken, gaps, clipped } = await start.locator(`#quick-${id} code`).evaluate((code) => {
         const nodes = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
@@ -601,31 +616,10 @@ for (const path of ['/', '/fr/']) {
   }
 }
 
-// A note between the lead and the buttons keeps its distance from both.
-for (const width of [1440, 390]) {
-  const guide = await browser.newPage({ viewport: { width, height: 900 } });
-  await guide.goto(`http://127.0.0.1:${port}/for-institutions/`);
-  const gap = await guide.locator('.hero-note').evaluate((note) =>
-    note.nextElementSibling.getBoundingClientRect().top - note.getBoundingClientRect().bottom);
-  if (gap < 16) failures.push(`/for-institutions/ ${width}px: ${gap}px between the note and the buttons`);
-  await guide.close();
-}
-
-// The script adds the pause button, so its styles must reach it.
-{
-  const week = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await week.goto(`http://127.0.0.1:${port}/solutions/licensing/`);
-  const { border, height } = await week.locator('.day-pause').evaluate((button) => ({
-    border: getComputedStyle(button).borderTopStyle,
-    height: button.getBoundingClientRect().height,
-  }));
-  if (border !== 'solid' || height < 36) failures.push(`the pause button is unstyled (${border} border, ${height}px tall)`);
-  await week.close();
-}
-
 // These pages share the dark developer theme and its 1200px column.
 for (const path of ['/security/', '/contact/', '/blog/', '/blog/choose-a-registry-interface/', '/products/studio/',
-  '/fr/security/', '/fr/contact/', '/fr/products/studio/']) {
+  '/fr/security/', '/fr/contact/', '/fr/products/studio/',
+  ...routes.map(route => route.path).filter(path => path.endsWith('/for-institutions/') || /\/examples\/[^/]+\/$/.test(path))]) {
   const themed = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await themed.goto(`http://127.0.0.1:${port}${path}`);
   const { light, left } = await themed.evaluate(() => {

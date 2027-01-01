@@ -5,11 +5,11 @@
     "path": "/v1/render/reinstatement",
     "contentType": "application/json",
     "body": {
-      "issuedAt": "2026-12-22T05:17:19.688626Z",
+      "issuedAt": "2027-01-01T14:04:24.594718Z",
       "data": {
         "reference": "SUR-0042",
         "status": "active",
-        "date": "2026-12-22"
+        "date": "2027-01-01"
       }
     }
   },
@@ -17,14 +17,14 @@
     "status": 400,
     "contentType": "application/problem+json",
     "body": {
-      "code": "render.data-invalid",
+      "code": "document-generation.data-invalid",
       "detail": "The request was refused; use the problem code and the operator diagnostics to correct it.",
       "pointers": [
         "/data"
       ],
       "status": 400,
       "title": "data-invalid",
-      "traceId": "01a29c66c290bb25c5001d91bd5b007c",
+      "traceId": "01a2d191cce1f49c88dc53a1ef08ab62",
       "type": "https://render.registrystack.org/problems/data-invalid"
     }
   }

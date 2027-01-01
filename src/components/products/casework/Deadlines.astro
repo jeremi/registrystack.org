@@ -1,0 +1,50 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { docs } from '../../../data/developer';
+import { quickstart } from '../../../data/quickstart';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+---
+<section id="release-preview" class="dev-section" aria-labelledby="deadline-title">
+  <div class="dev-wrap">
+    <div>
+      <p class="dev-kicker">Registry Casework · {quickstart.release}</p>
+      <h2 id="deadline-title">{t('What happens at the deadline?', 'Que se passe-t-il à l’échéance ?')}</h2>
+      <p class="dev-lead">{t('You can now set a deadline in working days when you create a project with', 'Vous pouvez fixer un délai en jours ouvrés dès la création du projet avec')} <code>rstack casework init</code>.
+        {t('Choose your working week and time zone. Casework calculates due dates once an administrator publishes the holiday calendar.',
+          'Indiquez les jours travaillés de la semaine et le fuseau horaire. Casework calcule les échéances dès qu’un administrateur publie le calendrier des jours fériés.')}</p>
+      <p class="scope">{t('Version 0.63 supports new installations only. The licence exercise has no deadline.', 'La version 0.63 est réservée aux nouvelles installations. L’exercice sur l’autorisation d’exercer ne fixe aucun délai.')}</p>
+      <a class="dev-link" href={docs + 'configure/casework/#give-the-stage-a-deadline'} hreflang={english}>{t('Set a stage deadline', 'Fixer un délai pour une étape (en anglais)')} <Icon name="out" size={16} /></a>
+    </div>
+    <div class="limits">
+      <div>
+        <h3><Icon name="clock" size={21} /> {t('A stage comes due', 'Une étape arrive à échéance')}</h3>
+        <p>{t('For example, give the licensing team five working days. The generated rule marks the stage as due. You can add a rule to reassign the task. A missed deadline never approves the request.', 'Accordez par exemple cinq jours ouvrés au service des autorisations. La règle générée signale que l’échéance est atteinte. Vous pouvez ajouter une règle pour confier la tâche à une autre personne. Un dépassement de délai ne vaut jamais accord.')}</p>
+      </div>
+      <div>
+        <h3><Icon name="close" size={21} /> {t('A timed request expires', 'Le délai global expire')}</h3>
+        <p>{t('Your application can set a separate time limit for the whole review. If the request is still open when time runs out, Casework closes it as',
+          'Votre application peut fixer un autre délai pour l’examen complet de la demande. À son expiration, Casework clôt toute demande encore ouverte avec le statut')} <code>expired</code> {t('and refuses late decisions.', 'et refuse les décisions tardives.')}</p>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  #release-preview { background: #0a0f19; border-bottom: 1px solid var(--dev-line); }
+  .dev-wrap { display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 30px 7%; }
+  h2, h3, p { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin-top: 16px; text-wrap: pretty; }
+  .scope { margin: 14px 0 6px; font-size: .96rem; }
+  code { color: var(--dev-text); }
+  .limits > div + div { border-top: 1px dashed #405575; margin-top: 22px; padding-top: 22px; }
+  h3 { display: flex; align-items: center; gap: 12px; }
+  h3 :global(svg) { color: var(--dev-accent); flex-shrink: 0; }
+  .limits p { margin-top: 10px; text-wrap: pretty; }
+  @media (max-width: 860px) {
+    .dev-wrap { grid-template-columns: minmax(0,1fr); }
+  }
+</style>

@@ -1,0 +1,145 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { quickstart } from '../../../data/quickstart';
+import { releaseSource } from '../../../data/product-overview';
+import { Code } from 'astro:components';
+import PreviewGuide from '../PreviewGuide.astro';
+import Bundle from './Bundle.astro';
+import CodeBlock from '../../learn/CodeBlock.astro';
+import Icon from '../../Icon.astro';
+import { publish, validation as validationEn } from '../../../data/manifest-guide';
+import { validation as validationFr } from '../../../data/fr/manifest-guide';
+
+type Props = Omit<ComponentProps<typeof PreviewGuide>, 'productKey'>;
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const validation = locale === 'fr' ? validationFr : validationEn;
+---
+<PreviewGuide
+  productKey="manifest"
+  {...Astro.props}
+>
+  <Bundle slot="hero" />
+
+  <section id="walkthrough" aria-labelledby="check-title">
+    <div class="dev-section dev-wrap split">
+      <div>
+        <p class="dev-kicker">{t('Simulated validation', 'Simulation de validation')}</p>
+        <h2 id="check-title">{t('Can another system read the address?', 'Un autre système peut-il lire cette adresse ?')}</h2>
+        <p class="dev-lead">{t('A child support office wants to publish how it checks health coverage. Its catalogue needs a complete web address to build links.', 'Un organisme chargé des aides familiales souhaite expliquer comment il vérifie la couverture maladie d’un enfant. Pour créer les liens de son catalogue, il lui faut une adresse web complète.')}</p>
+        <p>{t('Compare the first five lines of the example before and after the fix. Manifest checks the whole file without contacting the health service.', 'Comparez les cinq premières lignes avant et après correction. Manifest vérifie le fichier entier sans contacter le service de santé.')}</p>
+      </div>
+      <div class="check" data-switch data-initial="invalid">
+        <div data-controls hidden role="group" aria-label={t('Change the catalogue address', 'Modifier l’adresse du catalogue')}>
+          {validation.map(option => (
+            <button type="button" data-choice={option.id} aria-controls={'validation-' + option.id}>{option.label}</button>
+          ))}
+        </div>
+        <div class="console">
+          <p class="command"><Icon name="terminal" size={18} /><code>rstack manifest validate metadata.yaml</code></p>
+          {validation.map(option => (
+            <div data-pane={option.id} id={'validation-' + option.id}>
+              <h3>{option.label}</h3>
+              <Code code={option.source} lang="yaml" theme="github-dark" />
+              <div class="report">
+                <strong>{option.exit ? t('Refused', 'Refusé') : t('Valid', 'Valide')} · {t('Exit', 'Code de sortie')} {option.exit}</strong>
+                <code>{option.result}</code>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="notes" aria-live="polite">
+          {validation.map(option => <p data-show-for={option.id}><strong>{option.label}</strong>{option.note}</p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="try-it" aria-labelledby="publish-title">
+    <div class="dev-section dev-wrap split">
+      <div>
+        <p class="dev-kicker">{t('Local exercise', 'Exercice en local')} · {quickstart.release}</p>
+        <h2 id="publish-title">{t('Compare the preview with the published file.', 'Comparez l’aperçu au fichier publié.')}</h2>
+        <p class="dev-lead">{t('Start with a ', 'Commencez par une ')}<a href={l('/get-started/#launcher')}>{t('new installation of rstack ', 'nouvelle installation de rstack ')}{quickstart.release}</a>{t(' and run ', ' puis lancez ')}<code>rstack install manifest</code>.</p>
+        <p>{t('Install ', 'Installez ')}<code>jq</code>{t('. Run the commands from the root of the ', '. Pour utiliser les fichiers d’exemple, lancez les commandes depuis la racine du code source de ')}<a hreflang="en" href={releaseSource}>Registry Stack {quickstart.release}{t(' source tree', ' (en anglais)')}</a>{t(' to use its example files.', '.')}</p>
+        <p><code>publish</code>{t(' writes to a fresh local directory. It uploads nothing. Open ', ' écrit dans un nouveau dossier local sans rien mettre en ligne. Ouvrez ')}<code>$site/metadata/index.json</code>{t(' to see the files and their digests.', ' pour voir la liste des fichiers et leurs empreintes.')}</p>
+      </div>
+      <CodeBlock label={t('Child support catalogue', 'Catalogue des aides familiales')} text={publish}>
+        <p class="result">{t('Expect ', 'Vérifiez que le résultat indique ')}<code>services: 1</code>{t(' and ', ' et ')}<code>datasets: 2</code>{t('. If the two DCAT files contain the same JSON, ', '. Si les deux fichiers DCAT contiennent les mêmes données JSON, ')}<code>jq</code>{t(' prints ', ' affiche ')}<code>true</code>.</p>
+      </CodeBlock>
+    </div>
+  </section>
+
+  <section id="fit" class="dev-section dev-wrap split" aria-labelledby="share-title">
+    <div>
+      <p class="dev-kicker">Publication</p>
+      <h2 id="share-title">{t('Which file should you share?', 'Quel fichier publier ?')}</h2>
+      <p>{t('The bundle includes a copy of the original YAML. Have the owner review every file you plan to share. Keep personal details and internal addresses out of the description.', 'Le dossier contient aussi une copie du fichier YAML d’origine. Faites vérifier chaque fichier à publier par le responsable du service. Écartez les données personnelles et les adresses internes de la description.')}</p>
+    </div>
+    <div>
+      <dl>
+        <div>
+          <dt><code>cpsv-ap.jsonld</code></dt>
+          <dd>{t('Describes the public service. The Child Support Authority requires proof of active health coverage.', 'Ce fichier décrit le service public. Pour accorder l’aide, l’organisme exige un justificatif de couverture maladie en cours de validité.')}</dd>
+        </div>
+        <div>
+          <dt><code>dcat.jsonld</code></dt>
+          <dd>{t('Lists the verification API. To make just this catalogue searchable, host this file as ', 'Ce fichier décrit l’API de vérification. Pour permettre la recherche dans ce seul catalogue, publiez ce fichier avec le type de contenu ')}<code>application/ld+json</code>{t('. A Registry Discovery operator can approve its URL and build an index.', '. Un opérateur de Registry Discovery peut en approuver l’adresse et créer un index.')}</dd>
+        </div>
+      </dl>
+      <a class="dev-link" href={l('/products/discovery/')}>{t('See how Registry Discovery finds providers', 'Trouver un organisme avec Registry Discovery')} <Icon name="arrow" size={16} /></a>
+    </div>
+  </section>
+</PreviewGuide>
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 30px 6%; }
+  h2, h3, p, dl, dd { margin: 0; }
+  p + p, h2 + p { margin-top: 16px; }
+  .dev-lead { text-wrap: pretty; }
+  p a { text-decoration: underline; text-underline-offset: .2em; color: #b6d2ff; }
+  p code, dd code { color: var(--dev-text); }
+  [data-controls] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  button {
+    min-height: 46px; padding: 8px; border: 1px solid #385684; border-radius: 8px;
+    background: #0c1d3c; color: var(--dev-muted); font: 600 .96rem/1.35 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  .console { background: #070b13; border: 1px solid #405578; border-radius: 12px; }
+  .command {
+    display: flex; align-items: center; gap: 10px; padding: 14px 4%; border-bottom: 1px solid var(--dev-line);
+    font-size: .99rem; background: var(--dev-panel); border-radius: 12px 12px 0 0;
+  }
+  .command :global(svg) { flex-shrink: 0; color: #acbbff; }
+  .console h3 { font-size: 1rem; padding: 16px 4% 0; }
+  [data-active] h3 { display: none; }
+  .console :global(pre) {
+    padding: 18px 4%; background: none !important; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .report { padding: 16px 4%; border-top: 1px dashed #435578; font: .9rem/1.55 var(--dev-mono); }
+  .report strong { display: block; color: var(--dev-green); margin-bottom: 6px; }
+  #validation-invalid strong { color: var(--dev-accent); }
+  .notes p { font-size: 1rem; margin-top: 14px; }
+  .notes strong { display: block; }
+  [data-active] .notes strong { display: none; }
+  #try-it {
+    background: radial-gradient(ellipse at 86% 32%, #112d60, transparent 70%), linear-gradient(142deg, #0b1c3c, #091323);
+    border-block: 1px solid #2a4169;
+  }
+  #try-it :global(figure) { border-radius: 12px; border-color: #406295; }
+  #try-it :global(figcaption) { border-radius: 12px 12px 0 0; }
+  #try-it :global(figure pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .result { font-size: 1rem; }
+  .result code { color: var(--dev-green); }
+  dl > div { border-top: 1px solid var(--dev-line); padding: 16px 0; }
+  dt { color: #bea8ff; font-weight: 600; }
+  dd { margin-top: 6px; color: var(--dev-muted); font-size: 1rem; }
+  @media (max-width: 860px) {
+    .split { grid-template-columns: minmax(0, 1fr); }
+    button { font-size: .88rem; }
+    .command { font-size: .9rem; }
+  }
+</style>

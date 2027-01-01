@@ -1,8 +1,7 @@
 ---
-import { products } from '../data/products';
-import { products as productsFr } from '../data/fr/products';
+import { platformParts } from '../data/platform';
 
-import { askQuestionHref, describeServiceHref } from '../data/contact';
+import { askQuestionHref } from '../data/contact';
 import { govTechLinks } from '../data/govtech';
 import { configuredVideoChannelUrl } from '../data/channels';
 import { hasPublishedEpisodes } from '../data/episodes';
@@ -27,13 +26,12 @@ const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
 const englishTarget = (href: string) => englishHreflang(href, locale);
 
-const productEntries = isFrench ? productsFr : products;
 type FooterEntry = { href: string; label: string; fr?: string };
 const columns: { title: string; fr: string; links: FooterEntry[] }[] = [
   { title: 'Products', fr: 'Produits', links: [
     { href: '/products/', label: 'All products', fr: 'Tous les produits' },
-    ...productEntries.map(product => ({ href: product.href, label: product.name })),
-    { href: '/products/studio/', label: 'Registry Studio · Preview', fr: 'Registry Studio · préversion' },
+    ...platformParts.map(product => ({ href: product.href, label: product.name + (englishTarget(product.href) ? ' (en anglais)' : '') })),
+    { href: '/products/studio/', label: 'Service Builder · Preview', fr: 'Service Builder · préversion' },
   ] },
   { title: 'Developers', fr: 'Développeurs', links: [
     { href: '/get-started/', label: 'Get started', fr: 'Démarrer' },
@@ -51,28 +49,27 @@ const columns: { title: string; fr: string; links: FooterEntry[] }[] = [
     { href: '/blog/', label: 'Field notes', fr: 'Notes de terrain (en anglais)' },
     { href: '/security/', label: 'Security', fr: 'Sécurité' },
     { href: '/about/', label: 'About Aubex', fr: 'À propos d’Aubex' },
+    { href: '/for-institutions/', label: 'For institutions', fr: 'Pour les institutions' },
+    { href: '/faq/', label: 'FAQ', fr: 'Questions fréquentes' },
+    { href: askQuestionHref(undefined, locale), label: 'Ask a question', fr: 'Posez une question' },
     ...(episodesPublished ? [{ href: '/episodes/', label: 'Episodes', fr: 'Épisodes' }] : []),
     ...(videoChannelHref ? [{ href: videoChannelHref, label: 'Video channel', fr: 'Chaîne vidéo' }] : []),
   ] },
-  { title: 'Use cases', fr: 'Cas d’usage', links: [
-    { href: '/solutions/', label: 'All solutions', fr: 'Toutes les solutions' },
-    { href: '/solutions/local-government/', label: 'Local government', fr: 'Collectivités locales' },
+  { title: 'Examples', fr: 'Exemples', links: [
+    { href: '/examples/#models', label: 'Marketplace models', fr: 'Modèles du catalogue' },
+    { href: '/examples/check-a-fact/', label: 'Check a fact', fr: 'Vérifier une information' },
+    { href: '/examples/review-changes/', label: 'Review a change', fr: 'Examiner une modification' },
+    { href: '/examples/verifiable-credentials/', label: 'Verifiable credentials', fr: 'Attestations vérifiables' },
     { href: '/digital-public-infrastructure/', label: 'Digital public infrastructure', fr: 'Infrastructure publique numérique' },
     { href: '/data-spaces/', label: 'Data spaces', fr: 'Espaces de données' },
     { href: '/ai/citizen-access/', label: 'Citizen access', fr: 'Accès des citoyens' },
-    { href: 'https://marketplace.registrystack.org/', label: 'Marketplace', fr: 'Catalogue (en anglais)' },
   ] },
-  { title: 'Institutions', fr: 'Institutions', links: [
-    { href: '/for-institutions/', label: 'For institutions', fr: 'Pour les institutions' },
-    { href: '/ai/service-design/', label: 'Service design', fr: 'Conception de services' },
-    { href: '/customization/', label: 'Customisation', fr: 'Adaptation' },
-    { href: '/pricing/', label: 'Implementation and pricing', fr: 'Mise en œuvre et tarifs' },
-    { href: '/faq/', label: 'FAQ', fr: 'Questions fréquentes' },
-    ...(studio ? [{ href: studio.partners, label: 'For delivery partners' }] : []),
-    studio
-      ? { href: studio.project, label: 'Discuss a project with GovTech Studio' }
-      : { href: describeServiceHref(undefined, locale), label: 'Discuss your service', fr: 'Décrivez votre service' },
-    { href: askQuestionHref(undefined, locale), label: 'Ask a question', fr: 'Posez une question' },
+  { title: 'GovTech Studio ↗', fr: 'GovTech Studio ↗', links: [
+    { href: studio.sectors, label: 'Services by sector', fr: 'Services par secteur' },
+    { href: studio.services, label: 'Implementation and support', fr: 'Mise en œuvre et assistance' },
+    { href: studio.customization, label: 'Customisation', fr: 'Adaptation à vos besoins' },
+    { href: studio.partners, label: 'For delivery partners', fr: 'Pour les partenaires' },
+    { href: studio.project, label: 'Discuss a project', fr: 'Parler de votre projet' },
   ] },
 ];
 ---

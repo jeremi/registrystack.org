@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { platformParts } from '../src/data/platform.ts';
 import { frenchPagePaths, localizedPath } from '../src/i18n.ts';
 
 const htmlPath = resolve('dist/index.html');
@@ -52,32 +53,17 @@ const paths = [
   '/self-hosting/',
   '/clients/',
   '/examples/',
+  '/examples/check-a-fact/',
+  '/examples/review-changes/',
+  '/examples/verifiable-credentials/',
   '/products/',
-  '/products/render/',
-  '/products/messaging/',
-  '/products/base-registry/',
-  '/products/evidence-gateway/',
-  '/products/casework/',
-  '/solutions/',
+  ...platformParts.map(part => part.href),
   '/products/studio/',
   '/ai/',
-  '/ai/service-design/',
   '/ai/citizen-access/',
-  '/customization/',
   '/architecture/headless/',
   '/digital-public-infrastructure/',
   '/data-spaces/',
-  '/solutions/local-government/',
-  '/solutions/licensing/',
-  '/solutions/business-and-tax/',
-  '/solutions/people-and-social-programmes/',
-  '/solutions/land-property-and-assets/',
-  '/solutions/agriculture-food-and-environment/',
-  '/solutions/health-and-safety/',
-  '/solutions/reference-registers/',
-  '/solutions/check-a-fact/',
-  '/solutions/review-changes/',
-  '/solutions/verifiable-credentials/',
   '/starters/',
   ...starterIds.map((id) => `/starters/${id}/`),
   '/blog/',
@@ -86,7 +72,6 @@ const paths = [
   '/blog/reconstruct-registry-access/',
   '/security/',
   '/about/',
-  '/pricing/',
   '/contact/',
   '/contact/?type=proposal',
   '/contact/?type=privacy&context=delete+tracked+information',

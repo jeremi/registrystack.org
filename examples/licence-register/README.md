@@ -13,26 +13,29 @@ The last step registers a second licence, `SUR-0043`, and leaves it suspended fo
 
 ## What you need
 
-- [rstack](https://docs.registrystack.org/configure/run-a-project-with-rstack-dev/) with the Base Registry Engine (`breg`) and Registry Casework (`casework`) products
+- A fresh installation of [rstack v0.63.0](https://docs.registrystack.org/v/0.63.0/configure/run-a-project-with-rstack-dev/). Keep any earlier installation and its data separate.
 - Docker, running
 
 ## Start and stop
 
-In this folder:
+Run these commands in this folder.
 
 ```sh
+rstack install breg casework
+rstack dev check .
 rstack dev start .
-rstack dev stop
 ```
 
 The first start runs the steps in `journeys.yaml`. Look for `Journey reinstate-a-licence passed`. Stopping keeps the local data.
+
+Run `rstack dev stop` in the same folder when you finish.
 
 ## Limits
 
 - All data is synthetic.
 - The rule covers edits. An officer can still register a new licence that is already active.
 - No action suspends a licence.
-- If you change the action or what the reviewer sees, generate the schema again with `rstack breg generate schemas`. Then copy the schema and its two digests into the Casework project.
+- If you change what reviewers see, run `rstack casework provider refresh ./casework --provider-id licences --breg-project ./registry --action-id reinstate-licence`. Review the changes before running the command again with `--apply`.
 
 ## Saved responses
 

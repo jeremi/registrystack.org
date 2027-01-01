@@ -1,7 +1,10 @@
 apiVersion: id.registrystack.org/formats/rstack/service/v1alpha1
 kind: RStackService
+products:
+  notifications:
+    path: .
 roles:
   application:
     actorKind: service
     accessProfiles:
-      messaging: [application]
+      notifications: [application]

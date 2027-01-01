@@ -5,8 +5,8 @@ import { solutionAreas } from '../src/data/solutions.ts';
 import { products } from '../src/data/products.ts';
 
 const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
-const page = key => read('pages/solutions/' + key + '.astro');
-const beforeFaq = key => page(key).split('<SolutionFaq')[0];
+const page = (key, prefix = '') => read('pages/' + prefix + 'examples/' + key + '.astro');
+const beforeFaq = (key, prefix) => page(key, prefix).split('<SolutionFaq')[0];
 
 test('technical examples use the same release as the local guide', () => {
   for (const route of ['data-spaces', 'architecture/headless']) {
@@ -26,67 +26,74 @@ test('Evidence can sign answers without implying every response carries a signat
   assert.doesNotMatch(page('check-a-fact'), /Each answer is digitally signed/);
 });
 
-test('each example link names the task and the directory includes council services', () => {
-  const labels = new Set();
-  for (const { key } of solutionAreas) {
-    const label = page(key).match(/primary=\{\{\s*href: '#example', label: '([^']+)'/u)?.[1];
-    assert.ok(label && label !== 'See a service example', key);
-    assert.ok(!labels.has(label), label);
-    labels.add(label);
+test('each walkthrough names its task and links to the example and integration sections', () => {
+  const layout = read('layouts/Solution.astro');
+  for (const id of ['example', 'fit']) assert.ok(layout.includes(`href="#${id}"`));
+  assert.ok(layout.includes("localizedPath('/examples/', locale)"));
+  const catalogue = read('components/explore/Catalogue.astro');
+  for (const prefix of ['', 'fr/']) {
+    const labels = new Set();
+    for (const { key } of solutionAreas.filter(area => area.kind === 'cross-cutting')) {
+      const source = page(key, prefix);
+      const label = source.match(/exampleLabel="([^"]+)"/)?.[1];
+      assert.ok(label && label !== 'See a service example', key);
+      assert.ok(!labels.has(label), label);
+      labels.add(label);
+      assert.ok(catalogue.includes(`href="/examples/${key}/"`), key);
+      assert.match(source, /<SolutionExample|id="example"/);
+      assert.match(source, /<SolutionFit/);
+      assert.doesNotMatch(source, /\/solutions\/|\/pricing\/|describeServiceHref/);
+    }
+    assert.equal(labels.size, 3);
   }
-  assert.ok(page('index').includes('href="/solutions/local-government/"'));
 });
 
-test('the filing example records SMTP submission without promising delivery', () => {
-  const business = page('business-and-tax');
-  assert.ok(business.includes("status: 'Submitted'"));
-  assert.ok(/SMTP.*delivery/i.test(business));
-  assert.ok(!/Company notified|status: 'Delivered'|returns the delivery result/.test(business));
+test('the notification example records provider acceptance without promising delivery', () => {
+  const notice = read('components/products/messaging/NoticeExplorer.astro');
+  assert.match(notice, /provider accepted the message\. Delivery is still unconfirmed\. SMTP/);
+  assert.doesNotMatch(notice, /Company notified|SMTP.*guarantees delivery/);
 });
 
 test('a repeatable unsigned extract differs from a saved sealed document', () => {
   assert.ok(!read('components/DocumentCard.astro').includes('Same bytes on every reprint'));
-  const land = page('land-property-and-assets');
-  for (const condition of ['unsigned', 'data', 'issue time', 'template package', 'renderer version', 'sealed']) {
-    assert.ok(land.includes(condition), condition);
+  const generation = read('components/products/render/Integration.astro');
+  for (const condition of ['unsigned', 'data', 'issue time', 'template package', 'renderer version', 'Two sealed copies can differ']) {
+    assert.ok(generation.includes(condition), condition);
   }
-  for (const key of ['land-property-and-assets', 'business-and-tax']) {
-    assert.ok(!/matches the original|render-determinism/.test(page(key)), key);
-  }
+  assert.doesNotMatch(generation, /matches the original|render-determinism/);
 });
 
-test('licensing links to the licence story and to its rules', () => {
-  const licensing = beforeFaq('licensing');
-  assert.ok(/href="\/products\/#service-example">Follow one licence through the components</i.test(licensing));
-  assert.ok(/href="\/examples\/#catalogue">[^<]*reinstate a suspended licence/i.test(licensing));
+test('the licence story offers a local run and other models on the same page', () => {
+  const source = read('components/explore/Examples.astro');
+  assert.match(source, /<Story \/>/);
+  assert.match(source, /id="run"[\s\S]*text=\{getExamples\}/);
+  assert.match(source, /<ExampleModels \/>/);
+  assert.doesNotMatch(source, /\/solutions\//);
 });
 
 test('household membership and the age check lead to their own tutorials beside the example', () => {
-  assert.ok(beforeFaq('people-and-social-programmes').includes('/tutorials/derive-a-registry-from-publicschema/'));
+  assert.ok(read('components/learn/ModelStart.astro').includes("docs + 'tutorials/derive-a-registry-from-publicschema/'"));
   const evidence = products.find(product => product.key === 'evidence-gateway');
   assert.ok(evidence.tutorialHref.endsWith('/tutorials/first-evidence-assertion/'));
-  assert.ok(beforeFaq('check-a-fact').includes('href={evidence.tutorialHref}'));
+  for (const prefix of ['', 'fr/']) {
+    assert.ok(beforeFaq('check-a-fact', prefix).includes('href={evidence.tutorialHref}'));
+  }
 });
 
 test('a correction leads to the integration and keeps the standalone exercise separate', () => {
-  const review = page('review-changes');
-  assert.ok(review.includes('/products/casework/#fit'));
-  assert.ok(review.includes('casework.tutorialHref'));
-  assert.ok(review.includes('/tutorials/review-breg-changes-in-casework/'));
+  for (const prefix of ['', 'fr/']) {
+    const review = page('review-changes', prefix);
+    assert.ok(review.includes('/products/casework/#fit'));
+    assert.ok(review.includes('casework.tutorialHref'));
+    assert.ok(review.includes('/tutorials/review-breg-changes-in-casework/'));
+  }
 });
 
 test('the employer sees when to ask for a fresh check before reaching the FAQ', () => {
-  const example = beforeFaq('verifiable-credentials');
-  assert.ok(/suspend|suspension/i.test(example));
-  assert.ok(/revok|revocation/i.test(example));
-  assert.ok(example.includes('/solutions/check-a-fact/'));
-});
-
-test('the council and code list examples explain required connections and permissions', () => {
-  const council = page('local-government');
-  assert.ok(council.includes('property reference'));
-  assert.ok(!council.includes('nobody copies'));
-  const codes = page('reference-registers');
-  assert.ok(!codes.includes('Only the people your office names'));
-  assert.ok(codes.includes('Authorised staff or systems'));
+  for (const prefix of ['', 'fr/']) {
+    const example = beforeFaq('verifiable-credentials', prefix);
+    assert.match(example, /suspend|suspension/i);
+    assert.match(example, /revok|revocation|révoquer/i);
+    assert.ok(example.includes('/examples/check-a-fact/'));
+  }
 });

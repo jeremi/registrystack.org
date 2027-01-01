@@ -3,7 +3,7 @@
   "request": {
     "method": "POST",
     "path": "/v1/messages",
-    "idempotencyKey": "a120202f-524b-4317-b66e-d06f9cf08131-2-en",
+    "idempotencyKey": "cbce6a2b66e111f65439687169969228",
     "contentType": "application/json",
     "body": {
       "senderProfile": "licence-office",
@@ -18,7 +18,7 @@
       "data": {
         "holder": "Amina Diallo",
         "reference": "SUR-0042",
-        "date": "2026-12-23"
+        "date": "2027-01-02"
       }
     }
   },
@@ -26,12 +26,12 @@
     "status": 409,
     "contentType": "application/problem+json",
     "body": {
-      "type": "https://id.registrystack.org/problems/registry-messaging/idempotency/key-reused",
+      "type": "https://id.registrystack.org/problems/registry-notifications/idempotency/key-reused",
       "title": "Idempotency key reused",
       "status": 409,
       "detail": "This idempotency key was used for a different request.",
       "code": "idempotency.key-reused",
-      "traceId": "01a29c6727c74359fd0ea5db2b77564c"
+      "traceId": "01a2d191e6d64c5a8da4ea5577b09aaf"
     }
   }
 }

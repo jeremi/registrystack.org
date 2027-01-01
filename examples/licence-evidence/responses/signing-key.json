@@ -12,10 +12,10 @@
         {
           "alg": "ES256",
           "crv": "P-256",
-          "kid": "Hm1gKUvnz4eSwnzbm53iHLn8brWzwkUGwfroryDUZtk",
+          "kid": "Xhv1PPt9f3IYWre7IPgaClJTdwomuBIfvAKTCyQiPQc",
           "kty": "EC",
-          "x": "RvAdQuVVwYdn1TLsRElKkYU11OjwYhvKbSVhp7iX8ok",
-          "y": "geQAr-A66tnnAbbSJLwAyIA0h1ZsxtKG1xUjAbxpBSc"
+          "x": "PqC6f2Tg4xuyNx0HY-2LobcvJF8O0DVdIujTGhkpPLY",
+          "y": "XQfJ0ivvD3N31UaxMkzxClSG90PQM_jJ3YmZrg_fEIU"
         }
       ]
     }

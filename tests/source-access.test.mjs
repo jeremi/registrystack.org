@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { quickstart } from '../src/data/quickstart.ts';
 
 const page = name => readFileSync(new URL('../src/pages/' + name + '.astro', import.meta.url), 'utf8');
 
@@ -13,22 +12,27 @@ test('the Adapter example explains who can reach records and where to restrict t
   assert.match(card, /\/security\/adapter\//);
 });
 
-test('the licence example and FAQ scope credential status to the documented release', () => {
-  const [example, faq] = page('solutions/verifiable-credentials').split('<SolutionFaq');
-  for (const section of [example, faq]) {
-    assert.ok(section.includes(quickstart.release));
-    assert.match(section, /revok|revocation/i);
-    assert.match(section, /fresh check/i);
+test('a credential status check and a fresh licence check answer different questions', () => {
+  for (const [prefix, status, withdrawal, current, policy] of [
+    ['', /status list entry/i, /suspend.*revoke/i, /fresh check/i, /version 2 verification policy/i],
+    ['fr/', /liste de statuts/i, /suspendre.*révoquer/i, /nouvelle vérification/i, /politique de vérification de version 2/i],
+  ]) {
+    const [example, faq] = page(prefix + 'examples/verifiable-credentials').split('<SolutionFaq');
+    assert.match(example, withdrawal);
+    assert.match(example, current);
+    assert.match(faq, status);
+    assert.match(faq, policy);
+    assert.match(faq, current);
+    assert.match(faq, /\/operate\/evidence-credential-status\//);
+    assert.match(faq, /\/configure\/verify-an-evidence-answer\/#check-a-credentials-status/);
+    assert.doesNotMatch(faq, /v0\.60\.0|cannot suspend or revoke|ni révocation/i);
   }
-  assert.match(faq, /no (?:credential )?status list/i);
-  assert.match(faq, /does not check.*revok|cannot detect.*revok/i);
-  assert.doesNotMatch(faq, /current software cannot revoke/i);
 });
 
 test('a fresh licence check asks the register and accounts for old extracts', () => {
-  const faq = page('solutions/check-a-fact').split('<SolutionFaq')[1];
+  const faq = page('examples/check-a-fact').split('<SolutionFaq')[1];
   assert.match(faq, /licence status/i);
   assert.match(faq, /fresh check/i);
   assert.match(faq, /extract/i);
-  assert.match(faq, /\/solutions\/verifiable-credentials\//);
+  assert.match(faq, /\/examples\/verifiable-credentials\//);
 });

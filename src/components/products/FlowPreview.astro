@@ -1,0 +1,132 @@
+---
+import { localeForPath, translator } from '../../i18n';
+import { releaseSource } from '../../data/product-overview';
+import { quickstart } from '../../data/quickstart';
+import { flowPreview } from '../../data/home-rules';
+import Copy from '../home/Copy.astro';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+---
+<section id="evaluation" aria-labelledby="flow-title">
+  <div class="dev-wrap dev-section">
+    <div>
+      <p class="dev-kicker">Registry Flow</p>
+      <h2 id="flow-title">{t("Define how a service works.", "Testez une procédure de renouvellement.")}</h2>
+      <p class="dev-lead">{t("Test what happens when an officer approves or declines a licence renewal. Registry Flow uses simulated replies in this example. No records change.", "Que se passe-t-il si un agent accepte ou refuse de renouveler une autorisation d’exercer ? Dans cet exemple, Registry Flow simule les réponses sans modifier le registre.")}</p>
+      <p>{t("The Flow preview runs procedures for one office. Run", "La préversion de Flow permet d’exécuter une procédure au sein d’un seul service. Lancez")} <code>rstack install flow</code> {t("with a fresh installation of", "sur une nouvelle installation de")} Registry Stack {quickstart.release}. {t("Run both tests from the root of the", "Lancez les deux tests à la racine du")} <a href={releaseSource} hreflang="en">{t("Registry Stack source tree", "dépôt Registry Stack")} {quickstart.release}{t("", " (en anglais)")}</a>.</p>
+      <div class="command" data-pane>
+        <code data-copy-text>{flowPreview.command}</code>
+        <Copy label={t("Copy renewal test command", "Copier la commande de test")} />
+      </div>
+      <a class="dev-link" hreflang="en" href={flowPreview.href}>{t("Set up Flow in the permit tutorial", "Configurer Flow pour une demande de permis (en anglais)")} <Icon name="out" /></a>
+    </div>
+
+    <figure data-switch data-initial="approved">
+      <figcaption>{t("Simulated renewal", "Simulation de renouvellement")} <span>L-121</span></figcaption>
+      <div class="diagram">
+        <div class="step">{t("Read licence", "Consulter la fiche")}</div>
+        <div class="step review">{t("Review renewal", "Examiner la demande")}</div>
+        <div class="branches" data-controls hidden role="group" aria-label={t("Simulated review decision", "Simuler la décision de l’agent")}>
+          <button type="button" data-choice="approved" data-flow-choice="approved" aria-controls="flow-approved">{t('Approved', 'Accord')}</button>
+          <button type="button" data-choice="declined" data-flow-choice="declined" aria-controls="flow-declined">{t('Declined', 'Refus')}</button>
+        </div>
+        <div class="paths">
+          <span>{t("Request renewal", "Demander le renouvellement")}</span>
+          <span>{t("Stop here", "Arrêter la procédure")}</span>
+        </div>
+      </div>
+      <div class="outcomes" aria-live="polite">
+        <p data-pane="approved" data-flow-result="approved" id="flow-approved">
+          <strong>{t('Approved', 'Accord')}</strong> {t("The procedure asks the register to extend the licence to 31 January 2028. The simulated register confirms the change.", "La procédure demande au registre de prolonger l’autorisation jusqu’au 31 janvier 2028. Le registre simulé confirme la modification.")}
+          <samp>success.json → done</samp>
+        </p>
+        <p data-pane="declined" data-flow-result="declined" id="flow-declined">
+          <strong>{t('Declined', 'Refus')}</strong> {t("The procedure stops after review. The test passes because it expects no request to change the expiry date.", "La procédure s’arrête après l’examen. Comme prévu, le registre ne reçoit aucune demande de prolongation. Le test réussit.")}
+          <samp>declined.json → review_rejected</samp>
+        </p>
+      </div>
+    </figure>
+  </div>
+</section>
+<script>
+  import '../home/interactions';
+</script>
+<style>
+  #evaluation {
+    background: radial-gradient(ellipse at 12% 110%, #143b86, transparent 70%),
+      linear-gradient(110deg, #102458, #0b1633);
+    border-block: 1px solid #213b72;
+  }
+  .dev-wrap { display: grid; align-items: center; gap: clamp(32px, 5vw, 78px); }
+  @media (min-width: 930px) {
+    .dev-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  h2, figure, .outcomes p { margin: 0; }
+  .dev-lead { margin-top: 16px; text-wrap: pretty; }
+  p:not(.dev-kicker) { color: #d2e0fc; }
+  .command, figcaption {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .command {
+    padding: 6px 6px 6px 16px; background: #060f22; border: 1px solid #3c598a;
+    border-radius: 8px; margin-bottom: 10px;
+  }
+  .command code { font-size: .9rem; padding-block: 6px; user-select: all; }
+  figure {
+    background: #060f22; border: 1px solid #3c598a; border-radius: 14px;
+    box-shadow: var(--offset-md); overflow: hidden;
+  }
+  figcaption {
+    padding: 14px 5%; font: 600 .95rem/1.5 var(--dev-mono);
+    background: #0c1933; border-bottom: 1px solid #324a73;
+  }
+  figcaption span { color: var(--dev-blue); }
+  .diagram {
+    padding: 24px 5%; text-align: center; font-size: .95rem;
+    background: radial-gradient(#223457 1px, transparent 1px) center / 16px 16px;
+  }
+  .step, button {
+    background: #101f3d; border: 1px solid #5071a8; border-radius: 8px;
+    padding: 8px 4px; font-weight: 600;
+  }
+  .step { margin-inline: auto; width: min(100%, 12rem); }
+  .review { margin-top: 20px; position: relative; }
+  .review::before {
+    content: ''; position: absolute; bottom: 100%; left: 50%;
+    height: 21px; border-left: 2px solid #83b3ff;
+  }
+  [data-active] .review::after {
+    content: ''; position: absolute; top: 100%; left: 50%;
+    height: 10px; border-left: 2px solid #83b3ff;
+  }
+  .branches, .paths { display: grid; grid-template-columns: 1fr 1fr; }
+  button {
+    position: relative; width: 94%; max-width: 10rem; justify-self: center;
+    margin-top: 25px; min-height: 44px; font-size: .9rem; color: #c3d5f8;
+  }
+  button::before {
+    content: ''; position: absolute; bottom: 100%; height: 16px;
+    border-top: 2px solid; width: calc(53.2% + 1px); border-color: #5071a8;
+  }
+  .branches { max-width: 21rem; margin-inline: auto; }
+  button:first-child::before { left: 50%; border-left: 2px solid; border-top-left-radius: 8px; }
+  button:last-child::before { right: 50%; border-right: 2px solid; border-top-right-radius: 8px; }
+  button[aria-pressed=true]::before { border-color: var(--dev-green); z-index: 1; }
+  button:hover, button[aria-pressed=true] {
+    color: #fff; background: #214885; border-color: #9dc5ff;
+  }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #9dc5ff; }
+  .paths { max-width: 21rem; margin: 10px auto 0; }
+  .paths span { padding-inline: 4px; font-size: .9rem; }
+  figure:not([data-active]) .paths { display: none; }
+  [data-active=approved] .paths span:first-child,
+  [data-active=declined] .paths span:last-child { color: var(--dev-green); font-weight: 700; }
+  .outcomes { border-top: 1px solid #324a73; padding: 18px 5%; }
+  .outcomes p { font-size: 1rem; }
+  .outcomes p + p { margin-top: 16px; }
+  [data-active] .outcomes p { margin-top: 0; }
+  strong { color: #fff; margin-right: .4em; }
+  samp { display: block; margin-top: 10px; font: .85rem/1.5 var(--dev-mono); color: var(--dev-blue); }
+</style>

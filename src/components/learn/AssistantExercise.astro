@@ -1,4 +1,7 @@
 ---
+import { govTechLinks } from '../../data/govtech';
+import { clerkPrompt, frenchSteps } from '../../data/fr/licence-example';
+import { localeForPath, localizedPath, translator } from '../../i18n';
 import { clerk } from '../../data/licence-example';
 import { skillHref } from '../../data/home';
 import { launcher } from '../../data/launcher';
@@ -11,8 +14,11 @@ import StepResults from './StepResults.astro';
 import './guide.css';
 import './licence-guide.css';
 
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
 const start = 'rstack dev start . --clean';
-const again = 'rstack dev stop\n' + start;
+const again = 'rstack dev stop &&\n  ' + start;
 const [registry, ...others] = clerk.change;
 const journey = others.pop()!;
 ---
@@ -21,21 +27,31 @@ const journey = others.pop()!;
   <header class="guide-hero">
     <div class="dev-wrap dev-section guide-intro">
       <div>
-        <p class="dev-kicker">Build with AI</p>
-        <h1 id="ai-title">Let your assistant write the rule. <span>Let a test check it.</span></h1>
-        <p class="dev-lead">Give this prompt to your coding assistant. It asks for a clerk who can read licences and cannot change them, and for two tests that check it. The register runs without an AI model.</p>
-        <p>Open <code>licence/first-step</code> from <a href="/get-started/#model">Get started</a>. Keep real data and secrets out of the conversation.</p>
+        <p class="dev-kicker">{t('Build with AI', 'Créer avec l’IA')}</p>
+        <h1 id="ai-title">{t('Let your assistant write the rule.', 'Demandez une règle à votre assistant.')} <span>{t('Let a test check it.', 'Vérifiez-la avec un test.')}</span></h1>
+        <p class="dev-lead">{t(
+          'Ask your coding assistant for a clerk who can read licences and cannot change them. Check both permissions with tests. The register runs without an AI model.',
+          'Demandez à votre assistant de programmation de créer un rôle qui permet de consulter les autorisations d’exercer sans pouvoir les modifier. Testez ces deux droits. Le registre fonctionne sans modèle d’IA.',
+        )}</p>
+        <p>{t('Start Docker and', 'Lancez Docker et')} <a href={l('/get-started/#install')}>{t('install the tools', 'installez les outils')}</a>.
+          {t('Open', 'Ouvrez')} <code>licence/first-step</code> {t('from', 'dans l’exemple des')}
+          <a href={l(t('/get-started/#model', '/get-started/#licence'))}>{t('Get started', 'Premiers pas')}</a>.
+          {t('Keep real data and secrets out of the conversation.', 'Ne communiquez ni données réelles ni secrets à l’assistant.')}</p>
+        {locale === 'fr' && <p><a href="#model">Concevoir votre modèle</a> · <a href="#worked-example">Ajouter un champ à un annuaire</a></p>}
         <ReleaseNote />
       </div>
-      <div id="brief">
-        <CodeBlock brief label="Prompt" text={clerk.prompt} />
+      <div id={t('brief', 'licence-brief')}>
+        <CodeBlock brief label={t('Prompt', 'Consigne')} text={t(clerk.prompt, clerkPrompt)} />
       </div>
     </div>
   </header>
 
   <section class="dev-wrap dev-section" aria-labelledby="change-title">
-    <h2 id="change-title">Read the change.</h2>
-    <p class="intro">Compare the proposal with this one. Names and order can differ. Check that the clerk has <code>get</code> and <code>list</code> only, and that the two new steps expect 200 and 403.</p>
+    <h2 id="change-title">{t('Read the change.', 'Vérifiez les modifications.')}</h2>
+    <p class="intro">{t('Compare the proposed changes with these files. Give the clerk only', 'Comparez les modifications proposées aux extraits ci-dessous. Le rôle clerk doit se limiter aux opérations')} <code>get</code> {t('and', 'et')} <code>list</code>{t(
+      '. Check that the two new steps expect 200 and 403. Save the changes you approve.',
+      '. Les deux nouvelles étapes doivent prévoir les réponses 200 et 403. Enregistrez les modifications que vous approuvez.',
+    )}</p>
     <div class="files">
       <Change change={registry} />
       <div>{others.map(change => <Change change={change} />)}</div>
@@ -46,62 +62,76 @@ const journey = others.pop()!;
   <section class="guide-band" aria-labelledby="run-title">
     <div class="dev-wrap guide-step">
       <div>
-        <h2 id="run-title">Start the register.</h2>
-        <p>Stop it first if it is running. <code>--clean</code> deletes this example’s data, so that the tests run again.</p>
-        <p>The officer gets 400, because the change needs a proposal. The clerk gets 403, because the clerk may not edit licences at all.</p>
+        <h2 id="run-title">{t('Start the register.', 'Démarrez le registre.')}</h2>
+        <p>{t('If the project is running, stop it with', 'Si le projet est en cours d’exécution, arrêtez-le avec')} <code>rstack dev stop</code>.</p>
+        <p><code>--clean</code> {t(
+          'permanently deletes the project’s data, keys and audit logs so the tests run again. Use it only in this disposable example.',
+          'supprime définitivement les données, les clés et les journaux d’audit du projet pour relancer les tests. Réservez cette option à cet exemple fictif.',
+        )}</p>
+        <p>{t(
+          'The officer gets 409, because the change needs a proposal. The clerk gets 403, because the clerk may not edit licences at all.',
+          'L’agent reçoit une réponse 409 car la modification exige une proposition. Avec le rôle clerk, il obtient 403 car il n’a pas le droit de modifier la fiche.',
+        )}</p>
+        <p><code>officer</code> · <code>409 mutation.proposal-required</code><br />
+          <code>clerk</code> · <code>403 profile.not-authorized</code></p>
       </div>
       <div class="guide-stack">
         <CodeBlock label="licence/first-step" text={start}>
-          <p class="printed">{clerk.passed}</p>
+          <p class="printed" lang="en">{clerk.passed}</p>
         </CodeBlock>
-        <StepResults steps={clerk.steps} />
+        <StepResults steps={locale === 'fr' ? frenchSteps(clerk.steps) : clerk.steps} />
       </div>
     </div>
   </section>
 
   <section class="dev-wrap guide-step" aria-labelledby="fail-title">
     <div>
-      <h2 id="fail-title">Check that the test can fail.</h2>
-      <p>Give the clerk permission to edit, then start again.</p>
-      <p>The clerk now has permission, so the register gets as far as the next rule. That rule requires a proposal, so the answer is 400.</p>
-      <p>Undo this change when you finish.</p>
+      <h2 id="fail-title">{t('Check that the test can fail.', 'Vérifiez que le test détecte une erreur.')}</h2>
+      <p>{t('Give the clerk permission to edit, then start again.', 'Donnez au rôle clerk le droit de modifier une fiche, puis redémarrez le registre.')}</p>
+      <p>{t('The clerk now has permission, so the register gets as far as the next rule. That rule requires a proposal, so the answer is 409.', 'Le registre constate que le rôle clerk autorise la modification. Il applique alors la règle suivante, qui exige une proposition. Il renvoie donc 409.')}</p>
+      <p>{t(
+        'The register stays running after the test fails. Remove the edit permission again and repeat the command to check that the tests pass. Finish with',
+        'Le registre reste actif après l’échec du test. Retirez à nouveau le droit de modifier la fiche. Relancez la commande pour vérifier que les tests réussissent. Terminez par',
+      )} <code>rstack dev stop</code>.</p>
     </div>
     <div class="guide-stack">
       {clerk.mistake.map(change => <Change change={change} />)}
       <CodeBlock label="licence/first-step" text={again}>
-        <p class="printed">{clerk.failed}</p>
+        <p class="printed" lang="en">{clerk.failed}</p>
       </CodeBlock>
     </div>
   </section>
 
-  {launcher && <AgentSkills active={launcher} />}
+  {locale === 'en' && launcher && <AgentSkills active={launcher} />}
 
-  <section class="guide-band" id="model" aria-labelledby="model-title">
-    <div class="dev-wrap guide-step">
-      <div>
-        <h2 id="model-title">Plan a register of your own.</h2>
-        <p>The <code>registry-model</code> skill asks what a record represents and who may change it. It proposes a design and tests without changing your files.</p>
-        <p><a href={skillHref}>Read registry-model/SKILL.md</a></p>
+  {locale === 'en' && (
+    <section class="guide-band" id="model" aria-labelledby="model-title">
+      <div class="dev-wrap guide-step">
+        <div>
+          <h2 id="model-title">Plan a register of your own.</h2>
+          <p>The <code>registry-model</code> skill asks what a record represents and who may change it. It proposes a design and tests without changing your files.</p>
+          <p><a href={skillHref}>Read registry-model/SKILL.md</a></p>
+        </div>
+        <div class="guide-stack">
+          <p>Open an existing project or run <code>rstack breg init my-register</code> to create a sample directory. Review the skill, then save it inside the project at the path for your tool.</p>
+          <ul class="skill-paths">
+            <li><strong>Claude Code</strong> <code>/registry-model</code><br /><code>.claude/skills/registry-model/SKILL.md</code></li>
+            <li><strong>Codex</strong> <code>$registry-model</code><br /><code>.agents/skills/registry-model/SKILL.md</code></li>
+          </ul>
+        </div>
       </div>
-      <div class="guide-stack">
-        <p>If you used the homepage command for Claude Code or Codex, open <code>my-register/</code> in that tool. The skill is already there. Otherwise, save the file in your project at the path for your tool.</p>
-        <ul class="skill-paths">
-          <li><strong>Claude Code</strong> <code>/registry-model</code><br /><code>.claude/skills/registry-model/SKILL.md</code></li>
-          <li><strong>Codex</strong> <code>$registry-model</code><br /><code>.agents/skills/registry-model/SKILL.md</code></li>
-        </ul>
-      </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <section class="dev-wrap guide-step" id="uses" aria-labelledby="uses-title">
-    <h2 id="uses-title">Other uses of AI.</h2>
+    <h2 id="uses-title">{t('Other uses of AI.', 'Autres usages de l’IA.')}</h2>
     <ul class="more-links">
-      <li><a href="/ai/service-design/">Service design with a delivery partner (paid) <Icon name="arrow" size={16} /></a></li>
-      <li><a href="/customization/">How GovTech Studio uses AI in a paid pilot <Icon name="arrow" size={16} /></a></li>
-      <li><a href="/products/studio/">Review a project in Registry Studio (Preview) <Icon name="arrow" size={16} /></a></li>
+      <li><a href={l('/get-started/#customize')}>{t('Adapt a registry model', 'Adapter un modèle de registre')} <Icon name="arrow" size={16} /></a></li>
+      <li><a href={govTechLinks(locale).design}>{t('Service design with GovTech Studio (paid)', 'Concevoir un service avec GovTech Studio (prestation payante)')} <Icon name="out" size={16} /></a></li>
+      <li><a href={l('/products/studio/')}>{t('Review a project in Service Builder (Preview)', 'Examiner un projet dans Service Builder (préversion)')} <Icon name="arrow" size={16} /></a></li>
       <li id="citizen-access">
-        <a href="/ai/citizen-access/">Citizen access with an assistant <Icon name="arrow" size={16} /></a>
-        <p>This separate preview needs a configured service. An approved assistant can draft a request. The person checks and submits it on the official website.</p>
+        <a href={l('/ai/citizen-access/')}>{t('Citizen access with an assistant', 'Accès des citoyens avec un assistant')} <Icon name="arrow" size={16} /></a>
+        <p>{t('This separate preview needs a configured service. An approved assistant can draft a request. The person checks and submits it on the official website.', 'Cette fonctionnalité en préversion nécessite un service configuré. Un assistant autorisé peut préparer une demande. La personne la vérifie et l’envoie sur le site officiel.')}</p>
       </li>
     </ul>
   </section>

@@ -1,10 +1,12 @@
 import type { ProductKey } from './product-guides.ts';
 import { quickstart } from './quickstart.ts';
-import { changes, exampleHref, exampleText, removal, excerpt, request as savedRequest, response, type Rule, type Sample } from '../lib/examples.ts';
+import { changes, exampleText, removal, excerpt, request as savedRequest, response, type Rule, type Sample } from '../lib/examples.ts';
 
 // One surveyor's licence register. The files and the captured exchanges live
 // in examples/. Name the fields to show here. Never retype a value.
 const register = 'examples/licence-register/';
+const first = 'examples/first-step/';
+const refusedEdit = first + 'responses/edit-the-record-directly.json';
 
 /** Who sends each request, by the name in the journey file. */
 export const people: Record<string, string> = {
@@ -16,17 +18,14 @@ export const people: Record<string, string> = {
 };
 const request = (source: string, fields?: string[]) => savedRequest(source, people, fields);
 
-/** The register, the review and the signed answer in one project. */
-export const evidenceFolder = exampleHref('examples/licence-evidence', 'tree');
-
 const reviewRule = excerpt(register + 'casework/casework.yaml', 'stages:', 6);
 
 export const samples = {
   reviewRule: { rules: [reviewRule] },
   // From the same register as the list on Get started.
   refusedEdit: {
-    request: request('examples/first-step/responses/edit-the-record-directly.json'),
-    responses: [response('examples/first-step/responses/edit-the-record-directly.json', ['code', 'detail'])],
+    request: request(refusedEdit),
+    responses: [response(refusedEdit, ['code', 'detail'])],
   },
 } satisfies Record<string, Sample>;
 
@@ -49,8 +48,9 @@ const run = (folder: typeof exampleFolders[number], journey: string, products: s
   title,
   body,
   products,
-  docker: !products.includes('render'),
+  docker: products.some(name => name !== 'document-generation'),
   commands: `${getExamples}\ncd licence/${folder}\nrstack dev start .`,
+  localCommands: `tar -xzf licence.tar.gz &&\n  cd licence/${folder} &&\n  rstack dev start .`,
   // The line that a passing run prints. The name comes from the journey file.
   result: `Journey ${excerpt(`examples/${folder}/journeys.yaml`, `- id: ${journey}`, 1).code.replace('- id: ', '')} passed`,
 });
@@ -59,12 +59,11 @@ const run = (folder: typeof exampleFolders[number], journey: string, products: s
 export const runs: Record<ProductKey, ReturnType<typeof run>> = {
   'base-registry': run('first-step', 'first-licence', ['breg'], 'Run this register.', 'It registers a licence, then tries to edit it directly.'),
   casework: run('licence-register', 'reinstate-a-licence', ['breg', 'casework'], 'Run the whole review.', 'The officer is refused, a colleague approves, and the register applies the change.'),
-  'evidence-gateway': run('licence-evidence', 'reinstate-a-licence', ['breg', 'casework', 'evidence'], 'Ask before and after.', 'The same question returns false, then true once a colleague approves.'),
-  render: run('licence-letter', 'reinstatement-letter', ['render'], 'Make the letter.', 'The start-up test requests the letter and checks the answer.'),
-  messaging: run('licence-notice', 'tell-the-holder', ['messaging'], 'Send the notice.', 'It goes to a test gateway on your computer. No real message leaves it.'),
+  'evidence-gateway': run('licence-evidence', 'reinstate-a-licence', ['breg', 'casework', 'evidence'], 'Ask before and after.', 'The same question returns false before the review and true after the register applies the approved change.'),
+  render: run('licence-letter', 'reinstatement-letter', ['document-generation'], 'Make the letter.', 'The start-up test requests the letter and checks the answer.'),
+  messaging: run('licence-notice', 'tell-the-holder', ['notifications'], 'Send the notice.', 'It goes to a test gateway on your computer. No real message leaves it.'),
 };
 
-const first = 'examples/first-step/';
 const firstOutput = (name: string) => exampleText(first + 'responses/' + name + '.txt');
 
 /** Get started: the first project, its rule and what each run prints. */
@@ -72,7 +71,7 @@ export const firstStep = {
   steps: [
     { status: 201, id: 'register-licence', text: 'The officer registers a licence.' },
     { status: 200, id: 'read-licence', text: 'The officer reads it. It is suspended.' },
-    { status: 400, id: 'edit-the-record-directly', text: 'The officer tries to make it active. The register refuses.' },
+    { status: samples.refusedEdit.responses[0].status, id: 'edit-the-record-directly', text: 'The officer tries to make it active. The register refuses.' },
   ],
   rule: removal(excerpt(first + 'registry.yaml', 'mutationPolicy:', 2)),
   passed: firstOutput('start'),
@@ -82,7 +81,7 @@ export const firstStep = {
 
 /** Build with AI: the change that the prompt asks for, and how its test can fail. */
 export const clerk = {
-  prompt: 'In this licence register, add a clerk who can read licences and cannot change them. Follow the way the officer is set up in registry.yaml, service.yaml and dev.yaml. Then add two steps to journeys.yaml: the clerk reads the licence and gets 200, and the clerk tries to edit it and gets 403 with the code profile.not-authorized. Use the sample data. Show me the changes before you write them.',
+  prompt: 'In this licence register, add a clerk who can read licences and cannot change them. Follow the way the officer is set up in registry.yaml, service.yaml and dev.yaml. Then add two steps to journeys.yaml. The clerk reads the licence and gets 200, and the clerk tries to edit it and gets 403 with the code profile.not-authorized. Use the sample data. Show me the changes before you write them.',
   change: changes(first + 'responses/add-a-clerk.diff'),
   mistake: changes(first + 'responses/let-the-clerk-edit.diff'),
   steps: [
@@ -95,6 +94,7 @@ export const clerk = {
 
 const programs = 'examples/licence-client/';
 const version = quickstart.release.slice(1);
+const separatePaths = '\\\n  --install-root "$install_root" \\\n  --bin-dir "$bin_dir"';
 
 /** Client SDKs: two programs that do the same, and the commands to run them. */
 export const client = {
@@ -104,7 +104,15 @@ export const client = {
   /** The licences after the review, before the program runs. */
   list: exampleText(register + 'responses/list-licences.txt'),
   start: runs.casework.commands,
-  connect: 'source ../licence-client/connect.sh\ncd ../licence-client',
+  startSeparate: [
+    'rstack ' + separatePaths + ' \\\n  install breg casework',
+    getExamples,
+    'cd licence/licence-register',
+    'rstack ' + separatePaths + ' \\\n  dev start .',
+  ].join(' &&\n'),
+  stopSeparate: 'rstack --install-root "$install_root" --bin-dir "$bin_dir" dev stop',
+  connect: 'source ../licence-client/connect.sh &&\n  cd ../licence-client',
+  connectSeparate: `source ../licence-client/connect.sh ${separatePaths} &&\n  cd ../licence-client`,
   runNode: `npm --prefix . install @registrystack/client-node@${version}\nnode reinstate.mjs`,
   runPython: `uv venv &&\n  uv pip install registry-stack-client==${version}\nuv run --no-project python reinstate.py`,
 };
@@ -155,7 +163,7 @@ export const exampleRows = [
   },
   {
     folder: 'licence-letter', title: 'Make the letter.', href: '/products/render/', needs: needs('render'),
-    body: 'Render fills in a template with the details of the licence and returns a PDF.',
+    body: 'Registry Document Generation fills in a template with the details of the licence and returns a PDF.',
   },
   {
     folder: 'licence-notice', title: 'Send the notice.', href: '/products/messaging/', needs: needs('messaging'),
@@ -166,33 +174,4 @@ export const exampleRows = [
     needs: 'licence-register, running · Docker · jq · Node.js or Python',
     body: 'A Node.js or Python program asks to reinstate a suspended licence.',
   },
-];
-
-/** One licence through the five components, for the Products page. */
-export const licenceStory: { key: ProductKey; title: string; body: string; route: string }[] = [
-  {
-    key: 'base-registry', title: 'Keep the record',
-    body: 'The register refuses a direct edit. The change needs a proposal.',
-    route: 'POST /v1/actions/{action}/proposals',
-  },
-  {
-    key: 'casework', title: 'Review the change',
-    body: 'A colleague approves. The officer who asked cannot.',
-    route: 'POST /v1/review-tasks/{task_id}/decisions',
-  },
-  {
-    key: 'evidence-gateway', title: 'Answer a question',
-    body: 'A planning office asks if the licence is active. It gets a signed yes or no.',
-    route: 'POST /v1/evidence',
-  },
-  {
-    key: 'render', title: 'Write the letter',
-    body: 'Your application requests a PDF from the updated licence.',
-    route: 'POST /v1/render/{documentType}',
-  },
-  {
-    key: 'messaging', title: 'Tell the holder',
-    body: 'Your application sends one notice in the holder’s language.',
-    route: 'POST /v1/messages',
-  },
-];
+] as const;

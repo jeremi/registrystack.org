@@ -1,111 +1,73 @@
 ---
-import Base from '../layouts/Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import { describeServiceHref } from '../data/contact';
+import Resource from '../layouts/Resource.astro';
+import { govTechLinks } from '../data/govtech';
 import { teamRecordFull } from '../data/team';
 
+const studio = govTechLinks('en');
 const pageTitle = 'About | Registry Stack';
 const pageDescription =
-  'Aubex Consulting LLC builds and supports Registry Stack. Registry Stack is open-source software for public registers.';
+  'Aubex Consulting LLC maintains Registry Stack. Learn who works on the project and how to operate the open-source components independently.';
 ---
 
-<Base title={pageTitle} description={pageDescription}>
-  <SiteHeader current="about" />
-
-  <main id="main-content" tabindex="-1">
-    <section class="hero" aria-labelledby="about-hero-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">About</p>
-          <h1 id="about-hero-title">Aubex Consulting LLC builds and supports Registry Stack.</h1>
-          <p class="hero-lead">
-            The core software is open source under the Apache-2.0 licence. Your own team or a provider you choose can use it with or without Aubex Consulting LLC.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="about-work-title">
-      <div class="section-inner">
-        <div class="section-heading">
-          <p class="eyebrow">What we do</p>
-          <h2 id="about-work-title">Optional services and tools</h2>
-          <p>GovTech Studio by Aubex offers paid implementation, support and operations. Registry Studio is our separate tool for designing a register.</p>
-        </div>
-        <div class="about-cards">
-          <article class="quiet-card">
-            <h3>Pilot register implementation</h3>
-            <p>We implement one register and its service together with your own team. We agree the scope with you in writing before work starts. The <a href="/pricing/">pricing page</a> sets out what we agree.</p>
-          </article>
-          <article class="quiet-card">
-            <h3>Annual support</h3>
-            <p>You can buy annual support separately. Your team or your chosen operator runs the service. We agree which products and versions to cover. See <a href="/pricing/">how support works</a>.</p>
-          </article>
-          <article class="quiet-card">
-            <h3>Registry Studio</h3>
-            <p>Registry Studio is a commercial authoring tool. It is in Preview. It has its own licensing terms. The Apache-2.0 licence of the core software does not cover it. You do not need Studio to run or change a service. <a href="/products/studio/">About Registry Studio</a></p>
-          </article>
-          <article class="quiet-card">
-            <h3>Service design</h3>
-            <p>We mainly deliver service design work through our partners. <a href="/ai/service-design/">About service design</a></p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-muted" aria-labelledby="about-people-title">
-      <div class="section-inner split">
-        <div class="section-heading compact">
-          <p class="eyebrow">Who you work with</p>
-          <h2 id="about-people-title">Aubex’s CEO brings ten years of government registry work.</h2>
-          <p>{teamRecordFull}</p>
-          <p>Jeremi also has these roles:</p>
-          <ul class="person-roles">
-            <li>Lead of <a href="https://openspp.org/">OpenSPP</a>. OpenSPP is open-source software for social protection programmes, stewarded by ACN.</li>
-            <li>Member of the <a href="https://spdci.org/">SP-DCI</a> standards committee. The committee sets common standards for social protection systems to exchange data.</li>
-            <li>Member of the <a href="https://www.govstack.global/">GovStack</a> working groups on AI and on the Digital Registries building block. The groups write open specifications for digital government services.</li>
-          </ul>
-        </div>
-        <div class="quiet-card">
-          <h3>Your register does not depend on us.</h3>
-          <ul class="check-list">
-            <li>The core software is open source under the Apache-2.0 licence.</li>
-            <li>Your rules and configuration are files that your own team keeps.</li>
-            <li>The <a href="https://docs.registrystack.org/">documentation</a> is public.</li>
-            <li>Your own team or a provider you appoint can run and support your register. Or we can run and support it for you. We charge for hosting separately.</li>
-          </ul>
-          <p class="company-note">
-            Aubex Consulting LLC is based in San Francisco, United States. Read the <a href="/imprint/">legal notice</a>.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="final-cta" aria-labelledby="about-next-title">
-      <div class="section-inner">
-        <p class="eyebrow">Next step</p>
-        <h2 id="about-next-title">Talk to us about your register.</h2>
-        <p>Tell us who you are and what you need. You do not need a budget to ask. You can start from a new mandate with no register yet.</p>
+<Resource title={pageTitle} description={pageDescription}>
+  <section class="hero" aria-labelledby="about-hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">About</p>
+        <h1 id="about-hero-title">Who maintains Registry Stack?</h1>
+        <p class="hero-lead">
+          Aubex Consulting LLC builds and maintains Registry Stack. The open-source components use the Apache-2.0 licence. Your team can run them independently or choose a provider.
+        </p>
         <div class="hero-actions">
-          <a class="button button-primary" href={describeServiceHref('Aubex and Registry Stack')} data-journey="service-inquiry">Discuss your service</a>
-          <a class="button button-secondary" href="/pricing/">Implementation and pricing</a>
+          <a class="button button-primary" href="/community/">Contribute to the project</a>
+          <a class="button button-secondary" href="/self-hosting/">Host your own register</a>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <SiteFooter />
-</Base>
+  <section class="section section-muted" aria-labelledby="about-people-title">
+    <div class="section-inner split">
+      <div class="section-heading compact">
+        <p class="eyebrow">Project maintainer</p>
+        <h2 id="about-people-title">Jeremi Joslin leads Aubex.</h2>
+        <p>{teamRecordFull}</p>
+        <ul class="person-roles">
+          <li>Jeremi leads <a href="https://openspp.org/">OpenSPP</a>. OpenSPP is open-source software for social protection programmes, stewarded by ACN.</li>
+          <li>He sits on the <a href="https://spdci.org/">SP-DCI</a> standards committee. The committee sets common standards for social protection systems to exchange data.</li>
+          <li>He contributes to the <a href="https://www.govstack.global/">GovStack</a> working groups on AI and on the Digital Registries building block. The groups write open specifications for digital government services.</li>
+        </ul>
+      </div>
+      <div class="quiet-card">
+        <h3>You keep control of your register</h3>
+        <ul class="check-list">
+          <li>The core software is open source under the Apache-2.0 licence.</li>
+          <li>Your rules and configuration are files that your own team keeps.</li>
+          <li>The <a href="https://docs.registrystack.org/">documentation</a> is public.</li>
+          <li>Your own team or a provider you appoint can run and support your register.</li>
+        </ul>
+        <p class="company-note">
+          Aubex Consulting LLC is based in San Francisco, United States. Read the <a href="/imprint/">legal notice</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="about-work-title">
+    <div class="section-inner">
+      <div class="section-heading">
+        <p class="eyebrow">Evaluation</p>
+        <h2 id="about-work-title">How can you try Registry Stack?</h2>
+        <p>Follow the <a href="/for-institutions/">evaluation guide</a> with sample data. Your team can edit the configuration and run the service without Service Builder.</p>
+        <p><a href="/products/studio/">Service Builder</a> is a commercial design tool in Preview. It has its own licensing terms.</p>
+        <p id="about-next-title">For paid implementation or support, see <a href={studio.services}>GovTech Studio by Aubex</a>.</p>
+      </div>
+    </div>
+  </section>
+
+</Resource>
 
 <style>
-  .about-cards {
-    display: grid;
-    gap: 20px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: clamp(24px, 4vw, 36px);
-  }
-
   .quiet-card h3 {
     margin-top: 0;
   }
@@ -133,15 +95,10 @@ const pageDescription =
   }
 
   /* Links in these lists sit inside running text, so they are underlined. */
+  .section-heading a,
   .person-roles a,
   .check-list a,
   .company-note a {
     text-decoration: underline;
-  }
-
-  @media (max-width: 720px) {
-    .about-cards {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

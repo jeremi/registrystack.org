@@ -5,7 +5,9 @@
 // each with one .http file per step. It also holds what the application sent
 // and received for the letter and the notice:
 //   letter/{request.json,headers.txt,missing-holder.txt,letter-page-1.png}
-//   notice/{request-en,request-fr,request-other,revisions}.json
+//   notice/{request-en,request-fr,request-other}.json
+//   notice/{request-en,request-fr}.key (the synthetic idempotency keys)
+//   list-licences.txt and output.txt (CLI and client output)
 //   notice/{en-1,en-2,fr-1,other-content}.txt
 // The project's journey file says who sends each request. The steps that are
 // not in it name the person here. Only Content-Type survives the import.
@@ -13,8 +15,8 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } fro
 import { join, resolve } from 'node:path';
 
 const [captures, release] = process.argv.slice(2);
-if (!captures || !/^v\d+\.\d+\.\d+$/.test(release ?? '')) {
-  console.error('Usage: node scripts/import-example-responses.mjs CAPTURE_DIR vX.Y.Z');
+if (!captures || !/^v\d+\.\d+\.\d+(?:-dev)?$/.test(release ?? '')) {
+  console.error('Usage: node scripts/import-example-responses.mjs CAPTURE_DIR vX.Y.Z[-dev]');
   process.exit(1);
 }
 
@@ -88,8 +90,13 @@ files.push(['licence-letter/responses/make-the-letter.json', {
   request: post('/v1/render/reinstatement', { ...letter, data: withoutHolder }),
   response: answer('letter/missing-holder.txt'),
 }]);
-// send-notice.sh makes the key from the revision, so repeating it repeats the key.
-const [revision] = JSON.parse(captured('notice/revisions.json')).items;
+// Preserve the two random keys that send-notice.sh used, including retries.
+const keys = Object.fromEntries(['en', 'fr'].map(locale => {
+  const key = captured(`notice/request-${locale}.key`).trim();
+  if (!/^[a-f0-9]{32}$/.test(key)) throw new Error(`Invalid ${locale} notice idempotency key`);
+  return [locale, key];
+}));
+if (keys.en === keys.fr) throw new Error('Each notice requires its own idempotency key');
 for (const [step, locale, file, body = locale] of [
   ['send-in-english', 'en', 'en-1'], ['repeat-the-request', 'en', 'en-2'], ['send-in-french', 'fr', 'fr-1'],
   ['same-key-other-content', 'en', 'other-content', 'other'],
@@ -97,14 +104,22 @@ for (const [step, locale, file, body = locale] of [
   const { method, path, ...sent } = post('/v1/messages', JSON.parse(captured(`notice/request-${body}.json`)));
   files.push([`licence-notice/responses/${step}.json`, {
     as: body === 'other' ? 'application' : sender('licence-notice', step),
-    request: { method, path, idempotencyKey: `${revision.recordId}-${revision.revisionId}-${locale}`, ...sent },
+    request: { method, path, idempotencyKey: keys[locale], ...sent },
     response: answer(`notice/${file}.txt`),
   }]);
 }
+const list = captured('list-licences.txt');
+const output = captured('output.txt');
 const history = files.find(([name]) => name.endsWith('/read-history.json'))[1].response.body.items;
 
+if (!list.includes(history[0].recordId)) throw new Error('Licence list does not match the recorded review');
+if (!/^(?:SUR-004[23] (?:active|suspended)\n){2}proposal [a-f0-9-]{36} submitted\n?$/.test(output)) {
+  throw new Error('Unexpected client output');
+}
 for (const project of ['licence-letter', 'licence-notice']) mkdirSync(resolve('examples', project, 'responses'), { recursive: true });
 copyFileSync(join(captures, 'letter/letter-page-1.png'), resolve('examples/licence-letter/responses/letter-page-1.png'));
+writeFileSync(resolve('examples/licence-register/responses/list-licences.txt'), list);
+writeFileSync(resolve('examples/licence-client/output.txt'), output);
 for (const [name, content] of files) writeFileSync(resolve('examples', name), JSON.stringify(content, null, 2) + '\n');
 writeFileSync(resolve('examples/licence-register/responses/captured.json'),
   JSON.stringify({ release, date: history[0].createdAt.slice(0, 10) }) + '\n');

@@ -43,6 +43,18 @@ main.resource .hero-inner { align-items: start; }
 main.resource .hero-copy { max-width: 780px; text-align: left; }
 main.resource .hero-copy > :last-child { margin-bottom: 0; }
 main.resource .hero-lead { margin-inline: 0; max-width: 62ch; font-size: clamp(1.065rem, 1.4vw, 1.22rem); line-height: 1.55; }
+main.resource .faq-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin-top: 1.5rem;
+}
+main.resource .faq-topics a {
+  color: var(--dev-blue);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+main.resource .faq-item { border-radius: 0.75rem; }
 main.resource .hero-actions, .resource .solution-choice-row { justify-content: flex-start; }
 main.resource .section { background: transparent; border-bottom: 0; }
 main.resource .section-muted { background: #0a1222; border-block: 1px solid #1a2742; }

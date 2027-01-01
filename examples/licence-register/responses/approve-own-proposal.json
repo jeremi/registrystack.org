@@ -2,7 +2,7 @@
   "as": "officer",
   "request": {
     "method": "POST",
-    "path": "/v1/review-tasks/2972523d-0ce5-4ec2-b497-5a903792966d/claim",
+    "path": "/v1/review-tasks/58073369-df49-41d9-84ab-74c2a0a36108/claim",
     "body": null
   },
   "response": {
@@ -14,7 +14,7 @@
       "failedCheck": "separation-of-duties",
       "status": 403,
       "title": "Review initiator excluded",
-      "traceId": "01a29c2eb55b359ac270f5e8246f2bf7",
+      "traceId": "01a2d190e5af91f3a13949098b9842ef",
       "type": "https://id.registrystack.org/problems/registry-casework/review/initiator-excluded"
     }
   }

@@ -2,7 +2,7 @@
   "as": "colleague",
   "request": {
     "method": "POST",
-    "path": "/v1/review-tasks/2972523d-0ce5-4ec2-b497-5a903792966d/decisions",
+    "path": "/v1/review-tasks/58073369-df49-41d9-84ab-74c2a0a36108/decisions",
     "contentType": "application/json",
     "body": {
       "decision": {

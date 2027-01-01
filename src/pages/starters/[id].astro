@@ -12,7 +12,7 @@ import StarterRecordType from '../../components/StarterRecordType.astro';
 import StarterTechnical from '../../components/StarterTechnical.astro';
 import MarketplaceCatalogueRedirect from '../../components/MarketplaceCatalogueRedirect.astro';
 import { products } from '../../data/products';
-import { describeServiceHref } from '../../data/contact';
+import { govTechLinks } from '../../data/govtech';
 import { areaForStarter, starterHoldsText, starterLead, starters, startersSource, type Starter } from '../../data/starters';
 import { actionDescriptionWords, sourceHost, starterSnapshotScope, words } from '../../data/starter-words';
 import { isArchiveOnlyStarter, marketplaceMigrationEnabled, marketplacePackHref } from '../../lib/marketplace-routes.mjs';
@@ -32,7 +32,7 @@ const area = areaForStarter(starter.id);
 if (!area) throw new Error(`starter ${starter.id} is not assigned to a register family in solutions.ts`);
 const baseRegistry = products.find((p) => p.key === 'base-registry')!;
 
-const discussHref = describeServiceHref(marketplaceHref ? starter.title : undefined);
+const discussHref = govTechLinks('en').project;
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 const list = (items: string[]) => items.join(', ');
@@ -62,7 +62,7 @@ const pageDescription = scope?.lead ?? `${starter.title} reference model from ${
       <div class="hero-inner">
         <div class="hero-copy">
           <p class="eyebrow">
-            <a href={area.slug}>{area.name}</a>
+            <a href={'/examples/#models-' + area.key}>{area.name}</a>
             <span class="starter-reference-label">{scope ? 'Catalogue title' : marketplaceHref ? 'Reference model' : 'Archived model'}</span>
           </p>
           <h1 id="starter-title">{starter.title}</h1>
@@ -239,7 +239,7 @@ const pageDescription = scope?.lead ?? `${starter.title} reference model from ${
           <h2 id="next-title">Where to go next.</h2>
         </div>
         <ul class="starter-next">
-          <li><a class="inline-cta" href={area.slug}>See {area.name.toLowerCase()} <span aria-hidden="true">→</span></a></li>
+          <li><a class="inline-cta" href={'/examples/#models-' + area.key}>See {area.name.toLowerCase()} <span aria-hidden="true">→</span></a></li>
           <li><a class="inline-cta" href={baseRegistry.href}>Read about {baseRegistry.name} <span aria-hidden="true">→</span></a></li>
           <li><a class="inline-cta" href={baseRegistry.tutorialHref}>{baseRegistry.tutorialLabel} <span aria-hidden="true">→</span></a></li>
         </ul>

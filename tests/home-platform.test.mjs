@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { standards } from '../src/data/interoperability.ts';
 import { quickstart } from '../src/data/quickstart.ts';
@@ -13,7 +11,7 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 test('the English homepage leads with building public services and the registers behind them', () => {
   const { headline, description } = homepage('en');
   assert.equal(headline, 'Build public services and the registers behind them.');
-  assert.match(description, /open-source components/i);
+  assert.match(description, /open-source platform/i);
   assert.match(description, /official records.*review requests.*other services/i);
   assert.doesNotMatch(description, /YAML|\bconfig\b|Marketplace/i);
   assert.ok(description.length <= 165, 'keep the description usable in search results');
@@ -35,23 +33,25 @@ test('the English social card uses a self-contained three-layer stack', () => {
   }
 });
 
-test('model choice and AI stay available after the introduction', () => {
-  assert.equal(homepage('fr').headline, 'Infrastructure open source pour les registres publics.');
+test('the French opening explains what developers can build and connect', () => {
+  const { headline, description, lead } = homepage('fr');
+  assert.equal(headline, 'Créez des services publics et les registres qui les alimentent.');
+  assert.match(description, /open source/);
+  assert.match(description, /fiches.*demandes.*réponses signées/);
+  assert.ok(description.length <= 165);
+  assert.match(lead, /fichiers de configuration/);
+  assert.match(lead, /application.*déjà|application existante/);
+  assert.doesNotMatch(lead + description, /catalogue|assistant|licence professionnelle/i);
+});
+
+test('the model guide and the standards directory remain accessible', () => {
+  assert.equal(modelStart.check, 'rstack breg check my-register');
+  assert.equal(modelStart.run, 'rstack dev start my-register');
+  assert.equal(modelStart.stop, 'rstack dev stop my-register');
   for (const lang of ['en', 'fr']) {
-    const copy = homepage(lang);
-    if (lang === 'fr') {
-      assert.match(copy.description, /assistant.*IA/);
-      assert.match(copy.description, /modèle.*[Cc]atalogue/);
-      assert.deepEqual(setup(lang).map(entry => entry.id), ['cli', 'schema', 'claude', 'codex', 'ai']);
-      assert.equal(setup(lang)[0].code, 'rstack breg init my-register');
-      assert.equal(setup(lang)[1].code, 'rstack breg init my-register --from publicschema');
-    }
-    assert.equal(modelStart.check, 'rstack breg check my-register');
-    assert.equal(modelStart.run, 'rstack dev start my-register');
-    assert.equal(modelStart.stop, 'rstack dev stop my-register');
-    for (const entry of setup(lang)) assert.doesNotMatch(entry.code, /dev start|district|042/i, 'let developers define the model before running an example');
+    assert.ok(setup(lang).some(item => item.id === 'ai'));
+    for (const entry of setup(lang).filter(item => item.id !== 'example')) assert.doesNotMatch(entry.code, /dev start|district|042/i);
   }
-  assert.ok(setup('en').some(item => item.id === 'ai'));
   assert.ok(read('src/components/learn/GetStarted.astro').includes('id="marketplace"') ||
     read('src/components/learn/ModelStart.astro').includes('id="marketplace"'));
   assert.equal(new Set(standards.map(row => row.href)).size, standards.length);
@@ -60,21 +60,63 @@ test('model choice and AI stay available after the introduction', () => {
 
 test('the English first install works before rstack is on PATH and never creates a project', () => {
   const choices = setup('en');
-  assert.deepEqual(choices.map(entry => entry.label), ['CLI', 'Claude Code', 'Codex', 'Skills']);
+  assert.deepEqual(choices.map(entry => entry.label), ['CLI', 'Try an example', 'Build with AI']);
   const install = choices[0].code;
-  assert.equal(install, quickstart.install + ' &&\n  export PATH="$HOME/.local/bin:$PATH"');
+  assert.equal(install, [quickstart.install, quickstart.path, 'rstack --version', 'rstack breg --version', 'rstack doctor'].join(' &&\n  '));
   assert.doesNotMatch(install, /--all|breg init|dev start/);
   const run = outcome => spawnSync('bash', ['-c', `
     curl() { return ${outcome}; }
     bash() { printf '%s\\n' "$*"; }
+    rstack() { printf 'rstack %s\\n' "$*"; }
     ${install} && printf '%s' "$PATH"
   `], { encoding: 'utf8', env: { HOME: '/example', PATH: process.env.PATH } });
   const ok = run(0);
   assert.equal(ok.status, 0, ok.stderr);
-  assert.equal(ok.stdout, 'rstack-install.sh breg\n/example/.local/bin:' + process.env.PATH);
+  assert.equal(ok.stdout, 'rstack-install.sh breg\nrstack --version\nrstack breg --version\nrstack doctor\n/example/.local/bin:' + process.env.PATH);
   const failed = run(22);
   assert.equal(failed.status, 22);
   assert.equal(failed.stdout, '', 'do not execute an existing installer after a failed download');
+});
+
+test('the trial uses the first project and keeps AI optional', () => {
+  const [, trial, ai] = setup('en');
+  assert.equal(trial.id, 'example');
+  assert.equal(trial.code, 'tar -xzf licence.tar.gz &&\n  cd licence/first-step &&\n  rstack dev start .');
+  assert.ok(existsSync(new URL('../examples/first-step/dev.yaml', import.meta.url)));
+  assert.match(ai.code, /licence/i);
+  assert.match(ai.code, /review/i);
+  assert.doesNotMatch(ai.code, /plugin install/);
+});
+
+test('all pages offer the same component guides in menus and search', () => {
+  for (const name of ['SiteHeader', 'SiteFooter', 'SiteSearch']) {
+    const source = read('src/components/' + name + '.astro');
+    assert.match(source, /platformParts/);
+    assert.doesNotMatch(source, /usesPlatform|productsFr|frenchProducts/);
+  }
+});
+
+test('the architecture and licence download present 0.63 as the current Beta in both languages', () => {
+  const section = read('src/components/home/WhatIs.astro');
+  assert.doesNotMatch(section, /0\.63 preview|Préversion 0\.63|earlier names|anciens noms/);
+  assert.match(section, /quickstart\.release/);
+});
+
+test('the four groups distinguish the five licence components and the separate Flow preview', async () => {
+  const { platformParts } = await import('../src/data/platform.ts');
+  assert.deepEqual([...new Set(platformParts.map(p => p.group))], ['records', 'services', 'connect', 'publish']);
+  assert.equal(new Set(platformParts.map(p => p.key)).size, 11);
+  assert.deepEqual(platformParts.filter(p => p.example).map(p => p.key).sort(),
+    ['base-registry', 'casework', 'evidence-gateway', 'messaging', 'render']);
+  assert.deepEqual(platformParts.filter(p => p.group === 'publish').map(p => p.name), ['Registry Manifest', 'Registry Discovery']);
+  assert.equal(platformParts.find(p => p.key === 'flow').href, '/products/flow/');
+  for (const p of platformParts) {
+    assert.doesNotMatch(p.name, /Coordinator|Scheduling|Messaging|Render|Gateway/);
+    assert.ok(p.href && p.name);
+  }
+  for (const name of ['Registry Booking', 'Registry Document Generation', 'Registry Notifications', 'Registry Evidence']) {
+    assert.ok(platformParts.some(p => p.name === name), name);
+  }
 });
 
 test('the plain project skill stays inside the published artificial district exercise', () => {
@@ -87,36 +129,44 @@ test('the plain project skill stays inside the published artificial district exe
   }
 });
 
-test('the assistant commands initialise a new model and place only the chosen skill in it', () => {
-  for (const [id, folder] of [['codex', '.agents'], ['claude', '.claude']]) {
-    const entry = setup('en').find(item => item.id === id);
-    assert.doesNotMatch(entry.code, /\bcd\b/, 'repeating the snippet should stay in the original directory');
-    assert.equal(entry.code, setup('fr').find(item => item.id === id).code);
-    const output = 'my-register/' + folder + '/skills/registry-model/SKILL.md';
-    // Stand in for the CLI and fetcher without contacting an agent or the network.
-    const cwd = mkdtempSync(join(tmpdir(), 'registry-home-'));
-    const run = command => spawnSync('bash', ['-c', `
-      rstack() { [[ "$*" == "breg init my-register" ]] && mkdir my-register; }
-      curl() {
-        [[ "$1" == "-fsSL" && "$2" == "--create-dirs" && "$3" == "-o" && "$5" == "https://registrystack.org${skillHref}" ]] || exit 43
-        mkdir -p "$(dirname "$4")" && printf '%s' "download" > "$4"
-      }
-      ${command}`], { cwd, encoding: 'utf8' });
-    try {
-      const start = run(entry.code);
-      assert.equal(start.status, 0, start.stderr);
-      assert.equal(readFileSync(join(cwd, output), 'utf8'), 'download');
-      assert.equal(existsSync(join(cwd, folder)), false);
-      writeFileSync(join(cwd, output), 'keep me');
-      const again = run(entry.code);
-      assert.notEqual(again.status, 0);
-      assert.match(again.stderr, /exists/);
-      assert.equal(readFileSync(join(cwd, output), 'utf8'), 'keep me');
-    } finally {
-      // Only the directory allocated above belongs to this test.
-      rmSync(cwd, { recursive: true });
-    }
-  }
+test('French readers can follow the same licence through the examples, the starter and the AI prompt', () => {
+  const page = name => readFileSync(new URL('../src/components/' + name + '.astro', import.meta.url), 'utf8');
+  const panel = page('home/StartPanel');
+  assert.match(panel, /#licence-start/);
+  assert.match(panel, /#licence-brief/);
+  assert.match(page('home/Screens'), /localizedPath\('\/examples\/#run', locale\)/);
+  assert.match(page('products/BregExercise'), /#licence-brief/);
+  assert.doesNotMatch(page('home/Applications'), /Autre exercice sur un annuaire|d’Amina \(en anglais\)/);
+});
+
+test('French developers can install and run the same example, then ask for the same read-only role', () => {
+  const choices = setup('fr');
+  assert.deepEqual(choices.map(entry => entry.id), ['cli', 'example', 'ai']);
+  const [install, trial, ai] = choices;
+  assert.equal(install.code, setup('en')[0].code);
+  assert.equal(trial.code, setup('en')[1].code);
+  assert.match(ai.code, /clerk.*lecture seule/);
+  assert.match(ai.code, /journeys\.yaml.*200.*403/);
+  assert.match(ai.code, /avant de modifier/);
+});
+
+test('both homepages use the same licence and applications with stable step names', async () => {
+  const { tour } = await import('../src/data/licence-tour.ts');
+  const { tourFr, platformGroupsFr, filmTranscriptFr } = await import('../src/data/fr/home.ts');
+  const { platformGroups } = await import('../src/data/platform.ts');
+  const { introFilm } = await import('../src/data/media.ts');
+  assert.deepEqual(Object.keys(tourFr), Object.keys(tour));
+  assert.deepEqual(Object.keys(platformGroupsFr), platformGroups.map(group => group.key));
+  assert.match(tourFr.request.title, /levée de la suspension/);
+  assert.match(tourFr.review.body, /collègue|registre/);
+  assert.match(tourFr.record.body, /fiche/);
+  assert.match(tourFr.record.body, /lève la suspension/);
+  assert.match(read('src/components/home/Screens.astro'), /SUR-0042 est-elle en vigueur/);
+  assert.match(tourFr.answer.title, /service de l’urbanisme/);
+  assert.match(tourFr.letter.body, /test/);
+  assert.doesNotMatch(JSON.stringify(tourFr), /licence professionnelle|[—;]/i);
+  assert.equal(filmTranscriptFr.length, introFilm.transcript.length);
+  assert.match(filmTranscriptFr.join(' '), /Solmara.*fictif.*Casework.*PDF/);
 });
 
 test('the model browser points to the marketplace listings and distinguishes each record from its relationship', () => {
@@ -185,7 +235,12 @@ test('the four licensing excerpts show fields, the auditor boundary, a separate 
 
 test('the home and skills entries describe the published developer routes', () => {
   const llms = read('src/data/llms.txt');
+  const install = llms.split('\n').find(line => line.includes('/get-started/#install)'));
+  assert.match(install, /rstack --version.*rstack breg --version.*rstack doctor.*Publisher: checked/);
+  const review = llms.split('\n').find(line => line.includes('#run-several-products-together)'));
+  assert.match(review, /products\/platform\/examples\/licensing.*approval.*licence-register.*history/);
   assert.match(llms, /\[Home\][^\n]*what Registry Stack is[^\n]*install/i);
+  assert.match(llms, /\[Home\][^\n]*#screens[^\n]*#example/);
   assert.doesNotMatch(llms, /\[Home\][^\n]*district/);
   assert.ok(llms.includes(homepage('en').headline));
   assert.doesNotMatch(llms.split('## Choose a starting point')[0], /Marketplace/);

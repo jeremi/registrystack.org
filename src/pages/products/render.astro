@@ -1,4 +1,25 @@
 ---
-import Product from '../../layouts/Product.astro';
+import Developer from '../../layouts/Developer.astro';
+import GuideHero from '../../components/products/GuideHero.astro';
+import GuideExercise from '../../components/products/GuideExercise.astro';
+import Letter from '../../components/products/render/Letter.astro';
+import Explorer from '../../components/products/render/Explorer.astro';
+import Integration from '../../components/products/render/Integration.astro';
 ---
-<Product productKey="render" />
+<Developer
+  title="Registry Document Generation | Registry Stack"
+  description="Generate a PDF letter from licence data and a Typst template. Compare two recorded requests and see how to add an institutional seal and timestamp."
+>
+  <GuideHero
+    productKey="render"
+    title="Turn a record"
+    accent="into a PDF letter."
+    lead="Write a template once. Your application supplies the data and issue time for each letter or certificate. The service can add your institution’s digital seal and a trusted timestamp."
+    exploreLabel="Explore the template"
+  >
+    <Letter />
+  </GuideHero>
+  <Explorer />
+  <GuideExercise productKey="render" />
+  <Integration />
+</Developer>

@@ -1,7 +1,7 @@
 ---
-import { buildNavigation, capabilityRows } from '../data/developer';
-import { products } from '../data/products';
-import { products as frenchProducts } from '../data/fr/products';
+import { buildNavigation } from '../data/developer';
+import { platformParts } from '../data/platform';
+import { directorySearch, homeGuideSearch } from '../data/product-overview';
 import { solutionAreas } from '../data/solutions';
 import { solutionAreas as frenchSolutions } from '../data/fr/solutions';
 import { buildSearchIndex } from '../data/site-search';
@@ -11,10 +11,11 @@ import { localeForPath, translator } from '../i18n';
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const label = t('Search Registry Stack', 'Rechercher sur Registry Stack');
+const directory = ['/products/', '/fr/products/'].includes(Astro.url.pathname) ? directorySearch : undefined;
 const index = buildSearchIndex(locale, {
   navigation: buildNavigation(locale),
-  capabilities: capabilityRows,
-  products: locale === 'fr' ? frenchProducts : products,
+  capabilities: directory ?? platformParts,
+  products: directory ?? homeGuideSearch,
   solutions: locale === 'fr' ? frenchSolutions : solutionAreas,
 }, Boolean(launcher));
 ---
@@ -42,6 +43,7 @@ const index = buildSearchIndex(locale, {
 </dialog>
 
 <script>
+  import { govTechLinks } from '../data/govtech';
   import { search, type SearchEntry } from '../data/site-search';
 
   const trigger = document.querySelector<HTMLButtonElement>('[data-search-open]')!;
@@ -52,6 +54,7 @@ const index = buildSearchIndex(locale, {
   const clear = dialog.querySelector<HTMLButtonElement>('[data-search-clear]')!;
   const entries: SearchEntry[] = JSON.parse(dialog.dataset.index!);
   const french = document.documentElement.lang === 'fr';
+  const frenchStudio = govTechLinks('fr').root;
 
   function render() {
     const matches = search(entries, input.value);
@@ -62,7 +65,7 @@ const index = buildSearchIndex(locale, {
       const link = document.createElement('a');
       link.href = href;
       link.textContent = label;
-      if (french && !href.startsWith('/fr/')) link.hreflang = 'en';
+      if (french && !href.startsWith('/fr/') && !href.startsWith(frenchStudio)) link.hreflang = 'en';
       return link;
     }));
     results.scrollTop = 0;

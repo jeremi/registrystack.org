@@ -1,17 +1,6 @@
 apiVersion: id.registrystack.org/formats/rstack/dev/v1alpha1
 kind: RStackDev
 issuer: run
-products:
-  breg:
-    projects:
-      breg:
-        path: registry
-  casework:
-    path: casework
-  evidence:
-    projects:
-      evidence:
-        path: evidence
 audiences:
   breg: urn:solmara:licences
   casework: urn:solmara:review

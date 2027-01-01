@@ -1,0 +1,68 @@
+---
+import Icon from '../Icon.astro';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const services = [
+  { path: 'licensing', title: t('Professional licensing', 'Autorisations d’exercer'),
+    body: t('Review a renewal and let employers check a licence.', 'Examinez une demande de renouvellement. Permettez aux employeurs de vérifier une autorisation.') },
+  { path: 'business-and-tax', title: t('Business registration', 'Immatriculation des entreprises'),
+    body: t('Record a change of directors and keep the company’s history.', 'Enregistrez un changement de dirigeants et conservez l’historique de l’entreprise.') },
+  { path: 'agriculture-food-and-environment', title: t('Agricultural holdings', 'Exploitations agricoles'),
+    body: t('Connect a farmer, the land they work and the permits they hold.', 'Reliez la fiche de chaque agriculteur aux parcelles qu’il cultive et aux permis qu’il détient.') },
+];
+---
+<section class="dev-section" id="services" aria-labelledby="services-title">
+  <div class="dev-wrap">
+    <h2 id="services-title">{t('What will you build?', 'Quel service souhaitez-vous créer ?')}</h2>
+    <div class="choices">
+      {services.map(({ path, title, body }) => (
+        <a href={localizedPath('/examples/#models-' + path, locale)}>
+          <svg viewBox="0 0 128 72" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="#102451" d="M8 59h112v4h-12v3H20v-3H8z"/>
+            {path === 'licensing' ? (
+              <g>
+                <path fill="#3269ed" d="M29 6h64v55H29z"/><path fill="#c6deff" d="M33 10h56v47H33z"/>
+                <path fill="#628fff" d="M40 17h42v5H40zM40 28h23v3H40zM40 35h34v3H40zM40 42h20v3H40z"/>
+                <path fill="#ed873d" d="M78 52h18v14h-6v-4h-6v4h-6z"/><path fill="#ffbf64" d="M80 34h14v4h4v4h3v9h-3v4h-4v3H80v-3h-4v-4h-3v-9h3v-4h4z"/>
+                <path stroke="#522f22" stroke-width="3" d="m81 45 4 5 9-9"/>
+              </g>
+            ) : path === 'business-and-tax' ? (
+              <g>
+                <path fill="#aecfff" d="M25 25h75v36H25z"/><path fill="#2459c1" d="M31 34h32v18H31zM71 34h20v27H71z"/>
+                <path fill="#75aeff" d="M34 37h12v12H34zM49 37h11v12H49zM74 37h14v14H74z"/>
+                <path fill="#3b7aff" d="M22 18h5v-6h5V7h61v5h5v6h6v10H22z"/>
+                <path fill="#e1edff" d="M40 7h8v21H36V18h4zM60 7h8v21h-8zM80 7h8v11h4v10H80z"/>
+                <path fill="#ffb356" d="M22 28h82v3H22zM30 54h34v4H30z"/>
+              </g>
+            ) : (
+              <g>
+                <path fill="#ffbd5b" d="M92 7h12v4h4v12h-4v4H92v-4h-4V11h4z"/>
+                <path fill="#3a74ed" d="M30 32h47v20H30z"/><path fill="#97beff" d="M42 20h23v12H42zM35 26h36v6H35zM22 32h62v4H22z"/>
+                <path fill="#142e66" d="M45 37h16v15H45z"/><path fill="#9ae7ba" d="M71 47h21v-4h16v5h8v11H71zM16 43h19v4h17v12H12V47h4z"/>
+                <path fill="#26aa94" d="M12 52h35v3h22v4h11v5H23v-4H12zM68 49h47v4H89v4H68z"/>
+                <path fill="#efb855" d="M46 51h15v3h16v4h19v5H76v-3H62v-4H46z"/>
+              </g>
+            )}
+          </svg>
+          <h3>{title} <Icon name="arrow" /></h3>
+          <p>{body}</p>
+        </a>
+      ))}
+    </div>
+    <a class="dev-link" href={localizedPath('/for-institutions/', locale)}>{t('Evaluate Registry Stack for your institution', 'Évaluer Registry Stack pour votre institution')} <Icon name="arrow" /></a>
+  </div>
+</section>
+<style>
+  #services { background: #070e1b; text-align: center; }
+  h2 { margin: 0; }
+  .choices { margin: 38px 0 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .choices a { display: block; padding: 28px 20px; background: radial-gradient(ellipse at 50% 0, #163465, #0c1932 68%); border: 1px solid #28446f; border-radius: 12px; }
+  .choices a:hover { border-color: var(--dev-blue); }
+  .choices a > svg { width: 136px; }
+  h3 { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 8px; font-size: 1.25rem; }
+  h3 :global(svg) { color: var(--dev-blue); flex-shrink: 0; }
+  p { max-width: 30ch; margin: auto; font-size: .98rem; }
+  @media (max-width: 810px) { .choices { grid-template-columns: 1fr; gap: 14px; } }
+</style>

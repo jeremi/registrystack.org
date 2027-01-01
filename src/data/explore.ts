@@ -1,4 +1,5 @@
 import { translator, type Locale } from '../i18n.ts';
+import { quickstart } from './quickstart.ts';
 
 export const docs = 'https://docs.registrystack.org';
 const tutorial = (slug: string) => `${docs}/tutorials/${slug}/`;
@@ -31,24 +32,24 @@ export function examples(locale: Locale) {
         needs: 'rstack · BReg · Docker',
       },
       {
-        id: 'directory', href: '/ai/', group: 'register', docker: true,
+        id: 'directory', href: '/ai/#brief', group: 'register', docker: true,
         title: 'Ajouter un numéro de poste',
         result: 'Modifiez l’annuaire à la main ou avec une IA. Seul l’agent du district concerné peut consulter la fiche.',
         needs: 'rstack · BReg · Docker',
       },
-    ] : [
-      {
-        id: 'time-zone', href: '#midnight', group: 'source', docker: false,
-        title: 'Test a time zone rule',
-        result: 'An office counts a person as 18 from midnight in Manila. Change the time zone in an age check and watch its test pass.',
-        needs: 'rstack · Registry Evidence',
-      },
-    ]),
+    ] : []),
+    {
+      id: 'time-zone', href: '#midnight', group: 'source', docker: false,
+      title: t('Test a time zone rule', 'Tester le calcul de l’âge à minuit'),
+      result: t('An office counts a person as 18 from midnight in Manila. Change the time zone in an age check and watch its test pass.',
+        'À Manille, le service retient la date locale pour calculer l’âge. Corrigez le fuseau horaire et vérifiez que le test passe dès minuit.'),
+      needs: 'rstack · Registry Evidence',
+    },
     {
       id: 'source-api', href: tutorial('connect-an-institution-source'), group: 'source', docker: false,
       title: t('Connect an existing API', 'Interroger une API existante'),
-      result: t('Read a FHIR operation from OpenAPI. Verify a coverage status against a simulated health service.',
-        'Repérez une opération FHIR dans OpenAPI. Vérifiez la couverture maladie auprès d’un service de santé simulé.'),
+      result: t('Find a FHIR operation in OpenAPI. Verify a coverage status using a public test server with fictional data.',
+        'Repérez une opération FHIR dans OpenAPI. Vérifiez la couverture maladie à partir des données fictives d’un serveur de test public.'),
       needs: 'Evidence · Python 3 · tar · jq · Internet',
     },
     {
@@ -59,39 +60,67 @@ export function examples(locale: Locale) {
       needs: 'Casework · Docker · jq · curl',
     },
     {
-      id: 'notice', href: '#review', group: 'review', docker: true,
-      title: t('Send an approval notice', 'Envoyer un avis d’approbation'),
-      result: t('Follow a review across four services. See why an approved application can still produce no email.',
-        'Suivez le dossier dans quatre services. Dans quels cas l’approbation ne déclenche-t-elle aucun courriel ?'),
-      needs: 'Docker 24+ · Python 3.11+ · psql',
+      id: 'notice', href: '#review', group: 'review', docker: false,
+      title: t('Check a renewal notice', 'Vérifier l’avis de renouvellement'),
+      result: t('Simulate a licence renewal. Check what happens if the notice fails after the register has changed.',
+        'Simulez le renouvellement d’une licence. Que se passe-t-il si l’envoi de l’avis échoue après la mise à jour du registre ?'),
+      needs: t('rstack · Registry Flow (Preview) · source files', 'rstack · Registry Flow (préversion) · fichiers sources'),
     },
     {
-      id: 'letter', href: tutorial('first-render-document'), group: 'output', docker: false,
+      id: 'letter', href: tutorial('first-document-generation'), group: 'output', docker: false,
       title: t('Render the same letter twice', 'Produire deux fois la même lettre'),
       result: t('Compare a PDF made offline with the one returned over HTTP. Every byte should match.',
         'Comparez le PDF produit hors ligne à celui reçu par HTTP. Les deux fichiers doivent être identiques à l’octet près.'),
-      needs: 'Render · curl · jq · OpenSSL · TCP 64123',
+      needs: 'Registry Document Generation · curl · jq · OpenSSL · TCP 64123',
     },
     {
-      id: 'messages', href: tutorial('first-messaging'), group: 'output', docker: true,
+      id: 'messages', href: tutorial('first-notifications'), group: 'output', docker: true,
       title: t('Test SMS and email', 'Tester les SMS et les courriels'),
       result: t('Inspect the simulated SMS delivery status and open the email in your local Mailpit inbox.',
         'Consultez le statut du SMS simulé et ouvrez le courriel dans votre boîte locale Mailpit.'),
-      needs: 'Messaging · Docker · curl · jq',
+      needs: 'Registry Notifications · Docker · curl · jq',
     },
     {
-      id: 'booking', href: tutorial('first-scheduling'), group: 'booking', docker: false,
+      id: 'booking', href: '/products/booking/#try-it', group: 'review', docker: false,
       title: t('Close a booking counter', 'Fermer un guichet'),
       result: t('Take one station out of service and see which appointment request runs out of capacity.',
         'Fermez l’un des guichets et vérifiez quelle demande de rendez-vous échoue faute de place.'),
-      needs: 'schedulingctl · curl',
+      needs: 'rstack · Registry Booking',
     },
     {
-      id: 'erasure', href: tutorial('first-documents'), group: 'output', docker: false,
+      id: 'erasure', href: '/products/documents/#try-it', group: 'output', docker: false,
       title: t('Test a document retention rule', 'Tester la conservation des documents'),
       result: t('Set the delay before erasure to zero. See why the policy check refuses the change.',
         'Ramenez le délai d’effacement à zéro et vérifiez pourquoi le contrôle refuse la modification.'),
-      needs: 'documentsctl · curl',
+      needs: 'rstack · Registry Document Store',
+    },
+    {
+      id: 'permits', href: '/products/flow/#try-it', group: 'review', docker: false,
+      title: t('Stop a permit after a conflicting edit', 'Bloquer la délivrance d’un permis après une modification'),
+      result: t('Run five simulations. See why an approval for an earlier revision cannot authorise a changed application.',
+        'Lancez les cinq simulations. Vérifiez ce qui se passe si le dossier change après l’accord de l’agent.'),
+      needs: t('rstack · Registry Flow (Preview)', 'rstack · Registry Flow (préversion)'),
+    },
+    {
+      id: 'adapter', href: '/products/adapter/#try-it', group: 'source', docker: false,
+      title: t('Trace a write across two calls', 'Suivre une écriture en deux appels'),
+      result: t('Simulate a record creation. Follow the draft ID from the first response into the second request.',
+        'Simulez la création d’une fiche. Retrouvez l’identifiant du brouillon dans la première réponse, puis dans la seconde requête.'),
+      needs: 'rstack · Registry Adapter',
+    },
+    {
+      id: 'publish', href: '/products/manifest/#try-it', group: 'publish', docker: false,
+      title: t('Publish a service description', 'Publier la description d’un service'),
+      result: t('Render a DCAT catalogue, publish it locally and compare the two files. Look for one service and two datasets.',
+        'Générez un catalogue DCAT et comparez-le au fichier publié en local. Vous devez y retrouver un service et deux jeux de données.'),
+      needs: t('rstack · Registry Manifest · source files · jq', 'rstack · Registry Manifest · fichiers sources · jq'),
+    },
+    {
+      id: 'find-provider', href: '/products/discovery/#try-it', group: 'publish', docker: false,
+      title: t('Find a provider after the source goes offline', 'Trouver un fournisseur quand la source est hors ligne'),
+      result: t('Index a public description, stop the source and find the service that can verify an age in your jurisdiction.',
+        'Indexez la description publique, puis arrêtez le serveur source. Retrouvez le service qui peut vérifier l’âge sur votre territoire.'),
+      needs: t('rstack · Registry Discovery · source files · Python 3 · curl', 'rstack · Registry Discovery · fichiers sources · Python 3 · curl'),
     },
   ];
 }
@@ -143,17 +172,20 @@ export const sdkChoices = [
   { id: 'typescript', name: 'TypeScript', version: 'Fetch + WebCrypto', pkg: '@registrystack/client' },
 ] as const;
 
-// `native` covers the unified packages. The Rust one includes Registry Render.
-// The Python and Node.js ones leave it out.
+// The published native packages differ from the source tree. Only the Rust
+// facade re-exports Document Generation. Flow has a separate browser entry.
+const reference = (path: string) => `${docs}/reference/${path}/`;
 export const apiReferences = [
-  { name: 'Base Registry Engine', path: 'breg-api', native: 'all', typescript: 'generate' },
-  { name: 'Registry Evidence', path: 'apis/registry-evidence', native: 'all', typescript: 'module' },
-  { name: 'Registry Casework', path: 'apis/registry-casework', native: 'all', typescript: 'module' },
-  { name: 'Registry Coordinator', path: 'apis/registry-coordinator', native: 'all', typescript: 'server' },
-  { name: 'Registry Messaging', path: 'apis/registry-messaging', native: 'all', typescript: 'server' },
-  { name: 'Registry Scheduling', path: 'apis/registry-scheduling', native: 'all', typescript: 'module' },
-  { name: 'Registry Discovery', path: 'apis/discovery', native: 'all', typescript: 'module' },
-  { name: 'Registry Document Store', path: 'apis/registry-documents', native: 'none', typescript: 'module' },
-  { name: 'Registry Render', path: 'apis/render', native: 'rust', typescript: 'server' },
-  { name: 'Registry Adapter', path: 'adapter-effective-contract', native: 'none', typescript: 'sample' },
+  { name: 'Base Registry Engine', href: reference('breg-api'), native: 'all', typescript: 'generate' },
+  { name: 'Registry Evidence', href: reference('apis/registry-evidence'), native: 'all', typescript: 'module' },
+  { name: 'Registry Evidence (OpenID4VCI)', href: reference('apis/evidence-oid4vci'), native: 'none', typescript: 'server' },
+  { name: 'Registry Evidence (OpenID4VP)', href: reference('apis/evidence-oid4vp'), native: 'none', typescript: 'module' },
+  { name: 'Registry Casework', href: reference('apis/registry-casework'), native: 'all', typescript: 'module' },
+  { name: 'Registry Flow', href: `https://github.com/registrystack/registry-stack/blob/${quickstart.release}/products/flow/generated/registry-flow.openapi.json`, native: 'none', typescript: 'flow' },
+  { name: 'Registry Notifications', href: reference('apis/registry-notifications'), native: 'all', typescript: 'server' },
+  { name: 'Registry Booking', href: reference('apis/registry-booking'), native: 'all', typescript: 'module' },
+  { name: 'Registry Discovery', href: reference('apis/discovery'), native: 'all', typescript: 'module' },
+  { name: 'Registry Document Store', href: reference('apis/registry-documents'), native: 'none', typescript: 'module' },
+  { name: 'Registry Document Generation', href: reference('apis/document-generation'), native: 'rust', typescript: 'server' },
+  { name: 'Registry Adapter', href: reference('adapter-effective-contract'), native: 'none', typescript: 'sample' },
 ] as const;

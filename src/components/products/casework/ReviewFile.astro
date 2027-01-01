@@ -1,0 +1,145 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { displayValue } from '../../../data/fr/licence';
+import { licence } from '../../../data/casework-guide';
+import { captureRelease } from '../../../data/quickstart';
+import ProductGlyph from '../ProductGlyph.astro';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const value = (text: string) => locale === 'fr' ? displayValue(text) : text;
+const officers = [
+  {
+    id: 'requester', label: t('Requester', 'L’agent'), result: t('Claim refused', 'Prise en charge refusée'),
+    detail: t('This officer submitted the proposal. Casework stops them from taking the task, so another officer must review it.',
+      'Cet agent a soumis la proposition. Casework l’empêche de la traiter lui-même. Une autre personne doit l’examiner.'),
+  },
+  {
+    id: 'colleague', label: t('Second officer', 'Sa collègue'), result: t('Approval recorded', 'Accord enregistré'),
+    detail: t('A colleague takes the task and approves the proposal. The licence stays suspended until the register applies the change.',
+      'Une collègue prend en charge la demande et donne son accord. L’autorisation reste suspendue jusqu’à ce que le registre applique la modification.'),
+  },
+];
+---
+<figure id="review-file" data-switch data-initial="requester">
+  <figcaption>
+    <div class="glyph"><ProductGlyph productKey="casework" compact /></div>
+    <strong>{t('Register proposal', 'Modification proposée')}</strong>
+    <span>{t('Illustration', 'Exemple fictif')} · {captureRelease}</span>
+  </figcaption>
+  <div class="folder">
+    <div class="tab"><Icon name="file" size={16} /> {t('Licence', 'Autorisation')} {licence.reference}</div>
+    <div class="proposal">
+      <strong>{licence.holder}</strong>
+      <p>{value(licence.reason)}</p>
+      <dl>
+        <div>
+          <dt>{t('Current status', 'Statut actuel')}</dt>
+          <dd>{value(licence.current)}</dd>
+        </div>
+        <div>
+          <dt>{t('Proposed status', 'Statut proposé')}</dt>
+          <dd>{value(licence.proposed)}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+  <p class="review-fields">{t('The reviewer sees only the holder’s name, current status and reason for the change.', 'La personne qui examine la demande voit uniquement le nom de la titulaire, le statut actuel et le motif de la modification.')}</p>
+  <h2 id="does-title">{t('Who can approve this change?', 'Qui peut approuver cette modification ?')}</h2>
+  <div class="officers" data-controls hidden role="group" aria-labelledby="does-title">
+    {officers.map(({ id, label }) => (
+      <button type="button" data-choice={id} aria-controls={'review-' + id}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="7" r="4" />
+          <path d="M2 20v-1a7 6 0 0 1 11-5" />
+          {id === 'requester'
+            ? <path d="m13 18 7-7 2 2-7 7-3 1z" />
+            : <path d="m13 17 3 3 6-7" />}
+        </svg>
+        {label}
+      </button>
+    ))}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {officers.map(({ id, label, result, detail }) => (
+      <div class="outcome" data-pane={id} id={'review-' + id}>
+        <span class="mark"><Icon name={id === 'requester' ? 'close' : 'check'} size={18} /></span>
+        <strong><span class="role">{label} · </span>{result}</strong>
+        <p>{detail}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+<style>
+  figure {
+    margin: 0; min-width: 0; padding: 0 5% 5%; border: 1px solid #4d71ac; border-radius: 16px;
+    background: #08152b; box-shadow: var(--offset-lg);
+  }
+  figcaption, .tab, button, .mark { display: flex; align-items: center; }
+  figcaption { flex-wrap: wrap; gap: 5px 10px; padding-block: 18px; }
+  .glyph { width: 32px; }
+  figcaption strong { font-size: 1.04rem; letter-spacing: -.02em; }
+  figcaption span { font: .78rem var(--dev-mono); color: #aec5ec; margin-left: auto; }
+  .folder { position: relative; }
+  .tab {
+    position: relative; z-index: 1; width: fit-content; gap: 8px; padding: 9px 18px 6px; border-radius: 9px 9px 0 0;
+    background: #204588; color: #ddecff; font: 500 .86rem var(--dev-mono); letter-spacing: .06em;
+  }
+  .folder::before, .folder::after {
+    content: ''; position: absolute; left: 36%; right: 3%; height: 12px; top: 16px;
+    border-radius: 5px 5px 0 0; background: #4870b6;
+  }
+  .folder::after { top: 23px; left: 32%; right: 1.5%; background: #83a7e6; }
+  .proposal {
+    position: relative; z-index: 1; background: linear-gradient(158deg, #204588, #10275a 90%);
+    padding: 16px 5% 20px; border-radius: 0 9px 9px 9px;
+  }
+  .proposal strong { font-size: clamp(1.46rem, 2.2vw, 2rem); letter-spacing: -.035em; line-height: 1.2; }
+  p, dl, dd, h2 { margin: 0; }
+  .proposal p { margin-top: 3px; color: #d2e3ff; font-size: .99rem; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid #5174b1; padding-top: 13px; }
+  dl div + div { border-left: 1px solid #5174b1; padding-left: 12%; }
+  dt { color: #c9dcff; font-size: .86rem; }
+  dd { color: white; text-transform: capitalize; font-weight: 600; }
+  dd:lang(fr) { text-transform: none; }
+  dl div:first-child dd { color: #ffce90; }
+  .review-fields { margin-top: 12px; font-size: .94rem; line-height: 1.5; text-wrap: pretty; }
+  h2 { margin: 20px 0 12px; font-size: 1.09rem; line-height: 1.35; letter-spacing: -.02em; }
+  .officers { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  button {
+    justify-content: center; gap: 9px; min-height: 48px; border: 1px solid #466393; background: #0c1d3c;
+    padding: 7px; color: #c6d9fc; border-radius: 8px; font: 600 .97rem/1.35 var(--registry-font);
+  }
+  button svg { width: 21px; flex-shrink: 0; }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; background: #163977; color: white; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  [data-active] .role { display: none; }
+  .outcome {
+    display: grid; grid-template-columns: 26px 1fr; gap: 4px 11px; align-items: center;
+    margin-top: 20px; color: #ffb1a3;
+  }
+  #review-colleague { color: var(--dev-green); }
+  .mark { justify-content: center; height: 26px; border-radius: 50%; border: 1px solid; }
+  .outcome p { grid-column: 2; font-size: .97rem; text-wrap: pretty; }
+  @media (max-width: 550px) {
+    figcaption { padding-block: 14px; gap: 4px 6px; }
+    figcaption strong { font-size: .9rem; }
+    figcaption span { font-size: .69rem; }
+    .glyph { width: 25px; }
+    .tab { font-size: .76rem; padding-inline: 12px; }
+    .proposal { padding-block: 13px; }
+    .proposal p, .outcome p, dd { font-size: .92rem; }
+    dt { font-size: .77rem; }
+    h2 { font-size: 1rem; margin-top: 16px; }
+    .officers { gap: 7px; }
+    button { font-size: .88rem; gap: 5px; }
+    button svg { width: 17px; }
+    .outcome { gap: 4px 8px; margin-top: 16px; }
+    .outcome p { grid-column: 1 / -1; }
+  }
+  @media (max-width: 390px) {
+    button svg { display: none; }
+    figcaption span { flex-basis: 100%; margin-left: 31px; }
+  }
+</style>

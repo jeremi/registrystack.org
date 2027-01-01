@@ -50,7 +50,7 @@ const references = [
       {plain && (product.key === 'render' ? (
         <a class="letter" href={letter.src}>
           <img src={letter.src} width={letter.width} height={letter.height}
-            alt="A letter made by Render. It is titled Licence reinstated and tells Amina Diallo that licence SUR-0042 is active again from 22 December 2026." />
+            alt={t('The letter tells Amina Diallo that licence SUR-0042 is active again.', 'La lettre informe Amina Diallo que son autorisation d’exercer SUR-0042 est de nouveau en vigueur.')} />
         </a>
       ) : <div class="art"><CapabilityArt product={product.key} /></div>)}
     </div>

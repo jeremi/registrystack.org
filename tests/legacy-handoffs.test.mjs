@@ -11,25 +11,23 @@ for (const locale of ['en', 'fr']) {
 
   test(`${locale} tutorial choices lead to the local example catalogue`, () => {
     const target = localizedPath('/examples/#catalogue', locale);
-    for (const name of ['faq', 'pricing', 'solutions/index', 'solutions/licensing']) {
-      assert.ok(page(name).includes(target), `${name} should offer ${target}`);
-    }
+    assert.ok(page('faq').includes(target), `FAQ should offer ${target}`);
+    assert.match(page('examples'), /<Examples \/>/);
+    assert.match(read('src/components/explore/Catalogue.astro'), /id="catalogue"/);
     assert.ok(read('src/components/DocsHandoff.astro').includes("localizedPath('/examples/#catalogue', locale)"));
   });
 
-  test(`${locale} service owners reach the AI overview and get the same Studio limits as developers`, () => {
+  test(`${locale} FAQ links to the AI exercise and distinguishes Studio terms`, () => {
     const faq = page('faq');
     assert.ok(!/document-assisted drafting|aide à la rédaction à partir de documents/i.test(faq));
-    const target = localizedPath('/ai/#uses', locale);
-    for (const name of ['faq', 'for-institutions']) {
-      assert.ok(page(name).includes(target), `${name} should offer ${target}`);
-    }
+    const target = localizedPath('/ai/', locale);
+    assert.ok(faq.includes(`'${target}'`) || faq.includes(`"${target}"`), `FAQ should offer ${target}`);
+    assert.match(faq, locale === 'fr' ? /Service Builder, ont leurs propres conditions/ : /Service Builder have their own terms/);
   });
 
   test(`${locale} service descriptions use the current product name and keep its public URL`, () => {
-    for (const name of ['faq', 'data-spaces', 'security', 'architecture/headless', 'solutions/agriculture-food-and-environment',
-      'solutions/check-a-fact', 'solutions/licensing', 'solutions/people-and-social-programmes',
-      'solutions/verifiable-credentials']) {
+    for (const name of ['faq', 'data-spaces', 'security', 'architecture/headless',
+      'examples/check-a-fact', 'examples/review-changes', 'examples/verifiable-credentials']) {
       const copy = name === 'faq' ? page(name).replace(/Registry Evidence \([^)]*Evidence Gateway[^)]*\)/, '') : page(name);
       assert.ok(!copy.includes('Evidence Gateway'), name);
     }
@@ -49,19 +47,31 @@ test('the machine-readable guide describes the licence example, the AI exercise 
   assert.doesNotMatch(index, /document-assisted|Evidence Gateway/i);
 });
 
-test('service pages let readers try the software and identify who supplies paid help', () => {
-  const solutions = read('src/pages/solutions/index.astro').split('id="products"')[1].split('</section>')[0];
-  assert.match(solutions, /class="button button-primary" href="\/examples\/#catalogue"/);
-  assert.doesNotMatch(solutions, /href="\/#example"/);
-  assert.match(solutions, /href="\/products\/#service-example"/);
-  for (const route of ['about', 'customization', 'ai/service-design']) {
-    assert.match(read(`src/pages/${route}.astro`), /GovTech Studio by Aubex/, route);
+test('the machine-readable guide keeps models and walkthroughs local and sends service questions to their owner', () => {
+  for (const path of ['#models', 'check-a-fact/', 'review-changes/', 'verifiable-credentials/']) {
+    assert.ok(index.includes(`](https://registrystack.org/examples/${path})`), path);
   }
+  for (const path of ['sectors/', 'sectors/local-government/', 'services/#design', 'customization/', 'services/#pricing']) {
+    assert.ok(index.includes(`](https://govtech.studio/${path})`), path);
+  }
+  assert.doesNotMatch(index, /registrystack\.org\/(?:solutions|pricing|pilot|customization|ai\/service-design)\//);
+});
+
+test('institutions can evaluate an example before choosing paid help', () => {
+  for (const prefix of ['', 'fr/']) assert.match(read(`src/pages/${prefix}for-institutions.astro`), /<AdoptionGuide \/>/);
+  const guide = read('src/components/AdoptionGuide.astro');
+  for (const path of ['/get-started/', '/examples/#models', '/products/', '/self-hosting/']) {
+    assert.ok(guide.includes(`href={local('${path}')}`), path);
+  }
+  assert.match(guide, /govTechLinks\(locale\)\.services/);
+  assert.match(read('src/pages/about.astro'), /GovTech Studio by Aubex/);
 });
 
 test('the product directory explains the core licence and the operator sees the Beta upgrade risk', () => {
-  const mast = read('src/components/products/ProductIndex.astro').split('<nav')[0];
-  assert.match(mast, /href="\/terms\/#terms-license-title"[^>]*>Apache 2\.0 core/);
+  const mast = read('src/components/products/ProductChooser.astro').split('<nav')[0];
+  const licence = mast.split("href={l('/terms/#terms-license-title')}")[1]?.split('</a>')[0];
+  assert.match(licence, /Apache 2\.0 core/);
+  assert.match(licence, /Cœur sous Apache 2\.0/);
   const plan = read('src/components/explore/SelfHosting.astro').split('id="deployment"')[1];
   assert.match(plan, /APIs and deployment requirements can change before (version )?1\.0/i);
 });

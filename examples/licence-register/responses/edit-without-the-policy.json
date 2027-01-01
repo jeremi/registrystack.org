@@ -3,7 +3,7 @@
   "note": "From a smaller project with the register only, without a mutationPolicy. This project keeps the policy and refuses the request.",
   "request": {
     "method": "PATCH",
-    "path": "/v1/records/licences/ec9b150f-f641-4736-8fbd-15133bf99b27",
+    "path": "/v1/records/licences/3d06b8e3-653f-4388-97af-0c9bed3fb317",
     "contentType": "application/json-patch+json",
     "body": [
       {
@@ -24,7 +24,7 @@
           "reference": "SUR-0042",
           "status": "active"
         },
-        "recordId": "ec9b150f-f641-4736-8fbd-15133bf99b27",
+        "recordId": "3d06b8e3-653f-4388-97af-0c9bed3fb317",
         "revisionId": "2"
       },
       "meta": {

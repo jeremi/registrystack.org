@@ -1,49 +1,150 @@
 ---
+import { licenceScreens, productRules, signedAnswer } from '../../data/licence-example';
+import { tour } from '../../data/licence-tour';
+import { tourFr } from '../../data/fr/home';
+import { englishHreflang, localeForPath, localizedPath, translator } from '../../i18n';
+import { platformParts } from '../../data/platform';
+import { captureRelease } from '../../data/quickstart';
 import { appBlocks } from '../../data/screens';
+import letter from '../../../examples/licence-letter/responses/letter-page-1.png';
 import Icon from '../Icon.astro';
 import Screen from '../Screen.astro';
-import ScreensNote from '../ScreensNote.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const steps = licenceScreens.map(({ show, by }) => ({
+  ...(locale === 'fr' ? tourFr : tour)[show],
+  id: tour[show].label.toLowerCase(),
+  show,
+  parts: by.map(key => {
+    const part = platformParts.find(item => item.key === key);
+    if (!part) throw new Error('Missing licence component: ' + key);
+    return { ...part, href: localizedPath(part.href, locale), file: productRules[key].rules[0].name.split('/').pop() };
+  }),
+}));
 ---
 <section class="dev-section" id="screens" aria-labelledby="screens-title">
   <div class="dev-wrap">
-    <div class="intro">
-      <h2 id="screens-title">Start with our screens, or bring your own.</h2>
-      <div>
-        <p>Registry Stack App Blocks are open-source React pages for the people who use a service and the staff who run it. Copy them into your app, change them or build your own with the same APIs.</p>
-        <ScreensNote />
+    <h2 id="screens-title">{t('One licence. From request to decision.', 'De la demande à la levée de la suspension.')}</h2>
+    <p class="intro">{t(
+      'In this fictional example, surveyor Amina Diallo has paid the overdue fees on her suspended licence.',
+      'Dans cet exemple fictif, Amina Diallo est géomètre. Son autorisation d’exercer a été suspendue pour défaut de paiement. Elle vient de régler les sommes dues.',
+    )}</p>
+
+    <div class="tour" data-switch>
+      <div class="steps" data-controls hidden role="group" aria-label={t('Licence steps', 'Étapes de la demande')}>
+        {steps.map(({ id, label }, index) => (
+          <button type="button" data-choice={id} aria-controls={'licence-' + id}>
+            <span aria-hidden="true">0{index + 1}</span>{label}
+          </button>
+        ))}
+      </div>
+      <div data-output aria-live="polite">
+        {steps.map(({ id, label, title, body, show, parts }, index) => (
+          <article data-pane={id} id={'licence-' + id}>
+            <div class="copy">
+              <p class="dev-kicker">0{index + 1} / {label}</p>
+              <h3>{title}</h3>
+              <p>{body}</p>
+              {parts.map(({ name, href, file }) => (
+                <div class="part">
+                  <a class="dev-link" href={href}>{name} <Icon name="arrow" size={16} /></a>
+                  <a class="source" href={href + '#rule-title'}><Icon name="file" size={16} /> <code>{file}</code></a>
+                </div>
+              ))}
+            </div>
+            <div class="visual">
+              {show === 'answer' ? (
+                <dl>
+                  <div>
+                    <dt>{t('Planning office asks', 'Question du service de l’urbanisme')}</dt>
+                    <dd>{t('Is licence SUR-0042 active?', 'L’autorisation SUR-0042 est-elle en vigueur ?')}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('Licence office answers', 'Réponse du service des autorisations')}</dt>
+                    <dd class="answer">{t(signedAnswer ? 'Yes' : 'No', signedAnswer ? 'Oui' : 'Non')} <span><Icon name="check" /> {t('Signed answer', 'Réponse signée')}</span></dd>
+                  </div>
+                </dl>
+              ) : show === 'letter' ? (
+                <a class="letter" href={letter.src} hreflang={englishHreflang(letter.src, locale)}>
+                  <img src={letter.src} width={letter.width} height={letter.height} loading="lazy" decoding="async"
+                    alt={t('Open the full letter confirming that Amina Diallo’s licence SUR-0042 is active again.',
+                      'Lire le courrier confirmant la levée de la suspension de l’autorisation SUR-0042 d’Amina Diallo (en anglais).')} />
+                </a>
+              ) : <Screen name={show} />}
+            </div>
+          </article>
+        ))}
       </div>
     </div>
-    <div class="pair">
-      <figure>
-        <Screen name="request" />
-        <figcaption><strong>For the public.</strong> A surveyor follows a request.</figcaption>
-      </figure>
-      <figure>
-        <Screen name="review" />
-        <figcaption><strong>For staff.</strong> An officer decides on it.</figcaption>
-      </figure>
+
+    <div class="practice">
+      <p>{t('The screenshots use App Blocks for Registry Stack ', 'Les captures d’écran en anglais utilisent App Blocks pour Registry Stack ')}{appBlocks.release}.
+        {t('The recorded answer and letter come from ', 'La réponse enregistrée et le courrier proviennent de la version ')}{captureRelease}.
+        {t('The exercises run in your terminal without these screens.', 'Vous faites les exercices dans le terminal, sans ces écrans.')}</p>
+      <div class="links">
+        <a class="dev-button" href={localizedPath('/get-started/', locale)}>
+          {t('Run the first two exercises', 'Faire les deux premiers exercices')} <Icon name="arrow" size={16} />
+        </a>
+        <a class="dev-link" href={localizedPath('/examples/#run', locale)}>
+          {t('All six projects', 'Les six projets')} <Icon name="arrow" size={16} />
+        </a>
+        <a class="dev-link" href="/examples/licence.tar.gz" download><Icon name="down" size={16} /> {t('Download project files', 'Télécharger les fichiers')}</a>
+      </div>
     </div>
-    <p class="links">
-      <a class="dev-link" href="/examples/">Follow the whole example <Icon name="arrow" size={16} /></a>
-      <a class="dev-link" href={appBlocks.gallery}>See more screens <Icon name="out" size={16} /></a>
-      <a class="dev-link" href={appBlocks.site}>Browse App Blocks <Icon name="out" size={16} /></a>
-    </p>
   </div>
 </section>
 <style>
-  .intro { display: grid; grid-template-columns: 5fr 7fr; gap: 24px 5%; margin-bottom: 36px; }
-  .intro h2 { margin: 0; }
-  .intro p { margin: 0; font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; text-wrap: pretty; }
-  .intro :global(.note) { margin-top: 14px; font-size: 1rem; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
-  figure { margin: 0; }
-  figcaption { margin-top: 12px; color: var(--dev-muted); font-size: 1rem; }
-  figcaption strong { color: var(--dev-text); }
-  .links { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 30px 0 0; }
-  @media (max-width: 55rem) {
-    .intro { grid-template-columns: minmax(0, 1fr); }
+  #screens { background: radial-gradient(ellipse at 75% 55%, #102d615c, transparent 55%); }
+  h2, h3, p, dl, dd { margin: 0; }
+  .intro { max-width: 62ch; margin-top: 16px; color: #d2e0fc; font-size: clamp(1.05rem, 1.4vw, 1.2rem); text-wrap: pretty; }
+  .tour { margin-top: clamp(24px, 3vw, 40px); }
+  .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  button {
+    display: flex; align-items: center; justify-content: center; gap: .75em; padding: 16px 0;
+    border-bottom: 2px solid var(--dev-line); color: var(--dev-muted);
+    font: 600 clamp(.94rem, 1.45vw, 1.13rem)/1.35 var(--registry-font); letter-spacing: -.02em;
+  }
+  button span { color: #9db0d1; font: 500 .8rem/1 var(--dev-mono); }
+  button:hover { background: #0c1932; color: var(--dev-text); }
+  button[aria-pressed=true] {
+    background: linear-gradient(0deg, #153672, transparent);
+    border-color: var(--dev-blue); color: #fff;
+  }
+  button[aria-pressed=true] span { color: #a4caff; }
+  article {
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: center;
+    gap: 20px 5%; margin-top: clamp(22px, 3.2vw, 42px);
+  }
+  article + article { border-top: 1px solid var(--dev-line); padding-top: 32px; }
+  .tour[data-active] article { border: 0; padding: 0; }
+  .tour[data-active] .dev-kicker { display: none; }
+  h3 { font-size: clamp(1.5rem, 2.45vw, 2.1rem); line-height: 1.16; }
+  h3 + p { margin: 16px 0 24px; text-wrap: pretty; }
+  .part { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; border-top: 1px solid var(--dev-line); padding-block: 4px; }
+  .source { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; color: var(--dev-muted); font-size: .92rem; }
+  .source:hover { color: var(--dev-text); }
+  .visual { display: flex; flex-direction: column; justify-content: center; aspect-ratio: 1600 / 1274; width: 100%; }
+  dl { border: 1px solid #3c63b4; border-radius: 12px; background: var(--dev-panel); }
+  dl div { padding: clamp(18px, 3vw, 40px); }
+  dl div + div { border-top: 1px solid var(--dev-line); }
+  dt { color: var(--dev-muted); font-size: 1rem; }
+  dd { margin-top: 8px; font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 600; line-height: 1.3; }
+  .answer { display: flex; align-items: center; gap: 16px; color: var(--dev-green); font-size: clamp(2rem, 3.5vw, 3rem); }
+  .answer span { display: inline-flex; align-items: center; gap: 6px; font: 500 .9rem/1.35 var(--dev-mono); }
+  .letter { display: block; width: 56%; margin-inline: auto; }
+  .letter img { display: block; width: 100%; height: auto; border-radius: 4px; }
+  .practice { margin-top: clamp(22px, 3vw, 36px); border-top: 1px solid var(--dev-line); padding-top: 24px; font-size: 1rem; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; margin-top: 18px; }
+  @media (max-width: 54rem) {
+    article { grid-template-columns: minmax(0, 1fr); }
+    h3 + p { margin: 10px 0 14px; }
   }
   @media (max-width: 40rem) {
-    .pair { grid-template-columns: minmax(0, 1fr); }
+    button { flex-direction: column; font-size: clamp(.75rem, 3.55vw, .95rem); padding: 12px 0; gap: 8px; }
+    button span { font-size: .75rem; }
+    button:lang(fr) { font-size: clamp(.705rem, 3.2vw, .95rem); }
+    .visual { aspect-ratio: auto; max-width: 25rem; margin-inline: auto; }
+    .letter { width: 100%; }
   }
 </style>

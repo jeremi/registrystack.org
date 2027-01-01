@@ -3,6 +3,7 @@
 // page's, which are scoped to that file. Every outside destination is in
 // English and is labelled as such.
 import Resource from '../../layouts/Resource.astro';
+import { guides, quickstart } from '../../data/quickstart';
 import { askQuestionHref } from '../../data/contact';
 
 const pageTitle = 'Sécurité des registres et des données | Registry Stack';
@@ -11,7 +12,7 @@ const pageDescription =
 const securityDocsHref = 'https://docs.registrystack.org/security/';
 const securityReportHref =
   'https://github.com/registrystack/registry-stack/security/advisories/new';
-const releaseVerifyHref = 'https://github.com/registrystack/registry-stack/blob/main/release/VERIFY.md';
+const releaseVerifyHref = guides.verify;
 
 // Le contrôle utile d’abord ; le détail de mise en œuvre et d’exploitation se
 // trouve dans la documentation de sécurité tenue à jour.
@@ -87,7 +88,7 @@ const evidence = [
         <h1 id="security-hero-title">Sécurité.</h1>
           <p class="hero-lead">
             Vous pouvez <a href={securityDocsHref} hreflang="en">lire le modèle de menaces (en anglais)</a>,
-            <a href={releaseVerifyHref} hreflang="en">vérifier une version (en anglais)</a> ou
+            <a href={releaseVerifyHref} hreflang="en">vérifier les fichiers de la version {quickstart.release} (en anglais)</a> ou
             <a href={securityReportHref} hreflang="en">signaler une vulnérabilité (en anglais)</a>.
           </p>
       </div>

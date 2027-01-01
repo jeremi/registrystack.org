@@ -19,14 +19,15 @@ export const modelStart = {
 
 export function homepage(locale: Locale) {
   const t = translator(locale);
-  const headline = t('Build public services and the registers behind them.', 'Infrastructure open source pour les registres publics.');
+  const headline = t('Build public services and the registers behind them.', 'Créez des services publics et les registres qui les alimentent.');
   const description = t(
-    'Open-source components for building public services and the registers behind them. Keep official records, review requests and answer other services.',
-    'Créez votre modèle ou adaptez un modèle du catalogue. Ajustez les champs et les droits d’accès avec votre assistant IA ou à la main. Hébergez l’API sur votre infrastructure.',
+    'An open-source platform for public services. Keep official records, review requests and share signed answers with other services.',
+    'Une plateforme open source pour tenir vos fiches à jour, examiner les demandes et transmettre des réponses signées à d’autres services publics.',
   );
-  // The French opening uses the same text as its search description.
-  const lead = locale === 'fr' ? description
-    : 'Open-source components for keeping official records, reviewing requests and sharing proof with other services. Start with one. Run it on your own servers.';
+  const lead = t(
+    'An open-source platform for public services. Define records, rules and workflows in configuration files. Build an application or connect one you already run.',
+    'Registry Stack est une plateforme open source. Définissez vos fiches, vos règles et vos procédures dans des fichiers de configuration. Créez une application ou connectez celle que vous utilisez déjà.',
+  );
   return { headline, description, lead };
 }
 
@@ -37,18 +38,9 @@ export function modelBrief(locale: Locale) {
   );
 }
 
-// Keep the skill project-local. Refuse an existing project before downloading.
-const addSkill = (folder: '.agents' | '.claude') => [
-  modelStart.init + ' &&',
-  '  curl -fsSL --create-dirs \\',
-  '    -o my-register/' + folder + skillHref + ' \\',
-  '    https://registrystack.org' + skillHref,
-].join('\n');
-
 export function setup(locale: Locale, active: Launcher | null = null) {
-  const cli = locale === 'en'
-    ? quickstart.install + ' &&\n  ' + quickstart.path
-    : modelStart.init;
+  const t = translator(locale);
+  const cli = [quickstart.install, quickstart.path, quickstart.checkInstall].join(' &&\n  ');
   if (locale === 'en' && active) {
     return [
       { id: 'npx', label: 'npx', code: active.breg },
@@ -60,10 +52,14 @@ export function setup(locale: Locale, active: Launcher | null = null) {
   }
   return [
     { id: 'cli', label: 'CLI', code: cli },
-    ...(locale === 'fr' ? [{ id: 'schema', label: 'PublicSchema', code: modelStart.schema }] as const : []),
-    { id: 'claude', label: 'Claude Code', code: addSkill('.claude') },
-    { id: 'codex', label: 'Codex', code: addSkill('.agents') },
-    { id: 'ai', label: 'Skills', code: modelBrief(locale) },
+    { id: 'example', label: t('Try an example', 'Essayer l’exemple'), code: 'tar -xzf licence.tar.gz &&\n  cd licence/first-step &&\n  rstack dev start .' },
+    {
+      id: 'ai', label: t('Build with AI', 'Avec l’IA'),
+      code: t(
+        'Review this licence register. Propose a clerk role with read-only access. Add two tests to journeys.yaml. Reading a licence should return 200 and editing it should return 403. Show the changes before editing any files.',
+        'Examinez ce registre des autorisations d’exercer. Proposez un rôle clerk en lecture seule et deux tests dans journeys.yaml. La lecture d’une fiche doit renvoyer 200 et toute tentative de modification doit renvoyer 403. Montrez-moi les changements avant de modifier les fichiers.',
+      ),
+    },
   ] as const;
 }
 

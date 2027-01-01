@@ -1,0 +1,96 @@
+---
+import Developer from '../layouts/Developer.astro';
+import { docs, repository } from '../data/developer';
+import { govTechLinks } from '../data/govtech';
+import { localeForPath, localizedPath, translator } from '../i18n';
+import ExploreLink from './explore/ExploreLink.astro';
+import './learn/guide.css';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const local = (path: string) => localizedPath(path, locale);
+---
+<Developer
+  title={t('Evaluate Registry Stack for your institution', 'Évaluer Registry Stack pour votre institution')}
+  description={t('Test a register rule locally. Decide which components to use, what to build and who will run the service.', 'Testez une règle de registre en local. Choisissez les composants à utiliser et précisez qui développera et exploitera le service.')}
+>
+  <div class="learn-guide">
+    <header class="guide-hero">
+      <div class="dev-wrap dev-section guide-intro">
+        <div>
+          <p class="dev-kicker">{t('For institutions', 'Pour les institutions')}</p>
+          <h1 id="hero-title">{t('Would Registry Stack fit your service?', 'Registry Stack convient-il à votre service ?')}</h1>
+          <p class="dev-lead">{t(
+            'Pick one rule with the person responsible for the register. Use sample data to show them what the software allows and what it refuses.',
+            'Choisissez une règle avec la personne responsable du registre. Montrez-lui, avec des données fictives, ce que le logiciel autorise et ce qu’il refuse.',
+          )}</p>
+          <div class="guide-actions" id="get-started">
+            <a class="dev-button" href={local('/get-started/')}>{t('Run the licence example', 'Tester le registre des autorisations')}</a>
+            <a class="dev-link" href="#shared-work">{t('Compare examples', 'Comparer les exemples')}</a>
+          </div>
+        </div>
+        <section id="developers" aria-labelledby="developers-title">
+          <p class="dev-kicker" id="start-testing">{t('Local test', 'Test en local')} · SUR-0042</p>
+          <h2 id="developers-title">{t('Can an officer lift a suspension directly?', 'Un agent peut-il lever directement une suspension ?')}</h2>
+          <ol>
+            <li>{t('Try to edit the fictional surveyor’s licence. The register requires a proposal and refuses the edit.', 'Essayez de modifier l’autorisation d’un géomètre fictif. Le registre exige une proposition et refuse la modification.')}</li>
+            <li>{t('Remove that rule in the sample project. The edit now succeeds, so the test fails.', 'Retirez cette règle du projet d’exemple. La modification aboutit et le test échoue.')}</li>
+            <li>{t('Restore the rule. Check that the test passes again.', 'Rétablissez la règle et vérifiez que le test réussit à nouveau.')}</li>
+          </ol>
+        </section>
+      </div>
+    </header>
+
+    <section class="dev-wrap guide-step" id="registers" aria-labelledby="registers-title">
+      <div id="how-a-register-runs">
+        <p class="dev-kicker" id="products">{t('Components', 'Composants')}</p>
+        <h2 id="registers-title">{t('Which part do you need?', 'De quel composant avez-vous besoin ?')}</h2>
+        <p>{t('For a new register, start with the records you must keep and who can change them.', 'Pour un nouveau registre, précisez quelles fiches conserver et qui peut les modifier.')}
+          <a href={local('/examples/#models')}>{t('Compare starting models.', 'Comparez les modèles de départ.')}</a></p>
+        <p id="how-it-works">{t('If you already run a register, you can keep it and connect just the component you need.', 'Si vous avez déjà un registre, vous pouvez le conserver et le relier au seul composant dont vous avez besoin.')}
+          <a href={local('/products/')}>{t('Browse the component guides.', 'Consultez les guides des composants.')}</a></p>
+      </div>
+      <div class="guide-stack" id="shared-work">
+        <p><a href={local('/examples/review-changes/')}>{t('Review a licence correction.', 'Examiner une demande de correction.')}</a>
+          {t('Follow the officer’s decision. Check who can then apply the change to the register.', 'Suivez la décision de l’agent. Vérifiez qui peut ensuite appliquer la correction au registre.')}</p>
+        <p><a href={local('/examples/check-a-fact/')}>{t('Check an age requirement.', 'Vérifier une condition d’âge.')}</a>
+          {t('See how a service can check an answer without receiving the date of birth.', 'Voyez comment un service peut vérifier une réponse sans recevoir la date de naissance.')}</p>
+        <p><a href={local('/examples/verifiable-credentials/')}>{t('Issue a licence credential.', 'Délivrer une attestation vérifiable.')}</a>
+          {t('Find out when an employer needs a fresh check even if the credential is valid.', 'Découvrez quand un employeur doit consulter à nouveau le registre même si l’attestation reste valide.')}</p>
+      </div>
+    </section>
+
+    <section class="guide-band" id="open-source" aria-labelledby="ownership-title">
+      <div class="dev-wrap guide-step">
+        <div>
+          <p class="dev-kicker">{t('Open-source core', 'Cœur open source')}</p>
+          <h2 id="ownership-title">{t('Who will build and run the service?', 'Qui développera et exploitera le service ?')}</h2>
+          <p>{t('The Apache-2.0 licence lets your team or a provider you choose inspect, adapt and run the core software without a licence fee.', 'La licence Apache-2.0 permet à votre équipe ou au prestataire de votre choix d’examiner, d’adapter et d’exploiter le cœur du logiciel sans frais de licence.')}</p>
+          <p id="project-status">
+            <ExploreLink href={repository}>{t('Source and releases', 'Code source et versions')}</ExploreLink> ·
+            <ExploreLink href={docs}>{t('Documentation', 'Documentation')}</ExploreLink>
+          </p>
+        </div>
+        <div class="guide-stack" id="customization">
+          <p id="customization-title"><strong>{t('Development.', 'Développement.')}</strong>
+            {t('Configure the records and access rules. List the screens, sign-in and connections your team must build or adapt.', 'Configurez les fiches et les règles d’accès. Recensez les écrans, les moyens de connexion et les intégrations à développer ou à adapter.')}
+            <a href={local('/architecture/headless/')}>{t('See how to connect an existing application.', 'Découvrez comment relier une application existante.')}</a></p>
+          <p><strong>{t('Operations.', 'Exploitation.')}</strong>
+            {t('Decide where the data will live. Name who will install updates, restore backups and respond to incidents.', 'Choisissez où héberger les données. Précisez qui installera les mises à jour, restaurera les sauvegardes et traitera les incidents.')}
+            <a href={local('/self-hosting/')}>{t('Plan your deployment', 'Préparez le déploiement')}</a>
+            {t('and', 'et')} <a href={local('/security/')}>{t('review the security controls.', 'examinez les mesures de sécurité.')}</a></p>
+          <p id="pilot-title"><a href={govTechLinks(locale).services}>{t('Paid implementation from GovTech Studio', 'Mise en œuvre payante par GovTech Studio')} <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Developer>
+
+<style>
+  #developers { background: #0a1427; border: 1px solid #334c7b; border-radius: 12px; padding: clamp(20px, 3vw, 36px); }
+  #developers h2 { font-size: clamp(1.35rem, 2.2vw, 1.8rem); margin-block: 0 1rem; }
+  ol { margin: 0; padding-left: 1.3rem; color: var(--dev-muted); }
+  li + li { margin-top: .75rem; }
+  li::marker { color: var(--dev-blue); font-family: var(--dev-mono); }
+  #shared-work a, strong { color: var(--dev-text); font-weight: 700; }
+</style>

@@ -1,5 +1,8 @@
+import { clerkPrompt } from '../src/data/fr/licence-example.ts';
+import { quickstart } from '../src/data/quickstart.ts';
 import { checkSamples } from './check-samples.mjs';
-import { capabilityRows } from '../src/data/developer.ts';
+import { platformParts } from '../src/data/platform.ts';
+import { catalogue } from '../src/data/product-overview.ts';
 import { clerk, client, exampleFolders, firstStep, runs } from '../src/data/licence-example.ts';
 import assert from 'node:assert/strict';
 import { homepage, setup, skillHref, districtSkillHref } from '../src/data/home.ts';
@@ -9,8 +12,57 @@ import { assistantGuide, launcher } from '../src/data/launcher.ts';
 import { govTechLinks } from '../src/data/govtech.ts';
 import { localizedPath } from '../src/i18n.ts';
 import { introFilm } from '../src/data/media.ts';
+import { registerFamilies, starterOrderForArea } from '../src/data/solutions.ts';
+import { registerFamilies as frenchFamilies } from '../src/data/fr/solutions.ts';
+import { isArchiveOnlyStarter, marketplaceCollectionHref, marketplacePackHref } from '../src/lib/marketplace-routes.mjs';
 
-async function checkStandardsBanner(page, js) {
+async function checkExampleModels(page, lang) {
+  const main = page.locator('main');
+  const directory = main.locator('#models');
+  assert.equal(await main.locator('a[href^="/solutions/"], a[href^="/fr/solutions/"]').count(), 0);
+  const ids = await page.locator('[id]').evaluateAll(nodes => nodes.map(node => node.id));
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], 'unique exercise and model bookmarks');
+  await main.locator('a[href="#models"]').first().press('Enter');
+  assert.equal(new URL(page.url()).hash, '#models');
+  assert.ok(await directory.locator('h2').isVisible());
+  const families = lang === 'fr' ? frenchFamilies : registerFamilies;
+  assert.equal(await directory.locator('nav a:visible').count(), families.length);
+  const wrappedCounts = await directory.locator('nav .count').evaluateAll(counts => counts.filter(span => {
+    const range = new Range();
+    range.selectNodeContents(span.firstChild);
+    return range.getClientRects().length > 1;
+  }).map(span => span.firstChild.nodeValue));
+  assert.deepEqual(wrappedCounts, [], 'each model count fits on one line');
+  assert.equal(await directory.locator('a[href*="/packs/"]:visible').count(), 83);
+  for (const family of families) {
+    const hash = '#models-' + family.key;
+    await directory.locator('nav a[href="' + hash + '"]').press('Enter');
+    assert.equal(new URL(page.url()).hash, hash);
+    const section = directory.locator(hash + ':target');
+    const title = section.locator('h3');
+    assert.equal(await title.innerText(), family.name);
+    assert.ok(await title.evaluate(node => {
+      const { top, bottom } = node.getBoundingClientRect();
+      const header = document.querySelector('.site-header');
+      return top >= Math.max(0, header.getBoundingClientRect().bottom) && bottom <= innerHeight;
+    }), hash + ' must open with its title in view');
+    const hrefs = await section.locator('a[href^="https://"]:visible').evaluateAll(links => links.map(link => link.href));
+    const models = starterOrderForArea(family).filter(id => !isArchiveOnlyStarter(id));
+    assert.deepEqual(hrefs, [marketplaceCollectionHref(family.key), ...models.map(marketplacePackHref)], hash);
+  }
+  const archived = directory.locator('a[href^="/starters/"]');
+  assert.equal(await archived.getAttribute('href'), '/starters/firearms-possessors/');
+  assert.match(await archived.locator('..').innerText(), lang === 'fr' ? /archivé/ : /Archived/);
+  if (lang === 'fr') {
+    const unmarked = await directory.locator('a:not([href^="#"])').evaluateAll(links =>
+      links.filter(link => link.hreflang !== 'en' || !link.innerText.includes('(en anglais)')).map(link => link.href));
+    assert.deepEqual(unmarked, []);
+  }
+}
+
+async function checkStandardsBanner(page, js, lang) {
+  const pause = lang === 'fr' ? /Suspendre/ : /Pause/;
+  const resume = lang === 'fr' ? /Reprendre/ : /Resume/;
   const banner = page.locator('[data-banner]');
   const strip = banner.locator('.logos');
   const controls = banner.locator('[data-motion]');
@@ -44,7 +96,7 @@ async function checkStandardsBanner(page, js) {
   await moving(await offset());
   await controls.focus();
   await page.keyboard.press('Space');
-  assert.match(await controls.getAttribute('aria-label'), /Resume/);
+  assert.match(await controls.getAttribute('aria-label'), resume);
   await stable();
   // Start near the join, so a broken loop cannot hide behind a short visit.
   const edge = await strip.evaluate(el => {
@@ -71,10 +123,10 @@ async function checkStandardsBanner(page, js) {
     fire('touchend', x, y);
   }, [x, y]);
   await swipe(3, -40);
-  assert.match(await controls.getAttribute('aria-label'), /Pause/, 'a vertical swipe is page navigation');
+  assert.match(await controls.getAttribute('aria-label'), pause, 'a vertical swipe is page navigation');
   await moving(await offset());
   await swipe(-40, 2);
-  assert.match(await controls.getAttribute('aria-label'), /Resume/);
+  assert.match(await controls.getAttribute('aria-label'), resume);
   await stable();
   await controls.click();
   await moving(await offset());
@@ -155,8 +207,12 @@ export async function checkDeveloperJourney(browser, origin) {
       }
       const main = page.locator('main');
       await checkCard('image');
-      if (lang === 'en') {
+      {
         const watch = main.locator('.watch-film');
+        if (lang === 'fr') {
+          assert.equal(await watch.getAttribute('hreflang'), 'en');
+          assert.match(await watch.innerText(), /en anglais/);
+        }
         const film = main.locator('#film');
         const contacted = [];
         page.on('request', request => {
@@ -177,15 +233,16 @@ export async function checkDeveloperJourney(browser, origin) {
           await film.waitFor();
           assert.equal(await player.getAttribute('src'), introFilm.player);
           await film.locator('summary').click();
-          assert.match(await film.locator('details').innerText(), /Is this company registered\?/);
+          assert.match(await film.locator('details').innerText(), lang === 'en' ? /Is this company registered\?/ : /Cette entreprise est-elle immatriculée\s*\?/);
           await page.keyboard.press('Escape');
           await film.waitFor({ state: 'hidden' });
-          assert.equal(await player.count(), 0, 'closing the film stops it');
+          // The dialog closes before its close event removes the player.
+          await player.waitFor({ state: 'detached' });
           await page.waitForFunction(() => document.querySelector('.watch-film') === document.activeElement);
           await watch.click();
           await film.locator('#film-close').click();
           await film.waitFor({ state: 'hidden' });
-          assert.equal(await player.count(), 0, 'closing the film stops it');
+          await player.waitFor({ state: 'detached' });
           assert.deepEqual([...new Set(contacted)], [introFilm.player]);
         }
         await page.unroute('https://www.youtube-nocookie.com/**');
@@ -219,15 +276,19 @@ export async function checkDeveloperJourney(browser, origin) {
         if (lang === 'en') {
           const commercial = govTechLinks(lang, process.env.PUBLIC_GOVTECH_STUDIO_URL);
           for (const [query, target] of [['Claude Code', skillTarget], ['Codex', skillTarget],
-            ['skills', skillTarget], ['licence', '/solutions/licensing/'], ['approval', '/products/casework/'],
-            ['support', '/pricing/#support'], ['Registry Studio', '/products/studio/'],
+            ['skills', skillTarget], ['licence', '/examples/#models-licensing'], ['approval', '/products/casework/'],
+            ['support', commercial.support],
+            ...platformParts.map(part => [part.name, part.href]),
+            ...catalogue.map(part => ['tutorial ' + part.name, part.tutorial]),
             ['GovStack', '/#standards'], ['Dataspace Protocol', '/#standards'], ['Mifos', '/#integrations'],
-            ['GovTech Studio', commercial?.services ?? '/pricing/#scope'],
-            ['managed hosting', commercial?.operations ?? '/pricing/#hosting']]) {
+            ['GovTech Studio', commercial.services],
+            ['managed hosting', commercial.operations]]) {
             await search.fill(query);
             assert.equal(await first.getAttribute('href'), target, query);
           }
         }
+        await search.fill('Service Builder');
+        assert.equal(await first.getAttribute('href'), local('/products/studio/'));
         await search.fill('SDK');
         await page.keyboard.press('Enter');
         await page.waitForURL(new URL(local('/clients/'), origin).href);
@@ -243,32 +304,94 @@ export async function checkDeveloperJourney(browser, origin) {
       };
       await visible('#get-started a[href="' + local('/get-started/') + '"]');
       await visible('#get-started a[href="https://github.com/registrystack/registry-stack"]');
-      await visible('#get-started a[href$="/release/notes/v0.60.0.md"]');
-      const aiExample = lang === 'en' ? '/ai/#brief' : local('/ai/');
-      if (lang === 'fr') {
-        await visible('#get-started a[href="https://marketplace.registrystack.org/"]');
-        for (const link of await main.locator('a[href^="https://marketplace.registrystack.org/"]').all()) {
-          assert.match(await link.textContent(), /en anglais/, 'label English marketplace handoffs in French');
-        }
-      }
-      if (lang === 'en') {
+      await visible('#get-started a[href$="/release/notes/v0.63.0.md"]');
+      const aiExample = local(lang === 'fr' ? '/ai/#licence-brief' : '/ai/#brief');
+      const exercise = local('/get-started/');
+      {
         const order = await main.locator('.landing > section').evaluateAll(nodes => nodes.map(node => node.id));
-        assert.deepEqual(order, ['get-started', 'what-is', 'screens', 'products', 'why', 'developer-experience', 'standards', 'integrations', 'open-source', 'community']);
-        assert.equal(await main.locator('#foundations, #adopt, #midnight, #edit-schema').count(), 0);
-        assert.doesNotMatch(await main.innerText(), /One record\. Two districts\.|Read the diff\.|Test contact/);
-        await visible('#why a[href="/get-started/#customize"]');
+        assert.deepEqual(order, ['get-started', 'screens', 'what-is', 'developer-experience', 'applications', 'integrations', 'standards', 'open-source', 'services', 'community']);
+        assert.equal(await main.locator('#foundations, #adopt, #midnight, #edit-schema, [data-filters]').count(), 0);
+        assert.equal(await main.locator('#get-started .dev-lead').innerText(), homepage(lang).lead);
+        await visible('#get-started a[href="#screens"]');
         await visible('#get-started a[href="#what-is"]');
-        assert.deepEqual((await main.locator('#what-is .groups a').allInnerTexts()).sort(),
-          capabilityRows.map(row => row.name.replace(/^Registry /, '')).sort());
-        assert.equal(await main.locator('.exchange').count(), 1, 'the homepage shows one code sample');
-        assert.equal(await main.locator('#get-started .dev-lead').innerText(), homepage('en').lead);
-        assert.equal(await main.locator('#get-started a[href*="marketplace."]').count(), 0);
-        await visible('#shared-work a[href="/products/#service-example"]');
-        await visible('#example a[href="/examples/"]');
-        assert.equal(await main.locator('#example li').count(), 3);
-        assert.equal(await main.locator('#example :is([data-choice], [data-pane], button)').count(), 0);
+        await visible('#shared-work a[href="#example"]');
+        await visible('#example .results a[href="' + exercise + '"]');
+        assert.match(await main.locator('#what-is').innerText(), /0\.63/);
+        assert.equal(await main.locator('#example .rule a[download][href="/examples/licence.tar.gz"]').count(), 4);
+        await visible('#screens a[href="' + local('/get-started/') + '"]');
+        await visible('#applications a[href="' + local('/products/studio/') + '"]');
+        await visible('#applications a[href="' + aiExample + '"]');
+        await visible('#applications a[href="https://ui.registrystack.org/gallery/"]');
+        await visible('#services a[href="' + local('/for-institutions/') + '"]');
+        for (const key of ['licensing', 'business-and-tax', 'agriculture-food-and-environment']) {
+          await visible('#services a[href="' + local('/examples/#models-' + key) + '"]');
+        }
+        assert.doesNotMatch(await main.innerText(), /Coordinator|Registry Scheduling|Registry Messaging|Registry Render|One record\. Two districts\./);
+        assert.equal(await main.locator('#what-is .groups > li').count(), 4);
+        for (const part of platformParts) {
+          const link = main.locator('#what-is .groups a[href="' + local(part.href) + '"]');
+          if (lang === 'fr') {
+            assert.equal(await link.getAttribute('hreflang'), null);
+            assert.doesNotMatch(await link.innerText(), /en anglais/);
+          }
+          assert.ok(await link.isVisible(), part.name);
+          assert.ok((await link.innerText()).includes(part.name.replace(/^Registry /, '')));
+        }
+        assert.match(await main.locator('#what-is').innerText(), lang === 'en' ? /Flow\s*Preview/ : /Flow\s*Préversion/);
+        if (lang === 'fr') {
+          assert.match(await main.locator('#screens .intro').innerText(), /Amina Diallo.*géomètre.*autorisation d’exercer/);
+          assert.equal(await main.locator('#screens .source[href^="/fr/products/"][href$="#rule-title"]').count(), 6);
+          assert.doesNotMatch(await main.innerText(), /licence professionnelle|One licence|Start with our screens|Expected results|Build with AI/i);
+          await visible('#screens a[href="/fr/examples/#run"]');
+          await visible('#integrations .paths a[href="/fr/products/evidence-gateway/"]');
+          await visible('#integrations .paths a[href="/fr/products/casework/"]');
+        }
+        if (js) {
+          const focus = main.locator('#what-is [data-highlight]');
+          await focus.click();
+          assert.equal(await focus.getAttribute('aria-pressed'), 'true');
+          assert.equal(await main.locator('#what-is [data-example]').count(), 5);
+          await focus.click();
+          assert.equal(await focus.getAttribute('aria-pressed'), 'false');
+        }
+        for (const [section, labels, first] of [
+          ['#screens', lang === 'en' ? ['Request', 'Review', 'Register', 'Verify', 'Notify'] : ['Demande', 'Examen', 'Registre', 'Contrôle', 'Courrier'], 0],
+          ['#customization', lang === 'en' ? ['Records', 'Permissions', 'Reviews', 'Workflows', 'Tests'] : ['Fiches', 'Accès', 'Examen', 'Procédures', 'Tests'], 2],
+        ]) {
+          const controls = main.locator(section + ' [data-choice]');
+          const panes = main.locator(section + ' [data-pane]');
+          assert.equal(await panes.count(), labels.length);
+          if (!js) {
+            assert.equal(await controls.first().isVisible(), false);
+            for (const [index, pane] of (await panes.all()).entries()) {
+              assert.ok((await pane.textContent()).includes(labels[index]));
+            }
+            for (const pane of await panes.all()) assert.ok(await pane.isVisible());
+            continue;
+          }
+          await controls.nth(first).focus();
+          for (let i = 0; i <= labels.length; i++) {
+            const index = (i + first) % labels.length;
+            const button = controls.nth(index);
+            assert.ok((await button.innerText()).includes(labels[index]));
+            assert.equal(await button.getAttribute('aria-pressed'), 'true');
+            assert.equal(await main.locator(section + ' [data-pane]:visible').count(), 1);
+            await visible('#' + await button.getAttribute('aria-controls'));
+            const pane = panes.nth(index);
+            assert.ok(await pane.isVisible());
+            if (section === '#screens' && index === 3) assert.match(await pane.innerText(), lang === 'en' ? /signed/i : /réponse signée/i);
+            if (section === '#customization' && index === 2) assert.match(await pane.innerText(), /excludeInitiator: true/);
+            if (section === '#customization') {
+              const workflow = index === 3;
+              assert.equal(await main.locator('#customization .results a').isVisible(), !workflow);
+              assert.equal(await main.locator('#customization .renewal a').isVisible(), workflow);
+              if (workflow) assert.match(await pane.innerText(), lang === 'en' ? /Flow.*experimental/is : /Flow.*préversion.*renouvellement/is);
+            }
+            if (i < labels.length) await page.keyboard.press('ArrowRight');
+          }
+        }
         await checkSamples(page, 'homepage');
-        assert.equal(await main.locator('#developers h2').textContent(), active ? 'Try Registry Stack' : 'Install Registry Stack');
+        assert.equal(await main.locator('#developers h2').textContent(), active ? 'Try Registry Stack' : lang === 'en' ? 'Install Registry Stack' : 'Installer Registry Stack');
         assert.equal(await main.locator('#quick-npx').count(), active ? 1 : 0);
         if (active) {
           assert.match(await main.locator('#quick-npx .hint').innerText(), /sample register/i);
@@ -279,103 +402,52 @@ export async function checkDeveloperJourney(browser, origin) {
           assert.equal((await main.locator('#developers').innerText()).includes('Private GitHub access for npx and skills'), active.preview);
           if (js) await main.locator('#developers [data-choice="cli"]').click();
         }
-        assert.equal(await main.locator('#tools-heading').textContent(), 'Write your rules in files. Test them before you deploy.');
+        assert.equal(await main.locator('#tools-heading').textContent(), lang === 'en' ? 'Define the rules. Test them. Run them.' : 'Définissez vos règles et testez-les en local.');
         assert.equal(await main.locator('#developers [data-choice="schema"], #example [data-choice="prompt"]').count(), 0);
-        assert.equal(await main.locator('#quick-cli [data-copy-text]').textContent(), setup('en')[0].code);
-        await visible('#quick-cli a[href="/get-started/#model"]');
-        if (js) {
-          const initial = page.locator('#why [data-choice="code"]');
-          await initial.focus();
-          await page.keyboard.press('ArrowRight');
-          await visible('#why [data-pane="governance"]');
-          await page.keyboard.press('ArrowDown');
-          await visible('#why [data-pane="sovereignty"]');
-          await page.keyboard.press('ArrowRight');
-          await visible('#why [data-pane="ai"]');
-          await visible('#why a[href="/ai/"]');
-          await page.keyboard.press('ArrowRight');
-          assert.equal(await initial.getAttribute('aria-pressed'), 'true');
-        } else {
-          for (const panel of await main.locator('#why article').all()) assert.ok(await panel.isVisible());
-          assert.equal(await main.locator('#why article').count(), 4);
+        assert.equal(await main.locator('#quick-cli [data-copy-text]').textContent(), setup(lang)[0].code);
+        for (const id of active ? ['cli'] : ['cli', 'example']) {
+          const text = await main.locator('#quick-' + id).textContent();
+          for (const mark of [quickstart.release.slice(1), 'rstack doctor', 'Publisher: checked']) assert.ok(text.includes(mark), mark);
         }
-        await checkStandardsBanner(page, js);
-      } else {
-        const order = await main.locator('.landing > section').evaluateAll(nodes => nodes.map(node => node.id));
-        assert.deepEqual(order, ['get-started', 'standards', 'how-it-works', 'foundations', 'adopt', 'example',
-          'customization', '', 'integrations', 'midnight', 'products', 'open-source', 'community']);
-        await visible('#adopt a[href="#example"]');
-        assert.equal(await main.locator('#why, #developer-experience, [data-banner]').count(), 0);
-        assert.equal(await main.locator('#standards .logos a').count(), standards.length);
+        await visible('#quick-cli a[href="' + local(lang === 'fr' ? '/get-started/#licence' : '/get-started/#model') + '"]');
+        if (!active) {
+          assert.deepEqual(await main.locator('#developers [data-choice]').allTextContents().then(labels => labels.map(label => label.trim())), lang === 'en' ? ['CLI', 'Try an example', 'Build with AI'] : ['CLI', 'Essayer l’exemple', 'Avec l’IA']);
+          assert.equal(await main.locator('#quick-example a[download]').getAttribute('href'), '/examples/licence.tar.gz');
+        }
+        await checkStandardsBanner(page, js, lang);
       }
       await visible('#quick-cli code');
       await visible('#quick-cli a[href="' + local('/get-started/#install') + '"]');
-      if (lang === 'fr') {
-        assert.match(await main.locator('#quick-cli').innerText(), /rstack breg init my-register/);
-        await visible('#quick-cli a[href="/fr/get-started/#customize"]');
-      }
       for (const standard of standards) await visible('#standards .logos a[href$="#' + standard.id + '"]');
       const reference = main.locator('#standards details');
       await reference.locator('summary').click();
       for (const item of standardsCatalogue.flatMap(group => group.items)) {
-        if (item[lang]) await visible('#standards details a[href="' + item.href + '"]');
+        await visible('#standards details a[href="' + item.href + '"]');
       }
-      if (lang === 'en') {
-        await visible('#standards-row a[href$="#reads"]');
-        await visible('#standards-row a[href$="#add-a-dcat-or-dsp-catalogue"]');
-        assert.doesNotMatch(await main.locator('#integrations').innerText(), /earlier pilot|0\.45/i);
-      }
+      await visible('#standards-row a[href$="#reads"]');
+      await visible('#standards-row a[href$="#add-a-dcat-or-dsp-catalogue"]');
+      assert.doesNotMatch(await main.locator('#integrations').innerText(), /earlier pilot|pilote antérieur|0\.45/i);
       await reference.locator('summary').click();
       for (const item of integrations) {
         const link = main.locator('#integrations li a[href="' + item.href + '"]');
-        if (!item[lang]) {
-          assert.equal(await link.count(), 0);
-          continue;
-        }
         assert.ok(await link.isVisible(), item.name);
         assert.ok((await link.innerText()).includes(item.scope[lang]), item.name + ' scope');
         if (lang === 'fr') assert.equal(await link.getAttribute('hreflang'), 'en');
-      }
-      if (lang === 'fr') {
-        await visible('#how-it-works a[href*="configure/breg/"]');
-        for (const id of ['foundations', 'adopt']) await visible('#' + id);
       }
       await visible('#community');
       const file = await context.request.get(new URL(skillHref, origin).href);
       assert.equal(file.status(), 200);
       assert.match(await file.text(), /^---\nname: registry-model/);
       await visible('#example');
-      if (lang === 'fr') {
-        await visible('#adopt a[href="#midnight"]');
-        for (const id of ['driver-licensing', 'business-register', 'education-institutions']) {
-          if (js) await main.locator('#adopt [data-choice="' + id + '"]').click();
-          await visible('#adopt a[href="https://marketplace.registrystack.org/packs/' + id + '/"]');
-        }
-      }
-      await visible('#get-started a[href$="/VERIFY.md"]');
-      if (lang === 'fr') {
-        await visible('#customization a[href="' + aiExample + '"]');
-        await visible('#edit-schema code');
-        if (js) {
-          await main.locator('#customization [data-choice="brief"]').click();
-          await visible('#edit-brief code');
-          await copyCode('#edit-brief');
-          await main.locator('#customization [data-choice="assertions"]').click();
-          await visible('#edit-assertions code');
-        }
-      }
+      await visible('#get-started a[href$="/operate/advanced/check-a-release/"]');
       await visible('#open-source a[href="' + local('/self-hosting/') + '"]');
-      if (lang === 'fr') {
-        await visible('#midnight a[href="' + local('/examples/#midnight') + '"]');
-      }
       for (const id of ['products', 'registers', 'shared-work', 'how-a-register-runs', 'how-it-works', 'start-testing', 'project-status']) {
         assert.equal(await main.locator('#' + id).count(), 1, 'preserve #' + id);
       }
       if (js) {
         await page.setViewportSize({ width: 320, height: 800 });
         await page.evaluate(() => document.fonts.ready);
-        const unbroken = lang === 'fr' ? ['#developers [data-choice="schema"]', '#quick-cli code'] :
-          ['#developers [data-choice="claude"]', '#developers [data-choice="codex"]'];
+        const unbroken = active ? ['#developers [data-choice="claude"]', '#developers [data-choice="codex"]'] : ['#developers [data-choice="example"]', '#developers [data-choice="ai"]'];
         for (const selector of unbroken) {
           const lines = await main.locator(selector).evaluate(el => {
             const range = document.createRange();
@@ -384,7 +456,7 @@ export async function checkDeveloperJourney(browser, origin) {
           });
           assert.equal(lines, 1, selector + ' should fit without breaking the name or command');
         }
-        if (lang === 'en') {
+        {
           const code = main.locator('#quick-cli code');
           assert.ok(await code.evaluate(el => el.scrollWidth <= el.clientWidth), 'the full installer is readable on mobile');
           const wrapped = await code.evaluate(el => {
@@ -413,8 +485,7 @@ export async function checkDeveloperJourney(browser, origin) {
           await copyCode('#quick-' + id);
         }
         await page.locator('#developers [data-choice="ai"]').click();
-        await visible('#quick-ai a[href="' + local(skillTarget) + '"]');
-        if (!active) await visible('#quick-ai a[download][href="' + skillHref + '"]');
+        await visible('#quick-ai a[href="' + (!active ? aiExample : local(skillTarget)) + '"]');
         await copyCode('#quick-ai');
         // A refused clipboard write should leave the entire prompt visible
         // and selected for the browser's own Copy command.
@@ -427,42 +498,15 @@ export async function checkDeveloperJourney(browser, origin) {
         assert.equal(await page.evaluate(() => getSelection().toString()), await prompt.textContent());
         await page.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard'));
         if (active) assert.equal(await prompt.textContent(), active.skills);
-        else assert.match(await prompt.textContent(), lang === 'en' ? /fields/ : /champs/);
-        if (lang === 'fr') {
-          await page.locator('[data-choice="editor"]').focus();
-          await page.keyboard.press('ArrowDown');
-          assert.match(await page.locator('#example [data-output]').innerText(), /404 Not Found/);
-          assert.doesNotMatch(await page.locator('#example [data-output]').innerText(), /042/);
-          await page.locator('[data-choice="editor"]').click();
-          assert.match(await page.locator('#example [data-output]').innerText(), /200 OK[\s\S]*042/);
-          await page.locator('[data-choice="after"]').click();
-          assert.match(await page.locator('#midnight [data-output]').innerText(), /Oui/);
-          await page.locator('[data-choice="missing"]').click();
-          assert.match(await page.locator('#midnight [data-output]').innerText(), /Indisponible/);
-        }
-        const all = await page.locator('[data-capability]:visible').count();
-        await page.locator('[data-filter="connect"]').click();
-        const filtered = await page.locator('[data-capability]:visible').count();
-        assert.ok(filtered > 0 && filtered < all);
-        await page.locator('[data-filter="all"]').click();
-        assert.equal(await page.locator('[data-capability]:visible').count(), all);
+        else assert.match(await prompt.textContent(), lang === 'en' ? /licence/ : /clerk.*lecture seule.*journeys\.yaml/);
       } else {
         for (const item of setup(lang, launcher)) await visible('#quick-' + item.id);
-        if (lang === 'fr') {
-          assert.match(await page.locator('#example').innerText(), /404 Not Found/);
-          assert.match(await page.locator('#midnight').innerText(), /Indisponible/);
-        }
-      }
-      if (lang === 'fr') {
-        const compare = main.locator('#compare-reads');
-        assert.ok(await compare.count(), 'the home page should show both SDK calls');
-        await compare.locator('summary').click();
-        assert.match(await compare.innerText(), /client\.list_records/);
-        assert.match(await compare.innerText(), /client\.listRecords/);
+        await visible('#customization .results');
+        await visible('#customization .renewal');
       }
       for (const program of ['python', 'node']) {
         const target = local('/clients/#' + program + '-example');
-        await main.locator('.ribbon li a[href="' + target + '"]').click();
+        await main.locator('#applications a[href="' + target + '"]').click();
         await page.waitForURL(new URL(target, origin).href);
         await visible('.program.' + program);
         assert.equal(await main.locator('.program:visible').count(), 1);
@@ -471,12 +515,14 @@ export async function checkDeveloperJourney(browser, origin) {
       const first = lang === 'en' ? '#what-is' : '#example';
       await main.locator('a[href="' + first + '"]').first().click();
       assert.equal(new URL(page.url()).hash, first);
-      if (lang === 'fr') await main.locator('#customization a[href="' + aiExample + '"]').first().click();
+      if (lang === 'fr') await main.locator('#applications a[href="' + aiExample + '"]').click();
       else await page.goto(new URL(aiExample, origin).href);
       await page.waitForURL(new URL(aiExample, origin).href);
       await checkCard('build');
-      if (lang === 'en') {
-        assert.equal(await main.locator('#brief [data-copy-text]').textContent(), clerk.prompt);
+      {
+        const brief = lang === 'fr' ? '#licence-brief' : '#brief';
+        assert.equal(await main.locator(brief + ' [data-copy-text]').textContent(), lang === 'fr' ? clerkPrompt : clerk.prompt);
+        if (js && lang === 'fr') await copyCode(brief + ' figure.brief');
         assert.equal(await main.locator('ins').count(), [...clerk.change, ...clerk.mistake]
           .flatMap(({ text }) => text.split('\n')).filter(line => line.startsWith('+')).length);
         assert.deepEqual(await main.locator('.printed').allTextContents(), [clerk.passed, clerk.failed]);
@@ -516,14 +562,52 @@ export async function checkDeveloperJourney(browser, origin) {
         assert.equal(response?.status(), 200, path);
         assert.equal(await main.locator('h1').count(), 1, path);
         assert.equal(await page.locator('html').getAttribute('lang'), lang);
-        if (lang === 'en') {
+        {
           const fonts = await main.locator('h1, .dev-button').evaluateAll(nodes =>
             nodes.map(node => getComputedStyle(node).fontFamily.split(',')[0]));
           for (const family of fonts) assert.match(family, /Public Sans/, path);
         }
-        if (lang === 'en' && path === '/examples/') {
+        if (path === '/examples/') {
           assert.deepEqual(await main.locator('.folders code').allTextContents(), [...exampleFolders]);
           await visible('#catalogue a[href="#midnight"]');
+          await visible('#midnight a[href="#clock-test"]');
+          await visible('#run a[href="' + local('/get-started/') + '"]');
+          const launcherLink = main.locator('#clock-test a[href="' + local('/get-started/#launcher') + '"]');
+          assert.ok(await launcherLink.isVisible());
+          assert.equal(await launcherLink.innerText(), (lang === 'en' ? 'Install the rstack launcher ' : 'Installez le lanceur rstack ') + quickstart.release);
+          for (const value of ['source', 'review', 'output', 'publish', 'light', 'all']) {
+            await main.locator('#catalogue label:has(input[value="' + value + '"])').click();
+            const shown = main.locator('#catalogue li[data-group]:visible');
+            const groups = await shown.evaluateAll(items => items.map(item => item.dataset.group));
+            assert.ok(groups.length, value);
+            if (value === 'light') {
+              assert.equal(await main.locator('#catalogue li[data-docker="true"]:visible').count(), 0);
+              for (const part of catalogue.filter(part => !part.example)) {
+                await visible('#catalogue a[href="' + local(part.href + '#try-it') + '"]');
+              }
+            } else if (value !== 'all') assert.ok(groups.every(group => group === value), value);
+          }
+          if (lang === 'fr') await visible('#catalogue a[href="/fr/ai/#brief"]');
+          await checkExampleModels(page, lang);
+          for (const key of ['check-a-fact', 'review-changes', 'verifiable-credentials']) {
+            const route = local('/examples/' + key + '/');
+            await main.locator('#walkthroughs a[href="' + route + '"]').click();
+            await page.waitForURL(new URL(route, origin).href);
+            assert.equal(await page.locator('html').getAttribute('lang'), lang);
+            await visible('h1');
+            for (const id of ['example', 'fit']) {
+              await main.locator('.hero-actions a[href="#' + id + '"]').click();
+              await visible('#' + id + ':target');
+            }
+            const product = key === 'review-changes' ? 'casework' : 'evidence-gateway';
+            await visible('#fit a[href="' + local('/products/' + product + '/') + '"]');
+            await main.locator('.hero a[href="' + local('/examples/') + '"]').click();
+            await page.waitForURL(new URL(local('/examples/'), origin).href);
+          }
+        }
+        if (path === '/community/') {
+          assert.ok((await main.locator('#release-title').innerText()).includes(quickstart.release));
+          await visible('.release-links a[href="' + local('/products/#compatibility') + '"]');
         }
         if (path === '/get-started/') {
           assert.equal(await main.locator('#trials').count(), active ? 1 : 0);
@@ -540,18 +624,22 @@ export async function checkDeveloperJourney(browser, origin) {
           }
           for (const id of ['install', 'model', 'start', 'marketplace', 'customize']) await visible('#' + id);
           await visible('#marketplace a[href^="https://marketplace.registrystack.org/"]');
-          if (lang === 'en') {
-            await checkSamples(page, 'get started');
-            assert.deepEqual(await main.locator('.printed').allTextContents(),
-              [firstStep.passed, firstStep.list, firstStep.failed, firstStep.passed, runs.casework.result, client.list]);
-            assert.equal(await main.locator('del').count(), 2);
-            if (js) await copyCode('#model');
-          } else {
+          await checkSamples(page, 'get started ' + lang);
+          for (const section of [lang === 'fr' ? '#licence' : '#model', lang === 'fr' ? '#licence-start' : '#start', '#review']) {
+            await visible(section + ' a[href="#install"]');
+          }
+          assert.ok((await main.locator('#install [data-copy-text]').allTextContents()).includes(quickstart.checkInstall));
+          assert.deepEqual(await main.locator('.printed').allTextContents(),
+            [firstStep.passed, firstStep.list, firstStep.failed, firstStep.passed, runs.casework.result, client.list]);
+          assert.equal(await main.locator('del').count(), 2);
+          if (js) await copyCode(lang === 'fr' ? '#licence' : '#model');
+          if (lang === 'fr') {
+            for (const id of ['licence', 'licence-start', 'break-title', 'review']) await visible('#' + id);
             for (const id of ['check', 'run', 'compare', 'stop']) await visible('#' + id);
           }
         }
         if (path === '/get-started/' && js) {
-          const installer = main.locator('#install figure pre').filter({ hasText: 'curl -fsSLO' });
+          const installer = main.locator('#install figure pre').filter({ hasText: 'bash rstack-install.sh breg' });
           assert.ok(await installer.evaluate(el => getComputedStyle(el).whiteSpace === 'pre' &&
             el.scrollWidth > el.clientWidth && el.tabIndex === 0), 'mobile commands must scroll without breaking words');
         }
@@ -563,16 +651,23 @@ export async function checkDeveloperJourney(browser, origin) {
             if (js && program !== 'output') await copyCode('.program.' + program);
           }
         }
-        if (path === '/clients/' && lang === 'en') {
+        if (path === '/clients/') {
           await visible('.actions a[href="#run"]');
           assert.deepEqual(await main.locator('#run [data-copy-text]').allTextContents(),
             [client.start, client.connect, client.runNode, client.runPython]);
           assert.deepEqual(await main.locator('.program code').allTextContents(), [client.node, client.python, client.output]);
-          await visible('#run a[href="/get-started/#install"]');
-        } else if (path === '/clients/' || path === '/self-hosting/') {
-          await main.locator('a[href="' + local('/get-started/#start') + '"]').first().click();
-          await page.waitForURL(new URL(local('/get-started/#start'), origin).href);
-          await visible('#start');
+          await visible('#run a[href="' + local('/get-started/#install') + '"]');
+          if (lang === 'fr') {
+            await visible('#directory a[href="/fr/get-started/#start"]');
+            await main.locator('#directory-node-example summary').press('Enter');
+            await visible('#directory-node-example [data-copy-text]');
+          }
+        }
+        if (path === '/self-hosting/') {
+          const start = local(lang === 'fr' ? '/get-started/#licence-start' : '/get-started/#start');
+          await main.locator('a[href="' + start + '"]').first().click();
+          await page.waitForURL(new URL(start, origin).href);
+          await visible(new URL(page.url()).hash);
           if (lang === 'fr') await visible('#compare');
         }
         if (path === '/examples/') {
@@ -581,8 +676,28 @@ export async function checkDeveloperJourney(browser, origin) {
             await visible('.reading.' + phase);
             assert.equal(await main.locator('.reading:visible').count(), 1);
           }
+          await main.locator('#catalogue a[href="' + local('/products/booking/#try-it') + '"]').click();
+          await main.locator('#try-it a[href="' + local('/get-started/#launcher') + '"]').click();
+          await page.waitForURL(new URL(local('/get-started/#launcher'), origin).href);
+          await visible('#launcher');
+          assert.deepEqual(await main.locator('#launcher [data-copy-text]').allTextContents(),
+            [quickstart.installLauncherVerified, quickstart.installLauncher, quickstart.path, quickstart.checkLauncher]);
+          await main.locator('#launcher a[href="#version"]').press('Enter');
+          await page.waitForURL(new URL(local('/get-started/#version'), origin).href);
+          await visible('#version');
         }
       }
+      await page.goto(new URL(local('/faq/'), origin).href);
+      const questions = await main.locator('.faq-item summary').allTextContents();
+      const structured = JSON.parse(await main.locator('script[type="application/ld+json"]').textContent());
+      assert.deepEqual(structured.mainEntity.map(item => item.name), questions);
+      await main.locator('.faq-topics a').last().click();
+      const answer = main.locator('section:has(h2:target) .faq-item').first();
+      await answer.locator('summary').press('Enter');
+      assert.ok((await answer.innerText()).includes(quickstart.release));
+      await answer.locator('a').click();
+      await page.waitForURL(new URL(local('/products/#compatibility'), origin).href);
+      await visible('#compatibility');
       if (lang === 'en') {
         await page.goto(new URL('/404.html', origin).href);
         await visible('a[href="/get-started/"]');

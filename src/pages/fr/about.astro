@@ -1,124 +1,86 @@
 ---
 // French twin of src/pages/about.astro: the same sections in the same order.
 // The styles repeat the English page's, which are scoped to that file.
-import Base from '../../layouts/Base.astro';
-import SiteHeader from '../../components/SiteHeader.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
-import { describeServiceHref } from '../../data/contact';
+import Resource from '../../layouts/Resource.astro';
+import { govTechLinks } from '../../data/govtech';
 import { teamRecordFull } from '../../data/fr/team';
 
+const studio = govTechLinks('fr');
 const pageTitle = 'À propos | Registry Stack';
 const pageDescription =
-  'Aubex Consulting LLC développe Registry Stack, logiciel open source pour les registres publics, et en assure l’assistance technique.';
+  'Aubex Consulting LLC maintient Registry Stack. Découvrez qui travaille sur le projet et comment exploiter les composants open source en toute autonomie.';
 ---
 
-<Base title={pageTitle} description={pageDescription}>
-  <SiteHeader current="about" />
-
-  <main id="main-content" tabindex="-1">
-    <section class="hero" aria-labelledby="about-hero-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">À propos</p>
-          <h1 id="about-hero-title">Qui développe Registry Stack et en assure l’assistance technique.</h1>
-          <p class="hero-lead">
-            Aubex Consulting LLC développe Registry Stack et en assure l’assistance technique. Le cœur du
-            logiciel est open source sous licence Apache-2.0 : votre équipe peut l’utiliser avec ou sans nous.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="about-work-title">
-      <div class="section-inner">
-        <div class="section-heading">
-          <p class="eyebrow">Ce que fait Aubex</p>
-          <h2 id="about-work-title">Des logiciels ouverts, avec notre aide si vous le souhaitez.</h2>
-        </div>
-        <div class="about-cards">
-          <article class="quiet-card">
-            <h3>Mise en œuvre d’un registre pilote</h3>
-            <p>Nous mettons en œuvre un registre et son service avec votre équipe. Les <a href="/fr/pricing/">tarifs</a> précisent ce qui est convenu avant le début des travaux.</p>
-          </article>
-          <article class="quiet-card">
-            <h3>Assistance technique annuelle</h3>
-            <p>Si votre équipe met en œuvre et exploite Registry Stack, nous assurons l’assistance technique des produits et des versions en service chez vous. Les <a href="/fr/pricing/">tarifs</a> en détaillent le fonctionnement.</p>
-          </article>
-          <article class="quiet-card">
-            <h3>Registry Studio</h3>
-            <p>Registry Studio est un outil de conception commercial, en préversion, soumis à ses propres conditions de licence. La licence Apache-2.0 du cœur du logiciel ne le couvre pas, et vous n’avez pas besoin de Studio pour exploiter ou modifier un service. <a href="/fr/products/studio/">À propos de Registry Studio</a></p>
-          </article>
-          <article class="quiet-card">
-            <h3>Conception du service</h3>
-            <p>La conception du service est assurée principalement par nos partenaires. <a href="/fr/ai/service-design/">À propos de la conception du service</a></p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-muted" aria-labelledby="about-people-title">
-      <div class="section-inner split">
-        <div class="section-heading compact">
-          <p class="eyebrow">Avec qui vous travaillez</p>
-          <h2 id="about-people-title">Dix ans de travail sur les registres des administrations.</h2>
-          <p>{teamRecordFull}</p>
-          <p>Jeremi, par ailleurs :</p>
-          <ul class="person-roles">
-            <li>
-              dirige <a href="https://openspp.org/" hreflang="en">OpenSPP (en anglais)</a>, logiciel open source pour les
-              programmes de protection sociale, placé sous l’égide d’ACN ;
-            </li>
-            <li>
-              siège au comité des standards de <a href="https://spdci.org/" hreflang="en">SP-DCI (en anglais)</a>, qui établit
-              des standards communs pour l’échange de données entre systèmes de protection sociale ;
-            </li>
-            <li>
-              participe aux groupes de travail <span lang="en">AI</span> et <span lang="en">Digital Registries</span> de
-              <a href="https://www.govstack.global/" hreflang="en">GovStack (en anglais)</a>, qui rédigent des spécifications
-              ouvertes pour les services numériques de l’administration.
-            </li>
-          </ul>
-        </div>
-        <div class="quiet-card">
-          <h3>Votre registre ne dépend pas de nous.</h3>
-          <ul class="check-list">
-            <li>Le cœur du logiciel est open source sous licence Apache-2.0.</li>
-            <li>Vos règles et votre configuration sont des fichiers que votre équipe conserve.</li>
-            <li>La <a href="https://docs.registrystack.org/" hreflang="en">documentation (en anglais)</a> est publique.</li>
-            <li>Votre équipe ou un prestataire que vous désignez peut exploiter votre registre et en assurer l’assistance. Nous pouvons aussi le faire pour vous. L’hébergement est facturé à part.</li>
-          </ul>
-          <p class="company-note">
-            Aubex Consulting LLC est établie à San Francisco, aux États-Unis. Voir les
-            <a href="/imprint/" hreflang="en">mentions légales (en anglais)</a>.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="final-cta" aria-labelledby="about-next-title">
-      <div class="section-inner">
-        <p class="eyebrow">Prochaine étape</p>
-        <h2 id="about-next-title">Parlons de votre registre.</h2>
-        <p>Présentez-vous et décrivez vos besoins. Vous pouvez nous écrire même sans budget. Vous pouvez partir d’un nouveau mandat, sans registre existant.</p>
+<Resource title={pageTitle} description={pageDescription}>
+  <section class="hero" aria-labelledby="about-hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">À propos</p>
+        <h1 id="about-hero-title">Qui maintient Registry Stack ?</h1>
+        <p class="hero-lead">
+          Aubex Consulting LLC développe et maintient Registry Stack. Les composants open source sont sous licence Apache-2.0. Votre équipe peut les installer et les exploiter elle-même ou faire appel au prestataire de son choix.
+        </p>
         <div class="hero-actions">
-          <a class="button button-primary" href={describeServiceHref('Aubex et Registry Stack', 'fr')} data-journey="service-inquiry">Décrivez votre service</a>
-          <a class="button button-secondary" href="/fr/pricing/">Mise en œuvre et tarifs</a>
+          <a class="button button-primary" href="/fr/community/">Contribuer au projet</a>
+          <a class="button button-secondary" href="/fr/self-hosting/">Héberger votre registre</a>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <SiteFooter />
-</Base>
+  <section class="section section-muted" aria-labelledby="about-people-title">
+    <div class="section-inner split">
+      <div class="section-heading compact">
+        <p class="eyebrow">Responsable du projet</p>
+        <h2 id="about-people-title">Jeremi Joslin dirige Aubex.</h2>
+        <p>{teamRecordFull}</p>
+        <ul class="person-roles">
+          <li>
+            Jeremi dirige <a href="https://openspp.org/" hreflang="en">OpenSPP (en anglais)</a>, logiciel open source pour les
+            programmes de protection sociale, placé sous l’égide d’ACN.
+          </li>
+          <li>
+            Il siège au comité des standards de <a href="https://spdci.org/" hreflang="en">SP-DCI (en anglais)</a>, qui établit
+            des standards communs pour l’échange de données entre systèmes de protection sociale.
+          </li>
+          <li>
+            Il participe aux groupes de travail <span lang="en">AI</span> et <span lang="en">Digital Registries</span> de
+            <a href="https://www.govstack.global/" hreflang="en">GovStack (en anglais)</a>, qui rédigent des spécifications
+            ouvertes pour les services numériques de l’administration.
+          </li>
+        </ul>
+      </div>
+      <div class="quiet-card">
+        <h3>Vous gardez la maîtrise de votre registre</h3>
+        <ul class="check-list">
+          <li>Le cœur du logiciel est open source sous licence Apache-2.0.</li>
+          <li>Vos règles et votre configuration sont des fichiers que votre équipe conserve.</li>
+          <li>La <a href="https://docs.registrystack.org/" hreflang="en">documentation (en anglais)</a> est publique.</li>
+          <li>Votre équipe ou un prestataire que vous désignez peut exploiter votre registre et en assurer l’assistance.</li>
+        </ul>
+        <p class="company-note">
+          Aubex Consulting LLC est établie à San Francisco, aux États-Unis. Voir les
+          <a href="/imprint/" hreflang="en">mentions légales (en anglais)</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="about-work-title">
+    <div class="section-inner">
+      <div class="section-heading">
+        <p class="eyebrow">Évaluation</p>
+        <h2 id="about-work-title">Comment essayer Registry Stack ?</h2>
+        <p>Suivez le <a href="/fr/for-institutions/">guide d’évaluation</a> avec des données fictives. Votre équipe peut modifier la configuration et exploiter le service sans Service Builder.</p>
+        <p><a href="/fr/products/studio/">Service Builder</a> est un outil de conception commercial en préversion. Il a ses propres conditions de licence.</p>
+        <p id="about-next-title">Pour une mise en œuvre ou une assistance payante, consultez les <a href={studio.services}>prestations de GovTech Studio by Aubex</a>.</p>
+      </div>
+    </div>
+  </section>
+
+</Resource>
 
 <style>
-  .about-cards {
-    display: grid;
-    gap: 20px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: clamp(24px, 4vw, 36px);
-  }
-
   .quiet-card h3 {
     margin-top: 0;
   }
@@ -146,15 +108,10 @@ const pageDescription =
   }
 
   /* Links in these lists sit inside running text, so they are underlined. */
+  .section-heading a,
   .person-roles a,
   .check-list a,
   .company-note a {
     text-decoration: underline;
-  }
-
-  @media (max-width: 720px) {
-    .about-cards {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

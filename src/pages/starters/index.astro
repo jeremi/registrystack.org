@@ -6,14 +6,14 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import DocsHandoff from '../../components/DocsHandoff.astro';
 import MarketplaceCatalogueRedirect from '../../components/MarketplaceCatalogueRedirect.astro';
 import { registerFamilies } from '../../data/solutions';
-import { describeServiceHref } from '../../data/contact';
+import { govTechLinks } from '../../data/govtech';
 import { MARKETPLACE_ORIGIN, marketplaceCollectionHref, marketplaceMigrationEnabled } from '../../lib/marketplace-routes.mjs';
 
 const migrateStarters = marketplaceMigrationEnabled(process.env.PUBLIC_MARKETPLACE_MIGRATION_ENABLED, process.env.MARKETPLACE_INDEXING_DECISION);
 
 const pageTitle = 'Starting configurations | Registry Stack';
 const pageDescription = 'Browse starting configurations in the Registry Stack Marketplace, grouped by service area. Free access is available on request.';
-const discussHref = describeServiceHref('a registry service');
+const discussHref = govTechLinks('en').project;
 ---
 
 {migrateStarters ? <MarketplaceCatalogueRedirect /> : <Base title={pageTitle} description={pageDescription}>
@@ -45,7 +45,7 @@ const discussHref = describeServiceHref('a registry service');
               <h3 id={`${area.key}-title`}>{area.name}</h3>
               <p>{area.intent}.</p>
               <a class="inline-cta" href={marketplaceCollectionHref(area.key)} aria-label={`Browse configurations for ${area.name.toLowerCase()}`}>Browse configurations <span aria-hidden="true">→</span></a>
-              <a class="configuration-service-link" href={area.slug}>Explore the service area</a>
+              <a class="configuration-service-link" href={'/examples/#models-' + area.key}>Explore the service area</a>
             </article>
           ))}
         </div>

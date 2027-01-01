@@ -1,5 +1,27 @@
 ---
-// French twin of the English page of the same name.
-import Product from '../../../layouts/Product.astro';
+import Developer from '../../../layouts/Developer.astro';
+import GuideHero from '../../../components/products/GuideHero.astro';
+import GuideExercise from '../../../components/products/GuideExercise.astro';
+import ReviewFile from '../../../components/products/casework/ReviewFile.astro';
+import ReviewApi from '../../../components/products/casework/ReviewApi.astro';
+import Deadlines from '../../../components/products/casework/Deadlines.astro';
+import Fit from '../../../components/products/casework/Fit.astro';
 ---
-<Product productKey="casework" />
+<Developer
+  title="Registry Casework | Registry Stack"
+  description="Définissez en YAML qui peut approuver une demande et dans quel délai. Suivez les appels à l’API de deux agents et vérifiez la mise à jour du registre."
+>
+  <GuideHero
+    productKey="casework"
+    title="Un agent propose."
+    accent="Une collègue décide."
+    lead="Précisez en YAML qui peut donner son accord et dans quel délai. Registry Casework place la demande dans la file de l’équipe compétente et enregistre la décision. Votre registre contrôle la mise à jour."
+    exploreLabel="Explorer l’API"
+  >
+    <ReviewFile />
+  </GuideHero>
+  <ReviewApi />
+  <GuideExercise productKey="casework" />
+  <Deadlines />
+  <Fit />
+</Developer>

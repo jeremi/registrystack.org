@@ -69,10 +69,10 @@ export const products = englishProducts.map((product) => ({
 }));
 
 const companionText: readonly { key: string; job: string }[] = [
-  { key: 'scheduling', job: 'Proposer des créneaux, poser une option et prendre rendez-vous.' },
+  { key: 'booking', job: 'Proposer des créneaux, poser une option et prendre rendez-vous.' },
   { key: 'manifest', job: 'Publier une description du registre que d’autres logiciels peuvent lire.' },
   { key: 'documents', job: 'Donner à un destinataire précis accès à une version vérifiée d’un fichier.' },
-  { key: 'coordinator', job: 'Reprendre une série d’appels API dès que l’agent a rendu sa décision.' },
+  { key: 'flow', job: 'Exécuter une procédure au sein d’un service et tester chaque décision.' },
   { key: 'adapter', job: 'Rendre certaines opérations d’un système existant accessibles par une API HTTP.' },
   { key: 'discovery', job: 'Trouver un fournisseur dans un index de descriptions publiques de services.' },
 ];

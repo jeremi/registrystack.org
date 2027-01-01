@@ -88,7 +88,7 @@ const shorten = (body: Json, fields?: string[]) => {
 export function request(source: string, people: Record<string, string>, fields?: string[]) {
   const { as, request: { method, path, body } } = saved(source);
   if (!Object.hasOwn(people, as)) throw new Error(`${source}: no words for "${as}"`);
-  return { source, from: people[as], method, path, ...shorten(body, fields) };
+  return { source, actor: as, from: people[as], method, path, ...shorten(body, fields) };
 }
 
 export function response(source: string, fields?: string[]) {

@@ -1,13 +1,15 @@
 ---
+import AssistantExercise from '../../../components/learn/AssistantExercise.astro';
 import BuildWithAi from '../../../components/learn/BuildWithAi.astro';
 import Developer from '../../../layouts/Developer.astro';
 ---
 
 <Developer
   ogImagePath="/og-build-fr.png"
-  ogImageAlt="Registry Stack. Concevez un registre avec l’IA."
-  title="Concevoir un registre avec l’IA | Registry Stack"
-  description="Concevez un registre avec votre assistant de programmation. Vérifiez les droits, puis testez une modification sur des données fictives."
+  ogImageAlt="Registry Stack. Demandez une règle à votre assistant. Vérifiez-la avec un test."
+  title="Tester une règle d’accès avec l’IA | Registry Stack"
+  description="Demandez à votre assistant de programmation de créer un rôle en lecture seule. Vérifiez les modifications et testez les droits sur des autorisations fictives."
 >
+  <AssistantExercise />
   <BuildWithAi />
 </Developer>

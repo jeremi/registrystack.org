@@ -4,10 +4,10 @@ import AiLandingHero from '../../components/AiLandingHero.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SolutionFaq from '../../components/SolutionFaq.astro';
-import { describeServiceHref } from '../../data/contact';
+import { govTechLinks } from '../../data/govtech';
+const studio = govTechLinks('en');
 
-const context = 'AI for citizen access';
-const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
+const mcpDocsHref = 'https://docs.registrystack.org/configure/citizen-chat-assistant/';
 ---
 
 <Base
@@ -22,7 +22,6 @@ const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
       eyebrow="AI for citizen services"
       heading="Let people update their details with help from an AI assistant."
       lead="People ask an assistant that you approve to prepare a change. Then the person checks the change and submits it on your official website. The assistant reads only the details you allow. It cannot submit a request, approve it or change a record."
-      context={context}
       exampleHref="#correction-example"
       exampleLabel="See the change of address example"
       exampleNote="Fictional example: Alex’s assistant prepares a change of address. Alex checks it and submits it on the institution’s website."
@@ -97,7 +96,7 @@ const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
             <p>You choose the assistant. The connection uses Model Context Protocol (MCP), an open standard. You can register one or more assistants that support MCP. They must also meet the sign-in requirements in the integration guide. They can come from one AI provider or several.</p>
           </article>
         </div>
-        <p class="section-note">For technical teams, the <a href={mcpDocsHref}>MCP integration guide</a> explains sign-in and the review website. It also covers the separate service that grants access to each draft. See how Registry Stack <a href="/architecture/headless/">connects to your existing interfaces</a> and how it <a href="/security/">handles access and accountability</a>. The connection is a Preview. The questions below explain what this means for compatibility.</p>
+        <p class="section-note">Registry MCP connects the assistant to the register. Registry Confirmation provides the page where the person checks and submits the request. You supply a separate service that grants access to each draft. The <a href={mcpDocsHref}>MCP integration guide</a> explains how to set up these services and sign-in. See how Registry Stack <a href="/architecture/headless/">connects to your existing interfaces</a> and <a href="/security/">controls access</a>.</p>
       </div>
     </section>
 
@@ -138,8 +137,8 @@ const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
         <h2 id="next-title">Choose a request that people can try.</h2>
         <p>Tell us which task people need help with and which details it needs. Tell us where people should check the draft. We then discuss with your team how to evaluate it.</p>
         <div class="section-links">
-          <a class="button button-primary" href={describeServiceHref(context)} data-journey="service-inquiry">Discuss your service</a>
-          <a class="button button-secondary" href="/pricing/">See implementation and pricing</a>
+          <a class="button button-primary" href={studio.project} data-journey="service-inquiry">Contact GovTech Studio</a>
+          <a class="button button-secondary" href={studio.pricing}>See implementation and pricing</a>
         </div>
       </div>
     </section>

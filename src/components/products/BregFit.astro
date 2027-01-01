@@ -1,0 +1,111 @@
+---
+import { englishHreflang, localeForPath, localizedPath, translator } from '../../i18n';
+import { productGuides } from '../../data/product-guides';
+import { catalogue } from '../../data/product-overview';
+import Icon from '../Icon.astro';
+import ProductGlyph from './ProductGlyph.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const guide = productGuides('en')['base-registry'];
+const connections = [
+  { key: 'casework', job: t('Request a decision from a reviewer.', 'Demander l’accord d’une collègue.') },
+  { key: 'evidence-gateway', job: t('Give another office a signed answer.', 'Transmettre une réponse signée à un autre service.') },
+  { key: 'documents', job: t('Keep supporting files in custody.', 'Conserver les pièces justificatives.') },
+  { key: 'flow', job: t('Simulate a procedure in one office.', 'Simuler une procédure au sein d’un service.') },
+] as const;
+---
+<section id="fit" class="dev-section" aria-labelledby="fit-title">
+  <div class="dev-wrap">
+    <div>
+      <p class="dev-kicker">{t('Integration', 'Intégration')}</p>
+      <h2 id="fit-title">{t('Start with one register.', 'Commencez par un registre.')}</h2>
+      <p class="dev-lead">{t('Run Base Registry Engine on its own with PostgreSQL. Connect other components through their APIs when the service needs them.', 'Vous pouvez utiliser Base Registry Engine seul avec PostgreSQL. Selon vos besoins, reliez d’autres composants par leurs API.')}</p>
+      <p>{t(guide.integration, 'Votre application fournit les écrans. Votre service d’authentification identifie la personne. Le registre vérifie ses droits et l’état de la fiche avant toute modification. Ajoutez Registry Casework si une collègue doit donner son accord.')}</p>
+      <a class="dev-link" href={localizedPath('/products/#service-example', locale)}>{t('Follow the licence through the components', 'Suivre l’autorisation d’un composant à l’autre')} <Icon name="arrow" size={16} /></a>
+      <div class="resources">
+        <a class="dev-button" href="https://docs.registrystack.org/tutorials/first-breg/" hreflang={english}>{t('Limit access by district', 'Limiter l’accès par district (en anglais)')} <Icon name="out" size={16} /></a>
+        <a class="dev-link" href={localizedPath(guide.operations, locale)}>{t('Self-hosting guide', 'Guide d’auto-hébergement')} <Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="docs">
+        <a href="https://docs.registrystack.org/reference/breg-api/" hreflang={english}>{t('API reference', 'Référence de l’API (en anglais)')}</a>
+        <a href={localizedPath('/clients/', locale)}>{t('Client SDKs', 'Bibliothèques clientes')}</a>
+        <a href="https://docs.registrystack.org/operate/breg/" hreflang={english}>{t('Operate the register', 'Exploiter le registre (en anglais)')}</a>
+      </div>
+    </div>
+    <nav aria-label={t('Connect to Base Registry Engine', 'Composants à relier à Base Registry Engine')}>
+      <div class="core">
+        <div class="glyph"><ProductGlyph productKey="base-registry" compact /></div>
+        <div><strong>Base Registry Engine</strong><span>{t('Records, access rules and history', 'Fiches, règles d’accès et historique')}</span></div>
+      </div>
+      <p class="optional">{t('Optional connections', 'Composants facultatifs')}</p>
+      <ul>
+        {connections.map(({ key, job }) => {
+          const part = catalogue.find(item => item.key === key)!;
+          const language = englishHreflang(part.href, locale);
+          return (
+            <li>
+              <a href={localizedPath(part.href, locale)} hreflang={language}>
+                <div class="glyph"><ProductGlyph productKey={key} compact /></div>
+                <div>
+                  <strong>{part.name}{language && ' (en anglais)'}{key === 'flow' && <small>{t('Preview', 'Préversion')}</small>}</strong>
+                  <span>{job}</span>
+                </div>
+                <Icon name="arrow" size={17} />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</section>
+<style>
+  #fit { background: radial-gradient(ellipse at 75% 65%, #10234a, transparent 70%); }
+  .dev-wrap { display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 42px 7%; }
+  h2, p, ul { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin: 20px 0 16px; text-wrap: pretty; }
+  .dev-lead + p { font-size: 1.01rem; text-wrap: pretty; margin-bottom: 6px; }
+  .resources, .docs, .docs a { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 24px; }
+  .resources { border-top: 1px solid #2e436a; margin: 22px 0 12px; padding-top: 26px; }
+  .resources a { font-size: .95rem; }
+  .docs a { min-height: 40px; font-size: .93rem; text-decoration: underline; text-underline-offset: .22em; }
+  .core, nav a { display: flex; align-items: center; gap: 18px; padding: 14px 20px; border: 1px solid #33568e; border-radius: 10px; }
+  .core { padding-block: 20px; background: linear-gradient(110deg, #1d458f, #122d63); border-color: #709fe8; }
+  .glyph { flex: 0 0 44px; }
+  strong, nav span { display: block; }
+  strong { font-size: 1.09rem; line-height: 1.4; color: var(--dev-text); letter-spacing: -.025em; }
+  .core strong { font-size: 1.3rem; }
+  .core span { color: #d3e2ff; }
+  nav span { font-size: .93rem; color: var(--dev-muted); margin-top: 2px; }
+  small { font: .78rem var(--dev-mono); color: var(--dev-accent); margin-left: .75em; }
+  .optional { font: .8rem/1.5 var(--dev-mono); color: #a1c4ff; padding: 20px 0 4px 39px; }
+  ul { padding: 0; list-style: none; }
+  .optional, li { margin-left: 41px; position: relative; }
+  .optional::before, li::before {
+    content: ''; position: absolute; top: 0; left: 0; height: 100%; border-left: 1px solid #486ba5;
+  }
+  li { padding: 10px 0 0 38px; }
+  li:last-child::before { height: calc(50% + 5px); }
+  li::after { content: ''; position: absolute; top: calc(50% + 5px); left: 0; width: 38px; border-top: 1px solid #486ba5; }
+  nav a { background: #0c1932; }
+  nav a > :global(svg) { margin-left: auto; flex-shrink: 0; }
+  nav a:hover, nav a:focus-visible { background: #183567; border-color: var(--dev-blue); }
+  @media (max-width: 930px) {
+    .dev-wrap { grid-template-columns: minmax(0,1fr); }
+    .optional, li { margin-left: 22px; padding-left: 20px; }
+    li::after { width: 20px; }
+    .core, nav a { gap: 11px; padding: 14px; }
+    .glyph { flex-basis: 34px; }
+    .core strong { font-size: 1.13rem; }
+    strong { font-size: 1.02rem; }
+    nav span { font-size: .88rem; }
+  }
+  @media (max-width: 400px) {
+    nav a > :global(svg) { display: none; }
+    .docs { gap: 0 14px; }
+    .resources a { padding-inline: 8px; }
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { quickstart } from '../../../data/quickstart';
+import PreviewGuide from '../PreviewGuide.astro';
+import Grant from './Grant.astro';
+import CodeBlock from '../../learn/CodeBlock.astro';
+import Icon from '../../Icon.astro';
+import { commands, stages as stagesEn } from '../../../data/documents-guide';
+import { stages as stagesFr } from '../../../data/fr/documents-guide';
+import { docs } from '../../../data/developer';
+
+type Props = Omit<ComponentProps<typeof PreviewGuide>, 'productKey'>;
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const stages = locale === 'fr' ? stagesFr : stagesEn;
+---
+<PreviewGuide
+  productKey="documents"
+  {...Astro.props}
+>
+  <Grant slot="hero" />
+  <section id="walkthrough" aria-labelledby="custody-title">
+    <div class="dev-wrap dev-section">
+      <div>
+        <p class="dev-kicker">{t('Document Store API', 'API de Document Store')}</p>
+        <h2 id="custody-title">{t('Who controls the letter?', 'Qui contrôle l’accès au courrier ?')}</h2>
+        <p class="dev-lead"><a href={l('/products/render/')}>Registry Document Generation</a>{t(' creates the PDF. Your application decides which case it belongs to and who needs it. You can also use a file you already have.', ' crée le PDF. Votre application détermine à quel dossier le rattacher et qui en a besoin. Vous pouvez aussi utiliser un fichier existant.')}</p>
+        <p>{t('In the ', 'Dans l’exemple ')}<code>institutional-custody</code>{t(' example, the office keeps both copies. Only its authorised application can issue a grant to a staff member. The grant lasts 24 hours by default.', ', le service conserve les deux copies. Seule l’application habilitée par ce service peut accorder l’accès à un agent. Par défaut, l’autorisation dure 24 heures.')}</p>
+        <p>{t('Use a separate ', 'Utilisez une clé ')}<code>Idempotency-Key</code>{t(' for each reservation and grant. If a reply goes missing, retry with the same key and body.', ' distincte pour chaque réservation et chaque autorisation. En l’absence de réponse, renvoyez la même requête avec la même clé.')}</p>
+        <a class="dev-link" hreflang="en" href={docs + 'reference/documents-configuration/'}>{t('Review the policy settings', 'Consulter les paramètres d’accès (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+      <ol>
+        {stages.map(({ title, detail, routes }, index) => (
+          <li>
+            <span class="number" aria-hidden="true">0{index + 1}</span>
+            <div>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+              {routes.map(route => <code class="route">{route}</code>)}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="try-it" aria-labelledby="check-title">
+    <div class="dev-wrap dev-section">
+      <div>
+        <p class="dev-kicker">{t('Local check', 'Vérification en local')} · {quickstart.release}</p>
+        <h2 id="check-title">{t('Check the policy offline.', 'Vérifiez les règles hors ligne.')}</h2>
+        <p class="dev-lead">{t('Start with a ', 'Commencez par une ')}<a href={l('/get-started/#launcher')}>{t('new installation of rstack ', 'nouvelle installation de rstack ')}{quickstart.release}</a>{t('. Run ', '. Lancez ')}<code>rstack install documents</code>{t(' and open an empty directory.', ' puis ouvrez un dossier vide.')}</p>
+        <p>{t('The check reads the project and its example runtime settings. It needs no database or network connection and uploads no files.', 'La vérification porte sur le projet et les paramètres d’exécution fournis en exemple. Elle fonctionne sans base de données ni connexion réseau et n’envoie aucun fichier.')}</p>
+        <details>
+          <summary>{t('Try a setting the checker refuses', 'Essayer une valeur que le vérificateur refuse')}</summary>
+          <p>{t('Open ', 'Ouvrez ')}<code>my-documents/documents.yaml</code>{t('. In the first policy, ', '. Dans la première règle, ')}<code>citizen-delivery</code>{t(', set ', ', réglez ')}<code>cleanupGraceHours</code>{t(' to ', ' sur ')}<code>0</code>{t('. Run ', '. Lancez ')}<code>rstack documents check my-documents</code>.</p>
+          <p>{t('Expect ', 'Le vérificateur signale ')}<code>config.out-of-range</code>{t('. The store waits at least one hour after a removal request before erasing the file. Restore ', '. Après une demande de suppression, le service attend au moins une heure avant d’effacer le fichier. Rétablissez la valeur ')}<code>24</code>{t(' and check again.', ' et relancez la vérification.')}</p>
+        </details>
+      </div>
+      <CodeBlock label="Document Store" text={commands}>
+        <p class="expected">{t('Expected result', 'Résultat attendu')}</p>
+        <samp>checked: 0 errors, 0 warnings in 2 files</samp>
+      </CodeBlock>
+    </div>
+  </section>
+</PreviewGuide>
+
+<style>
+  .dev-wrap { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 30px 6%; align-items: center; }
+  h2, h3, p, ol { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  p { text-wrap: pretty; }
+  .dev-lead { margin-top: 18px; }
+  p + p, details p { margin-top: 14px; font-size: 1rem; }
+  p code { color: var(--dev-text); }
+  p a { color: #a7caff; text-decoration: underline; text-underline-offset: .2em; }
+  .dev-link { margin-top: 10px; font-size: .96rem; }
+  ol { padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; }
+  li + li { border-top: 1px solid var(--dev-line); margin-top: 21px; padding-top: 21px; }
+  .number {
+    display: grid; place-items: center; height: 36px; border-radius: 50%;
+    border: 1px solid #406295; color: #b6d2ff; background: #102247; font: 500 .85rem var(--dev-mono);
+  }
+  h3 { margin-top: 4px; font-size: 1.24rem; letter-spacing: -.025em; }
+  li p { margin: 8px 0 12px; font-size: 1rem; }
+  .route { display: block; color: var(--dev-green); font-size: .85rem; }
+  .route + .route { margin-top: 4px; }
+  #try-it { background: radial-gradient(ellipse at 86% 32%, #112d60, transparent 70%), #091323; border-top: 1px solid #2a4169; }
+  details { margin-top: 16px; border-top: 1px solid #385684; }
+  summary { padding-top: 13px; min-height: 44px; font-size: 1rem; font-weight: 600; color: #a7caff; }
+  summary:hover { color: white; }
+  #try-it :global(figure) { overflow: hidden; border-radius: 12px; border-color: #406295; }
+  #try-it :global(figure pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .expected { margin-bottom: 4px; font-size: .93rem; }
+  samp { font: .9rem/1.6 var(--dev-mono); color: var(--dev-green); }
+  @media (max-width: 860px) {
+    .dev-wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 540px) {
+    li { grid-template-columns: 29px minmax(0, 1fr); gap: 10px; }
+    .number { height: 29px; font-size: .76rem; }
+    h3 { font-size: 1.08rem; margin-top: 3px; }
+    .route { font-size: .8rem; }
+  }
+</style>

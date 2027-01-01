@@ -122,6 +122,8 @@ export function contactFormText(locale: Locale = 'en'): typeof englishFormText {
 
 export function requestContext(value: string | undefined): string | undefined {
   const context = value?.trim() ?? '';
+  // Older product pages included this exact topic in bookmarked enquiry links.
+  if (context === 'Registry Studio') return 'Service Builder';
   return context.length <= 200 && !/[\u0000-\u001f\u007f]/.test(context) ? context : undefined;
 }
 

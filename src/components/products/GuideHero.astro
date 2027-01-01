@@ -1,0 +1,87 @@
+---
+import { platformParts } from '../../data/platform';
+import { guides, quickstart } from '../../data/quickstart';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import Icon from '../Icon.astro';
+
+interface Props {
+  productKey: Exclude<typeof platformParts[number]['key'], 'base-registry'>;
+  title: string;
+  accent: string;
+  lead: string;
+  exploreLabel: string;
+}
+
+const { productKey, title, accent, lead, exploreLabel } = Astro.props;
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const product = platformParts.find(entry => entry.key === productKey)!;
+---
+<section class="product-hero" aria-labelledby="product-title">
+  <div class="dev-wrap intro">
+    <div>
+      <p class="dev-kicker"><a href={localizedPath('/products/', locale)}>{t('Products', 'Produits')}</a> / {product.name}</p>
+      <h1 id="product-title">{title} <span>{accent}</span></h1>
+      <p class="dev-lead">{lead}</p>
+      <div class="product-actions">
+        {product.example ? (
+          <a class="dev-button" href="#product-example" aria-label={t('Run an example with Registry Stack ', 'Tester l’exemple avec Registry Stack ') + quickstart.release}>{t('Run an example', 'Tester l’exemple')} <Icon name="down" size={16} /></a>
+        ) : (
+          <a class="dev-button" href="#try-it">{t('Run it locally', 'Tester en local')} <Icon name="down" size={16} /></a>
+        )}
+        <a class="dev-link" href={product.example ? '#api-explorer' : '#walkthrough'}>{exploreLabel} <Icon name="down" size={16} /></a>
+      </div>
+      <div class="facts">
+        <a href={guides.limitations} hreflang="en" aria-label={t('Beta, known limitations', 'Bêta, limites connues (en anglais)')}>{t('Beta', 'Bêta (en anglais)')}</a>
+        <a href={localizedPath('/self-hosting/', locale)}>{t('Self-hosted', 'Auto-hébergement')}</a>
+        <a href="/terms/#terms-license-title" hreflang="en">Apache 2.0{t('', ' (en anglais)')}</a>
+        {product.example
+          ? <a href="#release-preview">{quickstart.release} <Icon name="down" size={13} /></a>
+          : <a href={localizedPath('/products/#compatibility', locale)}>{quickstart.release} · {productKey === 'flow' ? t('Flow preview', 'Flow en préversion') : t('New installations only', 'Nouvelle installation uniquement')} <Icon name="arrow" size={13} /></a>}
+      </div>
+    </div>
+    <slot />
+  </div>
+</section>
+<script>
+  import '../home/interactions';
+</script>
+<style>
+  .product-hero {
+    background: radial-gradient(ellipse 52% 85% at 79% 38%, #173c79, transparent 98%),
+      linear-gradient(160deg, #081830, #070e1c 75%);
+    border-bottom: 1px solid #273957;
+  }
+  .intro {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+    gap: clamp(42px, 5.5vw, 88px); align-items: center;
+    padding-block: clamp(56px, 6vw, 94px);
+  }
+  .dev-kicker { margin: 0 0 18px; font-size: .77rem; flex-wrap: wrap; }
+  .dev-kicker a { letter-spacing: inherit; color: inherit; }
+  h1 { margin: 0; font-size: clamp(2.85rem, 4.5vw, 4rem); line-height: 1.055; letter-spacing: -.055em; }
+  h1 span { display: block; color: #78abff; letter-spacing: inherit; text-wrap: balance; }
+  .dev-lead { margin: 22px 0 30px; text-wrap: pretty; font-size: clamp(1.05rem, 1.36vw, 1.2rem); }
+  .product-actions, .facts, .facts a { display: flex; align-items: center; }
+  .product-actions { flex-wrap: wrap; gap: 6px 26px; }
+  .product-actions .dev-button, .product-actions .dev-link { font-size: .965rem; gap: 8px; }
+  .facts { flex-wrap: wrap; margin-top: 16px; }
+  .facts a { min-height: 36px; font-size: .845rem; gap: 5px; color: #c1d4ee; }
+  .facts a:last-child { color: #91bbff; }
+  .facts a + a::before { content: ''; margin: 0 8px 0 13px; width: 3px; height: 3px; background: #6881ab; }
+  .facts a:hover, .dev-kicker a:hover { color: white; text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 920px) {
+    .intro { grid-template-columns: minmax(0, 1fr); max-width: 635px; }
+    h1 { font-size: clamp(2.4rem, 9.5vw, 3.75rem); }
+  }
+  @media (max-width: 550px) {
+    .intro { padding-block: 36px 52px; gap: 24px; }
+    .dev-kicker { font-size: .705rem; }
+    .product-actions { column-gap: 18px; }
+    .product-actions .dev-button, .product-actions .dev-link { font-size: .915rem; }
+    .product-actions .dev-button { padding-inline: 14px; }
+    .facts { margin-top: 10px; }
+    .facts a { font-size: .76rem; }
+    .facts a + a::before { margin: 0 3px 0 8px; }
+  }
+</style>

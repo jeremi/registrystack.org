@@ -1,4 +1,27 @@
 ---
-import Product from '../../layouts/Product.astro';
+import Developer from '../../layouts/Developer.astro';
+import GuideHero from '../../components/products/GuideHero.astro';
+import GuideExercise from '../../components/products/GuideExercise.astro';
+import ReviewFile from '../../components/products/casework/ReviewFile.astro';
+import ReviewApi from '../../components/products/casework/ReviewApi.astro';
+import Deadlines from '../../components/products/casework/Deadlines.astro';
+import Fit from '../../components/products/casework/Fit.astro';
 ---
-<Product productKey="casework" />
+<Developer
+  title="Registry Casework | Registry Stack"
+  description="Route requests to staff and set deadlines in YAML. Trace two officers’ API calls to see how to prevent self-approval and check the resulting register change."
+>
+  <GuideHero
+    productKey="casework"
+    title="One officer asks."
+    accent="Another decides."
+    lead="Use a YAML policy to set deadlines and choose who can approve a request. Registry Casework puts it in the right team’s queue and records the decision. Your register controls the update."
+    exploreLabel="Explore the API"
+  >
+    <ReviewFile />
+  </GuideHero>
+  <ReviewApi />
+  <GuideExercise productKey="casework" />
+  <Deadlines />
+  <Fit />
+</Developer>

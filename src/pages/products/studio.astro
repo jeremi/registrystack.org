@@ -1,35 +1,17 @@
 ---
-// Reader: a programme team or implementer assessing the authoring workspace.
-import Resource from '../../layouts/Resource.astro';
+import Developer from '../../layouts/Developer.astro';
 import Film from '../../components/Film.astro';
-import { govTechLinks } from '../../data/govtech';
-import { askQuestionHref } from '../../data/contact';
-
-const studio = govTechLinks('en');
-const access = studio?.studio ?? askQuestionHref('Registry Studio');
+import StudioGuide from '../../components/products/studio/StudioGuide.astro';
 ---
-<Resource title="Registry Studio | Registry Stack" description="Registry Studio is an authoring workspace available as a Preview. Programme teams and implementers can use it to define and review a register service.">
-  <section class="hero" aria-labelledby="studio-title"><div class="hero-inner"><div class="hero-copy">
-    <p class="eyebrow">Registry Studio · Preview</p>
-    <h1 id="studio-title">Design a register service together.</h1>
-    <p class="hero-lead">In Registry Studio, programme staff and developers can review the same service map and check what each step does. The Preview uses fictional data and is available by invitation.</p>
-    <div class="hero-actions"><a class="button button-primary" href={access}>{studio ? 'Preview access at GovTech Studio' : 'Ask about the Preview'}</a><a class="button button-secondary" href="#workspace">Explore the workspace</a></div>
-  </div></div></section>
-
-  <section class="section" id="workspace" aria-labelledby="model-title"><div class="section-inner">
-    <div class="section-heading"><h2 id="model-title">See the service your team is defining.</h2><p>Your team can review the record model and the changes people may request. You can also review the steps used to handle a service. Programme staff and technical staff work from the same definitions.</p></div>
-    <div class="value-grid"><article><h3>Records</h3><p>Inspect the information your register keeps. Review changes to its structure.</p></article><article><h3>Permitted changes</h3><p>See the actions that can change a record. See the rules your team must confirm.</p></article><article><h3>Service steps</h3><p>Follow the service map. Review how the work is organised.</p></article></div>
+<Developer
+  title="Service Builder | Registry Stack"
+  description="Design a public service with your team. Compare two licence review designs and see how to try a change in the invitation-only Service Builder Preview."
+>
+  <StudioGuide>
     <Film
       name="registry-stack-studio-film"
-      title="Building a service in Studio from the same parts"
-      caption="A fictional council adds an inspection to a market stall permit. An external AI tool can draft a change. The council reviews it in Registry Studio."
+      title="Building a service in Service Builder from the same parts"
+      caption="A fictional council adds an inspection to a market stall permit. An external AI tool can draft a change. The council reviews it in Service Builder."
     />
-  </div></section>
-
-  <section class="section section-muted" id="fit" aria-labelledby="review-title"><div class="section-inner approach-split">
-    <div class="section-heading"><h2 id="review-title">Review each change before you save it.</h2><p>Studio runs the product’s checks on proposed changes. When they pass, you can save the changes to the product’s configuration files. The team that runs the service uses those files.</p><p>Studio authors the configuration. The operating team stays responsible for deploying and operating the service.</p></div>
-    <div class="editorial-callout"><h3>Agree what the service should do</h3><p>If you need help defining the service, a separate design engagement can turn your source documents into a draft brief and test scenarios. Your institution reviews them and decides which rules to implement.</p><a class="inline-cta" href="/ai/service-design/">Read about the service design approach <span aria-hidden="true">→</span></a></div>
-  </div></section>
-
-  <section class="final-cta" aria-labelledby="access-title"><div class="section-inner"><h2 id="access-title">Try Registry Studio with fictional data.</h2><p>GovTech Studio by Aubex offers a hosted demonstration by invitation. Registry Studio is a commercial tool with separate licensing terms. You can edit the same configuration files and run Registry Stack without it.</p><div class="section-links"><a class="button button-primary" href={access}>{studio ? 'Preview access at GovTech Studio' : 'Ask about the Preview'}</a><a class="button button-secondary" href="/customization/">Explore implementation support</a></div></div></section>
-</Resource>
+  </StudioGuide>
+</Developer>

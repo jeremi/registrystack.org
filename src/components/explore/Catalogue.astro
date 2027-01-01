@@ -12,7 +12,9 @@ const choices = [
   { value: 'all', text: t('All', 'Tous') + ' (' + rows.length + ')' },
   { value: 'light', text: t('No Docker', 'Sans Docker') },
   { value: 'source', text: t('Use a source', 'Interroger une source') },
-  { value: 'review', text: t('Staff review', 'Instruction') },
+  { value: 'review', text: t('Decisions and bookings', 'Décisions et réservations') },
+  { value: 'output', text: t('Files and notices', 'Fichiers et avis') },
+  { value: 'publish', text: t('Publish and find', 'Publier et rechercher') },
 ];
 ---
 
@@ -35,6 +37,14 @@ const choices = [
       ))}
     </ul>
   </div>
+  <nav id="walkthroughs" aria-labelledby="walkthroughs-title">
+    <h3 id="walkthroughs-title">{t('How services use a register', 'Comment les services utilisent un registre')}</h3>
+    <div>
+      <ExploreLink href="/examples/check-a-fact/">{t('Check a fact in another register', 'Vérifier une information dans un autre registre')}</ExploreLink>
+      <ExploreLink href="/examples/review-changes/">{t('Review a proposed change', 'Examiner une demande de modification')}</ExploreLink>
+      <ExploreLink href="/examples/verifiable-credentials/">{t('Issue a verifiable credential', 'Délivrer une attestation vérifiable')}</ExploreLink>
+    </div>
+  </nav>
 </section>
 
 <style>
@@ -42,7 +52,9 @@ const choices = [
   .catalogue { margin-top: 2rem; border-top: 1px solid var(--dev-line); }
   .catalogue:has([value="light"]:checked) li[data-docker="true"],
   .catalogue:has([value="source"]:checked) li:not([data-group="source"]),
-  .catalogue:has([value="review"]:checked) li:not([data-group="review"]) { display: none; }
+  .catalogue:has([value="review"]:checked) li:not([data-group="review"]),
+  .catalogue:has([value="output"]:checked) li:not([data-group="output"]),
+  .catalogue:has([value="publish"]:checked) li:not([data-group="publish"]) { display: none; }
   ul { padding: 0; margin: 0; list-style: none; }
   li {
     display: grid;
@@ -58,6 +70,10 @@ const choices = [
   h3 :global(.exercise) { color: var(--dev-blue); display: inline-block; padding-block: 0.35rem; }
   li p { font-size: 1rem; margin: 0; }
   .needs { color: var(--dev-muted); font: 400 0.82rem/1.6 var(--dev-mono); }
+  nav { margin-top: 2rem; }
+  nav h3 { margin-bottom: .6rem; }
+  nav div { display: flex; flex-wrap: wrap; column-gap: 2.5rem; }
+  nav :global(a) { display: flex; align-items: center; min-height: 44px; padding-block: .4rem; font-weight: 600; }
   @media (max-width: 55rem) {
     li { grid-template-columns: 1fr; gap: 0.45rem; padding-inline: 0.6rem; }
     li h3 { font-size: 1.15rem; }

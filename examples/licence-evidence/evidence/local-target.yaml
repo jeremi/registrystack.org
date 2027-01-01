@@ -12,6 +12,7 @@ authentication:
         accessTokenType: at+jwt
         algorithms:
           - RS256
+        allowedClients: [planning-office]
         audience: urn:solmara:evidence
         issuer: http://127.0.0.1:8081
         jwksSource:

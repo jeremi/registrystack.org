@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { movedPaths } from './src/data/site-moves.ts';
 import sitemap from '@astrojs/sitemap';
 import startersData from './src/data/starters.json' with { type: 'json' };
 import { assertMarketplaceIndexingDecision, inspectMarketplace, marketplaceMigrationEnabled, marketplaceRedirects } from './src/lib/marketplace-routes.mjs';
@@ -18,17 +19,13 @@ export default defineConfig({
   site: 'https://registrystack.org',
   output: 'static',
   trailingSlash: 'always',
-  // Keep old inbound links useful while the marketing site stays organized
-  // around solutions. Product routes hand technical readers straight to docs.
-  // Static output renders each redirect as a meta-refresh page, which is what
-  // GitHub Pages can serve.
+  // Fragment-aware moves use SiteMove on the original route.
   redirects: {
     // Starter source pages own their fragment-aware migration documents.
     // Config redirects would replace those pages with bare meta refreshes.
     '/why/': '/',
     '/problem/': '/',
     '/ecosystem/': '/',
-    '/use-cases/': '/solutions/',
     '/how-it-fits/': '/',
     '/notary/': '/products/evidence-gateway/',
     '/relay/': '/products/evidence-gateway/',
@@ -44,6 +41,6 @@ export default defineConfig({
   // The compatibility page redirects visitors and should not be indexed.
   integrations: [sitemap({ filter: (page) => {
     const pathname = new URL(page).pathname;
-    return !['/pilot/', '/tracking-bridge/'].includes(pathname) && !Object.hasOwn(starterRedirects, pathname);
+    return pathname !== '/tracking-bridge/' && !movedPaths.includes(pathname) && !Object.hasOwn(starterRedirects, pathname);
   } })],
 });

@@ -1,0 +1,81 @@
+---
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import Icon from '../../Icon.astro';
+import { catalogue } from '../../../data/product-overview';
+import { productGuides } from '../../../data/product-guides';
+import { exampleDocs, quickstart } from '../../../data/quickstart';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const guide = productGuides(locale)['messaging'];
+const notifications = catalogue.find(part => part.key === 'messaging')!;
+const generation = catalogue.find(part => part.key === 'render')!;
+const register = catalogue.find(part => part.key === 'base-registry')!;
+---
+<section id="release-preview" aria-labelledby="release-title">
+  <div class="dev-wrap dev-section split">
+    <div>
+      <p class="dev-kicker">Registry Notifications · {quickstart.release}</p>
+      <h2 id="release-title">{t('Set up a new queue.', 'Créez une file d’attente.')}</h2>
+      <p class="dev-lead">{t('Version 0.63 supports new installations only. The licence project uses Registry Notifications to queue an email.', 'La version 0.63 est réservée aux nouvelles installations. L’exemple utilise Registry Notifications pour mettre un courriel en file d’attente.')}</p>
+      <p>{t('Set up permissions, callbacks and subscriptions together. Use a random key for each new notice. Keep existing queues and their original keys on the old installation.', 'Configurez ensemble les droits d’accès, les rappels HTTP et les abonnements. Utilisez une clé aléatoire pour chaque nouvelle notification. Laissez les files d’attente existantes et leurs clés d’origine sur l’ancienne installation.')}</p>
+      <a class="dev-link" href="https://docs.registrystack.org/configure/notifications/" hreflang={english}>{t('Configure a Notifications project', 'Configurer un projet Notifications (en anglais)')} <Icon name="out" size={16} /></a>
+    </div>
+    <dl>
+      <div><dt>{t('Install', 'À installer')}</dt><dd><code>notifications</code> {t('and', 'et')} <code>notificationsctl</code></dd></div>
+      <div><dt>{t('Project file', 'Fichier du projet')}</dt><dd><code>notifications.yaml</code></dd></div>
+      <div><dt>{t('Project kind', 'Type de projet')}</dt><dd><code>NotificationsProject</code></dd></div>
+      <div><dt>{t('Same API route', 'Route API inchangée')}</dt><dd><code>{notifications.operation}</code></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="fit" aria-labelledby="fit-title">
+  <div class="dev-wrap dev-section split">
+    <div>
+      <p class="dev-kicker">{t('Integration', 'Intégration')}</p>
+      <h2 id="fit-title">{t('Choose when to tell the holder.', 'Quand prévenir la titulaire ?')}</h2>
+      <p class="dev-lead">{t('Your application decides when to request a notice. It can wait until your own register or', 'Votre application choisit quand demander l’envoi d’une notification. Elle peut attendre que votre registre ou')} <a href={localizedPath(register.href, locale)}>{register.name}</a> {t('confirms the licence is active.', 'confirme que l’autorisation d’exercer est en vigueur.')}</p>
+      <p>{t('Need a formal letter too? Request the PDF separately from', 'Il vous faut aussi un courrier officiel ? Demandez le PDF séparément à')} <a href={localizedPath(generation.href, locale)}>{generation.name}</a>{t('. The notice can ask the holder to sign in to your portal to collect it.', '. La notification peut inviter la titulaire à se connecter à votre portail pour le télécharger.')}</p>
+      <a class="dev-link" href={localizedPath('/products/#service-example', locale)}>{t('Follow the licence through the components', 'Suivre l’autorisation d’un composant à l’autre')} <Icon name="arrow" size={16} /></a>
+    </div>
+    <div class="resources">
+      <h3>{t('Connect your provider', 'Configurer votre prestataire')}</h3>
+      <p>{t('If the provider’s reply goes missing, Notifications holds the message as', 'Si la réponse du prestataire se perd, Notifications suspend par défaut les tentatives d’envoi et attribue au message le statut')} <code>unknown</code>{t(' by default. Check with the provider before trying again.', '. Vérifiez auprès du prestataire si le message est parti avant de réessayer.')}</p>
+      <a class="dev-button" href={notifications.tutorial} hreflang={english}>{t('Try a test SMS and email', 'Tester l’envoi par SMS et par courriel (en anglais)')} <Icon name="out" size={16} /></a>
+      <nav aria-label={t('Notifications documentation', 'Documentation de Registry Notifications')}>
+        <a href={notifications.reference} hreflang={english}>{t('API reference', 'Référence de l’API (en anglais)')} <Icon name="out" size={16} /></a>
+        <a href={exampleDocs(guide.operations)} hreflang={english}>{t('Operate Notifications', 'Exploiter Notifications')} {quickstart.release}{t('', ' (en anglais)')} <Icon name="out" size={16} /></a>
+      </nav>
+    </div>
+  </div>
+</section>
+<style>
+  #fit { background: radial-gradient(ellipse at 75% 65%, #10234a, transparent 70%); border-top: 1px solid var(--dev-line); }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 7%; align-items: center; }
+  p, h2, h3, dl, dd { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin: 18px 0 14px; text-wrap: pretty; }
+  p:not([class]) { font-size: 1rem; text-wrap: pretty; }
+  .dev-link { margin-top: 10px; }
+  .dev-link :global(svg), nav :global(svg) { flex-shrink: 0; }
+  dl { border: 1px solid #33568e; border-radius: 12px; background: #0c1932; padding-inline: 5%; }
+  dl div { display: flex; flex-wrap: wrap; gap: 3px 20px; align-items: baseline; padding-block: 18px; }
+  dl div + div, nav a { border-top: 1px solid #304b77; }
+  dt { flex: 1; min-width: 8em; color: var(--dev-muted); font-size: .96rem; }
+  dd { font-size: .95rem; }
+  dd code { color: #b6d2ff; }
+  .resources p { margin: 12px 0 20px; }
+  .resources code { color: var(--dev-text); }
+  nav { margin-top: 24px; }
+  nav a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: .98rem; font-weight: 600; }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .dev-link { font-size: .95rem; }
+  }
+  @media (max-width: 510px) {
+    dl div { flex-direction: column; padding-block: 12px; }
+    dd { font-size: .9rem; }
+  }
+</style>

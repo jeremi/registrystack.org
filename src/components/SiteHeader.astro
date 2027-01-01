@@ -1,8 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import SiteSearch from './SiteSearch.astro';
-import { products } from '../data/products';
-import { products as productsFr } from '../data/fr/products';
+import { platformParts } from '../data/platform';
 import { buildNavigation, repository } from '../data/developer';
 import { englishHreflang, hasFrenchPage, localeForPath, localizedPath, translator } from '../i18n';
 
@@ -11,11 +10,14 @@ const locale = localeForPath(pathname);
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
 const [overview, ...links] = buildNavigation(locale);
-const productEntries = locale === 'fr' ? productsFr : products;
+const productEntries = [
+  ...platformParts.map(part => ({ name: part.name, href: part.href, intent: part[locale] })),
+  { name: 'Service Builder', href: '/products/studio/', intent: t('Design a service with your team', 'Concevoir un service en équipe') },
+];
 const current = (href: string) => pathname === href ? 'page' : undefined;
 const productPage = pathname.startsWith(overview.href);
 const tools = [
-  { href: '/get-started/#marketplace', label: t('Marketplace models', 'Modèles du catalogue') },
+  { href: '/examples/#models', label: t('Marketplace models', 'Modèles du catalogue') },
   { href: '/self-hosting/', label: t('Self-hosting', 'Auto-hébergement') },
 ];
 
@@ -54,10 +56,10 @@ const languageSwitch = locale === 'fr'
               </a>
             ))}
           </div>
-          <div class="menu-products">
+          <div class="menu-products catalogue">
             {productEntries.map(product => (
-              <a href={l(product.href)} aria-current={current(l(product.href))}>
-                <strong>{product.name}</strong><span>{product.intent}</span>
+              <a href={l(product.href)} hreflang={englishHreflang(product.href, locale)} aria-current={current(l(product.href))}>
+                <strong>{product.name}</strong><span>{product.intent}{englishHreflang(product.href, locale) && ' (en anglais)'}</span>
               </a>
             ))}
           </div>
@@ -127,6 +129,10 @@ const languageSwitch = locale === 'fr'
     background: #0d1627; border: 1px solid #344561; border-radius: 12px; box-shadow: var(--offset-md);
     position: absolute; left: -18px; top: calc(100% + 10px); width: min(390px, 92vw);
     max-height: calc(100dvh - 92px); overflow-y: auto; overscroll-behavior: contain; padding: 9px;
+  }
+  @media (min-width: 760px) {
+    .nav-group-panel:has(.catalogue) { width: min(676px, 92vw); }
+    .menu-products.catalogue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   .community-menu .nav-group-panel { width: 252px; }
   .nav-group-panel a { padding: 10px 12px; justify-content: space-between; border-radius: 6px; }

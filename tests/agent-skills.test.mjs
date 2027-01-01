@@ -10,8 +10,8 @@ const section = (source, id) => source.split('id="' + id + '"')[1]?.split('</sec
 
 test('only the enabled English guides offer the launcher and the new skills', () => {
   assert.match(examples, /const active = locale === 'en' && launcher/);
-  assert.match(ai, /\{launcher && <AgentSkills active=\{launcher\} \/>\}/);
-  assert.match(read('learn/LicenceStart'), /\{launcher && <LocalTrials active=\{launcher\} \/>\}/);
+  assert.match(ai, /\{locale === 'en' && launcher && <AgentSkills active=\{launcher\} \/>\}/);
+  assert.match(read('learn/LicenceStart'), /\{locale === 'en' && launcher && <LocalTrials active=\{launcher\} \/>\}/);
   assert.ok(!read('learn/BuildWithAi').includes('id="skills"'), 'French has no launcher');
 });
 
@@ -29,7 +29,7 @@ test('all installation choices and prompts use the same data as the homepage', (
 test('installing six skills leaves the clerk exercise and the model skill separate', () => {
   assert.match(section(skillsGuide, 'skills'), /href="#brief"[^.]*works without these skills/);
   const model = section(ai, 'model');
-  assert.ok(model.includes('homepage command') && model.includes('registry-model'));
+  assert.ok(model.includes('rstack breg init my-register') && model.includes('registry-model'));
   assert.ok(model.includes('href={skillHref}'));
   const clock = section(examples, 'clock-test');
   assert.ok(clock.includes('native') && clock.includes('PATH'));

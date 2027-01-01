@@ -17,7 +17,7 @@ services or change files.
 ## Choose the starting point
 
 - **New register.** Design it in the user's terms first. If they need a project,
-  explain that on Registry Stack v0.60.0, `rstack breg init my-register` creates
+  explain that on Registry Stack v0.63.0, `rstack breg init my-register` creates
   a sample contact directory in `my-register`. Identify which sample records,
   grants and tests to replace.
 - **Marketplace model.** Start from the compatible native BReg project the user
@@ -64,7 +64,7 @@ write and read, invalid input, a denied change that leaves the record intact
 and a restricted read that reveals no protected fields. Check uniqueness and
 links where relevant. Derive expectations from the owner's rules.
 
-File validation runs neither suite. For a v0.60.0 local project, the first
+File validation runs neither suite. For a v0.63.0 local project, the first
 startup needs Docker. The separate schema tests need an empty PostgreSQL
 test database and a runtime file.
 

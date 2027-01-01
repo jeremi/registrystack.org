@@ -13,20 +13,19 @@ const section = id => {
   return match[0];
 };
 
-// The English guide follows the licence example. See licence-pages.test.mjs.
 test('the French guide keeps the editable model and the optional directory', () => {
   const page = read('pages/fr/get-started.astro');
-  assert.match(page, /modèle/i);
+  assert.match(page, /<LicenceStart\b/);
   assert.match(page, /<GetStarted\b/);
-  const intro = guide.match(/<header\b[\s\S]*?<\/header>/)[0];
+  const intro = guide.match(/<section\b[\s\S]*?<\/section>/)[0];
   for (const id of ['model', 'marketplace']) assert.ok(intro.includes('href="#' + id + '"'));
-  assert.match(intro, /contact directory/i);
   assert.match(intro, /annuaire/i);
   assert.match(intro, /jurisdiction/);
   assert.doesNotMatch(intro, /school|école/i);
   assert.ok(guide.includes('<ModelStart'));
   assert.ok(guide.lastIndexOf('<ModelStart') < guide.indexOf('id="start"'));
-  for (const id of ['install', 'version', 'start', 'compare']) assert.ok(guide.includes('id="' + id + '"'));
+  for (const id of ['install', 'version']) assert.ok(read('components/learn/LicenceStart.astro').includes('id="' + id + '"'));
+  for (const id of ['start', 'compare']) assert.ok(guide.includes('id="' + id + '"'));
   assert.match(guide, /<StopRun\b/);
 });
 
@@ -60,7 +59,8 @@ test('the launcher distinguishes an unavailable answer and asks about the second
 test('the separate SDK exercise asks for a prediction and gives the client requirements', () => {
   const compare = guide.split('id="compare"')[1].split('</section>')[0];
   assert.match(compare, /same role[\s\S]*\?[\s\S]*text=\{otherSearch\}/i);
-  assert.match(compare, /Python 3\.11\+ or Node\.js 24\.11\+/);
+  assert.match(compare, /Python 3\.11\+ ou Node\.js 24\.11\+/);
+  assert.ok(compare.includes('/clients/#directory'));
 });
 
 test('Marketplace starters point to their own release and checks before the local example', () => {
@@ -158,6 +158,6 @@ test('the optional SDK project hands off a running directory before the stop ste
 });
 
 test('both kinds of project can resume after checking the installed version', () => {
-  const version = guide.split('id="version"')[1]?.split('</CodeBlock>')[0] ?? '';
+  const version = read('components/learn/LicenceStart.astro').split('id="version"')[1]?.split('</CodeBlock>')[0] ?? '';
   for (const id of ['model', 'start']) assert.ok(version.includes('href="#' + id + '"'), id);
 });

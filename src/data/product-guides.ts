@@ -78,26 +78,26 @@ const plainGuides: Record<ProductKey, PlainGuide> = {
   render: {
     points: [
       { title: 'Fills in your template', body: 'Write the template once. Your application sends the data and gets a PDF.' },
-      { title: 'Refuses incomplete data', body: 'You list the fields that a document needs. If one is missing, Render returns an error.' },
-      { title: 'Makes the same file again', body: 'The same template, data, issue time and Render version give the same unsigned file, byte for byte.' },
-      { title: 'Keeps no copy', body: 'Render returns the PDF and doesn’t store it. Your application decides who can open it.' },
+      { title: 'Refuses incomplete data', body: 'You list the fields that a document needs. If one is missing, Document Generation returns an error.' },
+      { title: 'Makes the same file again', body: 'Keep the template and software version. With the same data and issue time you can reproduce the unsigned PDF byte for byte.' },
+      { title: 'Keeps no copy', body: 'Document Generation returns the PDF and doesn’t store it. Your application decides who can open it.' },
     ],
     rule: {
       title: 'The template is a text file.',
-      body: 'Render replaces `#d.holder` with the name of the licence holder. Templates use Typst, a language for writing documents.',
-      link: { href: docs + '/reference/render-payload/', label: 'See what a template can use' },
+      body: 'Document Generation replaces `#d.holder` with the name of the licence holder. Templates use Typst, a language for writing documents.',
+      link: { href: docs + '/reference/document-generation-payload/', label: 'See what a template can use' },
     },
   },
   messaging: {
     points: [
       { title: 'Sends by email or SMS', body: 'Connect your own provider. Your application supplies the address and checks consent.' },
       { title: 'Uses wording you approved', body: 'The caller picks a template and a language, then sends the data. It can’t change the wording.' },
-      { title: 'Avoids sending twice', body: 'If your application loses the reply, it can repeat the request with the same key. Messaging remembers the key for seven days by default.' },
+      { title: 'Avoids sending twice', body: 'If your application loses the reply, it can repeat the request with the same key. Notifications remembers the key for seven days by default.' },
       { title: 'Records each attempt', body: 'See what your provider reported. An accepted message gives no proof that the person read it. With SMTP, you get no delivery report.' },
     ],
     rule: {
       title: 'The notice is a text file.',
-      body: 'Messaging fills in the name, the licence number and the date. Each language has its own file.',
+      body: 'Notifications fills in the name, the licence number and the date. Each language has its own file.',
       link: { href: '/examples/', label: 'See the whole licence example' },
     },
   },
@@ -249,14 +249,15 @@ observationTimezone: Asia/Bangkok`,
   - id: answer
     queue: decisions
     decidingProfiles: [staff]
+    excludeInitiator: false
     requiredApprovals: 1`,
         },
-        explanation: 'La demande contient les informations à examiner. Vous pouvez donc faire le test sans connecter de registre. La règle désigne la file de traitement et exige la décision d’un agent.',
+        explanation: 'La demande contient les informations à examiner. Vous pouvez donc faire le test sans connecter de registre. Ce projet exige la décision d’un agent habilité. Seul l’exemple sur l’autorisation d’exercer exclut aussi l’agent qui a soumis la demande.',
       } : undefined,
       plain: locale === 'en' ? plainGuides.casework : undefined,
       fit: t('Apply a correction after review.', 'Appliquez une correction après examen.'),
       integration: t(
-        'Your application sends the proposed change. A colleague checks it in your staff application, and Casework records the decision. Base Registry Engine picks up the decision and applies the change. You can also connect another register.',
+        'Your application sends the proposed change. A colleague checks it in your staff application, and Casework records the decision. A separately authorised request asks Base Registry Engine to apply the change. You can also connect another register.',
         'Pour corriger une autorisation, votre portail transmet la modification proposée. Un agent l’examine dans son application métier. Casework consigne la décision. Un appel distinct et autorisé demande au registre d’appliquer la correction. Vous pouvez relier Base Registry Engine ou intégrer un autre registre.',
       ),
       api: docs + '/reference/apis/registry-casework/',
@@ -270,11 +271,11 @@ observationTimezone: Asia/Bangkok`,
 
     render: {
       product: product('render'),
-      operations: docs + '/operate/registry-render/',
+      operations: docs + '/operate/registry-document-generation/',
       title: [t('Turn a record', 'Créez un PDF.'), t('into a letter.', 'Apposez votre cachet.')],
       lead: t(
-        'Registry Render makes letters, certificates and receipts. It fills in your template with data from the record and returns a PDF. Once configured, it can add your institution’s digital seal.',
-        'Associez un modèle Typst à vos données et à une date d’émission. Registry Render crée le PDF hors ligne ou par HTTP. Une fois configuré, le service peut y apposer le cachet électronique de votre institution.',
+        'Registry Document Generation makes letters, certificates and receipts. It fills in your template with data from the record and returns a PDF. Once configured, it can add your institution’s digital seal.',
+        'Associez un modèle Typst à vos données et à une date d’émission. Registry Document Generation crée le PDF hors ligne ou par HTTP. Une fois configuré, le service peut y apposer le cachet électronique de votre institution.',
       ),
       example: locale === 'fr' ? {
         exercise: 'Une lettre, deux modes de production.',
@@ -286,13 +287,13 @@ observationTimezone: Asia/Bangkok`,
             detail: 'À données, heure, modèle et version du moteur identiques, les deux PDF sans cachet sont identiques octet par octet.',
           },
           {
-            label: 'Heure absente', value: 'render.issued-at-missing',
+            label: 'Heure absente', value: 'document-generation.issued-at-missing',
             detail: 'HTTP 400. Indiquez la date et l’heure dans le champ issuedAt de la requête.',
           },
         ],
         file: {
-          name: 'render.yaml',
-          path: 'crates/registry-render/src/init.rs',
+          name: 'document-generation.yaml',
+          path: 'crates/registry-document-generation/src/init.rs',
           excerpt: `documentTypes:
   - id: letter
     version: 1
@@ -306,24 +307,24 @@ observationTimezone: Asia/Bangkok`,
       fit: t('Your application issues the letter.', 'Qui délivre l’autorisation ?'),
       integration: t(
         'It decides when to issue the letter, stores it and controls who can open it. To seal documents in production, authorise each caller through OpenID Connect. You also need a certificate, and a signing key that can’t leave Vault or OpenBao Transit.',
-        'Votre application décide quand délivrer l’autorisation et gère le stockage et les accès. Render ne conserve aucun PDF. En production, le cachet exige des appelants autorisés via OpenID Connect, un certificat et une clé non exportable dans Vault ou OpenBao Transit.',
+        'Votre application décide quand délivrer l’autorisation et gère le stockage et les accès. Document Generation ne conserve aucun PDF. En production, le cachet exige des appelants autorisés via OpenID Connect, un certificat et une clé non exportable dans Vault ou OpenBao Transit.',
       ),
-      api: docs + '/reference/apis/render/',
+      api: docs + '/reference/apis/document-generation/',
       links: [
-        { href: docs + '/operate/registry-render/#use-a-test-seal-in-development', label: t('Try a test seal', 'Essayer un cachet de test') },
-        { href: docs + '/operate/registry-render/#seal-documents', label: t('Set up PAdES sealing', 'Configurer le cachet PAdES') },
+        { href: docs + '/operate/registry-document-generation/#use-a-test-seal-in-development', label: t('Try a test seal', 'Essayer un cachet de test') },
+        { href: docs + '/operate/registry-document-generation/#seal-documents', label: t('Set up PAdES sealing', 'Configurer le cachet PAdES') },
         { href: docs + '/start/documents/', label: t('Store a verified copy', 'Conserver un exemplaire vérifié') },
-        { href: '/products/messaging/', label: t('Tell the holder with Messaging', 'Prévenir le demandeur') },
+        { href: '/products/messaging/', label: t('Tell the holder with Notifications', 'Prévenir le demandeur') },
       ],
     },
 
     messaging: {
       product: product('messaging'),
-      operations: docs + '/operate/messaging/',
+      operations: docs + '/operate/notifications/',
       title: [t('Send a notice.', 'Envoyez un avis.'), t('Send it once.', 'Suivez son envoi.')],
       lead: t(
-        'Registry Messaging sends an email or SMS through your provider, using wording that you approved in advance. It records what happened to each message.',
-        'Envoyez un courriel ou un SMS par appel API. Registry Messaging complète un modèle approuvé, le transmet à votre prestataire et consigne le résultat.',
+        'Registry Notifications sends an email or SMS through your provider, using wording that you approved in advance. It records what happened to each message.',
+        'Envoyez un courriel ou un SMS par appel API. Registry Notifications complète un modèle approuvé, le transmet à votre prestataire et consigne le résultat.',
       ),
       example: locale === 'fr' ? {
         exercise: 'Un rendez-vous, deux canaux.',
@@ -340,8 +341,8 @@ observationTimezone: Asia/Bangkok`,
           },
         ],
         file: {
-          name: 'messaging.yaml',
-          path: 'products/messaging/examples/starter/messaging.yaml',
+          name: 'notifications.yaml',
+          path: 'products/notifications/examples/starter/notifications.yaml',
           excerpt: `reminders-sms:
   channel: sms
   provider: sms-gateway
@@ -356,12 +357,12 @@ observationTimezone: Asia/Bangkok`,
         'Your application decides when to send. A short notice can ask the holder to sign in and collect the letter, so the letter itself never goes by email or SMS.',
         'Votre application vérifie le consentement, choisit l’adresse et décide du moment de l’envoi. Un avis invite la personne à se connecter pour récupérer son PDF. Si vous perdez la réponse, renvoyez la même requête avec la même clé d’idempotence tant que le reçu reste disponible.',
       ),
-      api: docs + '/reference/apis/registry-messaging/',
+      api: docs + '/reference/apis/registry-notifications/',
       links: [
-        { href: docs + '/configure/messaging/', label: t('Write a message template', 'Rédiger un modèle de message') },
-        { href: '/products/render/', label: t('Make the letter with Render', 'Créer l’autorisation en PDF') },
-        { href: docs + '/tutorials/review-an-application-and-send-a-notice/', label: t('Notify after a review', 'Prévenir le demandeur après examen') },
-        { href: docs + '/operate/messaging/', label: t('Connect your provider', 'Relier votre prestataire') },
+        { href: docs + '/configure/notifications/', label: t('Write a message template', 'Rédiger un modèle de message') },
+        { href: '/products/render/', label: t('Make the letter with Document Generation', 'Créer l’autorisation en PDF') },
+        { href: docs + '/configure/casework-task-hooks/#send-an-email-with-registry-notifications', label: t('Email a reviewer', 'Prévenir un agent par courriel') },
+        { href: docs + '/operate/notifications/', label: t('Connect your provider', 'Relier votre prestataire') },
       ],
     },
   };

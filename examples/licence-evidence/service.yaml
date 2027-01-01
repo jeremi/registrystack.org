@@ -1,5 +1,16 @@
 apiVersion: id.registrystack.org/formats/rstack/service/v1alpha1
 kind: RStackService
+products:
+  breg:
+    projects:
+      breg:
+        path: registry
+  casework:
+    path: casework
+  evidence:
+    projects:
+      evidence:
+        path: evidence
 roles:
   officer:
     actorKind: human

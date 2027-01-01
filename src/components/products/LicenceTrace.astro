@@ -1,0 +1,170 @@
+---
+import { localeForPath, localizedPath, translator, englishHreflang } from '../../i18n';
+import { steps as frenchSteps } from '../../data/fr/product-overview';
+import { stages } from '../../data/licence-trace';
+import { captureRelease } from '../../data/quickstart';
+import Exchange from '../Exchange.astro';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const language = (href: string) => englishHreflang(href, locale);
+
+const steps = stages.map(stage => ({
+  ...stage,
+  id: stage.label.toLowerCase(),
+  ...(locale === 'fr' ? frenchSteps[stage.label] : {}),
+  checks: stage.checks?.map(check => ({
+    ...check,
+    label: t(check.label, check.id === 'before' ? 'Avant la décision' : 'Après la mise à jour'),
+  })),
+}));
+---
+<section id="service-example" class="dev-section" aria-labelledby="trace-title">
+  <div class="dev-wrap">
+    <p class="dev-kicker">{t("Recorded API calls", "Appels aux API enregistrés")} · {captureRelease}</p>
+    <h2 id="trace-title">{t("One licence. Under the hood.", "Comment lever la suspension d’une autorisation d’exercer ?")}</h2>
+    <p class="dev-lead">{t("In this fictional example, surveyor Amina Diallo has paid her overdue fees. Follow the requests that bring her suspended licence back into use.", "Dans cet exemple fictif, la géomètre Amina Diallo a réglé ses arriérés. Suivez les requêtes qui permettent de rétablir son autorisation, puis d’en vérifier le statut.")}</p>
+
+    <div class="trace">
+      <div class="steps" data-trace-controls role="group" aria-label={t("Licence stages", "Étapes de la demande")} hidden>
+        {steps.map(({ id, label }, index) => (
+          <button type="button" data-stage={id} aria-controls={'stage-' + id}>
+            <span aria-hidden="true">0{index + 1}</span>{label}
+          </button>
+        ))}
+      </div>
+      <div class="results" aria-live="polite">
+        {steps.map(({ id, label, title, body, calls, checks }, index) => (
+          <article data-stage-panel={id} id={'stage-' + id} aria-labelledby={'title-' + id}>
+            <p class="dev-kicker">0{index + 1} / {label}</p>
+            <h3 id={'title-' + id}>{title}</h3>
+            <p>{body}</p>
+            {checks && (
+              <div class="verify">
+                <div class="options" data-trace-controls role="group" aria-label={t("When to check the licence", "Moment de la vérification")} hidden>
+                  {checks.map(check => (
+                    <button type="button" data-check={check.id} aria-controls={'check-' + check.id}>{check.label}</button>
+                  ))}
+                </div>
+                {checks.map(check => (
+                  <div class="answer" data-check-panel={check.id} id={'check-' + check.id}>
+                    <strong>{check.label}</strong>
+                    <span>HTTP {check.status} · {t("Decoded signed answer", "Valeur décodée de la réponse signée")}</span>
+                    <code>{String(check.value)}</code>
+                  </div>
+                ))}
+              </div>
+            )}
+            {calls.map(({ part, sample }) => (
+              <div class="call">
+                <a class="dev-link" href={l(part.href)}>{part.name} <Icon name="arrow" size={16} /></a>
+                <Exchange sample={sample} archive="/examples/licence.tar.gz" />
+              </div>
+            ))}
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div class="practice">
+      <a class="dev-button" href={l('/get-started/')}>{t("Run the first two exercises", "Faire les deux premiers exercices")} <Icon name="arrow" size={16} /></a>
+      <a class="dev-link" href="/examples/licence.tar.gz" download><Icon name="down" size={16} /> {t("Download project files", "Télécharger le projet")}</a>
+    </div>
+    <nav aria-label={t("Service examples", "Exemples de services")}>
+      <a href={l('/examples/#models-licensing')} hreflang={language('/examples/#models-licensing')}>{t("Professional licensing", "Autorisations d’exercer")} <Icon name="arrow" size={15} /></a>
+      <a href={l('/examples/#models-business-and-tax')} hreflang={language('/examples/#models-business-and-tax')}>{t("Business registers", "Registres des entreprises")} <Icon name="arrow" size={15} /></a>
+      <a href={l('/examples/#models-agriculture-food-and-environment')} hreflang={language('/examples/#models-agriculture-food-and-environment')}>Agriculture <Icon name="arrow" size={15} /></a>
+    </nav>
+  </div>
+</section>
+<script>
+  // Each group controls only the panels its buttons name. Leave every
+  // recorded exchange readable when scripts are unavailable.
+  for (const group of document.querySelectorAll<HTMLElement>('#service-example [data-trace-controls]')) {
+    const buttons = Array.from(group.querySelectorAll('button'));
+    const select = (current: HTMLButtonElement) => {
+      for (const button of buttons) {
+        const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+        panel.hidden = button !== current;
+        button.setAttribute('aria-pressed', String(current === button));
+      }
+    };
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => select(button));
+      button.addEventListener('keydown', event => {
+        const back = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+        if (!back && event.key !== 'ArrowDown' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const next = buttons[(index + (back ? -1 : 1) + buttons.length) % buttons.length];
+        next.focus();
+        select(next);
+      });
+    });
+    select(buttons[0]);
+    group.hidden = false;
+  }
+</script>
+<style>
+  #service-example { background: radial-gradient(ellipse at 75% 45%, #102d615c, transparent 60%); }
+  h2, h3, p { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin-top: 16px; text-wrap: pretty; }
+  .trace { margin-top: clamp(24px, 3.4vw, 44px); }
+  .trace:has(.steps:not([hidden])) {
+    display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 4fr); gap: clamp(22px, 4vw, 56px);
+  }
+  .steps { display: grid; align-self: start; }
+  button {
+    display: flex; align-items: center; gap: .85em; min-height: 48px; padding: 18px 16px;
+    color: var(--dev-muted); font: 600 1.08rem/1.35 var(--registry-font);
+    border-left: 2px solid var(--dev-line);
+  }
+  button span { color: #a4b8db; font: 500 .82rem/1 var(--dev-mono); }
+  button:hover { color: #fff; background: #0c1932; }
+  button[aria-pressed=true] {
+    color: #fff; border-color: var(--dev-blue); background: linear-gradient(90deg, #153672, transparent);
+  }
+  .steps:not([hidden]) + .results .dev-kicker, .options:not([hidden]) ~ .answer strong { display: none; }
+  article + article { padding-top: 36px; border-top: 1px solid var(--dev-line); margin-top: 36px; }
+  .steps:not([hidden]) + .results article { padding: 0; border: 0; margin: 0; }
+  h3 { font-size: clamp(1.45rem, 2.4vw, 2rem); line-height: 1.2; }
+  h3 + p { max-width: 72ch; margin-top: 10px; text-wrap: pretty; }
+  .call { margin-top: 12px; }
+  .call + .call { margin-top: 24px; }
+  .call :global(.exchange) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .call :global(.rule) { grid-column: 1 / -1; grid-row: 2; }
+  .call :global(.answers) { align-content: start; }
+  .call :global(.request:last-child) { grid-column: 1 / -1; }
+  .verify { margin-top: 18px; }
+  .options { display: flex; flex-wrap: wrap; gap: 4px; }
+  .options button {
+    justify-content: center; padding: 8px 14px; border: 1px solid var(--dev-line); border-radius: 8px;
+    font-size: .97rem;
+  }
+  .options button[aria-pressed=true] { border-color: var(--dev-blue); background: #153672; }
+  .answer { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 14px; }
+  .answer span { font: 400 .88rem/1.55 var(--dev-mono); color: var(--dev-muted); }
+  .answer code { color: var(--dev-green); font-size: 1.5rem; font-weight: 600; }
+  .answer[data-check-panel=before] code { color: var(--dev-accent); }
+  nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 16px; }
+  nav a { display: flex; align-items: center; gap: 6px; min-height: 40px; font-size: .94rem; }
+  .practice {
+    display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap;
+    margin-top: 32px; border-top: 1px solid var(--dev-line); padding-top: 24px;
+  }
+  @media (max-width: 58rem) {
+    .trace:has(.steps:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+    .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .steps button { justify-content: center; padding: 12px 0; border-left: 0; border-bottom: 2px solid var(--dev-line); }
+    .steps button[aria-pressed=true] { background: linear-gradient(0deg, #153672, transparent); border-color: var(--dev-blue); }
+  }
+  @media (max-width: 44rem) {
+    .steps button { flex-direction: column; font-size: clamp(.75rem, 3.55vw, .98rem); gap: 8px; }
+    .steps button span { font-size: .75rem; }
+    .call :global(.exchange) { grid-template-columns: minmax(0, 1fr); }
+    .call :global(.rule) { grid-row: auto; order: 1; }
+    .options button { flex: 1; padding-inline: 8px; font-size: .9rem; }
+  }
+</style>

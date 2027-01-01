@@ -3,7 +3,7 @@
   "request": {
     "method": "POST",
     "path": "/v1/messages",
-    "idempotencyKey": "a120202f-524b-4317-b66e-d06f9cf08131-2-fr",
+    "idempotencyKey": "16b0d1b8b3121c628c19c5b4bac744b6",
     "contentType": "application/json",
     "body": {
       "senderProfile": "licence-office",
@@ -18,7 +18,7 @@
       "data": {
         "holder": "Amina Diallo",
         "reference": "SUR-0042",
-        "date": "2026-12-22"
+        "date": "2027-01-01"
       }
     }
   },
@@ -26,10 +26,10 @@
     "status": 202,
     "contentType": "application/json",
     "body": {
-      "id": "63ed4df6-1748-4d02-9b5e-9fb6ef6e1b29",
+      "id": "5a22cc98-ded4-888f-933a-b19f00ebf50c",
       "links": {
-        "cancel": "/v1/messages/63ed4df6-1748-4d02-9b5e-9fb6ef6e1b29/cancel",
-        "self": "/v1/messages/63ed4df6-1748-4d02-9b5e-9fb6ef6e1b29"
+        "cancel": "/v1/messages/5a22cc98-ded4-888f-933a-b19f00ebf50c/cancel",
+        "self": "/v1/messages/5a22cc98-ded4-888f-933a-b19f00ebf50c"
       },
       "status": "queued"
     }

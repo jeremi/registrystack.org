@@ -1,4 +1,25 @@
 ---
-import Product from '../../layouts/Product.astro';
+import Developer from '../../layouts/Developer.astro';
+import GuideHero from '../../components/products/GuideHero.astro';
+import GuideExercise from '../../components/products/GuideExercise.astro';
+import NoticePreview from '../../components/products/messaging/NoticePreview.astro';
+import NoticeExplorer from '../../components/products/messaging/NoticeExplorer.astro';
+import Integration from '../../components/products/messaging/Integration.astro';
 ---
-<Product productKey="messaging" />
+<Developer
+  title="Registry Notifications | Registry Stack"
+  description="Queue an email or SMS from an approved template. Inspect a licence notice, compare API retries and see what your provider can confirm about delivery."
+>
+  <GuideHero
+    productKey="messaging"
+    title="Send a notice."
+    accent="Track each attempt."
+    lead="Registry Notifications fills in an approved template and asks your provider to send an email or SMS. Your application checks consent and supplies the address."
+    exploreLabel="Compare calls"
+  >
+    <NoticePreview />
+  </GuideHero>
+  <NoticeExplorer />
+  <GuideExercise productKey="messaging" />
+  <Integration />
+</Developer>

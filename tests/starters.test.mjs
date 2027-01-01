@@ -1,6 +1,7 @@
 // Run with: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { firstSentence, sourceHost, starterHoldsText, starterLead, starterRequestHref, starterSnapshotScope } from '../src/data/starter-words.ts';
 import { starterOrderForArea } from '../src/data/solutions.ts';
 import catalogue from '../src/data/starters.json' with { type: 'json' };
@@ -56,12 +57,21 @@ test('sourceHost names a source by its host without www', () => {
   assert.equal(sourceHost('https://datacatalogue.gov.ie/dataset/registered-teachers'), 'datacatalogue.gov.ie');
 });
 
-test('starterRequestHref routes to the contact form with the title as public context', () => {
+test('the legacy starter request helper accepts public context without personal fields', () => {
   const href = starterRequestHref('Professional licensing');
   assert.equal(href, '/contact/?type=starter&context=Professional+licensing');
   const url = new URL(href, 'https://registrystack.org');
   assert.equal(url.searchParams.has('email'), false);
   assert.equal(url.searchParams.has('message'), false);
+});
+
+test('both archive templates point to the matching model list and keep project enquiries context-free', () => {
+  for (const path of ['index', '[id]']) {
+    const source = readFileSync(new URL(`../src/pages/starters/${path}.astro`, import.meta.url), 'utf8');
+    assert.ok(source.includes("'/examples/#models-' + area.key"), path);
+    assert.ok(source.includes("govTechLinks('en').project"), path);
+    assert.doesNotMatch(source, /area\.slug|starterRequestHref|describeServiceHref|\/solutions\//);
+  }
 });
 
 test('starterHoldsText drops the sentence the lead already says', () => {

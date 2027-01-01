@@ -65,10 +65,11 @@ const paths = [
         </svg>
       </div>
       <div class="release-copy">
-        <p class="dev-kicker">{t('Version used in these examples', 'Version des exemples')}</p>
+        <p class="dev-kicker">{t('Current release', 'Version actuelle')}</p>
         <h2 id="release-title">{quickstart.release} <small>{t('Beta', 'Bêta')}</small></h2>
         <p>{t('Match the software and documentation to the same release. Verify the files before installing.', 'Choisissez la même version du logiciel et de la documentation. Vérifiez les fichiers avant l’installation.')}</p>
         <div class="release-links">
+          <a href={l('/products/#compatibility')}>{t('Check compatibility', 'Vérifier la compatibilité')} <Icon name="arrow" size={15}/></a>
           {[
             [guides.assets,t('Release notes and downloads','Notes et téléchargements')],
             [guides.verify,t('Verify the release','Vérifier la version')],

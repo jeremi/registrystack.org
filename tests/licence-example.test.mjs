@@ -4,11 +4,10 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { exampleFolders, licenceStory, people, productRules, runs, samples } from '../src/data/licence-example.ts';
+import { exampleFolders, people, productRules, runs, samples } from '../src/data/licence-example.ts';
 import { buildArchive } from '../src/lib/archive.ts';
 import { excerpt, pick } from '../src/lib/examples.ts';
-import { capabilityRows } from '../src/data/developer.ts';
-import { homepage, pillars } from '../src/data/home.ts';
+import { homepage, pillars, setup } from '../src/data/home.ts';
 import { productGuides } from '../src/data/product-guides.ts';
 import { quickstart } from '../src/data/quickstart.ts';
 
@@ -32,8 +31,12 @@ function subset(part, whole, at = '') {
   } else assert.equal(part, whole, at);
 }
 
-test('the licence example ran on the release that the site documents', () => {
-  assert.equal(json('examples/licence-register/responses/captured.json').release, quickstart.release);
+test('recorded responses retain their actual release independently of the current starter', async () => {
+  const { captureRelease } = await import('../src/data/quickstart.ts');
+  assert.equal(quickstart.release, 'v0.63.0');
+  assert.ok([quickstart.release, `${quickstart.release}-dev`].includes(captureRelease), 'rerun the licence examples for this release');
+  assert.equal(json('examples/licence-register/responses/captured.json').release, captureRelease);
+  assert.ok(text('src/components/home/Screens.astro').includes('{captureRelease}'));
 });
 
 test('every excerpt and response on a page comes from the example files', () => {
@@ -134,6 +137,7 @@ test('the decoded answers match their signed form', () => {
 test('a repeated notice keeps its key and its message', () => {
   const folder = 'examples/licence-notice/responses/';
   const [first, again, french] = ['send-in-english', 'repeat-the-request', 'send-in-french'].map(name => json(folder + name + '.json'));
+  for (const { request } of [first, french]) assert.match(request.idempotencyKey, /^[a-f0-9]{32}$/);
   assert.deepEqual(again.request, first.request);
   assert.equal(again.response.body.id, first.response.body.id);
   assert.notEqual(french.request.idempotencyKey, first.request.idempotencyKey);
@@ -149,8 +153,11 @@ test('the letter and the notice follow the licence in the register’s history',
   const [latest] = json('examples/licence-register/responses/read-history.json').response.body.items;
   assert.equal(latest.domainData.status, 'active');
   for (const [step, locale] of [['send-in-english', 'en'], ['send-in-french', 'fr']]) {
-    const { idempotencyKey } = json('examples/licence-notice/responses/' + step + '.json').request;
-    assert.equal(idempotencyKey, [latest.recordId, latest.revisionId, locale].join('-'));
+    const { body } = json('examples/licence-notice/responses/' + step + '.json').request;
+    assert.equal(body.locale, locale);
+    assert.deepEqual(body.data, {
+      holder: latest.domainData.holder, reference: latest.domainData.reference, date: latest.createdAt.slice(0, 10),
+    });
   }
   assert.equal(json('examples/licence-letter/responses/make-the-letter.json').request.body.issuedAt, latest.createdAt);
 });
@@ -166,7 +173,14 @@ test('one archive holds the six folders without their responses', () => {
   const folder = mkdtempSync(join(tmpdir(), 'licence-'));
   try {
     writeFileSync(join(folder, 'licence.tar.gz'), archive);
-    execFileSync('tar', ['-xzf', 'licence.tar.gz'], { cwd: folder });
+    // Use the copied command and stop at the CLI boundary. The next steps in
+    // Get started use relative paths from inside the extracted first project.
+    const trial = setup('en').find(choice => choice.id === 'example');
+    const result = execFileSync('bash', ['-ec', [
+      'rstack() { printf "%s\\n" "$*"; }', trial.code,
+      'test -f dev.yaml && printf "%s" "${PWD##*/}"',
+    ].join('\n')], { cwd: folder, encoding: 'utf8' });
+    assert.equal(result, 'dev start .\nfirst-step');
     const unpacked = readdirSync(join(folder, 'licence'), { recursive: true })
       .filter(name => statSync(join(folder, 'licence', name)).isFile()).map(name => 'examples/' + name).sort();
     assert.deepEqual(unpacked, expected);
@@ -192,16 +206,13 @@ test('every product page runs one project from the archive', () => {
     ]);
     const journeys = text('examples/' + run.folder + '/journeys.yaml');
     assert.equal(run.result, 'Journey ' + journeys.match(/^journeys:\n  - id: (\S+)$/m)[1] + ' passed');
-    const declared = [...text('examples/' + run.folder + '/dev.yaml').split(/^products:\n/m)[1].split(/^\S/m)[0].matchAll(/^  (\w+):/gm)].map(match => match[1]);
+    const declared = [...text('examples/' + run.folder + '/service.yaml').split(/^products:\n/m)[1].split(/^\S/m)[0].matchAll(/^  (\w+):/gm)].map(match => match[1] === 'documentGeneration' ? 'document-generation' : match[1]);
     assert.deepEqual([...run.products].sort(), declared.sort(), key);
     assert.equal(run.docker, key !== 'render');
   }
 });
 
-test('the Products story gives each component one step in order', () => {
-  assert.deepEqual(licenceStory.map(step => step.key), ['base-registry', 'casework', 'evidence-gateway', 'render', 'messaging']);
-  // The application asks for the letter and the notice. Nothing else triggers them.
-  for (const step of licenceStory.slice(3)) assert.match(step.body, /^Your application/);
+test('the notification guide distinguishes retries from proof of reading', () => {
   const messaging = JSON.stringify(productGuides('en').messaging);
   assert.match(messaging, /seven days by default/);
   assert.match(messaging, /gives no proof that the person read it/);
@@ -224,7 +235,7 @@ test('the published key checks both signed answers', async () => {
 test('the same edit passes once the policy is gone', () => {
   const [refused, accepted] = ['edit-the-record-directly', 'edit-without-the-policy']
     .map(name => json('examples/licence-register/responses/' + name + '.json'));
-  assert.deepEqual([refused.response.status, accepted.response.status], [400, 200]);
+  assert.deepEqual([refused.response.status, accepted.response.status], [409, 200]);
   assert.deepEqual(accepted.request.body, refused.request.body);
   assert.match(accepted.note, /smaller project/);
 });
@@ -233,9 +244,6 @@ test('the samples show all parts at once without scripts or tabs', () => {
   const component = text('src/components/Exchange.astro');
   assert.doesNotMatch(component, /<script|data-switch|data-choice|role="tab|type="radio"/);
   assert.match(component, /Shortened/);
-  const home = text('src/components/home/DeveloperExperience.astro');
-  assert.doesNotMatch(home, /data-switch|data-choice|data-pane|role="tab/);
-  assert.match(home, /Write your rules in files\. Test them before you deploy\./);
 });
 
 test('the page copy states what the example shows', () => {
@@ -252,22 +260,22 @@ test('the page copy states what the example shows', () => {
   assert.match(copy, /The reviewer’s identity and notes stay in Casework\./);
 });
 
-test('the homepage says what Registry Stack is and names its parts before it shows code', () => {
+test('the English homepage takes the reader from a service to its components, rules and applications', () => {
   const { lead, description } = homepage('en');
-  assert.match(lead, /^Open-source components for keeping official records/);
+  assert.match(lead, /open.source platform/i);
+  assert.match(lead, /existing|already/);
   assert.ok(description.length <= 165);
-  assert.equal(homepage('fr').lead, homepage('fr').description);
-  const what = text('src/components/home/WhatIs.astro');
-  assert.match(what, /What is Registry Stack\?/);
-  assert.match(what, /A register is the official list that a service relies on/);
-  assert.deepEqual([...new Set(capabilityRows.map(row => row.group))].sort(), ['connect', 'records', 'services']);
-  for (const group of ['records', 'services', 'connect']) assert.ok(what.includes("key: '" + group + "'"), group);
-  const [english] = text('src/components/home/Home.astro').split('{locale === \'en\' ? (\n      <>')[1].split(') : (');
-  assert.deepEqual([...english.matchAll(/<(\w+) \/>/g)].map(match => match[1]),
-    ['WhatIs', 'Screens', 'Catalogue', 'Pillars', 'DeveloperExperience', 'Standards', 'Integrations']);
-  // One code sample on the whole page.
-  assert.equal(text('src/components/home/DeveloperExperience.astro').match(/<Exchange/g).length, 1);
-  assert.doesNotMatch(english + what, /<Exchange|<Code/);
+  const french = homepage('fr');
+  assert.notEqual(french.lead, french.description);
+  assert.ok(french.description.length <= 165);
+  assert.ok(french.headline.includes('services publics'));
+  const sections = text('src/components/home/Home.astro').split('<Screens />');
+  assert.equal(sections.length, 2);
+  const journey = '<Screens />' + sections[1].split('<Ownership />')[0];
+  assert.deepEqual([...journey.matchAll(/<(\w+) \/>/g)].map(match => match[1]),
+    ['Screens', 'WhatIs', 'DeveloperExperience', 'Applications', 'Integrations', 'Standards']);
+  assert.match(text('src/components/home/Home.astro'), /<Ownership \/>[\s\S]*<Services \/>[\s\S]*id="community"/);
+  assert.match(text('src/components/home/WhatIs.astro'), /platformParts/);
 });
 
 test('the homepage and the product pages make no comparison with databases or frameworks', () => {

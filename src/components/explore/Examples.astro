@@ -1,81 +1,83 @@
 ---
 import Developer from '../../layouts/Developer.astro';
 import { clockCases, clockTest, docs } from '../../data/explore';
+import { projects } from '../../data/fr/examples';
 import { exampleRows, getExamples } from '../../data/licence-example';
-import { quickstart } from '../../data/quickstart';
+import { captureRelease, guides, quickstart } from '../../data/quickstart';
 import { launcher } from '../../data/launcher';
-import { localeForPath, translator } from '../../i18n';
+import { localeForPath, localizedPath, translator } from '../../i18n';
 import CodeBlock from '../learn/CodeBlock.astro';
 import ReleaseNote from '../learn/ReleaseNote.astro';
 import Catalogue from './Catalogue.astro';
 import Clock from './Clock.astro';
+import ExampleModels from './ExampleModels.astro';
 import ExploreLink from './ExploreLink.astro';
 import Story from './Story.astro';
 
 const locale = localeForPath(Astro.url.pathname);
 const active = locale === 'en' && launcher;
 const t = translator(locale);
-// The French page still opens with this question.
-const Question = locale === 'fr' ? 'h1' : 'h2';
-const source = `https://github.com/registrystack/registry-stack/blob/${quickstart.release}/products`;
+const launcherLabel = t('Install the rstack launcher ', 'Installez le lanceur rstack ') + quickstart.release;
+const folders = exampleRows.map(row => locale === 'en' ? row : {
+  ...row, ...projects[row.folder],
+  needs: row.folder === 'licence-client' ? 'licence-register en cours d’exécution · Docker · jq · Node.js ou Python' : row.needs,
+});
+const issuance = `https://github.com/registrystack/registry-stack/tree/${quickstart.release}/products/flow/examples/issuance`;
 const clockStart = `rstack evidence init clock-trial &&
   cd clock-trial`;
 const outcomes = [
-  [t('Approved, unchanged and still permitted', 'Dossier approuvé et inchangé, envoi toujours autorisé'), 'notice-accepted'],
-  [t('The application changed', 'La demande a changé'), 'application-changed'],
-  [t('Permission to send was withdrawn', 'L’autorisation d’envoi a été retirée'), 'notice-permission-gone'],
-  [t('The reviewer refused the application', 'L’agent a rejeté la demande'), 'review-rejected'],
+  [t('Licence renewed and notice delivered', 'Licence renouvelée et avis remis'), 'notify_delivered'],
+  [t('Licence renewed but the notice failed', 'Licence renouvelée malgré l’échec de l’envoi'), 'notify_failed'],
+  [t('Renewal refused before any change', 'Renouvellement refusé avant toute modification'), 'review_rejected'],
 ];
 ---
 
 <Developer
   title={t('Developer examples | Registry Stack', 'Exemples pour les développeurs | Registry Stack')}
   description={t('See what a surveyor, a licensing officer and a planning office each see when a licence is reinstated. Then run the example on your computer.',
-    'Changez de fuseau horaire pour vérifier un âge, testez l’accès à un annuaire ou suivez une décision. Les exercices utilisent des données fictives en local.')}
+    'Suivez la demande d’Amina, géomètre, puis exécutez le projet sur votre ordinateur. Testez aussi la réservation d’un créneau ou la vérification d’un âge.')}
 >
-  {locale === 'en' && (
-    <>
-      <section class="dev-wrap dev-section" aria-labelledby="licence-title">
-        <p class="dev-kicker">Examples</p>
-        <h1 id="licence-title">Follow one licence.</h1>
-        <p class="dev-lead">Amina Diallo is a surveyor in Solmara, a fictional country. Amina’s licence was suspended over unpaid fees, which are now paid. Here is what each person sees when it is reinstated.</p>
-        <div class="actions">
-          <a class="dev-button" href="#run">Run it yourself</a>
-          <a class="dev-button secondary" href="#catalogue">More exercises</a>
+  <section class="dev-wrap dev-section" aria-labelledby="licence-title">
+    <p class="dev-kicker">{t('Examples', 'Exemples')}</p>
+    <h1 id="licence-title">{t('Follow one licence.', 'Suivez la demande d’Amina.')}</h1>
+    <p class="dev-lead">{t('Amina Diallo is a surveyor in Solmara, a fictional country. Amina’s licence was suspended over unpaid fees, which are now paid. Here is what each person sees when it is reinstated.', 'Dans le pays fictif de Solmara, Amina Diallo exerce le métier de géomètre. Son autorisation a été suspendue pour défaut de paiement. Elle a réglé les sommes dues. Comment le registre en garde-t-il la trace ?')}</p>
+    <div class="actions">
+      <a class="dev-button" href="#run">{t('Run it yourself', 'Lancer le projet')}</a>
+      <a class="dev-button secondary" href="#catalogue">{t('More exercises', 'Autres exercices')}</a>
+      <a class="dev-link" href="#models">{t('Browse register models', 'Parcourir les modèles de registre')} <span aria-hidden="true">↓</span></a>
+    </div>
+    <Story />
+  </section>
+  <section id="run" class="exercise" aria-labelledby="run-title">
+    <div class="dev-wrap dev-section">
+      <div class="opening">
+        <div>
+          <h2 id="run-title">{t('Run it yourself.', 'Testez chaque étape en local.')}</h2>
+          <p>{t('Download five projects and a client program. In these examples an officer sends the request for Amina. You can try each step in your terminal without the screens.', 'L’archive contient cinq projets et un programme client. Un agent dépose la demande au nom d’Amina. Vous pouvez tout tester dans votre terminal.')}</p>
+          <p>{t('Use a fresh installation of', 'Partez d’une nouvelle installation de')} {quickstart.release}. {t('The signed answer and letter shown above were recorded with', 'La réponse signée et le courrier ci-dessus proviennent de la version')} {captureRelease}.</p>
+          <p><ExploreLink href="/get-started/">{t('Get started', 'Guide de démarrage')}</ExploreLink> {t('walks you through the first two projects.', 'pour les deux premiers projets.')}</p>
+          <ReleaseNote />
         </div>
-        <Story />
-      </section>
-      <section id="run" class="exercise" aria-labelledby="run-title">
-        <div class="dev-wrap dev-section">
-          <div class="opening">
-            <div>
-              <h2 id="run-title">Run it yourself.</h2>
-              <p>One download holds six small projects. Each one starts the services behind part of the story, sends the requests and checks the answers in your terminal. You don’t need the screens to run them. In the projects, an officer sends the request for Amina.</p>
-              <p>First time? <a href="/get-started/">Get started</a> takes you through the first two.</p>
-              <ReleaseNote />
-            </div>
-            <CodeBlock label="Download" text={getExamples} />
-          </div>
-          <ul class="folders" role="list">
-            {exampleRows.map(({ folder, title, body, needs, href }) => (
-              <li>
-                <h3><a href={href}>{title}</a></h3>
-                <p>{body}</p>
-                <div><code>{folder}</code><span>{needs}</span></div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </>
-  )}
+        <CodeBlock label={t('Download', 'Télécharger')} text={getExamples} />
+      </div>
+      <ul class="folders" role="list">
+        {folders.map(({ folder, title, body, needs, href }) => (
+          <li>
+            <h3><a href={localizedPath(href, locale)}>{title}</a></h3>
+            <p>{body}</p>
+            <div><code>{folder}</code><span>{needs}</span></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-  {locale === 'en' && <Catalogue />}
+  <Catalogue />
 
   <section id="midnight" class="dev-wrap dev-section feature" aria-labelledby="question">
     <div>
-      <p class="dev-kicker">{t('A separate exercise', 'Exemples')} / Registry Evidence</p>
-      <Question id="question" class="question">{t('When does someone', 'Quel minuit')} <span>{t('turn 18?', 'fait foi ?')}</span></Question>
+      <p class="dev-kicker">{t('A separate exercise', 'Autre exercice')} / Registry Evidence</p>
+      <h2 id="question" class="question">{t('When does someone', 'Quel minuit')} <span>{t('turn 18?', 'fait foi ?')}</span></h2>
       <p class="dev-lead">{t(
         'This one isn’t about the licence. A fictional benefits office counts a person as 18 from midnight in Manila. The example project uses Bangkok time, an hour behind, so its answer is wrong for that hour. Find the mistake with a test, then fix it.',
         'Dans cet exemple fictif, le service des prestations considère qu’on a 18 ans dès minuit à Manille. Le projet utilise l’heure de Bangkok. Que se passe-t-il pendant l’heure de décalage ?',
@@ -98,15 +100,11 @@ const outcomes = [
           'Le registre fictif fournit la date de naissance et la région à Registry Evidence. Le service reçoit un oui ou un non signé, sans ces deux données. Sans fiche, l’âge reste inconnu.',
         )}</p>
         {active && <p>The clock test uses a separate project and the native <code>rstack</code> command. The launcher leaves your <code>PATH</code> unchanged.</p>}
-        {locale === 'en' && (
-          <p>In a new terminal, if your shell can’t find <code>rstack</code> after installation, run <code>{quickstart.path}</code>.</p>
-        )}
         <p>
-          {t('If you already have rstack, add Evidence with',
-            'Ouvrez un autre terminal. Si vous avez installé rstack pour l’annuaire, ajoutez Evidence avec')}
-          <code>rstack install evidence</code>.
-          {t('For a first installation, follow the', 'Pour une première installation, suivez le')}
-          <ExploreLink href={docs + '/tutorials/first-evidence-assertion/'}>{t('Evidence tutorial', 'tutoriel Evidence')}</ExploreLink>.
+          <ExploreLink href="/get-started/#launcher">{launcherLabel}</ExploreLink>.
+          {t('Keep earlier installations and their data separate.', 'Conservez les installations précédentes et leurs données à part.')}
+          {t('If a new terminal cannot find the default installation, run', 'Si un nouveau terminal ne trouve pas l’installation par défaut, lancez')} <code>{quickstart.path}</code>.
+          {t('Add Evidence with', 'Ajoutez Evidence avec')} <code>rstack install evidence</code>.
         </p>
         <p>{t('Check that your Evidence version matches this example before you create the project in an empty folder. These tests run without Docker.',
           'Vérifiez que votre version correspond à celle de l’exemple. Partez d’un dossier vide. Ces tests se passent de Docker.')}</p>
@@ -155,23 +153,22 @@ const outcomes = [
     </div>
   </section>
 
-  {locale === 'fr' && <Catalogue />}
-
   <section id="review" class="review" aria-labelledby="review-heading">
     <div class="dev-wrap dev-section">
-      <p class="dev-kicker">{t('Worked example', 'Exemple commenté')} / reviewed-notice</p>
-      <h2 id="review-heading">{t('The reviewer said yes. Can the email go out?', 'Dossier approuvé. Le courriel peut partir ?')}</h2>
+      <p class="dev-kicker">Registry Flow · {t('Preview', 'Préversion')} / {t('Offline simulation', 'Simulation hors ligne')}</p>
+      <h2 id="review-heading">{t('What if the renewal notice fails?', 'Et si l’envoi de l’avis échoue ?')}</h2>
       <div class="workflow">
         <div>
           <p class="dev-lead">{t(
-            'An applicant can withdraw permission to send a notice while someone reviews their file. In this example, Registry Coordinator checks the application twice.',
-            'Une personne peut retirer son accord pendant l’instruction de son dossier. Dans cet exemple, Registry Coordinator vérifie la demande à deux reprises.',
+            'Try a separate licensing procedure. Registry Flow simulates the replies from each service. No real messages go out.',
+            'Testez une autre procédure de renouvellement. Registry Flow simule les réponses de chaque service. Aucun message réel n’est envoyé.',
           )}</p>
           <ol class="path">
-            <li><strong>Base Registry Engine</strong>{t('Supplies the application for review.', 'Fournit la demande à examiner.')}</li>
-            <li><strong>Registry Casework</strong>{t('Records the staff decision. The register still controls its own records.', 'Consigne la décision de l’agent. Le registre garde la maîtrise de ses fiches.')}</li>
-            <li><strong>Registry Coordinator</strong>{t('After approval, reads the application again and checks permission to send.', 'Après approbation, relit la demande et vérifie l’autorisation d’envoi.')}</li>
-            <li><strong>Registry Messaging</strong>{t('Receives a request only if the application is unchanged and the notice is still allowed.', 'Reçoit la demande d’envoi si le dossier est inchangé et l’envoi toujours autorisé.')}</li>
+            <li><strong>Registry Casework</strong>{t('Records the officer’s decision on the proposed expiry date.', 'Consigne la décision de l’agent sur la nouvelle date d’expiration proposée.')}</li>
+            <li><strong>Base Registry Engine</strong>{t('Checks the approved request and records the new date.', 'Vérifie la demande approuvée et enregistre la nouvelle date.')}</li>
+            <li><strong>Registry Document Generation</strong>{t('Creates a letter and the renewed licence.', 'Produit une lettre et la licence renouvelée.')}</li>
+            <li><strong>Registry Document Store</strong>{t('Gives the representative access to the letter and the applicant access to the licence.', 'Donne au mandataire accès à la lettre et au demandeur accès à la licence.')}</li>
+            <li><strong>Registry Notifications</strong>{t('Reports whether the notice reached the applicant.', 'Indique si l’avis est parvenu au demandeur.')}</li>
           </ol>
         </div>
         <div>
@@ -181,28 +178,31 @@ const outcomes = [
             ))}
           </dl>
           <p>{t(
-            'The tutorial takes the first path. Look for one approval email in Mailpit, a local test inbox. Acceptance alone does not establish delivery.',
-            'Le tutoriel suit le premier scénario. Un seul courriel doit arriver dans Mailpit, la boîte de test locale. L’acceptation de l’envoi ne prouve pas sa réception.',
+            'Compare failed.json with delivered.json. Both keep the new expiry date and the same access to the documents. In declined.json the procedure stops at review.',
+            'Comparez failed.json et delivered.json. Dans les deux cas, la nouvelle date et les droits d’accès aux documents restent les mêmes. Dans declined.json, le refus de l’agent met fin à la procédure.',
           )}</p>
           <details>
-            <summary>{t('Check the setup for all four services', 'Vérifier les prérequis des quatre services')}</summary>
-            <p>{t(
-              'Use Linux x86-64 or macOS on Apple silicon. You need Docker 24+ with host networking, PostgreSQL’s psql, Python 3.11+ with uv, OpenSSL, curl and jq. Use verified native tools, the Python client and source files from the same release.',
-              'Utilisez Linux x86-64 ou macOS sur puce Apple. Prévoyez Docker 24+ avec le réseau de l’hôte, psql de PostgreSQL, Python 3.11+ avec uv, OpenSSL, curl et jq. Prenez les outils natifs vérifiés, le client Python et les sources de la même version.',
-            )}</p>
+            <summary>{t('Run the simulation', 'Lancer la simulation')}</summary>
+            <p><ExploreLink href="/get-started/#launcher">{launcherLabel}</ExploreLink>.
+              {t('Download and unpack the', 'Téléchargez et décompressez les')}
+              <ExploreLink href={guides.assets}>{t('source files for this release', 'fichiers sources de cette version')}</ExploreLink>.
+              {t('From the root of that folder, run both commands.', 'À la racine du dossier obtenu, lancez ces deux commandes.')}</p>
+            <CodeBlock label={t('Offline test', 'Test hors ligne')} text={`rstack install flow
+rstack flow test products/flow/examples/issuance`} />
           </details>
           <div class="actions">
-            <ExploreLink class="dev-button" href={docs + '/tutorials/review-an-application-and-send-a-notice/'}>{t('Run the workflow', 'Tester le circuit')}</ExploreLink>
-            <ExploreLink class="dev-link" href={source + '/coordinator/examples/reviewed-notice/workflow.yaml'}>{t('Read workflow.yaml', 'Lire workflow.yaml')}</ExploreLink>
+            <ExploreLink class="dev-button" href={issuance + '/examples'}>{t('Compare the three cases', 'Comparer les trois cas')}</ExploreLink>
+            <ExploreLink class="dev-link" href={docs + '/reference/flow-configuration/#documents-and-messages'}>{t('Follow the document and notice', 'Suivre le document et l’avis')}</ExploreLink>
           </div>
         </div>
       </div>
     </div>
   </section>
 
+  <ExampleModels />
+
   <div class="dev-wrap onward">
     <ExploreLink class="dev-link" href="/clients/">{t('Connect your application', 'Connecter votre application')}</ExploreLink>
-    {locale === 'en' && <ExploreLink class="dev-link" href="/solutions/">Find your kind of service</ExploreLink>}
     <ExploreLink class="dev-link" href="/self-hosting/">{t('Plan a deployment', 'Préparer le déploiement')}</ExploreLink>
     <ExploreLink class="dev-link" href="/community/">{t('Ask a question', 'Poser une question')}</ExploreLink>
   </div>
@@ -260,7 +260,7 @@ const outcomes = [
   .steps h3::before { content: '0' counter(step) ' / '; color: var(--dev-accent); }
   .steps p, .workflow p:not(.dev-lead) { font-size: 1rem; }
   .review h2 { max-width: 26ch; }
-  .workflow { grid-template-columns: 1fr 1fr; margin-top: 2.3rem; }
+  .workflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 2.3rem; }
   .path { border-left: 1px dashed var(--dev-blue); margin: 1.7rem 0 0 0.45rem; }
   .path li { padding-left: 1.5rem; line-height: 1.5; color: var(--dev-muted); position: relative; }
   .path li::before {

@@ -3,7 +3,9 @@ import { docs } from '../../data/explore';
 import { client, firstStep, getExamples, runs, samples } from '../../data/licence-example';
 import { launcher } from '../../data/launcher';
 import { exampleHref } from '../../lib/examples';
-import { guides, quickstart } from '../../data/quickstart';
+import { frenchSteps } from '../../data/fr/licence-example';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { captureRelease, guides, quickstart } from '../../data/quickstart';
 import { MARKETPLACE_ORIGIN } from '../../lib/marketplace-routes.mjs';
 import Change from '../Change.astro';
 import Exchange from '../Exchange.astro';
@@ -15,75 +17,134 @@ import StepResults from './StepResults.astro';
 import './guide.css';
 import './licence-guide.css';
 
-const start = 'rstack dev start .';
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const start = 'rstack dev check . &&\n  rstack dev start .';
 const list = 'rstack breg list licences --as officer';
-const again = 'rstack dev stop\nrstack dev start . --clean';
+const again = 'rstack dev stop &&\n  rstack dev start . --clean';
 ---
 
 <div class="learn-guide licence-guide">
   <header class="guide-hero">
     <div class="dev-wrap dev-section guide-intro">
       <div>
-        <p class="dev-kicker">Get started</p>
-        <h1>Run a licence register. <span>Then break its rule.</span></h1>
-        <p class="dev-lead">Start a small register on your computer. See it refuse a direct edit. Remove the rule and watch the project’s own test fail.</p>
+        <p class="dev-kicker">{t('Get started', 'Premiers pas')}</p>
+        <h1>{t('Run a licence register.', 'Lancez un registre des autorisations d’exercer.')} <span>{t('Then break its rule.', 'Puis retirez une règle.')}</span></h1>
+        <p class="dev-lead">{t('Start a small register on your computer. See it refuse a direct edit. Remove the rule and watch the project’s own test fail.', 'Sur votre ordinateur, essayez de lever la suspension d’une autorisation de géomètre. Le registre refuse. Retirez la règle et voyez pourquoi le test échoue.')}</p>
+        {locale === 'fr' && <p>Pour l’annuaire, <a href="#model">créez votre modèle</a> ou <a href="#start">testez les accès par district</a>.</p>}
       </div>
       <Needs id="needs-title">
-        <li>Docker, running</li>
-        <li>A Mac with Apple silicon, or Linux on x86-64 or Arm64 with glibc 2.34 or later</li>
-        <li>On Windows, a Linux virtual machine</li>
+        <li>{t('Docker, running', 'Docker en cours d’exécution')}</li>
+        <li>{t('A Mac with Apple silicon, or Linux on x86-64 or Arm64 with glibc 2.34 or later', 'Un Mac à puce Apple ou Linux sur x86-64 ou Arm64 avec glibc 2.34 ou une version ultérieure')}</li>
+        <li>{t('Bash, curl, tar and either shasum or sha256sum', 'Bash, curl, tar et l’un des outils shasum ou sha256sum')}</li>
+        <li>{t('On Windows, a Linux virtual machine', 'Sous Windows, une machine virtuelle Linux')}</li>
       </Needs>
     </div>
   </header>
 
   <section id="install" class="dev-wrap guide-step" aria-labelledby="install-title">
     <div>
-      <p class="dev-kicker">Step 1</p>
-      <h2 id="install-title">Install the tools.</h2>
-      <p>In an empty folder, install the <code>rstack</code> command and Base Registry Engine (<code>breg</code>). The installer checks the files against their checksums.</p>
-      <p>To check who published the files first, <ExploreLink href={guides.verify}>verify the release</ExploreLink>.</p>
+      <p class="dev-kicker">{t('Step', 'Étape')} 1</p>
+      <h2 id="install-title">{t('Install the tools.', 'Installez les outils.')}</h2>
+      <p>{t('Install', 'Installez la version')} {quickstart.release} {t(
+        'in separate directories with new databases. Upgrades are unsupported. Keep any earlier installation and its data together.',
+        'dans des répertoires distincts avec de nouvelles bases de données. La mise à niveau n’est pas prise en charge. Conservez l’ancienne installation et ses données à part.',
+      )} <a href={l('/products/#compatibility')}>{t('Check compatibility.', 'Vérifiez la compatibilité.')}</a></p>
+      <p>{t('These commands assume a clean machine and the default paths. For the licence example, the installer puts', 'Ces commandes supposent une machine sans Registry Stack et les chemins par défaut. Pour l’exemple des autorisations, le programme installe')} <code>rstack</code>
+        {t('in', 'dans')} <code>~/.local/bin</code> {t('and Base Registry Engine', 'et Base Registry Engine')} (<code>breg</code>)
+        {t('in', 'dans')} <code>~/.local/lib/registrystack</code>.</p>
+      <p>{t('Already have rstack?', 'Vous avez déjà installé rstack ?')} <a href="#version">{t('Check its version first.', 'Vérifiez d’abord sa version.')}</a></p>
+      <p>{t(
+        'The installer compares files with their checksums. The downloaded launcher checks signatures. To check the launcher itself,',
+        'Le programme d’installation vérifie les sommes de contrôle. Le lanceur téléchargé vérifie les signatures. Pour confirmer l’origine du lanceur lui-même,',
+      )} <ExploreLink href={guides.verify}>{t('verify the release', 'vérifiez la version publiée')}</ExploreLink>.</p>
     </div>
     <div class="guide-stack">
-      <CodeBlock label="Install" text={quickstart.install} />
-      <p>Then let this terminal find <code>rstack</code>.</p>
-      <CodeBlock label="PATH" text={quickstart.path} />
-      <details id="version">
-        <summary>Already have rstack?</summary>
-        <div class="guide-stack">
-          <p>Run <code>{quickstart.version}</code> and look for <code>{quickstart.release.slice(1)}</code>. If you see another version, use its matching guide.</p>
-          <p>If Base Registry Engine is missing, run <code>rstack install breg</code>.</p>
-          <p>If you verified the release first, run this in the folder with the verified files.</p>
-          <CodeBlock label="Verified files" text={quickstart.installVerified} />
+      <details>
+        <summary>{t('Only need the rstack launcher?', 'Vous avez seulement besoin de rstack ?')}</summary>
+        <div id="launcher" class="guide-stack">
+          <h3>{t('Install rstack on its own.', 'Installer le lanceur seul.')}</h3>
+          <p>{t('Use a clean machine for', 'Sur une machine sans Registry Stack, installez')} {quickstart.release}.
+            {t('If another version is installed,', 'Si vous avez déjà une autre version,')} <a href="#version">{t('use separate directories and new databases', 'utilisez des répertoires distincts et de nouvelles bases de données')}</a>.</p>
+          <p>{t('To check who published the launcher before running it,', 'Pour vérifier l’origine du lanceur avant son exécution,')}
+            <ExploreLink href={guides.verify}>{t('verify the release files', 'vérifiez les fichiers de la version')}</ExploreLink>.
+            {t('Run this command in the verified folder, without downloading the files again.', 'Lancez cette commande dans le dossier vérifié, sans télécharger à nouveau les fichiers.')}</p>
+          <CodeBlock label={t('Verified launcher only', 'Lanceur vérifié seul')} text={quickstart.installLauncherVerified} />
+          <p>{t('Or download and install the launcher directly. The installer checks only the checksums before it runs the launcher.', 'Ou téléchargez et installez directement le lanceur. Seules les sommes de contrôle sont vérifiées avant son exécution.')}</p>
+          <CodeBlock label={t('Direct download', 'Téléchargement direct')} text={quickstart.installLauncher} />
+          <CodeBlock label={t('In this terminal', 'Dans ce terminal')} text={quickstart.path} />
+          <CodeBlock label={t('Check the launcher', 'Vérifier le lanceur')} text={quickstart.checkLauncher} />
+          <p>{t('Check that rstack reports', 'Vérifiez que rstack indique la version')} <code>{quickstart.release.slice(1)}</code>
+            {t('and', 'et que')} <code>rstack doctor</code> {t('shows', 'affiche')} <samp>Publisher: checked</samp>.
+            {t('If the check fails, leave the services stopped. Otherwise, return to your component guide. It lists any other requirements, including Docker.',
+              'En cas d’échec, ne démarrez aucun service. Sinon, revenez au guide du composant. Il précise les autres prérequis, notamment si Docker est nécessaire.')}</p>
         </div>
       </details>
+      <CodeBlock label={t('Install rstack and BReg', 'Installer rstack et BReg')} text={quickstart.install} />
+      <details>
+        <summary>{t('Already verified the release files?', 'Vous avez déjà vérifié les fichiers ?')}</summary>
+        <p>{t('Use this command instead of the download above. Run it in the folder with the verified files.', 'Dans le dossier des fichiers vérifiés, lancez cette commande à la place du téléchargement ci-dessus.')}</p>
+        <CodeBlock label={t('Verified files', 'Fichiers vérifiés')} text={quickstart.installVerified} />
+      </details>
+      <p>{t('Then let this terminal find', 'Indiquez à ce terminal où trouver')} <code>rstack</code>.</p>
+      <CodeBlock label="PATH" text={quickstart.path} />
+      <details>
+        <summary>{t('Already have rstack?', 'Vous avez déjà installé rstack ?')}</summary>
+        <div id="version" class="guide-stack">
+          <p>{t('Run', 'Lancez')} <code>rstack --version</code>. {t('If it reports another version, leave that installation unchanged. Use the installation commands on this page only on a clean machine.', 'Si la version diffère, conservez cette installation en l’état. Réservez les commandes d’installation de cette page à une machine sans Registry Stack.')}</p>
+          <p>{t('On the same machine,', 'Sur le même poste,')} <ExploreLink href={guides.verify}>{t('follow the separate installation instructions', 'suivez la procédure d’installation séparée')}</ExploreLink>.
+            {t('Choose new directories for', 'Choisissez des répertoires distincts pour')} <code>--install-root</code> {t('and', 'et')} <code>--bin-dir</code>.
+            {t('Use new databases. Put the new executable directory first on your PATH. Pass both options with those paths to the installer and every rstack command.',
+              'Utilisez de nouvelles bases de données. Placez le nouveau répertoire des exécutables en tête de votre PATH. Indiquez les deux options et leurs chemins lors de l’installation et à chaque commande rstack.')}</p>
+          <p>{t('Only with', 'Uniquement avec la version')} <code>{quickstart.release.slice(1)}</code>, {t('run', 'lancez')} <code>rstack components list</code>.
+            {t('For the licence example, if Base Registry Engine is missing, run', 'Pour l’exemple des autorisations, si Base Registry Engine manque, lancez')} <code>rstack install breg</code>.</p>
+          {locale === 'fr' && <p>Pour l’annuaire, <a href="#model">créez votre modèle</a> ou <a href="#start">essayez le projet d’origine</a>.</p>}
+        </div>
+      </details>
+      <CodeBlock label={t('Check the installation', 'Vérifier l’installation')} text={quickstart.checkInstall}>
+        <p>{t('Before you continue, check that rstack and BReg both report', 'Avant de continuer, vérifiez que rstack et BReg indiquent la version')} <code>{quickstart.release.slice(1)}</code>
+          {t('and', 'et que')} <code>rstack doctor</code> {t('shows', 'affiche')} <samp>Publisher: checked</samp>.
+          {t('If either check fails, leave the services stopped.', 'En cas d’échec, ne démarrez aucun service.')}</p>
+      </CodeBlock>
     </div>
   </section>
 
-  <section id="model" class="dev-wrap guide-step" aria-labelledby="model-title">
+  <section id={t('model', 'licence')} class="dev-wrap guide-step" aria-labelledby={t('model-title', 'licence-title')}>
     <div>
-      <p class="dev-kicker">Step 2</p>
-      <h2 id="model-title">Get the example.</h2>
-      <p>The archive holds six folders. Start with <code>first-step</code>, a register of surveyors’ licences.</p>
+      <p class="dev-kicker">{t('Step', 'Étape')} 2</p>
+      <h2 id={t('model-title', 'licence-title')}>{t('Get the example.', 'Téléchargez l’exemple.')}</h2>
+      <p>{t('First time here?', 'Première visite ?')} <a href="#install">{t('Install and check the tools first.', 'Installez et vérifiez d’abord les outils.')}</a></p>
+      <p>{t('Extract the six projects in a new folder. Start with', 'Extrayez les six projets dans un nouveau dossier. Commencez par')} <code>first-step</code>,
+        {t('a register of fictional surveyors’ licences.', 'un registre fictif des autorisations d’exercer des géomètres.')}</p>
     </div>
-    <CodeBlock label="Download" text={getExamples + ' &&\n  cd licence/first-step'} />
+    <CodeBlock label={t('Download', 'Télécharger')} text={getExamples + ' &&\n  cd licence/first-step'} />
   </section>
 
-  <section id="start" class="dev-wrap guide-step" aria-labelledby="start-title">
+  <section id={t('start', 'licence-start')} class="dev-wrap guide-step" aria-labelledby={t('start-title', 'licence-start-title')}>
     <div>
-      <p class="dev-kicker">Step 3</p>
-      <h2 id="start-title">Start the register.</h2>
-      <p>A journey is a list of requests with the answers you expect. This one registers a licence, reads it, then tries to edit it directly.</p>
+      <p class="dev-kicker">{t('Step', 'Étape')} 3</p>
+      <h2 id={t('start-title', 'licence-start-title')}>{t('Start the register.', 'Démarrez le registre.')}</h2>
+      <p>{t('Start in', 'Placez-vous dans')} <code>licence/first-step</code>. <a href="#install">{t('Need to set up the example?', 'Besoin de préparer l’exemple ?')}</a></p>
+      <p>{t(
+        'Check the project, then start it. A journey is a list of requests with the answers you expect. This one registers licence SUR-0042, reads it, then tries to edit it directly.',
+        'Vérifiez le projet, puis démarrez-le. Un scénario associe chaque requête à la réponse attendue. Celui-ci inscrit l’autorisation SUR-0042, la consulte puis tente de la modifier directement.',
+      )}</p>
     </div>
     <div class="guide-stack">
       <CodeBlock label="licence/first-step" text={start}>
-        <p class="printed">{firstStep.passed}</p>
+        <p class="printed" lang="en">{firstStep.passed}</p>
       </CodeBlock>
-      <StepResults steps={firstStep.steps} />
+      <StepResults steps={locale === 'fr' ? frenchSteps(firstStep.steps) : firstStep.steps} />
       <Exchange sample={samples.refusedEdit} />
-      <p>This is the refusal you want. The message is a general one, but nothing is wrong with the request. The register doesn’t accept direct edits, and step 4 proves it.</p>
-      <p>Now list the licences yourself.</p>
+      <p>{t('The register returns', 'Le registre renvoie')} <code>409 mutation.proposal-required</code>
+        {t(
+          'because this change needs a proposal. This first project has no action for submitting a proposal. In step 5 you’ll add a review.',
+          'car cette modification exige une proposition. Ce premier projet ne prévoit aucune action pour en soumettre une. À l’étape 5, vous ajouterez un examen par une collègue.',
+        )}</p>
+      <p>{t('Now list the licences yourself.', 'Affichez maintenant les autorisations du registre.')}</p>
       <CodeBlock label="licence/first-step" text={list}>
-        <p class="printed">{firstStep.list}</p>
+        <p class="printed" lang="en">{firstStep.list}</p>
       </CodeBlock>
     </div>
   </section>
@@ -91,20 +152,24 @@ const again = 'rstack dev stop\nrstack dev start . --clean';
   <section class="guide-band" aria-labelledby="break-title">
     <div class="dev-wrap guide-step">
       <div>
-        <p class="dev-kicker">Step 4</p>
-        <h2 id="break-title">Break the rule.</h2>
-        <p>Delete these two lines from <code>registry.yaml</code>, then start again.</p>
-        <p><code>--clean</code> deletes this example’s data, so that the tests run again. Without it, rstack keeps the data and skips them.</p>
+        <p class="dev-kicker">{t('Step', 'Étape')} 4</p>
+        <h2 id="break-title">{t('Break the rule.', 'Retirez la règle.')}</h2>
+        <p>{t('This step needs the running register from step 3.', 'Le registre de l’étape 3 doit être en marche.')} <a href="#install">{t('Start from setup.', 'Reprendre depuis l’installation.')}</a></p>
+        <p>{t('Delete these two lines from', 'Supprimez ces deux lignes dans')} <code>registry.yaml</code>{t(', then start again.', ', puis redémarrez.')}</p>
+        <p><code>--clean</code> {t(
+          'permanently deletes the project’s data, keys and audit logs so the tests run again. Use it only in this disposable example.',
+          'supprime définitivement les données, les clés et les journaux d’audit du projet pour relancer les tests. Réservez cette option à cet exemple fictif.',
+        )}</p>
       </div>
       <div class="guide-stack">
         <Change change={firstStep.rule} />
         <CodeBlock label="licence/first-step" text={again}>
-          <p class="printed">{firstStep.failed}</p>
+          <p class="printed" lang="en">{firstStep.failed}</p>
         </CodeBlock>
-        <p>The edit went through, so the test failed.</p>
-        <h3>Put the two lines back.</h3>
+        <p>{t('The edit went through, so the test failed. The register stays running.', 'Le registre a accepté la modification. Le test a donc échoué. Le registre reste actif.')}</p>
+        <h3>{t('Put the two lines back.', 'Rétablissez les deux lignes.')}</h3>
         <CodeBlock label="licence/first-step" text={again}>
-          <p class="printed">{firstStep.passed}</p>
+          <p class="printed" lang="en">{firstStep.passed}</p>
         </CodeBlock>
       </div>
     </div>
@@ -112,53 +177,62 @@ const again = 'rstack dev stop\nrstack dev start . --clean';
 
   <section id="review" class="dev-wrap guide-step" aria-labelledby="review-title">
     <div>
-      <p class="dev-kicker">Step 5</p>
-      <h2 id="review-title">Add a review.</h2>
-      <p>This journey has twelve steps. The first one names the officer and the colleague as reviewers.</p>
-      <p>This start takes longer, because it also starts the review service.</p>
-      <p><a href={exampleHref('examples/licence-register/journeys.yaml')}>Read the twelve steps</a></p>
+      <p class="dev-kicker">{t('Step', 'Étape')} 5</p>
+      <h2 id="review-title">{t('Add a review.', 'Ajoutez un examen de la demande.')}</h2>
+      <p>{t('Run these commands from', 'Lancez les commandes depuis')} <code>licence/first-step</code>. {t('If you haven’t started that register yet,', 'Si vous n’avez pas encore démarré ce registre,')} <a href="#install">{t('start at step 1', 'commencez à l’étape 1')}</a>.</p>
+      <p>{t('Switch to', 'Passez au projet')} <code>licence-register</code>. {t('This start takes longer, because it also starts the review service.', 'Le démarrage prend plus de temps car il faut aussi lancer le service d’examen des demandes.')}</p>
+      <p>{t('This journey has twelve steps. The first one names the officer and the colleague as reviewers.', 'Ce scénario comporte douze étapes. La première désigne l’agent et sa collègue pour examiner les demandes.')}</p>
+      <p>{t(
+        'Registry Casework prevents the officer from reviewing their own proposal. A colleague approves. The register checks the change before applying it.',
+        'Registry Casework empêche l’agent d’examiner sa propre proposition. Sa collègue donne son accord. Le registre vérifie la modification avant de l’appliquer.',
+      )}</p>
+      <p><ExploreLink href={exampleHref('examples/licence-register/journeys.yaml')}>{t('Read the twelve steps', 'Lire les douze étapes')}</ExploreLink></p>
     </div>
     <div class="guide-stack">
-      <CodeBlock label="licence/first-step" text={'rstack dev stop\nrstack install casework\ncd ../licence-register\n' + start}>
-        <p class="printed">{runs.casework.result}</p>
+      <CodeBlock label="licence/first-step" text={'rstack dev stop &&\n  rstack install casework &&\n  cd ../licence-register &&\n  ' + start}>
+        <p class="printed" lang="en">{runs.casework.result}</p>
       </CodeBlock>
-      <p>List the licences again. Amina Diallo’s is active.</p>
+      <p>{t('List the licences again. Amina Diallo’s licence SUR-0042 is active. SUR-0043 stays suspended.', 'Affichez à nouveau la liste. L’autorisation SUR-0042 d’Amina Diallo est en vigueur. L’autorisation SUR-0043 reste suspendue.')}</p>
       <CodeBlock label="licence/licence-register" text={list}>
-        <p class="printed">{client.list}</p>
+        <p class="printed" lang="en">{client.list}</p>
+        <p>{t('List recorded with', 'Liste obtenue avec')} {captureRelease}. {t('Your IDs may differ.', 'Les identifiants peuvent varier.')}</p>
       </CodeBlock>
+      <p>{t('Keep this register running to', 'Laissez ce registre en marche pour')} <a href={l('/clients/#run')}>{t('propose a change to SUR-0043 from Node.js or Python', 'proposer une modification de SUR-0043 en Node.js ou en Python')}</a>.</p>
     </div>
   </section>
 
-  <section id="customize" class="dev-wrap guide-step" aria-labelledby="customize-title">
+  <section id={t('customize', 'licence-customize')} class="dev-wrap guide-step" aria-labelledby={t('customize-title', 'licence-customize-title')}>
     <div>
-      <p class="dev-kicker">Step 6</p>
-      <h2 id="customize-title">Make it yours.</h2>
-      <p>Start with the fields in <code>registry.yaml</code>, then run the tests again.</p>
-      <p>Changing the action or what the reviewer sees takes a few more steps. The <a href={exampleHref('examples/licence-register/README.md')}>project’s README</a> lists them.</p>
+      <p class="dev-kicker">{t('Step', 'Étape')} 6</p>
+      <h2 id={t('customize-title', 'licence-customize-title')}>{t('Make it yours.', 'Adaptez le registre.')}</h2>
+      <p>{t('In a fresh copy, edit the fields in', 'Dans une nouvelle copie, modifiez les champs de')} <code>registry/registry.yaml</code>{t(', then run the tests again.', ', puis relancez les tests.')}</p>
+      <p>{t('To change what reviewers see, follow the', 'Pour modifier les informations visibles lors de l’examen, suivez le')} <ExploreLink href={exampleHref('examples/licence-register/README.md')}>{t('project’s README', 'guide du projet')}</ExploreLink>.</p>
     </div>
     <div class="guide-stack">
       <div class="step-links">
         <div>
-          <h3>Read next</h3>
+          <h3>{t('Read next', 'Pour aller plus loin')}</h3>
           <ul>
-            <li><a href="/products/base-registry/">Base Registry Engine</a></li>
-            <li><a href="/products/casework/">Registry Casework</a></li>
-            <li><a href="/ai/">Build with AI</a></li>
+            <li><a href={l('/products/base-registry/')}>Base Registry Engine</a></li>
+            <li><a href={l('/products/casework/')}>Registry Casework</a></li>
+            <li><a href={l('/ai/')}>{t('Build with AI', 'Créer avec l’IA')}</a></li>
           </ul>
         </div>
         <div>
-          <h3>Tutorials</h3>
+          <h3>{t('Tutorials', 'Tutoriels')}</h3>
           <ul>
-            <li><ExploreLink href={guides.tutorial}>Base Registry Engine tutorial</ExploreLink></li>
-            <li><ExploreLink href={docs + '/tutorials/first-casework/'}>Casework tutorial</ExploreLink></li>
+            <li><ExploreLink href={guides.tutorial}>{t('Base Registry Engine tutorial', 'Tutoriel de Base Registry Engine')}</ExploreLink></li>
+            <li><ExploreLink href={docs + '/tutorials/first-casework/'}>{t('Casework tutorial', 'Tutoriel de Registry Casework')}</ExploreLink></li>
           </ul>
         </div>
       </div>
-      <p id="marketplace">Or start from a <ExploreLink href={MARKETPLACE_ORIGIN + '/'}>Marketplace model</ExploreLink> for schools, businesses or driving licences. The models are free on request and target v0.59.0. Follow the <code>README.md</code> in the package.</p>
-      <p>When you finish, stop the register. Your local data stays on this computer.</p>
+      {locale === 'fr'
+        ? <p>Vous préférez partir d’un <a href="#marketplace">modèle du catalogue</a> ? Ces trois modèles sont gratuits sur demande et ciblent Registry Stack v0.59.0. Cet exercice utilise {quickstart.release}. Suivez les instructions du fichier <code>README.md</code> de votre paquet.</p>
+        : <p id="marketplace">Or start from a <ExploreLink href={MARKETPLACE_ORIGIN + '/'}>Marketplace model</ExploreLink> for schools, businesses or driving licences. These three models are free on request and target v0.59.0. This exercise uses {quickstart.release}. Follow the <code>README.md</code> in the package.</p>}
+      <p>{t('When you finish, stop the register. Your local data stays on this computer.', 'Quand vous avez terminé, arrêtez le registre. Les données restent sur votre ordinateur.')}</p>
       <CodeBlock label="licence/licence-register" text="rstack dev stop" />
     </div>
   </section>
 
-  {launcher && <LocalTrials active={launcher} />}
+  {locale === 'en' && launcher && <LocalTrials active={launcher} />}
 </div>

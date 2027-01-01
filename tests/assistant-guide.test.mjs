@@ -14,12 +14,22 @@ const entry = path => {
 const model = read('src/components/learn/ModelStart.astro');
 const skill = read('public' + skillHref);
 
+test('the assistant index lists the entire released catalogue and explains upgrade limits', async () => {
+  const { platformParts } = await import('../src/data/platform.ts');
+  for (const part of platformParts) assert.ok(index.includes('[' + part.name + '](https://registrystack.org' + part.href + ')'), part.name);
+  assert.match(index, /new installations only/);
+  assert.match(entry('/examples/verifiable-credentials/'), /status list.*revok|revok.*status list/i);
+  assert.doesNotMatch(index, /Registry (?:Scheduling|Render|Messaging)\b|does not publish a credential status list/);
+});
+
 test('the software release and local requirements are distinct from paid services', () => {
   assert.ok(index.includes('Registry Stack ' + quickstart.release + ' Beta'));
-  for (const path of ['/get-started/#install', '/examples/#midnight', '/solutions/verifiable-credentials/']) {
+  for (const path of ['/get-started/#install', '/examples/#midnight', '/examples/verifiable-credentials/']) {
     assert.ok(entry(path).includes(quickstart.release), path);
   }
   assert.match(entry('/get-started/#install'), /BReg.*Docker/);
+  assert.match(entry('/get-started/#launcher'), /v0\.63\.0.*without Docker.*rstack doctor/);
+  assert.match(entry('/get-started/#install'), /new installation.*new databases/i);
   assert.match(entry('/examples/#midnight'), /without Docker/);
   assert.match(index, /GovTech Studio by Aubex.*synthetic data.*separate quote/i);
 });

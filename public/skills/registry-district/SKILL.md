@@ -1,6 +1,6 @@
 ---
 name: registry-district
-description: Propose and review the phone extension change in a fresh Registry Stack v0.60.0 synthetic district directory. Use for this sample exercise only.
+description: Propose and review the phone extension change in a fresh Registry Stack v0.63.0 synthetic district directory. Use for this sample exercise only.
 ---
 
 # Check a district boundary

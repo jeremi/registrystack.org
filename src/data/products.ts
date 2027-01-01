@@ -4,7 +4,7 @@
 // headings. Service areas live in solutions.ts.
 // `description` is the product page's search snippet, under 155 characters.
 // `featured` selects the two tutorials in the institutional overview.
-// The Products menu lists all five guides and ignores the legacy `menu` flag.
+// These five guides share the licence example. The full menu uses platformParts.
 export const products = [
   {
     key: 'base-registry', name: 'Base Registry Engine', solution: 'Base registry', shortName: 'Base Registry Engine', featured: true, menu: true,
@@ -34,32 +34,31 @@ export const products = [
     firstResult: 'Submit a licence batch for review. Confirm it as a staff member, then read the decision as the requesting application.',
   },
   {
-    key: 'render', name: 'Registry Render', solution: 'Licence documents', shortName: 'Render', featured: false, menu: true,
+    key: 'render', name: 'Registry Document Generation', solution: 'Licence documents', shortName: 'Document Generation', featured: false, menu: true,
     intent: 'Generate and digitally seal a PDF',
-    description: 'Registry Render makes PDF licences and certificates from data you send and templates you approve. It can add your digital seal and an optional timestamp.',
+    description: 'Registry Document Generation creates PDFs from your data and templates. Add an institutional seal and a timestamp when needed.',
     href: '/products/render/',
-    tutorialHref: 'https://docs.registrystack.org/tutorials/first-render-document/',
+    tutorialHref: 'https://docs.registrystack.org/tutorials/first-document-generation/',
     tutorialLabel: 'Render your first document',
     firstResult: 'Generate a sample letter offline and over HTTP. Compare the two unsigned files byte for byte.',
   },
   {
-    key: 'messaging', name: 'Registry Messaging', solution: 'Service notices', shortName: 'Messaging', featured: false, menu: true,
+    key: 'messaging', name: 'Registry Notifications', solution: 'Service notices', shortName: 'Notifications', featured: false, menu: true,
     intent: 'Send an email or SMS from a template',
-    description: 'Registry Messaging sends approved email or SMS notices through the provider you configure. It records each request. Staff can follow the dispatch status.',
+    description: 'Registry Notifications queues email and SMS messages from approved templates. Track each attempt through your chosen provider.',
     href: '/products/messaging/',
-    tutorialHref: 'https://docs.registrystack.org/tutorials/first-messaging/',
+    tutorialHref: 'https://docs.registrystack.org/tutorials/first-notifications/',
     tutorialLabel: 'Send two test reminders',
     firstResult: 'Send an appointment reminder by SMS and email using the local test providers. Compare the two message statuses.',
   },
 ] as const;
 
-// Additional parts used in service examples. They keep a documentation
-// destination rather than requiring a marketing page for each component.
+// Additional parts used in service examples. Keep the docs destinations for those examples.
 export const companionServices = [
   {
-    key: 'scheduling', name: 'Registry Scheduling',
+    key: 'booking', name: 'Registry Booking',
     job: 'Offer time slots, hold a place and book an appointment.',
-    href: 'https://docs.registrystack.org/start/scheduling/',
+    href: 'https://docs.registrystack.org/start/booking/',
     status: 'released',
   },
   {
@@ -75,10 +74,10 @@ export const companionServices = [
     status: 'released',
   },
   {
-    key: 'coordinator', name: 'Registry Coordinator',
-    job: 'Resume a sequence of API calls when a review finishes.',
-    href: 'https://docs.registrystack.org/start/coordinator/',
-    status: 'released',
+    key: 'flow', name: 'Registry Flow',
+    job: 'Run a procedure for one office and test each decision.',
+    href: 'https://docs.registrystack.org/start/flow/',
+    status: 'preview',
   },
   {
     key: 'adapter', name: 'Registry Adapter',

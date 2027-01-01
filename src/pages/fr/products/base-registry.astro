@@ -1,5 +1,20 @@
 ---
-// French twin of the English page of the same name.
-import Product from '../../../layouts/Product.astro';
+import Developer from '../../../layouts/Developer.astro';
+import BregRecord from '../../../components/products/BregRecord.astro';
+import BregExplorer from '../../../components/products/BregExplorer.astro';
+import BregExercise from '../../../components/products/BregExercise.astro';
+import BregPreview from '../../../components/products/BregPreview.astro';
+import BregStarters from '../../../components/products/BregStarters.astro';
+import BregFit from '../../../components/products/BregFit.astro';
 ---
-<Product productKey="base-registry" />
+<Developer
+  title="Base Registry Engine | Registry Stack"
+  description="Créez un registre PostgreSQL à partir de fichiers YAML. Explorez son API REST et testez les droits d’accès sur une autorisation d’exercer fictive."
+>
+  <BregRecord />
+  <BregExplorer />
+  <BregExercise />
+  <BregPreview />
+  <BregStarters />
+  <BregFit />
+</Developer>

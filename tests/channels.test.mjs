@@ -72,6 +72,6 @@ test('the privacy date is the page date until an addition is on, then the config
 
 test('the privacy page keeps its own effective date literal', async () => {
   const page = await readFile(new URL('../src/pages/privacy.astro', import.meta.url), 'utf8');
-  assert.match(page, /Effective date: December 22, 2026\./);
+  assert.match(page, /Effective date: January 1, 2027\./);
   assert.doesNotMatch(page, /November 14, 2026/);
 });

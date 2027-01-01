@@ -1,5 +1,5 @@
 ---
-import { localeForPath, translator } from '../../i18n';
+import { englishHreflang, localeForPath, localizedPath, translator } from '../../i18n';
 import { docs } from '../../data/developer';
 import { integrations } from '../../data/interoperability';
 import Icon from '../Icon.astro';
@@ -7,18 +7,37 @@ const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const groups = [
   { id: 'read', title: t('Read from an existing source', 'Consulter une source existante'), icon: 'stack' },
-  { id: 'connect', title: t('Connect identity, workflows and payments', 'Identité, justificatifs et examen des demandes'), icon: 'git' },
+  { id: 'connect', title: t('Connect identity, workflows and payments', 'Relier les services d’identité, les procédures et les paiements'), icon: 'git' },
 ] as const;
 ---
 <section id="integrations" class="dev-section" aria-labelledby="integrations-title">
   <div class="dev-wrap">
     <p class="dev-kicker">{t('Integration examples', 'Exemples d’intégration')}</p>
-    <h2 id="integrations-title">{t('Keep the systems ', 'Gardez les outils ')}<em>{t('you already use.', 'que vous utilisez déjà.')}</em></h2>
+    <h2 id="integrations-title">
+      {t('Already have a register?', 'Vous avez déjà un registre ?')} <em>{t('Keep it.', 'Gardez-le.')}</em>
+    </h2>
+    <p class="lead">{t(
+      'Start with one connection. Your register stays where it is and your team decides what other services can do.',
+      'Commencez par relier un seul service à votre registre. Le registre reste en place. Votre équipe décide de ce que chaque service peut faire.',
+    )}</p>
+    <div class="paths">
+      {[
+        [t('Existing register', 'Votre registre'), 'Registry Evidence', t('Signed answer', 'Réponse signée'), '/products/evidence-gateway/'],
+        [t('Existing application', 'Votre application'), 'Registry Casework', t('Review decision', 'Décision de l’agent'), '/products/casework/'],
+        [t('Existing system', 'Votre système'), 'Registry Adapter', t('Standard API', 'API standard'), docs + 'configure/adapter/'],
+      ].map(([from, name, result, href]) => (
+        <a href={localizedPath(href, locale)} hreflang={englishHreflang(href, locale)}>
+          <span>{from}</span><Icon name="arrow" /><strong>{name}</strong><Icon name="arrow" />
+          <span>{result}{englishHreflang(href, locale) && <small> (en anglais)</small>}</span>
+        </a>
+      ))}
+    </div>
+    {locale === 'fr' && <p class="language">Les exemples et la documentation ci-dessous sont en anglais.</p>}
     <div class="groups">
       {groups.map(({id,title,icon}) => <div>
         <h3><Icon name={icon} size={20} />{title}</h3>
         <ul>
-          {integrations.filter(item => item.group === id && item[locale]).map(item => <li>
+          {integrations.filter(item => item.group === id).map(item => <li>
             <a href={item.href} hreflang="en">
               <strong>{item.name} <Icon name="out" size={16} /></strong>
               <span>{item[locale]}<small>{item.scope[locale]}</small></span>
@@ -27,19 +46,32 @@ const groups = [
         </ul>
       </div>)}
     </div>
-    {locale === 'fr' && (
-      <a class="dev-link" href={docs + 'configure/adapter-consultation/#reads'} hreflang="en">
-        Voir les opérations de lecture GovStack de Registry Adapter (en anglais)
-        <Icon name="out" size={17} />
-      </a>
-    )}
-    {locale === 'fr' && <p class="language">Les exemples et les références sont en anglais.</p>}
   </div>
 </section>
 <style>
   #integrations { background: linear-gradient(172deg, #060b15 58%, #0a152c); }
   h2 { margin: 0; max-width: 23ch; }
   em { color: var(--dev-blue); font-style: normal; letter-spacing: inherit; }
+  .lead { max-width: 63ch; }
+  .paths { margin: 34px 0 50px; border-block: 1px solid var(--dev-line); }
+  .paths a {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 14px; align-items: center;
+    color: #d3e2fa; padding: 18px 4%; text-align: center;
+  }
+  .paths a + a { border-top: 1px dashed #253b60; }
+  .paths strong { color: #8ab8ff; }
+  .paths small { margin-top: 0; font-family: inherit; }
+  .language + .groups { margin-top: 18px; }
+  .paths :global(svg) { color: #739cdb; }
+  .paths a:hover { background: #101f3e; }
+  .paths a:hover strong { text-decoration: underline; }
+  @media (max-width: 700px) {
+    .paths a { font-size: .88rem; gap: 4px; padding-inline: 0; line-height: 1.4; }
+    .paths :global(svg) { width: 14px; }
+    .paths a:lang(fr) { padding-inline: 0; grid-template-columns: repeat(2, minmax(0, 1fr) auto) minmax(0, 1fr); }
+    .paths a:lang(fr) > :is(span, strong) { overflow-wrap: anywhere; font-size: clamp(.78rem, 3.5vw, .94rem); }
+    .paths a:lang(fr) small { font-size: .75rem; }
+  }
   .groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(30px, 5vw, 83px); margin: 44px 0 24px; }
   h3 { display: flex; gap: 10px; align-items: center; font-size: 1.1rem; margin: 0 0 15px; }
   h3 :global(svg) { flex-shrink: 0; color: var(--dev-blue); }

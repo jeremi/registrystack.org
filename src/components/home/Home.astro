@@ -6,21 +6,14 @@ import Standards from './Standards.astro';
 import WhatIs from './WhatIs.astro';
 import Screens from './Screens.astro';
 import IntroFilm from './IntroFilm.astro';
-import Principles from './Principles.astro';
-import Foundations from './Foundations.astro';
-import District from './District.astro';
-import Workshop from './Workshop.astro';
-import Clients from './Clients.astro';
 import Integrations from './Integrations.astro';
-import Clock from './Clock.astro';
-import Catalogue from './Catalogue.astro';
-import Pillars from './Pillars.astro';
+import Applications from './Applications.astro';
+import Services from './Services.astro';
 import DeveloperExperience from './DeveloperExperience.astro';
 import Ownership from './Ownership.astro';
 import { localeForPath, localizedPath, englishHreflang, translator } from '../../i18n';
 import { guides, quickstart } from '../../data/quickstart';
 import { repository } from '../../data/developer';
-import { MARKETPLACE_ORIGIN } from '../../lib/marketplace-routes.mjs';
 import { homepage, notes } from '../../data/home';
 import { introFilm } from '../../data/media';
 import '../../styles/home.css';
@@ -36,86 +29,64 @@ const facts = [
 ];
 const community = [
   { href: l('/community/'), label: t('Join the community', 'Rejoindre la communauté'), icon: 'git' },
-  { href: repository + '/issues', label: t('GitHub issues', 'Tickets GitHub'), icon: 'github' },
-  { href: repository + '/releases', label: t('Releases', 'Versions'), icon: 'stack' },
+  { href: repository + '/issues', label: t('GitHub issues', 'Signaler un problème'), icon: 'github' },
+  { href: repository + '/releases', label: t('Releases', 'Versions publiées'), icon: 'stack' },
 ] as const;
 ---
 <Developer title={'Registry Stack | ' + headline} description={description}>
-  <div class:list={['landing', { 'product-home': locale === 'en' }]}>
+  <div class="landing product-home">
     <section class="mast" aria-labelledby="hero-title" id="get-started">
       <div class="dev-wrap opening">
         <div class="pitch">
           <span class="release">
-            <a class="version" href={guides.limitations} hreflang="en" aria-label={quickstart.release + t(' Beta, known limitations', ' Bêta, limites connues (en anglais)')}>
+            <a class="version" href={guides.limitations} hreflang="en" aria-label={t('Registry Stack ' + quickstart.release + ' Beta, known limitations', 'Registry Stack ' + quickstart.release + ' Bêta, limites connues (en anglais)')}>
               {quickstart.release} {t('Beta', 'Bêta')}
             </a>
-            <a class="notes" href={notes} hreflang="en">
-              <span>{t('Release notes', 'Notes de version (en anglais)')} <Icon name="arrow" size={14} /></span>
+            <a class="notes" href={notes} hreflang="en" aria-label={t('Release notes', 'Notes de version (en anglais)')}>
+              <span>{t('Release notes', 'Notes (en anglais)')} <Icon name="arrow" size={14} /></span>
             </a>
           </span>
-          {locale === 'en' && (
-            <a class="watch-film" href={introFilm.watch} aria-label={'Watch demo, ' + introFilm.length + ' on YouTube'}>
-              <Icon name="play" size={15} /> Watch <span class="demo">demo</span>
-              <span class="where"><time datetime={introFilm.duration}>{introFilm.length}</time> on YouTube</span>
-            </a>
-          )}
+          <a class="watch-film" href={introFilm.watch} hreflang={englishHreflang(introFilm.watch, locale)}
+            aria-label={t('Watch demo, ' + introFilm.length + ' on YouTube', 'Voir la démonstration sur YouTube (en anglais), ' + introFilm.length)}>
+            <Icon name="play" size={15} /> {locale === 'en' ? <>Watch <span class="demo">demo</span></> : 'Vidéo (en anglais)'}
+            <span class="where"><time datetime={introFilm.duration}>{introFilm.length}</time> {t('on YouTube', 'sur YouTube')}</span>
+          </a>
           <h1 id="hero-title">{locale === 'fr' ? (
-            <>Infrastructure <span><em>open source</em> pour</span> les <em>registres publics.</em></>
+            <><em>Créez des services publics</em> <span>et les registres</span> qui les alimentent.</>
           ) : (
             <><em>Build public services</em> <span>and the registers</span> behind them.</>
           )}</h1>
           <p class="dev-lead">{lead}</p>
           <div class="actions">
             <a class="dev-button" href={l('/get-started/')}>{t('Get started', 'Démarrer')} <Icon name="arrow" /></a>
-            <a class="dev-button secondary" href={repository} hreflang="en"><Icon name={locale === 'en' ? 'github' : 'star'} size={18} />{t('View on GitHub', 'Étoile sur GitHub')}</a>
+            <a class="dev-button secondary" href={repository} hreflang="en"><Icon name="github" size={18} />{t('View on GitHub', 'GitHub (en anglais)')}</a>
           </div>
           <div class="facts" id="project-status">
             {facts.map(({href,label}) => <a href={href} hreflang={englishHreflang(href, locale)}>
-              <Icon name="check" size={15} />{label}
+              <Icon name="check" size={15} />{label}{englishHreflang(href, locale) && ' (en anglais)'}
             </a>)}
           </div>
         </div>
         <div class="start">
           <StartPanel />
           <div class="or">{t('or', 'ou')}</div>
-          {locale === 'en' ? (
-            <a class="alternative" href="#what-is">
-              New here? See what Registry Stack is <Icon name="down" size={16} />
-            </a>
-          ) : (
-            <a class="alternative" href={MARKETPLACE_ORIGIN + '/'} hreflang="en">
-              <Icon name="stack" size={20} /> Modèles du catalogue (en anglais) <Icon name="out" size={16} />
-            </a>
-          )}
+          <div class="explore">
+            <a href="#screens">{t('Follow one licence', 'Suivre une demande')} <Icon name="down" size={15} /></a>
+            <a href="#what-is">{t('See the architecture', 'Voir l’architecture')} <Icon name="down" size={15} /></a>
+          </div>
         </div>
       </div>
     </section>
-    {locale === 'en' && <IntroFilm />}
-    {/* Say what it is and what it is made of before showing any code. */}
-    {locale === 'en' ? (
-      <>
-        <WhatIs />
-        <Screens />
-        <Catalogue />
-        <Pillars />
-        <DeveloperExperience />
-        <Standards />
-        <Integrations />
-      </>
-    ) : (
-      <>
-        <Standards />
-        <Principles />
-        <Foundations />
-        <District />
-        <Workshop />
-        <Clients />
-        <Integrations />
-        <Clock />
-        <Catalogue />
-      </>
-    )}
+    <IntroFilm />
+    {/* Follow the service from its screens to the components and rules behind it. */}
+    <Screens />
+    <WhatIs />
+    <DeveloperExperience />
+    <Applications />
+    <Integrations />
+    <Standards />
     <Ownership />
+    <Services />
     <section class="dev-section community" id="community" aria-labelledby="community-title">
       <div class="dev-wrap">
         <Icon name="github" size={39} />
@@ -123,7 +94,7 @@ const community = [
         <p>{t('Tried a release? Share what worked, report a bug or help another team reproduce your result.', 'Vous avez testé une version ? Partagez votre expérience, signalez une anomalie ou aidez une autre équipe à reproduire votre résultat.')}</p>
         <div class="community-links">
           {community.map(({href,label,icon}) => <a href={href} hreflang={englishHreflang(href,locale)}>
-            <Icon name={icon} size={21}/>{label}<Icon name={href.startsWith('/') ? 'arrow' : 'out'} size={16} />
+            <Icon name={icon} size={21}/>{label}{englishHreflang(href, locale) && ' (en anglais)'}<Icon name={href.startsWith('/') ? 'arrow' : 'out'} size={16} />
           </a>)}
         </div>
       </div>
@@ -134,6 +105,32 @@ const community = [
   import './interactions';
 </script>
 <style>
+  .explore { display: flex; flex-wrap: wrap; gap: 0 24px; justify-content: center; }
+  .explore a { display: inline-flex; gap: 6px; align-items: center; min-height: 42px; color: #e2edff; font-size: .94rem; font-weight: 600; }
+  .explore a:hover { color: white; text-decoration: underline; }
+  .explore :global(svg) { color: #93bbff; }
+  .product-home .pitch { container-type: inline-size; }
+  @container (max-width: 550px) {
+    .landing .watch-film .where { display: none; }
+  }
+  @container (max-width: 435px) {
+    .landing .release .version::before, .landing .release :global(svg) { display: none; }
+  }
+  @container (max-width: 345px) {
+    .landing .watch-film { margin-left: 0; gap: 1px; }
+    .landing .watch-film .demo { display: none; }
+    .landing .release { gap: 5px; padding-left: 6px; }
+    .landing .release .notes { padding-inline: 4px; }
+  }
+  .pitch:lang(fr) h1 { font-size: clamp(2.4rem, 8.6cqi, 3.65rem); text-wrap: balance; }
+  @container (max-width: 470px) {
+    .pitch:lang(fr) h1 { font-size: 8.6cqi; }
+    .landing .release:lang(fr), .landing .watch-film:lang(fr) { font-size: .73rem; }
+    .landing .release:lang(fr) .version::before, .landing .release:lang(fr) :global(svg) { display: none; }
+  }
+  @container (max-width: 345px) {
+    .landing .release:lang(fr), .landing .watch-film:lang(fr) { font-size: .675rem; }
+  }
   .release a { color: inherit; text-decoration: none; }
   .release .version:hover { text-decoration: underline; text-underline-offset: 4px; }
 </style>

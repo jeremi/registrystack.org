@@ -31,7 +31,7 @@
 --- a/journeys.yaml
 +++ b/journeys.yaml
 @@ -37 +37,21 @@
-         expect: {status: 400, code: request.invalid}
+         expect: {status: 409, code: mutation.proposal-required}
 +
 +      - id: clerk-reads-licence
 +        product: breg

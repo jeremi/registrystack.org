@@ -3,16 +3,16 @@
   "note": "From a separate run that also named a supervisor for the team. This project names none.",
   "request": {
     "method": "GET",
-    "path": "/v1/review-accountability/1f86f4cc-7e0f-4ced-be2e-1eace3ecdc2a",
+    "path": "/v1/review-accountability/077c6d16-0d6f-438a-a255-34181f0112dd",
     "body": null
   },
   "response": {
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "eventId": "1f86f4cc-7e0f-4ced-be2e-1eace3ecdc2a",
-      "requestId": "9855bd17-15fb-4407-b128-68186aced7f9",
-      "taskId": "ea4c193b-d9f9-48f1-aa3d-57e78fa884f6",
+      "eventId": "077c6d16-0d6f-438a-a255-34181f0112dd",
+      "requestId": "f449fde9-699a-4ab5-905a-50d1d1aa9f74",
+      "taskId": "6f3f60e8-8a0b-4914-b1fe-dd5365d35e18",
       "actorRef": "actor_e0b3fa871a22288b7de19186bd308d7d",
       "actor": {
         "issuer": "https://identity.solmara.example",
@@ -24,15 +24,15 @@
         "policy": {
           "id": "reinstatement",
           "version": "1",
-          "digest": "sha256:aca4589c6bd4d0f9547f89ae19d6a9363ec45f5897b72d1b7ff4138457a68c8e"
+          "digest": "sha256:4147e614bd4e3e0df3ce83f56e2d46a893cbc1aaefea158d265122479f60381d"
         },
         "decision": "approve",
         "outcome": "approved",
         "outcomeLabel": "Reinstate the licence",
-        "decidedAt": "2026-12-22T05:19:45.340961Z"
+        "decidedAt": "2027-01-01T14:10:30.997593Z"
       },
-      "occurredAt": "2026-12-22T05:19:45.340961Z",
-      "retainedUntil": "2027-03-22T05:19:45.340961Z"
+      "occurredAt": "2027-01-01T14:10:30.997593Z",
+      "retainedUntil": "2027-04-01T14:10:30.997593Z"
     }
   }
 }

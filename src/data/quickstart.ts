@@ -2,18 +2,29 @@ import type { Locale } from '../i18n';
 
 // The published installer embeds its release. Keep it and the example files
 // on the same tag, even when GitHub's latest release changes.
-const release = 'v0.60.0';
+const release = 'v0.63.0';
+// Keep archived examples honest when the current release changes.
+export const captureRelease = 'v0.63.0-dev';
 const source = 'https://github.com/registrystack/registry-stack';
 const docs = 'https://docs.registrystack.org';
 
+const installLauncher = `curl -fsSLO ${source}/releases/download/${release}/rstack-install.sh &&
+  bash rstack-install.sh`;
+
+const installLauncherVerified = `bash rstack-${release}-install.sh --asset-dir "$PWD"`;
+const version = 'rstack breg --version';
+
 export const quickstart = {
   release,
-  installVerified: 'bash rstack-install.sh --asset-dir "$PWD" breg',
-  install: `curl -fsSLO ${source}/releases/download/${release}/rstack-install.sh &&
-  bash rstack-install.sh breg`,
+  installLauncherVerified,
+  installVerified: installLauncherVerified + ' breg',
+  installLauncher,
+  install: installLauncher + ' breg',
   // The installer leaves shell profiles alone. Update only the current session.
   path: 'export PATH="$HOME/.local/bin:$PATH"',
-  version: 'rstack breg --version',
+  version,
+  checkLauncher: 'rstack --version &&\n  rstack doctor',
+  checkInstall: `rstack --version &&\n  ${version} &&\n  rstack doctor`,
   init: 'rstack breg init contacts',
   enter: 'cd contacts',
   start: 'rstack dev start',
@@ -27,10 +38,13 @@ export const quickstart = {
   stop: 'rstack dev stop',
 } as const;
 
+// Unversioned pages redirect to renamed components as new releases ship.
+export const exampleDocs = (href: string) => href.replace(docs + '/', docs + '/v/' + release.slice(1) + '/');
+
 export const guides = {
   assets: `${source}/releases/tag/${release}`,
   limitations: `${docs}/explanation/known-limitations/`,
-  verify: `${source}/blob/${release}/release/VERIFY.md`,
+  verify: exampleDocs(docs + '/operate/advanced/check-a-release/'),
   starter: `${source}/tree/${release}/products/breg/examples/minimal`,
   tutorial: `${docs}/tutorials/first-breg/`,
   changeEmail: `${docs}/tutorials/change-a-registry-with-an-action/`,

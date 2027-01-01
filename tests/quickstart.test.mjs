@@ -7,10 +7,10 @@ import { districtBrief, districtPatchHref, quickstart } from '../src/data/quicks
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('both exercises use the same numbered BReg release and separate projects', () => {
-  assert.equal(quickstart.release, 'v0.60.0');
-  assert.equal(quickstart.installVerified, 'bash rstack-install.sh --asset-dir "$PWD" breg');
+  assert.equal(quickstart.release, 'v0.63.0');
+  assert.equal(quickstart.installVerified, 'bash rstack-v0.63.0-install.sh --asset-dir "$PWD" breg');
   assert.equal(quickstart.install, [
-    'curl -fsSLO https://github.com/registrystack/registry-stack/releases/download/v0.60.0/rstack-install.sh &&',
+    'curl -fsSLO https://github.com/registrystack/registry-stack/releases/download/v0.63.0/rstack-install.sh &&',
     '  bash rstack-install.sh breg',
   ].join('\n'));
   assert.equal(quickstart.path, 'export PATH="$HOME/.local/bin:$PATH"');
@@ -88,24 +88,26 @@ test('the download is a valid two-file patch and preserves the existing district
 test('the French guides expose setup, the brief and the downloadable patch without JavaScript', () => {
   assert.match(read('src/pages/fr/get-started.astro'), /<GetStarted\b/);
   assert.match(read('src/pages/fr/ai/index.astro'), /<BuildWithAi\b/);
-  const start = read('src/components/learn/GetStarted.astro');
+  const start = read('src/components/learn/LicenceStart.astro');
+  const directory = read('src/components/learn/GetStarted.astro');
+  const clerk = read('src/components/learn/AssistantExercise.astro');
   const ai = read('src/components/learn/BuildWithAi.astro');
-  for (const guide of [start, ai]) {
+  for (const guide of [start, clerk]) {
     const intro = guide.match(/<header\b[\s\S]*?<\/header>/)?.[0];
     assert.ok(intro);
     assert.doesNotMatch(intro, /<footer\b/, 'a page header cannot contain a footer');
   }
   assert.match(start, /id="install"/);
   assert.match(start, /'Verified files', 'Fichiers vérifiés'/);
-  assert.match(start, /'Checksums only', 'Sommes de contrôle uniquement'/);
+  assert.match(start, /sommes de contrôle.*lanceur téléchargé vérifie les signatures/i);
   assert.match(start, /href=\{guides\.verify\}/);
-  for (const command of ['installVerified', 'install', 'version', 'init', 'start', 'list']) {
-    assert.ok(start.includes(`quickstart.${command}`));
+  for (const command of ['installLauncherVerified', 'installVerified', 'install', 'checkLauncher', 'checkInstall', 'init', 'start', 'list']) {
+    assert.ok((start + directory).includes(`quickstart.${command}`));
   }
   assert.match(ai, /<PatchPreview\b/);
   assert.match(read('src/components/learn/PatchPreview.astro'), /readFileSync\([^;]+districtPatchHref/);
   for (const id of ['directory', 'brief', 'patch', 'uses', 'citizen-access']) {
-    assert.ok(ai.includes(`id="${id}"`), `preserve links to #${id}`);
+    assert.ok((ai + clerk).includes(`id="${id}"`), `preserve links to #${id}`);
   }
   assert.match(ai, /districtBrief\(locale\)/);
   assert.match(ai, /href=\{districtPatchHref\}[^>]*download/);
@@ -136,7 +138,7 @@ test('the copyable commands keep manual review separate from starting and stoppi
   assert.match(ai, /quickstart\.list/);
 });
 
-test('the AI page starts with a project model before the optional directory change', () => {
+test('the French model exercise precedes the optional directory change', () => {
   const page = read('src/components/learn/BuildWithAi.astro');
   assert.ok(page.includes('id="model"'));
   assert.ok(page.indexOf('id="model"') < page.indexOf('id="directory"'));
@@ -148,8 +150,8 @@ test('the AI page starts with a project model before the optional directory chan
 test('a direct arrival at the model skill can start a project and install the reviewed file', () => {
   const guide = read('src/components/learn/BuildWithAi.astro').split('id="model"')[1].split('</section>')[0];
   assert.match(guide, /\/get-started\/#model/);
-  assert.match(guide, /save.{0,70}SKILL\.md/i);
-  assert.match(guide, /project (?:root|folder)/i);
+  assert.match(guide, /enregistrez.{0,70}SKILL\.md/i);
+  assert.match(guide, /racine du projet/i);
 });
 
 test('an existing project leaves the caller in their own folder and init reports failure', () => {

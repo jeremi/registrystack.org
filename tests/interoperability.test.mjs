@@ -19,7 +19,7 @@ test('the homepage covers 20 in-use standards plus the documented GovStack draft
       'eclipse-dsp': 'configure/discovery/#add-a-dcat-or-dsp-catalogue',
     };
     assert.equal(href, 'https://docs.registrystack.org/' + (override[id] ?? 'reference/standards/#' + id));
-    assert.ok(en && (id === 'govstack-digital-registries' || fr) && en !== fr, id);
+    assert.ok(en && fr && en !== fr, id);
   }
   assert.ok(standards.every(entry => entries.includes(entry)));
   assert.match(entries.find(item => item.id === 'w3c-did').en, /did:jwk/);
@@ -29,6 +29,8 @@ test('the homepage covers 20 in-use standards plus the documented GovStack draft
   const dsp = entries.find(item => item.id === 'eclipse-dsp');
   assert.match(dsp.en, /2025-1.*public catalogue/i);
   assert.match(dsp.en, /experimental/i);
+  assert.match(draft.fr, /Digital Registries.*projet.*recherche/i);
+  assert.match(dsp.fr, /2025-1.*métadonnées.*publics.*expérimental/);
 });
 
 test('the integration examples separate reads from workflows with provider requirements', () => {
@@ -39,11 +41,11 @@ test('the integration examples separate reads from workflows with provider requi
   assert.match(examples.GovStack.href, /adapter-consultation\/#reads/);
   for (const row of integrations) {
     assert.ok(row.en && row.scope.en, row.name);
-    if (!['GovStack', 'Mifos Payment Hub EE'].includes(row.name)) assert.ok(row.fr && row.en !== row.fr && row.scope.fr, row.name);
+    assert.ok(row.fr && row.en !== row.fr && row.scope.fr, row.name);
     assert.match(row.href, /^https:\/\/(?:docs\.registrystack\.org\/|github\.com\/registrystack\/)/);
   }
   for (const name of ['OpenSPP', 'OpenCRVS', 'DHIS2']) {
-    assert.match(examples[name].href, new RegExp('/v0\\.60\\.0/products/adapter/examples/' + name.toLowerCase() + '-consultation$'));
+    assert.match(examples[name].href, new RegExp('/v0\\.63\\.0/products/adapter/examples/' + name.toLowerCase() + '-consultation$'));
   }
   assert.match(examples.OpenSPP.scope.en, /synthetic/i);
   assert.match(examples.OpenCRVS.en, /tracking ID/i);
@@ -57,6 +59,11 @@ test('the integration examples separate reads from workflows with provider requi
   const mifos = examples['Mifos Payment Hub EE'];
   assert.match(mifos.en, /approved.*payment.*status/i);
   assert.match(mifos.scope.en, /provider pack/i);
+  assert.match(examples.GovStack.scope.fr, /projet/i);
+  assert.match(mifos.fr, /paiement.*approuvé.*statut/);
+  assert.match(mifos.scope.fr, /opérateur/);
+  assert.match(openfn.fr, /correction.*approbation/i);
+  assert.doesNotMatch(openfn.scope.fr, /antérieur|0\.45/);
   assert.match(mifos.href, /configure\/adapter\/#typed-payment-hosting/);
 });
 
@@ -67,14 +74,6 @@ test('the assistant guide distinguishes the two profiles, the workflow pilot and
   assert.match(text, /Mifos Payment Hub EE.*provider pack/i);
   assert.match(text, /OpenFn.*correction/i);
   assert.doesNotMatch(text, /earlier OpenFn|OpenFn.*(?:earlier|0\.45)/i);
-});
-
-test('the introduction explains the rule a facility register enforces and leads to the released example', () => {
-  const source = read('src/components/home/Principles.astro');
-  assert.match(source, /facility/i);
-  assert.match(source, /operator/i);
-  assert.match(source, /exploitant/i);
-  assert.match(source, /configure\/breg\//);
 });
 
 test('the banner features the registry and dataspace profiles early without duplicate links', async () => {

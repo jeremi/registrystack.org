@@ -1,0 +1,94 @@
+---
+import { exampleModels } from '../../data/example-models';
+import { starters } from '../../data/starters';
+import { localeForPath, translator } from '../../i18n';
+import Icon from '../Icon.astro';
+import ExploreLink from './ExploreLink.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const { families, archived } = exampleModels(starters, locale);
+const total = families.reduce((count, family) => count + family.models.length, 0);
+---
+
+<section id="models" class="dev-wrap dev-section" aria-labelledby="models-title">
+  <p class="dev-kicker">{t('Marketplace', 'Catalogue')} · {total} {t('models', 'modèles')}</p>
+  <h2 id="models-title">{t('Find a model for your register.', 'Trouvez un modèle pour votre registre.')}</h2>
+  <p class="dev-lead">{t(
+    'Each model is a starting configuration you can adapt to your rules. Open a model in the Marketplace to see its fields, permitted changes and access terms.',
+    'Chaque modèle est une configuration de départ à adapter à vos règles. Ouvrez sa fiche dans le catalogue pour consulter les champs, les modifications permises et les conditions d’accès.',
+  )}</p>
+  <p>{t(
+    'These models target Registry Stack v0.59.0. Check the version on the listing and follow the setup instructions in the model’s',
+    'Ces modèles sont conçus pour Registry Stack v0.59.0. Vérifiez la version indiquée sur la fiche, puis suivez les consignes d’installation du fichier',
+  )} <code>README.md</code>{t('.', ' fourni avec le modèle.')}</p>
+  <div class="directory">
+    <nav aria-label={t('Models by sector', 'Modèles par secteur')}>
+      {families.map(family => (
+        <a href={'#' + family.id}>
+          <span>{family.name}</span>
+          <span class="count">{family.models.length}<span class="hidden-label"> {t('models', 'modèles')}</span></span>
+        </a>
+      ))}
+    </nav>
+    <div>
+      {families.map(family => (
+        <section id={family.id} class="family" aria-labelledby={family.id + '-title'}>
+          <header>
+            <h3 id={family.id + '-title'}>{family.name}</h3>
+            <ExploreLink href={family.href} class="collection">
+              {t('Marketplace collection', 'Voir la collection')}
+              <span class="hidden-label"> {family.name}</span>
+              <Icon name="out" size={15} />
+            </ExploreLink>
+          </header>
+          <ul role="list">
+            {family.models.map(model => (
+              <li><ExploreLink href={model.href} class="model">{model.title}</ExploreLink></li>
+            ))}
+          </ul>
+          <a class="back" href="#models">{t('All sectors', 'Tous les secteurs')} <span aria-hidden="true">↑</span></a>
+        </section>
+      ))}
+      {archived.map(model => (
+        <p class="archive">{t('Archived reference only', 'Modèle archivé uniquement')} · <ExploreLink href={model.href}>{model.title}</ExploreLink></p>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .directory { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); gap: 2rem 5%; margin-top: 2.5rem; }
+  nav { align-self: start; border-bottom: 1px solid var(--dev-line); }
+  nav a {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .8rem .6rem; border-top: 1px solid var(--dev-line);
+    color: var(--dev-muted); font-size: 1rem; line-height: 1.4; font-weight: 600;
+  }
+  .count { flex: none; white-space: nowrap; color: var(--dev-blue); font: 500 .9rem var(--dev-mono); }
+  .family { border-top: 2px solid var(--dev-line); }
+  .family:target { border-color: var(--dev-accent); }
+  .family + .family { margin-top: 2rem; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding-block: .7rem; }
+  h3 { margin: 0; font-size: clamp(1.25rem, 1.65vw, 1.45rem); }
+  .family :global(.collection), .back { display: inline-flex; align-items: center; min-height: 44px; gap: .45rem; font-size: .92rem; }
+  .family :global(svg) { vertical-align: middle; }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; list-style: none; padding: 0; margin: 0; }
+  li { border-top: 1px solid var(--dev-line); }
+  li :global(.model) { display: flex; align-items: center; min-height: 44px; height: 100%; padding: .65rem .35rem; font-size: 1rem; line-height: 1.45; }
+  nav a:is(:hover, :focus-visible), li :global(.model:is(:hover, :focus-visible)) { background: var(--dev-panel); color: var(--dev-text); }
+  .archive { padding-top: 1.5rem; border-top: 1px dashed var(--dev-line); font-size: 1rem; }
+  .archive :global(a) { display: inline-block; padding-block: .45rem; }
+  .hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (width > 62rem) and (min-height: 45rem) {
+    nav { position: sticky; top: 6rem; }
+  }
+  @media (max-width: 62rem) {
+    .directory { grid-template-columns: minmax(0, 1fr); }
+    nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  }
+  @media (max-width: 43rem) {
+    nav, ul { grid-template-columns: minmax(0, 1fr); }
+    nav a { padding: .65rem .35rem; }
+  }
+</style>
