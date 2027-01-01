@@ -1,0 +1,72 @@
+---
+import { studioLocale } from '../../lib/govtech-locale';
+import Icon from './ProductIcon.astro';
+
+const { t, link } = studioLocale(Astro.url.pathname);
+---
+<section class="section" id="change-example" aria-labelledby="change-title">
+  <div class="section-inner">
+    <div>
+      <p class="eyebrow">{t('Fictional school enrolment example', 'Exemple fictif d’inscription scolaire')}</p>
+      <h2 id="change-title">{t('What changes when children can start school at five?', 'Que faut-il changer si les enfants peuvent entrer à l’école dès cinq ans ?')}</h2>
+      <p>{t('An education authority lowers the entry age from six to five. We use AI to draft the new check and update the guidance for parents and staff.', 'L’administration scolaire abaisse l’âge d’entrée à l’école de six à cinq ans. Nous utilisons l’IA pour préparer le nouveau contrôle et actualiser les consignes destinées aux parents et aux agents.')}</p>
+      <a class="inline-cta" href={link('/govtech/services/#worked-example')}>{t('See how staff tested the design', 'Voir comment les agents ont testé la démarche')} <Icon name="arrow" size={17} /></a>
+    </div>
+    <section id="change-checks" aria-labelledby="checks-title">
+      <h3 id="checks-title">{t('Tests for the new school year', 'Tests pour la prochaine rentrée')}</h3>
+      <dl>
+        <div>
+          <dt>{t('Fifth birthday on the cut-off date', 'Cinquième anniversaire le jour de la date limite')}</dt>
+          <dd>{t('The child meets the age rule.', 'L’enfant remplit la condition d’âge.')}</dd>
+        </div>
+        <div>
+          <dt>{t('Fifth birthday one day later', 'Cinquième anniversaire le lendemain')}</dt>
+          <dd>{t('The child does not yet meet the age rule.', 'L’enfant ne remplit pas encore la condition d’âge.')}</dd>
+        </div>
+        <div>
+          <dt>{t('Age check unavailable', 'Vérification de l’âge indisponible')}</dt>
+          <dd>{t('The officer can check a document with the parent.', 'L’agent peut vérifier un justificatif avec le parent.')}</dd>
+        </div>
+        <div>
+          <dt>{t('Place assigned', 'Place attribuée')}</dt>
+          <dd>{t('The letter names the right programme and start date. The portal and school office give parents the same information.', 'La lettre indique le bon programme et la date de rentrée. Le portail et le secrétariat de l’école donnent les mêmes informations aux parents.')}</dd>
+        </div>
+      </dl>
+      <p><strong>{t('The tests pass. The education authority still has to approve the change.', 'Les tests sont concluants. L’administration scolaire doit encore approuver la modification.')}</strong></p>
+    </section>
+  </div>
+</section>
+<section class="section section-muted" id="how-customization-works" aria-labelledby="delivery-title">
+  <div class="section-inner">
+    <div>
+      <h2 id="delivery-title">{t('How do you control what goes live?', 'Comment garder la maîtrise de la mise en service ?')}</h2>
+      <p>{t('We start with your requirements and fictional cases. If you already have forms or a portal, we agree what to keep. You decide which changes to accept. The configured service runs on your rules without an AI model.', 'Nous partons de vos besoins et de cas fictifs. Si vous avez déjà des formulaires ou un portail, nous convenons avec vous des éléments à conserver. Vous décidez des modifications à accepter. Le service applique ensuite vos règles sans modèle d’IA.')}</p>
+      <a class="inline-cta" href={link('/govtech/services/#implementation')}>{t('See what the proposal covers', 'Voir le contenu de la proposition')} <Icon name="arrow" size={17} /></a>
+    </div>
+    <div>
+      <h3>{t('Review the files', 'Examiner les fichiers')}</h3>
+      <p>{t('Most of the service is configuration. These files describe the records and rules. Your team keeps each version and can compare our draft with the version in use. We agree who writes the code for screens and connections to other systems.', 'L’essentiel du service se définit dans des fichiers de configuration qui décrivent les fiches et les règles. Vous gardez chaque version et pouvez comparer nos propositions à la version en service. Nous convenons avec vous de la répartition du développement des écrans et des connexions aux autres systèmes.')}</p>
+      <h3>{t('Test both outcomes', 'Tester les deux résultats')}</h3>
+      <p>{t('We rerun cases that should pass and cases that should fail after each change. A failed check stops the release. You review the results before authorising deployment.', 'À chaque modification, nous rejouons les cas à accepter et ceux à refuser. Si un contrôle échoue, la mise en service est suspendue. Vous examinez les résultats avant d’autoriser le déploiement.')}</p>
+      <a class="inline-cta" href={link('/govtech/how-it-works/#process')}>{t('Follow a change to a contact form', 'Suivre la modification d’un formulaire de rectification')} <Icon name="arrow" size={17} /></a>
+    </div>
+  </div>
+</section>
+<section class="section" id="studio" aria-labelledby="studio-title">
+  <div class="section-inner">
+    <h2 id="studio-title">{t('Would you like to try the work yourself?', 'Vous souhaitez faire un essai avec votre équipe ?')}</h2>
+    <div>
+      <p>{t('Your team can use', 'Votre équipe peut utiliser')} <a href={link('/govtech/service-designer/')}>Service Designer</a> {t('to prepare a specification and', 'pour préparer un cahier des charges et')} <a href={link('/govtech/service-builder/')}>Service Builder</a> {t('to test a service with fictional data. Access to these tools is separate from paid work by Aubex.', 'pour tester un service avec des données fictives. L’accès à ces outils est distinct des prestations d’Aubex.')}</p>
+      <a class="inline-cta" href={link('/govtech/evaluation/')}>{t('How to request access', 'Comment demander un accès')} <Icon name="arrow" size={17} /></a>
+    </div>
+  </div>
+</section>
+<style>
+  .section-inner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(32px, 7vw, 100px); }
+  .inline-cta { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; }
+  dl > div { padding-block: 14px; border-top: 1px solid var(--registry-paper-rule); }
+  dt { font-weight: 600; color: var(--registry-ink); }
+  dd { margin: 4px 0 0; line-height: 1.5; }
+  p + h3 { margin-top: 28px; }
+  @media (max-width: 800px) { .section-inner { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+</style>

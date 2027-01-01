@@ -1,0 +1,317 @@
+---
+import type { StudioPage } from '../../data/govtech-site';
+import * as original from '../../data/govtech-site';
+import * as french from '../../data/fr/govtech-site';
+import { serviceOptions } from '../../data/govtech-commercial';
+import { serviceOptions as frenchOptions } from '../../data/fr/govtech-commercial';
+import { studioLocale } from '../../lib/govtech-locale';
+import { comparisonTopics, govtechEnquiry, servicesFor } from '../../lib/govtech-enquiry';
+
+interface Props { page: StudioPage }
+const { page } = Astro.props;
+const { fr, t, link } = studioLocale(Astro.url.pathname);
+const { productPages } = fr ? french : original;
+const alternate = fr ? page.href : studioLocale('/govtech/fr/').link(page.href);
+const language = fr ? 'en' : 'fr';
+const name = fr ? 'English' : 'Français';
+// Carry only known subjects between languages. Never forward a visitor’s draft.
+const topics = page.key === 'contact' ? [
+  ['Service Build Week', 'Service Build Week'],
+  ['Programme agreement', 'Accord de programme'],
+  ['Private installation', 'Installation privée'],
+  ...original.studioPages.map(({key, label}) => [label, french.studioPages.find(p => p.key === key)!.label]),
+  ...serviceOptions.map(({id, name}) => [id === 'hosting' ? 'Hosting and operations' : name, frenchOptions.find(p => p.id === id)!.name]),
+].map(([en, local]) => fr ? [local, en] : [en, local]) : undefined;
+const comparisons = page.key === 'services' ? comparisonTopics.map(({key}) => key) : undefined;
+const product = productPages.find(item => item.key === page.key);
+const active = (href: string) => page.href === href ? 'page' : undefined;
+const resources = [
+  [t('Interactive AI demo', 'Démo interactive avec l’IA'), '/govtech/demo/'],
+  [t('Access by invitation', 'Accès sur invitation'), '/govtech/evaluation/'],
+  [t('Sample specification', 'Exemple de cahier des charges'), '/govtech/demo/#outputs'],
+  [t('Examples', 'Exemples'), '/govtech/solutions/'],
+  [t('Marketplace', 'Catalogue'), '/govtech/solutions/#marketplace'],
+  [t('Security and sovereignty', 'Sécurité et souveraineté'), '/govtech/security/'],
+  [t('Service Build Week', 'Atelier Service Build Week'), '/govtech/services/#build-week'],
+  [t('For partners', 'Partenaires'), '/govtech/partners/'],
+  [t('Implementation and support', 'Mise en œuvre et assistance'), servicesFor(page.key)],
+];
+const inResources = resources.some(([, href]) => page.href.startsWith(href));
+---
+<a class="skip-link" href="#main-content">{t('Skip to main content', 'Aller au contenu')}</a>
+<header class="site-header">
+  <a class="brand" href={link('/govtech/')} aria-label={t('GovTech Studio by Aubex home', 'Accueil de GovTech Studio par Aubex')}>
+    <span class="brand-mark" aria-hidden="true">gs</span>
+    <span>GovTech Studio <small>{t('by Aubex', 'par Aubex')}</small></span>
+  </a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="navigation" hidden>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+      <path d="M1 3h16M1 9h16M1 15h16" fill="none" stroke="currentColor" stroke-width="2" />
+    </svg>
+    Menu
+  </button>
+  <nav class="top-nav" id="navigation" aria-label={t('Main', 'Navigation principale')}>
+    <details class="nav-group" name="studio-nav">
+      <summary class:list={{ current: Boolean(product) }}>{t('Products', 'Produits')}</summary>
+      <div class="nav-group-panel">
+        {productPages.map(({ label, href, title }) => (
+          <a href={link(href)} aria-current={active(href)}>{label} <span>{title}</span></a>
+        ))}
+      </div>
+    </details>
+    <a href={link('/govtech/how-it-works/')} aria-current={active('/govtech/how-it-works/')}>{t('How it works', 'Fonctionnement')}</a>
+    <a href={link('/govtech/pricing/')} aria-current={active('/govtech/pricing/')}>{t('Pricing', 'Tarifs')}</a>
+    <details class="nav-group" name="studio-nav">
+      <summary class:list={{ current: inResources }}>{t('Resources', 'Ressources')}</summary>
+      <div class="nav-group-panel">
+        {resources.map(([label, href]) => (
+          <a href={link(href)} aria-current={active(href)}>{label}</a>
+        ))}
+      </div>
+    </details>
+    <a href={link('/govtech/about/')} aria-current={active('/govtech/about/')}>{t('About', 'À propos')}</a>
+    {page.key === 'contact' ? (
+      <a class="nav-emphasis" href="#brief">{t('Draft a message', 'Rédiger un message')}</a>
+    ) : (
+      <a class="nav-emphasis" href={link(govtechEnquiry(product?.label ?? 'GovTech Studio', 'preview'))}>
+        {t('Request access', 'Demander un accès')} <span aria-hidden="true">↗</span>
+      </a>
+    )}
+  </nav>
+  <a class="language" href={alternate} lang={language} hreflang={language} aria-label={name} title={name}
+    data-topics={JSON.stringify(topics)} data-comparisons={JSON.stringify(comparisons)}>{language.toUpperCase()}</a>
+</header>
+
+<!-- Enhance immediately so the expanded mobile navigation doesn't flash while modules load. -->
+<script is:inline>
+{
+  const header = document.querySelector('.site-header');
+  const menu = header.querySelector('.menu-button');
+  const nav = header.querySelector('#navigation');
+  const alternate = header.querySelector('.language');
+  const current = new URLSearchParams(location.search);
+  const target = new URL(alternate.href);
+  if (alternate.dataset.topics) {
+    const type = current.get('type');
+    if (['service', 'preview', 'partner', 'proposal'].includes(type)) target.searchParams.set('type', type);
+    const topics = new Map(JSON.parse(alternate.dataset.topics));
+    const parts = (current.get('context') || '').split(' / ');
+    if (parts.length <= 2 && parts.every(item => topics.has(item))) {
+      target.searchParams.set('context', parts.map(item => topics.get(item)).join(' / '));
+    }
+  }
+  if (alternate.dataset.comparisons) {
+    const topic = current.get('for');
+    if (JSON.parse(alternate.dataset.comparisons).includes(topic)) target.searchParams.set('for', topic);
+  }
+  alternate.setAttribute('href', target.pathname + target.search);
+  const updateLink = () => {
+    // Pricing and contact can add a validated selection before the page finishes loading.
+    const dest = new URL(alternate.href);
+    const hash = document.getElementById(location.hash.slice(1)) ? location.hash : '';
+    alternate.setAttribute('href', dest.pathname + dest.search + hash);
+  };
+  document.addEventListener('DOMContentLoaded', updateLink);
+  window.addEventListener('hashchange', updateLink);
+  const close = () => {
+    menu.setAttribute('aria-expanded', 'false');
+    nav.querySelectorAll('details[open]').forEach(item => item.removeAttribute('open'));
+  };
+  menu.hidden = false;
+  menu.addEventListener('click', () => {
+    if (menu.getAttribute('aria-expanded') === 'true') close();
+    else menu.setAttribute('aria-expanded', 'true');
+  });
+  header.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const open = nav.querySelector('details[open]');
+    if (open) {
+      open.open = false;
+      open.querySelector('summary')?.focus();
+    } else if (menu.offsetWidth) {
+      close();
+      menu.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    if (!header.contains(event.target) || event.target.closest('a')) close();
+  });
+  document.addEventListener('focusin', event => {
+    if (!(event.target instanceof Element)) return;
+    if (!header.contains(event.target)) close();
+    else {
+      const open = nav.querySelector('details[open]');
+      if (open && !open.contains(event.target)) open.open = false;
+    }
+  });
+  window.matchMedia('(max-width: 1000px)').addEventListener('change', close);
+}
+</script>
+
+<style>
+  .site-header {
+    --registry-ink: #102b50;
+    --registry-blue: #102b50;
+    --registry-stamp: #154eac;
+    --registry-active: #f0f6ff;
+    background: white;
+    backdrop-filter: none;
+    border-bottom: 1px solid #dfe6ee;
+  }
+  .brand { gap: 10px; font-size: 1.16rem; line-height: 1.1; }
+  .brand > span:last-child { letter-spacing: -.035em; }
+  .brand small {
+    display: block;
+    color: #52657d;
+    font-size: .75rem;
+    line-height: 1.2;
+    font-weight: 500;
+    margin-top: 3px;
+  }
+  .brand-mark { width: 38px; height: 38px; font-size: 1.1rem; letter-spacing: -.07em; border-radius: 6px; }
+  .menu-button { display: none; }
+  .language {
+    display: inline-flex;
+    min-height: 44px;
+    min-width: 34px;
+    align-items: center;
+    justify-content: center;
+    color: #154eac;
+    font-weight: 600;
+    font-size: .925rem;
+  }
+  .top-nav > a:not(.nav-emphasis), .nav-group summary {
+    color: var(--registry-ink);
+    font-weight: 500;
+    font-size: .96rem;
+  }
+  .nav-group summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    margin: 0 1px 4px 10px;
+  }
+  .nav-group[open] summary::after { transform: rotate(225deg); margin-block: 5px 0; }
+  .nav-group .current { box-shadow: inset 0 -2px 0 var(--registry-stamp); }
+  .nav-group-panel {
+    top: calc(100% + 15px);
+    left: -12px;
+    transform: none;
+    padding: 8px;
+    max-height: calc(100dvh - 84px);
+    border-color: #dfe6ee;
+    border-radius: 8px;
+    box-shadow: var(--offset-sm);
+  }
+  .nav-group-panel a {
+    color: var(--registry-ink);
+    font-size: var(--type-md);
+    line-height: 1.4;
+    min-height: 44px;
+    border-radius: 4px;
+  }
+  .nav-group-panel span { font-size: .875rem; color: #354c65; font-weight: 400; }
+  .nav-group-panel a[aria-current='page'] {
+    background: var(--registry-active);
+    box-shadow: inset 3px 0 var(--registry-stamp);
+  }
+  .nav-group-panel a:hover, .nav-group summary:hover { color: #154eac; }
+  .top-nav .nav-emphasis { border-radius: 100px; gap: 14px; padding-inline: 18px; min-height: 43px; }
+  .top-nav .nav-emphasis:hover { background: #204b80; }
+  @media (min-width: 1001px) {
+    .site-header { padding: 16px max(5vw, (100% - 1240px) / 2); gap: clamp(12px, 1.6vw, 24px); }
+    .top-nav { flex: 1; gap: clamp(16px, 2.2vw, 38px); }
+    .top-nav > :first-child, .top-nav .nav-emphasis { margin-left: auto; }
+    .top-nav > a { font-size: .96rem; }
+    .nav-group-panel { width: 330px; }
+
+    /* Without the enhancement, keep open disclosures in flow so they cannot cover keyboard focus. */
+    .site-header:has(.menu-button[hidden]) { position: relative; align-items: flex-start; }
+    .menu-button[hidden] + .top-nav {
+      display: grid;
+      grid-template-columns: repeat(6, max-content);
+      row-gap: 0;
+    }
+    .menu-button[hidden] + .top-nav > a,
+    .menu-button[hidden] + .top-nav summary { grid-row: 1; }
+    .menu-button[hidden] + .top-nav .nav-group,
+    .menu-button[hidden] + .top-nav .nav-group[open]::details-content { display: contents; }
+    .menu-button[hidden] + .top-nav .nav-group-panel {
+      position: static;
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-block: 12px;
+      width: 100%;
+    }
+  }
+  @media (min-width: 1001px) and (max-width: 1100px) {
+    .site-header { padding-inline: 3vw; }
+    .top-nav { column-gap: 12px; }
+    .top-nav .nav-emphasis { padding-inline: 12px; gap: 8px; }
+  }
+  @media (max-width: 1000px) {
+    .site-header {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 12px 5vw;
+      gap: 10px;
+      position: relative;
+    }
+    .language { margin-left: auto; }
+    .menu-button { order: 1; }
+    .top-nav { order: 2; }
+    .menu-button:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      min-height: 44px;
+      color: var(--registry-blue);
+      border: 1px solid currentColor;
+      border-radius: 6px;
+      background: white;
+      font: 600 var(--type-base)/1 var(--registry-font);
+      cursor: pointer;
+    }
+    .menu-button[aria-expanded="true"] { background: var(--registry-active); }
+    .menu-button:not([hidden])[aria-expanded="false"] + .top-nav { display: none; }
+    .top-nav { display: grid; width: 100%; gap: 0; justify-content: stretch; padding-bottom: 6px; }
+    .top-nav > a:not(.nav-emphasis), .nav-group summary {
+      justify-content: flex-start;
+      min-height: 48px;
+      font-size: 1rem;
+      border-top: 1px solid #dfe6ee;
+    }
+    .nav-group summary { width: 100%; justify-content: space-between; }
+    .nav-group summary::after { margin-right: 6px; }
+    .top-nav .nav-emphasis { min-height: 48px; margin-top: 10px; }
+    .nav-group-panel {
+      position: static;
+      max-height: none;
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      padding: 6px;
+      box-shadow: none;
+      background: var(--registry-active);
+    }
+    .nav-group-panel a { font-size: 1rem; min-height: 46px; }
+    .nav-group-panel a:hover, .nav-group-panel a[aria-current='page'] { background: white; }
+  }
+  @media (max-width: 400px) {
+    .site-header { gap: 5px; }
+    .menu-button svg { display: none; }
+    .brand { gap: 8px; font-size: 1rem; }
+    .brand-mark { width: 34px; height: 34px; }
+    .menu-button:not([hidden]) { gap: 7px; padding-inline: 10px; }
+  }
+  @media print {
+    .site-header { position: static; border-bottom: 1pt solid; }
+    .site-header .top-nav, .site-header .menu-button, .language { display: none; }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+import PharmacyDemo from './PharmacyDemo.astro';
+import SpecificationExplorer from './SpecificationExplorer.astro';
+import { studioPages } from '../../data/govtech-site';
+import { govtechEnquiry } from '../../lib/govtech-enquiry';
+import { studioPages as frenchPages } from '../../data/fr/govtech-site';
+import { studioLocale } from '../../lib/govtech-locale';
+
+const { fr, t, link } = studioLocale(Astro.url.pathname);
+const page = (fr ? frenchPages : studioPages).find(p => p.key === 'demo')!;
+---
+<div class="tour">
+  <div class="intro">
+    <div>
+      <p class="label">{t('Interactive AI demo', 'Démo interactive avec l’IA')}</p>
+      <h1>{page.title}</h1>
+      <p>{t('Start in', 'Commencez dans')} <a href={link('/govtech/service-designer/')}>Service Designer</a> {t('and test the result in', 'puis testez le résultat dans')} <a href={link('/govtech/service-builder/')}>Service Builder</a>. {t('Follow one application with fictional documents and scripted AI responses.', 'Examinez les pièces d’un dossier fictif et poursuivez un échange simulé avec l’IA.')}</p>
+      <a href="#outputs">{t('Explore the sample specification', 'Consulter le cahier des charges')} <span aria-hidden="true">↓</span></a>
+    </div>
+    <img src="/illustrations/govtech/prints/pharmacy.webp" width="1500" height="500" fetchpriority="high" alt={t('A neighbourhood pharmacy with a striped awning and an open door.', 'Une pharmacie de quartier avec un store à rayures et une porte ouverte.')}/>
+  </div>
+  <PharmacyDemo />
+  <SpecificationExplorer />
+  <div class="closing">
+    <div>
+      <h2>{t('Try it with your team.', 'Essayez avec votre équipe.')}</h2>
+      <p>{t('Access is by invitation. Use fictional data only.', 'L’accès se fait sur invitation. Utilisez uniquement des données fictives.')}</p>
+    </div>
+    <a class="button button-primary" href={link(govtechEnquiry('GovTech Studio', 'preview'))}>{t('Request access', 'Demander un accès')}</a>
+    <a href={link('/govtech/solutions/')}>{t('Explore other services', 'Découvrir d’autres services')} <span aria-hidden="true">→</span></a>
+  </div>
+</div>
+<style>
+  .tour {
+    --gt-width: min(1240px, calc(100% - clamp(36px, 10vw, 144px)));
+    --gt-space: clamp(36px, 4vw, 64px);
+  }
+  .intro, .closing { width: var(--gt-width); margin-inline: auto; display: flex; align-items: center; gap: 32px; padding-block: var(--gt-space); }
+  .intro { border-bottom: 1px solid var(--registry-paper-rule); }
+  .intro img { width: 42%; height: auto; }
+  .intro p:not(.label) { max-width: 60ch; font-size: var(--type-lg); }
+  .intro h1 { font-size: clamp(2rem, 3.8vw, 3.25rem); color: #112e56; letter-spacing: -.045em; }
+  .label { font-size: .9rem; font-weight: 700; color: var(--registry-blue); }
+  a { font-weight: 600; }
+  .closing div { margin-right: auto; }
+  .closing h2 { margin: 0; color: #112e56; }
+  .closing p { margin: .5em 0 0; }
+  @media(max-width: 800px) {
+    .intro, .closing { flex-direction: column; align-items: start; gap: 18px; }
+    .intro img { width: min(86%, 360px); align-self: center; }
+  }
+  @media print { .closing, .intro a { display: none; } }
+</style>

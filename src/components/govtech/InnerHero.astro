@@ -1,0 +1,96 @@
+---
+import { solutionPages, type StudioPage } from '../../data/govtech-site';
+import { govtechEnquiry } from '../../lib/govtech-enquiry';
+import { studioLocale } from '../../lib/govtech-locale';
+import Icon from './ProductIcon.astro';
+
+interface Props { page: StudioPage }
+const { page } = Astro.props;
+const { t, link } = studioLocale(Astro.url.pathname);
+const isSolution = solutionPages.some(option => option.key === page.key);
+const isSector = page.key.startsWith('sector-');
+const secondary: Record<string, [string, string]> = {
+  'how-it-works': [t('AI and decisions', 'IA et prise de décision'), '#ai'],
+  solutions: [t('By challenge', 'Par besoin'), '#challenges'],
+  sectors: [t('Interactive examples', 'Exemples interactifs'), '/govtech/solutions/'],
+  customization: [t('Implementation fees', 'Tarifs de mise en œuvre'), '/govtech/services/#pricing'],
+  partners: [t('Partner with us', 'Proposer un partenariat'), govtechEnquiry(page.label, 'partner')],
+  services: [t('Request a proposal', 'Demander une proposition'), govtechEnquiry(page.label, 'proposal')],
+  security: [t('Operator checklist', 'Préparer l’exploitation'), '#operations'],
+  about: [t('Contact us', 'Nous contacter'), '/govtech/contact/'],
+};
+const [label, href] = isSector ? [t('Plan your service', 'Préparer votre projet'), '#fit']
+  : secondary[page.key] ?? [t('Explore Service Designer', 'Découvrir Service Designer'), '/govtech/service-designer/'];
+const portrait = '/illustrations/govtech/prints/' + (page.print ?? page.key);
+---
+<section class="cover" aria-labelledby="cover-title">
+  <div class="section-inner">
+    <div>
+      {isSolution || isSector ? (
+        <nav class="eyebrow" aria-label={t('Breadcrumb', 'Fil d’Ariane')}>
+          <a href={link(isSector ? '/govtech/sectors/' : '/govtech/solutions/')}>{isSector ? t('Sectors', 'Secteurs') : t('Examples', 'Exemples')}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{page.label}</span>
+        </nav>
+      ) : <p class="eyebrow">{page.label}</p>}
+      <h1 id="cover-title">{page.title}</h1>
+      <p class="standfirst">{page.lead}</p>
+      {page.jump && (
+        <div class="actions">
+          <a class="button button-primary" href={'#' + page.jump}>{page.action} <Icon name="arrow" size={17}/></a>
+          <a class="button button-secondary" href={link(href)}>{label}</a>
+        </div>
+      )}
+    </div>
+    <img src={portrait + '.webp'}
+      srcset={portrait + '-sm.webp 560w, ' + portrait + '.webp 1200w'}
+      sizes="(max-width: 586px) 92vw, (max-width: 800px) 540px, (max-width: 1120px) 43vw, 560px"
+      width="1200" height="600" fetchpriority="high"
+      alt={page.key === 'applications' ? t('The shopkeeper shows the officer the number 12 on her shopfront.', 'La commerçante montre à l’agent le numéro 12 sur sa devanture.') : ''} />
+  </div>
+</section>
+<style>
+  .cover { border-bottom: 1px solid var(--registry-rule); }
+  .cover .section-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 78px);
+    padding-block: clamp(44px, 5vw, 80px);
+  }
+  .cover .eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    margin-bottom: 18px;
+    font-size: 1.05rem;
+  }
+  .eyebrow a { display: inline-flex; align-items: center; min-height: 28px; text-decoration: underline; }
+  .eyebrow [aria-hidden] { color: var(--registry-muted); }
+  h1 { font-size: clamp(2.35rem, 4.1vw, 3.85rem); line-height: 1.06; }
+  .standfirst { font-size: clamp(1.075rem, 1.45vw, 1.25rem); line-height: 1.5; letter-spacing: -.01em; margin: 0; max-width: 53ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 26px; }
+  .button-primary :global(svg) { transform: rotate(90deg); }
+  img { width: 100%; height: auto; display: block; }
+  @media (max-width: 1060px) {
+    .cover .section-inner { grid-template-columns: 1.2fr 1fr; }
+    .cover .button { font-size: .94rem; padding-inline: 14px; }
+  }
+  @media (max-width: 800px) {
+    .cover .section-inner { grid-template-columns: minmax(0, 1fr); padding-block: 30px 34px; gap: 26px; }
+    .cover .eyebrow { margin-bottom: 14px; font-size: 1rem; }
+    h1 { font-size: clamp(2.125rem, 8.6vw, 2.85rem); max-width: 23ch; margin-bottom: 14px; }
+    .actions { margin-top: 20px; }
+    img { max-width: 500px; justify-self: center; }
+  }
+  @media (max-width: 490px) {
+    .actions { gap: 8px; }
+    .cover .button { font-size: .9rem; padding-inline: 12px; }
+  }
+  @media print {
+    .cover img, .cover .eyebrow, .cover .actions { display: none; }
+    .cover .section-inner { display: block; padding-block: 12pt; }
+    .cover h1 { font-size: 26pt; }
+  }
+</style>

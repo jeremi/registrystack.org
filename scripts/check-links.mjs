@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { govTechLinks } from '../src/data/govtech.ts';
-import { extname, join, resolve } from "node:path";
+import { extname, join, relative, resolve } from "node:path";
 
 import {
   checkExternalLink,
+  developerDestination,
   defaultLinkConcurrency,
   htmlHrefs,
   isVerifiedBotBlock,
@@ -95,6 +96,11 @@ for (const file of htmlFiles) {
     if (href.startsWith("#")) continue;
     if (href.startsWith("mailto:")) {
       mailtoLinks.add(href);
+      continue;
+    }
+    const developer = developerDestination(relative(dist, file), href);
+    if (developer) {
+      externalLinks.add(developer);
       continue;
     }
     if (href === siteOrigin || href.startsWith(`${siteOrigin}/`)) {

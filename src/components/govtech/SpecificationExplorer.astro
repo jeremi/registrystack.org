@@ -1,0 +1,207 @@
+---
+import { specification as englishSpecification } from '../../data/govtech-specification';
+import { specification as frenchSpecification } from '../../data/fr/govtech-specification';
+import { studioLocale } from '../../lib/govtech-locale';
+
+const { fr, t } = studioLocale(Astro.url.pathname);
+const specification = fr ? frenchSpecification : englishSpecification;
+---
+
+<section id="outputs" aria-labelledby="outputs-title">
+  <div class="inner">
+    <h2 id="outputs-title">{t('Explore the draft service specification.', 'Consultez le projet de cahier des charges.')}</h2>
+    <p class="intro">
+      {t('See how a company director could apply for a pharmacy licence without uploading an appointment letter. Review the checks and open questions before choosing any software.', 'Une dirigeante pourrait demander l’autorisation d’ouvrir une pharmacie sans joindre de lettre de nomination. Examinez les vérifications prévues et les questions en suspens avant de choisir un logiciel.')}
+    </p>
+    <fieldset>
+      <legend>{t('Choose a document to preview', 'Choisissez un document à consulter')}</legend>
+      <div class="explorer">
+        {specification.map(({ id, label }, index) => (
+          <>
+            <input type="radio" name="specification" id={'output-' + id} checked={index === 0}
+              aria-controls={'preview-' + id} aria-describedby={'title-' + id} style={{ '--row': index + 1 }} />
+            <label for={'output-' + id}>
+              <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              {label}
+            </label>
+          </>
+        ))}
+        {specification.map(item => (
+          <article id={'preview-' + item.id} aria-labelledby={'title-' + item.id}>
+            <p class="folio"><span>{t('Pharmacy licence', 'Autorisation d’ouverture d’une pharmacie')}</span><span>{t('Fictional draft', 'Exemple fictif')}</span></p>
+            <h3 id={'title-' + item.id}>{item.title}</h3>
+            {item.id === 'flow' ? (
+              <ol>
+                {item.rows.map(([step, description]) => (
+                  <li><strong>{step}</strong>{description}</li>
+                ))}
+              </ol>
+            ) : 'columns' in item ? (
+              <table aria-labelledby={'title-' + item.id}>
+                <thead>
+                  <tr>{item.columns.map(column => <th scope="col">{column}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {item.rows.map(([situation, response]) => (
+                    <tr><th scope="row">{situation}</th><td>{response}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <dl>
+                {item.rows.map(([term, description]) => (
+                  <div><dt>{term}</dt><dd>{description}</dd></div>
+                ))}
+              </dl>
+            )}
+          </article>
+        ))}
+      </div>
+    </fieldset>
+  </div>
+</section>
+
+<style>
+  #outputs {
+    padding-block: clamp(48px, 6vw, 88px);
+    background: var(--registry-paper-half);
+    color: var(--registry-ink);
+  }
+  .inner { width: var(--gt-width); margin-inline: auto; }
+  h2 { font-size: clamp(2rem, 3.8vw, 3.25rem); letter-spacing: -.04em; max-width: none; }
+  .intro {
+    max-width: 65ch;
+    margin-bottom: clamp(24px, 3vw, 40px);
+    color: var(--registry-body);
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    text-wrap: pretty;
+  }
+  fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+  legend, input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  input { grid-row: var(--row); }
+  .explorer {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(230px, 30%) minmax(0, 1fr);
+    gap: 6px clamp(24px, 4vw, 60px);
+  }
+  label {
+    display: flex;
+    align-items: center;
+    grid-column: 1;
+    gap: 1em;
+    min-height: 54px;
+    padding: 10px clamp(12px, 1.6vw, 22px);
+    border: 1px solid var(--registry-paper-rule);
+    border-radius: 6px;
+    background: var(--registry-white);
+    color: var(--registry-blue);
+    font-weight: 600;
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  label span { font: 600 .8125rem var(--registry-mono); }
+  label::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    margin-left: auto;
+  }
+  label:hover { background: var(--registry-active); }
+  input:checked + label {
+    color: var(--registry-white);
+    background: var(--registry-blue);
+    border-color: var(--registry-blue);
+  }
+  input:focus-visible + label {
+    outline: 3px solid var(--registry-stamp);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  /* Stack all previews in one grid area so the tallest sizes the menu at each width. */
+  article {
+    visibility: hidden;
+    /* Swap documents immediately, including under the global reduced-motion rule. */
+    transition-property: none;
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    padding: clamp(20px, 3vw, 40px);
+    border: 1px solid var(--registry-paper-rule);
+    border-radius: 8px;
+    background: var(--registry-white);
+    line-height: 1.5;
+    color: var(--registry-body);
+  }
+  /* The whole radio group precedes the preview in reading order. */
+  input:nth-of-type(1):checked ~ article:nth-of-type(1),
+  input:nth-of-type(2):checked ~ article:nth-of-type(2),
+  input:nth-of-type(3):checked ~ article:nth-of-type(3),
+  input:nth-of-type(4):checked ~ article:nth-of-type(4),
+  input:nth-of-type(5):checked ~ article:nth-of-type(5),
+  input:nth-of-type(6):checked ~ article:nth-of-type(6) { visibility: visible; }
+  .folio {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--registry-paper-rule);
+    font-size: .75rem;
+    color: var(--registry-blue);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .folio span { letter-spacing: .1em; }
+  h3 { font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -.025em; margin-bottom: 20px; }
+  ol, dl, dd { margin: 0; padding: 0; }
+  strong { display: block; }
+  dt, strong, th { color: var(--registry-ink); font-weight: 600; }
+  li { position: relative; margin-left: 2.75rem; }
+  li::marker { color: transparent; }
+  li::before {
+    content: counter(list-item);
+    position: absolute;
+    left: -2.75rem;
+    width: 1.85rem;
+    line-height: 1.85rem;
+    border-radius: 50%;
+    text-align: center;
+    background: var(--registry-blue-tint);
+    color: var(--registry-blue);
+    font-weight: 700;
+  }
+  li + li { margin-top: 16px; }
+  dl div + div { border-top: 1px solid var(--registry-paper-rule); padding-top: 14px; margin-top: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding-block: 12px; }
+  th:first-child { width: 38%; padding-right: 20px; }
+  thead th { color: var(--registry-blue); padding-top: 0; }
+  tbody tr { border-top: 1px solid var(--registry-paper-rule); }
+  @media (max-width: 760px) {
+    .explorer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    input { grid-row: auto; }
+    label { grid-column: auto; min-height: 48px; gap: 10px; font-size: .9375rem; }
+    label::after { display: none; }
+    article { grid-area: 4 / 1 / 5 / -1; margin-top: 8px; }
+    th:first-child { padding-right: 12px; }
+  }
+  @media (max-width: 440px) {
+    label { padding: 8px; justify-content: center; text-align: center; }
+    label span { display: none; }
+    article { padding: 18px 14px; }
+    table { font-size: .9375rem; overflow-wrap: anywhere; }
+  }
+  @media (forced-colors: active) {
+    input:checked + label { text-decoration: underline; }
+  }
+  @media print {
+    label, input, legend { display: none; }
+    .explorer { display: block; }
+    article { visibility: visible; margin-bottom: 16pt; break-inside: avoid; }
+  }
+</style>

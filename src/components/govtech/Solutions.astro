@@ -1,0 +1,128 @@
+---
+import GovTechPermit from '../GovTechPermit.astro';
+import StallFilm from './StallFilm.astro';
+import Icon from './ProductIcon.astro';
+import GovTechMarketplace from '../GovTechMarketplace.astro';
+import * as original from '../../data/govtech-site';
+import * as french from '../../data/fr/govtech-site';
+import { studioLocale } from '../../lib/govtech-locale';
+
+const { fr, t, link } = studioLocale(Astro.url.pathname);
+const { challenges, solutionPages } = fr ? french : original;
+---
+<section class="section" id="services" aria-labelledby="services-title">
+  <div class="section-inner">
+    <h2 id="services-title">{t('Choose a service.', 'Choisissez un service.')}</h2>
+    <ul class="services">
+      {solutionPages.map(({ key, label, summary, example, href }) => (
+        <li>
+          <a href={link(href)}>
+            <img src={'/illustrations/govtech/prints/' + key + '-sm.webp'} width="560" height="280" loading="lazy" alt="" />
+            <h3>{label}</h3>
+            <p>{summary}</p>
+            <span class="explore">{example} <Icon name="arrow" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="shortcuts">
+      <a class="inline-cta" href={link('/govtech/sectors/')}>{t('Explore services by sector', 'Découvrir les services par secteur')} <Icon name="arrow" size={17} /></a>
+      <a class="inline-cta" href="#film">{t('Watch the market permit film', 'Voir le film « L’étal 12 »')} <Icon name="arrow" size={17} /></a>
+      <a class="inline-cta" href="#marketplace">{t('Search starting configurations', 'Rechercher une configuration de départ')} <Icon name="arrow" size={17} /></a>
+    </div>
+  </div>
+</section>
+<section class="section section-muted" id="challenges" aria-labelledby="challenges-title">
+  <div class="section-inner challenges">
+    <h2 id="challenges-title">{t('What would you like to change?', 'Que souhaitez-vous changer ?')}</h2>
+    <div>
+      {challenges.map(({ label, description, href, action }) => (
+        <div class="challenge">
+          <h3>{label}</h3>
+          <p>{description}</p>
+          <a class="inline-cta" href={link(href)}>{action} <Icon name="arrow" size={17} /></a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<section class="section" aria-labelledby="market-story">
+  <div class="section-inner market">
+    <div>
+      <p class="eyebrow">{t('Market stall permit', 'Permis de vente au marché')}</p>
+      <h2 id="market-story">{t('One less trip to the council office.', 'Un déplacement de moins à la mairie.')}</h2>
+      <p>{t('A trader asks if the inspector could send the report straight to the permit office. Watch what changes for her, then try the rule the officer uses to decide when the application is ready.', 'Une commerçante propose que l’inspecteur envoie son rapport directement à la mairie. Voyez ce que cela change pour elle, puis vérifiez quand l’agente peut se prononcer.')}</p>
+      <a class="inline-cta" href="#how">{t('Try the permit example', 'Essayer l’exemple du permis')} <Icon name="arrow" size={17} /></a>
+    </div>
+    <StallFilm />
+  </div>
+</section>
+<GovTechPermit />
+<GovTechMarketplace />
+
+<style>
+  #services .section-inner { padding-top: clamp(24px, 3.5vw, 52px); }
+  #services h2 { margin-bottom: 12px; }
+  .services { padding: 0; list-style: none; margin: 0; }
+  .services a {
+    display: grid;
+    grid-template-columns: minmax(110px, 17%) minmax(0, 1fr) minmax(220px, 25%);
+    grid-template-areas: "image heading link" "image summary link";
+    align-items: center;
+    gap: 6px 3.5%;
+    color: var(--registry-body);
+    border-bottom: 1px solid var(--registry-paper-rule);
+    padding-block: clamp(18px, 2vw, 28px);
+    text-decoration: none;
+  }
+  img { grid-area: image; width: 100%; display: block; height: auto; }
+  .services h3 { grid-area: heading; align-self: end; font-size: clamp(1.35rem, 2.2vw, 1.8rem); margin: 0; }
+  .services p { grid-area: summary; align-self: start; max-width: 46ch; margin: 0; }
+  .explore, .inline-cta {
+    display: inline-flex;
+    gap: .55em;
+    align-items: center;
+    color: var(--registry-blue);
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 600;
+    min-height: 42px;
+  }
+  .explore { grid-area: link; justify-content: space-between; }
+  .services a:hover .explore { text-decoration: underline; text-underline-offset: 4px; }
+  .services a:hover h3 { color: var(--registry-blue); }
+  .shortcuts { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 20px; }
+  .market, .challenges {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: clamp(32px, 6vw, 92px);
+    align-items: start;
+  }
+  .market { align-items: center; }
+  .market p:not(.eyebrow) { font-size: var(--type-lg); }
+  .challenge + .challenge { border-top: 1px solid var(--registry-paper-rule); padding-top: 24px; margin-top: 18px; }
+  .challenge p { margin: 0 0 4px; }
+  @media screen and (min-width: 801px) {
+    .challenges h2 { position: sticky; top: 104px; }
+  }
+  @media (max-width: 800px) {
+    .challenges, .market { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .challenges h2 { margin: 0; }
+    .services a {
+      grid-template-columns: 30% minmax(0, 1fr);
+      grid-template-areas: "image heading" "image summary" "image link";
+      gap: 8px 24px;
+    }
+    .services .explore { justify-content: start; min-height: 0; }
+  }
+  @media (max-width: 560px) {
+    .services a {
+      grid-template-columns: 29% minmax(0, 1fr);
+      grid-template-areas: "image heading" "image link" "summary summary";
+      gap: 5px 16px;
+    }
+    .services h3 { font-size: 1.25rem; }
+    .services .explore { font-size: .95rem; line-height: 1.3; gap: 8px; }
+    .services p { margin-top: 6px; font-size: 1rem; }
+  }
+</style>

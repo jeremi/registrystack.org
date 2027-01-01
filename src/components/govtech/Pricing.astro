@@ -1,0 +1,320 @@
+---
+import type { StudioPage } from '../../data/govtech-site';
+import { govtechEnquiry } from '../../lib/govtech-enquiry';
+import { studioLocale } from '../../lib/govtech-locale';
+import { buildWeekFee, classification, countries, fiscalYear, groups, money, plans, priceFor } from '../../lib/govtech-pricing';
+import Icon from './ProductIcon.astro';
+
+interface Props { page: StudioPage }
+const { page } = Astro.props;
+const { t, fr, link, en, english, locale } = studioLocale(Astro.url.pathname);
+const labels = {
+  LIC: t('Low income', 'Faible revenu'),
+  LMC: t('Lower middle income', 'Revenu intermédiaire, tranche inférieure'),
+  UMC: t('Upper middle income', 'Revenu intermédiaire, tranche supérieure'),
+  HIC: t('High income', 'Revenu élevé'),
+};
+const tools = [
+  {
+    key: 'designer', name: 'Service Designer', icon: 'decision',
+    task: t('Design a service and export its specification for any platform.', 'Concevez la démarche et exportez le cahier des charges pour la plateforme de votre choix.'),
+  },
+  {
+    key: 'builder', name: 'Service Builder', icon: 'build',
+    task: t('Build and test on Registry Stack. Includes Service Designer.', 'Créez et testez le service sur Registry Stack. Service Designer inclus.'),
+  },
+] as const;
+const features = [
+  [t('Design review', 'Conception'), t('Review rules together', 'Relecture en équipe'), t('Track changes and approvals', 'Suivi des révisions et des validations')],
+  [t('Testing in Builder', 'Tests dans Builder'), t('Test individual cases', 'Tests par scénario'), t('Integration tests and version comparison', 'Tests entre systèmes et par version')],
+  [t('Shared AI allowance (planned)', 'Forfait d’IA partagé (prévu)'), t('Standard', 'Standard'), t('Higher', 'Étendu')],
+  [t('Support for the tools', 'Assistance sur les outils'), t('Standard', 'Standard'), t('Priority', 'Prioritaire')],
+];
+const week = link('/govtech/services/#build-week');
+---
+
+<section class="section-inner plans" aria-labelledby="price-title">
+  <div class="opening">
+    <p class="eyebrow">{t('GovTech Studio pricing', 'Tarifs de GovTech Studio')}</p>
+    <h1 id="price-title">{page.title}</h1>
+    <p class="lead">{page.lead}</p>
+  </div>
+  <div id="lookup" hidden>
+    <label for="country">{t('Country of the public institution', 'Pays de l’administration')}</label>
+    <select id="country" aria-describedby="basis">
+      <option value="">{t('Choose a country', 'Choisir un pays')}</option>
+      {countries(fr).map(({code, name}) => <option value={code}>{name}</option>)}
+    </select>
+    <p id="basis">{t('This sets your rate even if a partner pays.', 'Le tarif dépend du pays de l’administration, quel que soit le financeur.')}</p>
+    <span class="sr" id="rate-status" role="status"></span>
+  </div>
+  <div class="comparison">
+    <table aria-labelledby="price-title">
+      <thead>
+        <tr>
+          <th scope="col">{t('Annual price', 'Tarif annuel')}<small>{t('Per active service, before tax', 'Par démarche active, hors taxes')}</small></th>
+          <th scope="col">Starter<small>{t('For one team', 'Pour une équipe')}</small></th>
+          <th scope="col">Pro<small>{t('For more complex services', 'Pour les services complexes')}</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        {tools.map(tool => (
+          <tr id={tool.key} class="product">
+            <th scope="row">
+              <a href={link('/govtech/service-' + tool.key + '/')}><Icon name={tool.icon} size={22} />{tool.name}</a>
+              <small>{tool.task}</small>
+              {tool.key === 'builder' && <span class="compact">{t('Includes Designer', 'Designer inclus')}</span>}
+            </th>
+            {plans.map(plan => (
+              <td>
+                <a class="rate" id={tool.key + '-' + plan.toLowerCase()}
+                  href={link(govtechEnquiry(tool.name, 'proposal') + '&plan=' + plan)}>
+                  <span class="from">{t('From', 'À partir de')}</span>
+                  <strong>{!fr && <span class="currency">US$</span>}<span class="amount">{priceFor('LIC', tool.name, plan).toLocaleString(locale)}</span>{fr && <span class="currency"> $ US</span>}</strong>
+                  <span class="quote">{t('Get a quote', 'Demander un devis')} <Icon name="arrow" size={15}/></span>
+                  <span class="sr">{tool.name} {plan}</span>
+                </a>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      <tbody class="features">
+        {features.map(([label, starter, pro]) => (
+          <tr><th scope="row">{label}</th><td>{starter}</td><td>{pro}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="included">
+    <p><Icon name="check" size={19}/>{t('Unlimited collaborators', 'Nombre illimité de participants')}</p>
+    <p><Icon name="check" size={19}/>{t('Export your work on either plan', 'Export inclus dans les deux formules')}</p>
+    <p><Icon name="check" size={19}/>{t('Extra AI spending only with your approval', 'Dépenses d’IA supplémentaires soumises à votre accord')}</p>
+  </div>
+  <div class="invitation">
+    <p>{t('We invite selected organisations and partners to try both tools.', 'Nous invitons les organisations et partenaires sélectionnés à tester les deux outils.')} <a href={link('/govtech/evaluation/')}>{t('How invitations work', 'Modalités d’accès')}</a></p>
+    <a class="button button-primary" href={link(govtechEnquiry('GovTech Studio', 'preview'))}>{t('Request access', 'Demander un accès')} <Icon name="arrow" size={17}/></a>
+  </div>
+</section>
+
+<section class="section section-muted" id="guided" aria-labelledby="guided-title">
+  <div class="section-inner guided">
+    <div>
+      <p class="eyebrow">Service Build Week</p>
+      <h2 id="guided-title">{t('Build your first prototype in a week.', 'Un premier prototype en cinq jours.')}</h2>
+      <p>{t('Work with an accredited local partner or the GovTech Studio team for five days. Your team learns to design and test a service and keeps the specification, code, configuration and tests.', 'Avec un partenaire local accrédité ou l’équipe de GovTech Studio, apprenez à concevoir et à tester une démarche. Vous repartez avec le cahier des charges, le code, la configuration et les tests.')}</p>
+      <p class="week-fee">{t('From', 'À partir de')} {money(buildWeekFee, fr)}</p>
+      <p>{t('One order covers the workshop and 12 months of Service Builder Starter, including Service Designer.', 'Une seule commande couvre l’atelier et 12 mois de Service Builder Starter, avec Service Designer.')}</p>
+      <a class="inline-cta" href={week}>{t('Explore Service Build Week', 'Découvrir le programme de l’atelier')} <Icon name="arrow" size={17}/></a>
+    </div>
+    <img src="/illustrations/govtech/partners.webp" width="1242" height="613" alt="" loading="lazy" />
+  </div>
+</section>
+
+<section class="section-inner programme" aria-labelledby="programme-title">
+  <div>
+    <h2 id="programme-title">{t('Working across several services or institutions?', 'Vous pilotez plusieurs projets ou accompagnez plusieurs administrations ?')}</h2>
+    <p>{t('Agree a fixed annual price for the services your teams work on at the same time. Ask for a quote with volume discounts and a shared AI allowance. You can include expert days for training or technical reviews.', 'Fixez un budget annuel selon le nombre de démarches à mener de front. Demandez un devis avec des tarifs dégressifs et un forfait d’IA commun. Vous pouvez aussi prévoir des journées de formation ou d’expertise technique.')}</p>
+    <a class="inline-cta" href={link(govtechEnquiry(t('Programme agreement', 'Accord de programme'), 'proposal'))}>{t('Request a programme quote', 'Demander un devis pour le programme')} <Icon name="arrow" size={17}/></a>
+  </div>
+  <div>
+    <h3>{t('Funding through a partner', 'Financement par un partenaire')}</h3>
+    <p>{t('A local integrator or a development partner can pay for several teams. Each institution controls access to its projects.', 'Un intégrateur local ou un bailleur de fonds peut financer plusieurs équipes. Chaque administration garde la maîtrise des accès à ses projets.')}</p>
+    <a href={link('/govtech/partners/')}>{t('Working with partners', 'Travailler avec des partenaires')}</a>
+    <h3>{t('Private installation of GovTech Studio', 'Installation privée de GovTech Studio')}</h3>
+    <p>{t('Ask for a separate quote to install the design and build tools on your premises or in a dedicated environment. You can run your public service on your own infrastructure with either plan.', 'L’installation des outils de conception et de développement sur site ou dans un environnement dédié fait l’objet d’un devis séparé. Les deux formules vous permettent d’héberger votre service public sur votre propre infrastructure.')}</p>
+    <a href={link(govtechEnquiry(t('Private installation', 'Installation privée'), 'proposal'))}>{t('Discuss a private installation', 'Étudier une installation privée')}</a>
+  </div>
+</section>
+
+<section class="section-inner answers" aria-labelledby="terms-title">
+  <div>
+    <h2 id="terms-title">{t('What does the price cover?', 'Que comprend le tarif ?')}</h2>
+    <p>{t('The subscription covers the tools Aubex hosts for you. Implementation, hosting and support for the live service are separate.', 'L’abonnement couvre les outils hébergés par Aubex. La mise en œuvre, l’hébergement et l’assistance en production font l’objet de prestations distinctes.')}</p>
+    <a class="inline-cta" href={link('/govtech/services/')}>{t('Compare optional services', 'Voir les prestations facultatives')} <Icon name="arrow" size={17}/></a>
+  </div>
+  <div>
+    <details id="all-rates">
+      <summary>{t('How do prices vary by country?', 'Comment les tarifs varient-ils selon le pays ?')}</summary>
+      <p>{t('We use the', 'Nous appliquons la')} <a href={classification} hreflang={english}>{t('World Bank income groups', 'classification des pays par revenu de la Banque mondiale')}{en} ↗</a> {t('for fiscal year ', 'pour l’exercice ')}{fiscalYear}. {t('The public institution’s country sets the rate, whoever pays.', 'Le tarif dépend du pays de l’administration, quel que soit le financeur.')}</p>
+      <table>
+        <caption>{t('Annual price in USD per active service, before tax', 'Tarif annuel en USD par démarche active, hors taxes')}</caption>
+        <thead><tr><th scope="col">{t('Income group and product', 'Tranche de revenu et produit')}</th><th scope="col">Starter</th><th scope="col">Pro</th></tr></thead>
+        <tbody>
+          {groups.map(key => tools.map(tool => (
+            <tr>
+              <th scope="row">{labels[key]}<br />{tool.name}</th>
+              {plans.map(plan => <td>{money(priceFor(key, tool.name, plan), fr)}</td>)}
+            </tr>
+          )))}
+        </tbody>
+      </table>
+      <p>{t('If your country is missing,', 'Si votre pays ne figure pas dans la liste,')} <a href={link(govtechEnquiry(page.label, 'proposal'))}>{t('ask us for a quote', 'demandez-nous un devis')}</a>.</p>
+    </details>
+    <details>
+      <summary>{t('What counts as one active service?', 'Comment compter les démarches en cours ?')}</summary>
+      <p>{t('Pharmacy licensing is one service. Its forms, staff reviews and tests all count together. Once you archive the project, you can use the time left and any remaining AI allowance in your quote for another service.', 'L’autorisation d’ouverture d’une pharmacie compte pour une démarche, du formulaire à l’instruction du dossier, tests compris. Après avoir archivé le projet, vous pouvez consacrer le temps restant et le solde du forfait d’IA prévu au devis à une autre démarche.')}</p>
+    </details>
+    <details>
+      <summary>{t('When would we need Pro?', 'Quand choisir Pro ?')}</summary>
+      <p>{t('With Starter, your team can complete and export its work. Pro helps when rules change. In Designer, trace a policy change to the affected requirements and coordinate approvals. In Builder, run the agreed tests against connected test systems and compare the results with the previous version.', 'Avec Starter, vous pouvez mener votre projet à terme et en exporter les fichiers. Pro facilite les mises à jour. Dans Designer, repérez les exigences touchées par un changement de réglementation et coordonnez les validations. Dans Builder, relancez les tests avec les systèmes partenaires en environnement de test et comparez les résultats à ceux de la version précédente.')}</p>
+    </details>
+    <details>
+      <summary>{t('How much AI can we use?', 'Comment fonctionne le forfait d’IA ?')}</summary>
+      <p>{t('Your quote specifies which hosted AI features it covers, the annual allowance your team shares and the rate for extra usage. The allowance excludes fees for external AI coding agents.', 'Le devis précise les fonctions d’IA hébergée qu’il couvre, le forfait annuel partagé par votre équipe et le tarif des utilisations supplémentaires. Le forfait ne couvre pas les frais liés aux assistants de programmation externes.')}</p>
+      <p>{t('We plan to pause hosted AI automatically at the limit. You would still be able to edit and export your work. We only charge for additional usage you approve.', 'Nous prévoyons de suspendre automatiquement l’IA hébergée une fois le forfait épuisé. Vous pourriez toujours modifier et exporter votre travail. Toute consommation supplémentaire nécessite votre accord.')}</p>
+    </details>
+    <details>
+      <summary>{t('What happens when the subscription ends?', 'Que se passe-t-il à la fin de l’abonnement ?')}</summary>
+      <p>{t('Export your work before access ends. Keep the specification, code, configuration and tests. Code we write for your service is open source unless we both agree an exception in writing.', 'Exportez vos travaux avant la fin de l’abonnement. Vous gardez le cahier des charges, le code, la configuration et les tests. Le code que nous écrivons pour votre service est open source par défaut, sauf accord écrit explicite entre vous et Aubex.')}</p>
+      <p>{t('Your team or a provider can keep running the service on premises or in your own cloud without a Studio subscription. The open-source Registry Stack core has no licence fee.', 'Votre équipe ou un prestataire peut continuer à exploiter le service sur site ou dans votre cloud sans abonnement à Studio. Le cœur open source de Registry Stack est utilisable sans frais de licence.')}</p>
+    </details>
+  </div>
+</section>
+
+<script>
+  import { groupFor, priceFor, readQuote } from '../../lib/govtech-pricing';
+
+  const country = document.querySelector<HTMLSelectElement>('#country')!;
+  const alternate = document.querySelector<HTMLAnchorElement>('header .language')!;
+  const locale = document.documentElement.lang;
+  const start = new URLSearchParams(location.search).get('country');
+  if (start && groupFor(start)) country.value = start;
+
+  function update() {
+    const group = groupFor(country.value);
+    const search = group ? new URLSearchParams({country: country.value}).toString() : '';
+    alternate.search = search;
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a.rate')) {
+      const params = new URLSearchParams(link.search);
+      params.delete('country');
+      const quote = readQuote(params)!;
+      if (group) params.set('country', country.value);
+      link.search = params.toString();
+      link.querySelector<HTMLElement>('.from')!.hidden = !!group;
+      link.querySelector('.amount')!.textContent = priceFor(group ?? 'LIC', quote.context, quote.plan).toLocaleString(locale);
+    }
+    const place = country.selectedOptions[0].text;
+    document.getElementById('rate-status')!.textContent = locale === 'fr'
+      ? (group ? 'Tarifs annuels pour ' + place : 'Tarifs de départ')
+      : (group ? 'Annual prices for ' + place : 'Starting prices');
+  }
+
+  country.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+  update();
+  document.getElementById('lookup')!.hidden = false;
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .section-inner { max-width: 1080px; }
+  .opening { text-align: center; max-width: 900px; margin: auto; }
+  .eyebrow { margin-bottom: 12px; }
+  h1 { font-size: clamp(2.4rem, 4.1vw, 3.55rem); line-height: 1.06; margin: 0 0 18px; text-wrap: balance; }
+  .lead { font-size: clamp(1.08rem, 1.54vw, 1.3rem); max-width: 62ch; line-height: 1.45; margin: 0 auto; }
+  .inline-cta { display: inline-flex; gap: 8px; align-items: center; line-height: 1.45; min-height: 40px; margin: 0; }
+  #lookup { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 9px 18px; margin-top: 30px; }
+  #basis { flex-basis: 100%; margin: 0; font-size: .94rem; text-align: center; color: var(--registry-muted); }
+  label { color: var(--registry-ink); font-weight: 600; }
+  select {
+    background: white;
+    color: var(--registry-ink);
+    font: inherit;
+    width: min(100%, 316px);
+    min-width: 0;
+    height: 47px;
+    padding: 8px 12px;
+    border: 1px solid #879bb2;
+    border-radius: 8px;
+    text-overflow: ellipsis;
+  }
+  select:focus-visible, summary:focus-visible { outline: 3px solid var(--registry-blue); outline-offset: 3px; }
+  .comparison { margin-top: 30px; border: 1px solid var(--registry-blue-rule); border-radius: 16px; }
+  table { width: 100%; border-collapse: collapse; line-height: 1.4; color: var(--registry-ink); }
+  .comparison table { table-layout: fixed; }
+  th { text-align: left; font-weight: 600; }
+  .comparison :is(td, th) { padding: 14px clamp(14px, 2.2vw, 30px); }
+  .comparison thead th { background: var(--registry-paper); font-size: clamp(1.25rem, 2.2vw, 1.75rem); letter-spacing: -.025em; padding-block: 20px; }
+  .comparison thead th:first-child { width: 40%; font-size: 1.15rem; border-top-left-radius: 15px; }
+  .comparison thead th:last-child { border-top-right-radius: 15px; }
+  .comparison :is(td, th) + :is(td, th) { border-left: 1px solid var(--registry-rule); text-align: center; }
+  .comparison tbody tr { border-top: 1px solid var(--registry-rule); }
+  .comparison small, .compact { display: block; color: var(--registry-body); font-size: .97rem; font-weight: 400; margin-top: 4px; letter-spacing: 0; }
+  .compact { display: none; }
+  .product th a { display: inline-flex; align-items: center; gap: 10px; font-size: clamp(1.125rem, 1.9vw, 1.35rem); color: var(--registry-ink); }
+  .product :global(svg) { color: var(--registry-blue); }
+  .comparison .product td { padding: 6px; }
+  .rate { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 0; border-radius: 10px; }
+  .rate:hover, .rate:focus-visible { text-decoration: none; background: var(--registry-paper-half); }
+  .rate:hover .quote { text-decoration: underline; }
+  .rate strong { white-space: nowrap; font-weight: 600; color: var(--registry-ink); font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.15; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .currency { font-size: .64em; letter-spacing: -.025em; }
+  .currency:first-child { margin-right: .12em; }
+  .from { color: var(--registry-muted); font-size: .93rem; font-weight: 400; }
+  .quote { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: .95rem; font-weight: 600; margin-top: 4px; }
+  .features { font-size: 1rem; }
+  .features td { color: var(--registry-body); }
+  .included { display: flex; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; margin-block: 22px 32px; }
+  .included p { display: flex; align-items: flex-start; gap: 7px; color: var(--registry-body); margin: 0; font-size: .98rem; line-height: 1.45; }
+  .included :global(svg) { color: var(--registry-blue); margin-top: 2px; }
+  .invitation { display: flex; align-items: center; justify-content: space-between; gap: 18px 36px; border-radius: 14px; padding: 24px 30px; background: var(--registry-paper-half); }
+  .invitation p { margin: 0; font-size: 1.08rem; line-height: 1.55; }
+  .invitation .button { flex: none; }
+  .invitation p a, details a, .programme a:not(.inline-cta) { text-decoration: underline; text-underline-offset: 3px; }
+  .guided, .answers, .programme { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 6vw, 80px); }
+  .guided { align-items: center; }
+  .week-fee { color: var(--registry-ink); font-size: 1.45rem; font-weight: 600; margin-bottom: 6px; }
+  img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .section-inner h2 { font-size: clamp(1.85rem, 3.1vw, 2.8rem); margin: 0 0 16px; }
+  .programme h3 { margin: 0 0 10px; }
+  .programme a + h3 { margin-top: 32px; }
+  .programme p { margin-bottom: 10px; }
+  .answers { border-top: 1px solid var(--registry-rule); grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  details { border-top: 1px solid var(--registry-rule); }
+  details:last-child { border-bottom: 1px solid var(--registry-rule); }
+  summary { color: var(--registry-ink); cursor: pointer; font-size: 1.12rem; font-weight: 600; padding-block: 18px; line-height: 1.45; }
+  details p, details table { font-size: 1rem; line-height: 1.5; }
+  details table { margin-block: 20px; }
+  caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
+  details :is(td, th) { text-align: right; padding: 10px 0 10px 10px; border-bottom: 1px solid var(--registry-rule); }
+  details tr th:first-child { text-align: left; padding-left: 0; }
+  details tbody th { font-weight: 400; }
+  details td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (max-width: 830px) {
+    .answers, .programme, .guided { grid-template-columns: minmax(0,1fr); gap: 28px; }
+    .guided img { width: min(90%,420px); margin-inline: auto; }
+    .invitation { flex-direction: column; text-align: center; }
+    .included { flex-direction: column; }
+    .comparison small { font-size: .9rem; }
+    .quote { font-size: .9rem; }
+    .product th :global(svg) { display: none; }
+    .comparison :is(td, th) { padding: 12px; }
+  }
+  @media (max-width: 640px) {
+    #lookup { flex-direction: column; margin-top: 22px; }
+    .comparison { margin-top: 22px; }
+    .comparison :is(td, th) { padding: 12px 7px; overflow-wrap: anywhere; }
+    .comparison thead th { padding-block: 14px; font-size: 1.125rem; }
+    .comparison thead th:first-child { width: 35%; font-size: .96rem; }
+    .comparison thead small { font-size: .82rem; }
+    .product small, .comparison thead th:not(:first-child) small, .quote :global(svg) { display: none; }
+    .compact { display: block; font-size: .82rem; }
+    .comparison .product td { padding: 4px; }
+    .product th a { font-size: 1rem; line-height: 1.2; }
+    .from, .quote { font-size: .8rem; }
+    .rate { padding: 8px 0; }
+    .rate strong { font-size: clamp(1rem, 4.95vw, 1.7rem); }
+    .features { font-size: .89rem; }
+    .comparison .features :is(td, th) { padding-inline: 5px; }
+    details table { font-size: clamp(.8rem, 3.7vw, .92rem); }
+    details :is(th, td) { padding-left: 5px; }
+    details tbody th { overflow-wrap: anywhere; }
+    .invitation { padding: 22px 16px; }
+  }
+  @media print {
+    .invitation, .quote, .included :global(svg), .inline-cta { display: none; }
+    .comparison, .guided { break-inside: avoid; }
+  }
+</style>

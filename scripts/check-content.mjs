@@ -630,7 +630,7 @@ const mediaPlacements = [
 // by accident.
 const mediaFileSet = new Set(Object.entries(mediaNames).flatMap(([component, names]) =>
   [...names].flatMap((name) => [...mediaFiles[component](name), ...frenchMediaFiles[component](name)])));
-const pageSources = [...listAstroFiles('src'), 'scripts/build-og.mjs'].map(readSource).join('\n');
+const pageSources = [...listAstroFiles('src'), 'scripts/build-og.mjs', 'scripts/build-govtech-root.mjs'].map(readSource).join('\n');
 const mediaFolders = ['public/illustrations', 'public/illustrations/fr', 'public/films'];
 for (const folder of mediaFolders) {
   for (const entry of existsSync(resolve(folder)) ? readdirSync(resolve(folder)) : []) {

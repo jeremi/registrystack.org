@@ -1,0 +1,126 @@
+---
+import { registryStack } from '../../lib/govtech-links';
+import ExampleSteps from './ExampleSteps.astro';
+import Icon from './ProductIcon.astro';
+import { correctionSteps as englishCorrectionSteps } from '../../data/govtech-delivery.ts';
+import { correctionSteps as frenchCorrectionSteps } from '../../data/fr/govtech-delivery.ts';
+import { studioLocale } from '../../lib/govtech-locale';
+
+const { fr, t, link, en, english } = studioLocale(Astro.url.pathname);
+const correctionSteps = fr ? frenchCorrectionSteps : englishCorrectionSteps;
+---
+<section class="section" id="process" aria-labelledby="process-title">
+  <div class="section-inner">
+    <div class="section-heading">
+      <p class="eyebrow">{t('Civil registration · Fictional example', 'État civil · Exemple fictif')}</p>
+      <h2 id="process-title">{t('Follow one change from policy to release.', 'Comment ajouter le numéro de téléphone au formulaire de rectification ?')}</h2>
+      <p>{t('Residents can already ask the office to correct their address. The office wants to accept requests to correct phone numbers too.', 'Les usagers peuvent déjà demander au service de l’état civil de corriger leur adresse. Les agents souhaitent étendre cette démarche au numéro de téléphone.')}</p>
+    </div>
+    <ExampleSteps name="correction-step" legend={t('Choose a stage to see what the team checks.', 'Choisissez une étape pour voir ce que vérifie l’équipe.')}
+      steps={correctionSteps.map(step => ({
+        id: 'step-' + step.id,
+        panelId: 'example-' + step.id,
+        label: step.label,
+        title: step.title,
+        action: step.body,
+        source: step.document,
+        owner: step.owner,
+        fields: step.rows,
+      }))} />
+  </div>
+</section>
+<section class="section section-muted" id="ai" aria-labelledby="ai-title">
+  <div class="section-inner">
+    <div class="section-heading">
+      <p class="eyebrow">{t('Working with AI', 'Travailler avec l’IA')}</p>
+      <h2 id="ai-title">{t('What does your team decide?', 'Quelles décisions reviennent à votre équipe ?')}</h2>
+      <p>{t('Choose the tools and information your team can use. AI can suggest a change and draft tests. Your staff decide which rules to adopt and whether the results meet them.', 'Choisissez les outils et les informations que votre équipe peut utiliser. L’IA peut proposer une modification et préparer des tests. Vos agents décident des règles à retenir et vérifient que les résultats les respectent.')}</p>
+    </div>
+    <div class="decisions">
+      <div>
+        <Icon name="decision" size={29}/>
+        <h3>{t('Agree on a rule', 'Définir la règle')}</h3>
+        <p>{t('Start with a policy, a blank form or a conversation with staff. Ask AI to find a gap. Check the source and record what the service should do.', 'Partez d’un texte réglementaire, d’un formulaire vierge ou d’un échange avec les agents. Demandez à l’IA de repérer un cas oublié. Vérifiez le texte de référence et précisez ce que le service doit faire.')}</p>
+        <a class="link" href={link('/govtech/service-designer/')}>{t('Explore Service Designer', 'Découvrir Service Designer')} <Icon name="arrow" size={17}/></a>
+      </div>
+      <div>
+        <Icon name="build" size={29}/>
+        <h3>{t('Test the implementation', 'Tester le service')}</h3>
+        <p>{t('Bring an existing specification or use the one your team agreed in Designer. Use AI to draft configuration and tests, then try the service with fictional data.', 'Partez de votre cahier des charges ou de celui que votre équipe a validé dans Service Designer. Demandez à l’IA de proposer une configuration et des tests. Essayez ensuite le service avec des données fictives.')}</p>
+        <a class="link" href={link('/govtech/service-builder/')}>{t('Explore Service Builder', 'Découvrir Service Builder')} <Icon name="arrow" size={17}/></a>
+      </div>
+      <div>
+        <Icon name="check" size={29}/>
+        <h3>{t('Approve the change', 'Approuver la modification')}</h3>
+        <p>{t('Your institution approves the release. Your operator puts it into use. The service can run the approved rules without an AI model.', 'Votre institution approuve la nouvelle version. L’exploitant la met en production. Le service peut appliquer les règles approuvées sans modèle d’IA.')}</p>
+        <a class="link" href={link('/govtech/demo/')}>{t('Try the AI demo', 'Essayer la démo')} <Icon name="arrow" size={17}/></a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="integrations" aria-labelledby="integrations-title">
+  <div class="section-inner split">
+    <div>
+      <p class="eyebrow">{t('Open standards', 'Normes ouvertes')}</p>
+      <h2 id="integrations-title">{t('Keep the systems that work.', 'Conservez les systèmes qui vous conviennent.')}</h2>
+      <p class="lead">{t('You decide which system holds the official record. Residents can ask to change a phone number through the portal they already use.', 'Vous décidez quel système tient le registre officiel. Les usagers peuvent demander la correction de leur numéro de téléphone sur leur portail habituel.')}</p>
+      <a class="link" href={link('/govtech/security/')}>{t('Security and sovereignty', 'Sécurité et souveraineté')} <Icon name="arrow" size={17}/></a>
+    </div>
+    <dl>
+      <div>
+        <dt>{t('Keep your sign-in', 'Conserver les comptes existants')}</dt>
+        <dd>{t('Staff can use their existing accounts if your identity provider supports the', 'Vos agents peuvent garder leur compte si votre fournisseur d’identité prend en charge les fonctions')} <a href="https://docs.registrystack.org/operate/advanced/connect-an-oidc-issuer/" hreflang={english}>OpenID Connect{en}</a> {t('features the service needs. You decide what each role can do.', 'nécessaires au service. Vous définissez les droits associés à chaque rôle.')}</dd>
+      </div>
+      <div>
+        <dt>{t('Connect the portal', 'Raccorder le portail')}</dt>
+        <dd>{t('Base Registry Engine provides an', 'Base Registry Engine fournit une')} <a href="https://docs.registrystack.org/reference/breg-api/" hreflang={english}>{t('OpenAPI description', 'description OpenAPI')}{en}</a> {t('of the requests the portal can make and the replies it can expect. Your developers use it to build and test the connection.', 'des demandes que le portail peut envoyer et des réponses qu’il peut recevoir. Vos développeurs s’en servent pour établir et tester la connexion.')}</dd>
+      </div>
+      <div>
+        <dt>{t('Change supplier', 'Changer de prestataire')}</dt>
+        <dd>{t('A new team can use the same description and tests to maintain the connection. The register checks permission before it updates a phone number.', 'Une autre équipe peut reprendre la maintenance de la connexion avec la même description et les mêmes tests. Le registre vérifie les droits avant de modifier un numéro de téléphone.')}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+<section class="section-muted" id="technology" aria-labelledby="technology-title">
+  <div class="section-inner split">
+    <div>
+      <p class="eyebrow">{t('Software and operations', 'Logiciels et exploitation')}</p>
+      <h2 id="technology-title">{t('Who can make the next change?', 'Qui pourra effectuer la prochaine modification ?')}</h2>
+      <p class="lead">{t('You keep the specification, configuration and tests. Your team or a provider you choose can update the service and run the tests again.', 'Vous conservez le cahier des charges, la configuration et les tests. Votre équipe ou le prestataire de votre choix peut modifier le service et relancer les tests.')}</p>
+      <a class="link" href={link('/govtech/services/#running')}>{t('Compare operating options', 'Comparer les options d’exploitation')} <Icon name="arrow" size={17}/></a>
+    </div>
+    <dl>
+      <div>
+        <dt>{t('Hosted tools', 'Outils hébergés')}</dt>
+        <dd>{t('Aubex hosts both tools under commercial terms. Export the specification from', 'Aubex héberge les deux outils à des conditions commerciales. Exportez le cahier des charges depuis')} <a href={link('/govtech/service-designer/#specification')}>Service Designer</a> {t('to build on any platform. You can use Service Builder independently. Your live service can run without either tool.', 'pour réaliser le service sur la plateforme de votre choix. Vous pouvez utiliser Service Builder seul. Une fois en production, votre service peut fonctionner sans ces deux outils.')}</dd>
+      </div>
+      <div>
+        <dt>{t('Open-source software', 'Logiciels open source')}</dt>
+        <dd>{t('The', 'Le cœur de')} <a href={link(registryStack.home)}>Registry Stack</a> {t('core uses the', 'est distribué sous')} <a href="https://github.com/registrystack/registry-stack/blob/main/LICENSE" hreflang={english}>{t('Apache 2.0 licence', 'licence Apache 2.0')}{en}</a>{t('. It builds on open-source projects including PostgreSQL and Node.js. The code Aubex writes for your service is open source unless we explicitly agree an exception with you in writing.', '. Il s’appuie sur des projets open source comme PostgreSQL et Node.js. Le code qu’Aubex écrit pour votre service est open source par défaut, sauf accord écrit explicite entre vous et Aubex.')}</dd>
+      </div>
+      <div>
+        <dt>{t('Hosting and support', 'Hébergement et assistance')}</dt>
+        <dd>{t('Your IT team or a local partner can', 'Votre équipe informatique ou un partenaire local peut')} <a href={registryStack.selfHosting} hreflang={english}>{t('run the service', 'exploiter le service')}{en}</a> {t('on premises or in your own cloud. Aubex offers', 'sur site ou dans votre propre cloud. Aubex propose des prestations de')} <a href={link('/govtech/services/#implementation')}>{t('implementation and technical support', 'mise en œuvre et d’assistance technique')}</a>{t('. We quote separately for hosting and operations.', '. L’hébergement et l’exploitation font l’objet d’un devis séparé.')}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+<style>
+  .section-heading { max-width: 850px; }
+  .lead { font-size: var(--type-lg); }
+  .decisions, .split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 64px); }
+  .decisions > div { display: flex; flex-direction: column; align-items: start; padding-top: 24px; border-top: 1px solid var(--registry-blue-rule); }
+  .decisions :global(svg) { color: var(--registry-blue); }
+  .decisions h3 { margin-top: 18px; font-size: 1.4rem; }
+  .link { display: inline-flex; gap: 8px; align-items: center; min-height: 42px; margin-top: auto; font-weight: 600; }
+  .split { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 7vw, 112px); }
+  dl { margin: 0; }
+  dl div + div { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--registry-paper-rule); }
+  dt { color: var(--registry-ink); font-size: 1.25rem; font-weight: 600; letter-spacing: -.025em; }
+  dd { margin: 8px 0 0; line-height: 1.55; }
+  @media (max-width: 780px) {
+    .decisions, .split { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .decisions p { margin-bottom: 6px; }
+  }
+</style>

@@ -1,0 +1,206 @@
+---
+import Icon from './ProductIcon.astro';
+
+import { formExcerpt } from '../../data/fr/govtech-specification';
+import { studioLocale } from '../../lib/govtech-locale';
+
+const { t } = studioLocale(Astro.url.pathname);
+interface Props { designer: boolean }
+const { designer } = Astro.props;
+const features = designer ? [
+  {
+    label: t('Compare the sources', 'Comparer les sources'),
+    description: t('Ask AI to compare a form with the passages you supply. Flag requests your team needs to justify.', 'Demandez à l’IA de comparer un formulaire aux textes que vous lui fournissez. Repérez les exigences que votre équipe doit justifier.'),
+    title: t('Does the applicant need a letter?', 'La dirigeante doit-elle fournir une lettre ?'),
+    rows: [
+      [t('Form PH-01 · Field 4.2', 'Formulaire PH-01 · Rubrique 4.2'), t('“Upload a copy of your appointment letter.”', `« ${formExcerpt} »`)],
+      [t('Companies Act · CO-3', 'Loi sur les sociétés · CO-3'), t('The office must confirm the appointment with the Companies Office.', 'Le service doit faire confirmer le mandat par le Registre des sociétés.')],
+    ],
+    insight: t('Does the letter serve another purpose?', 'La lettre sert-elle à autre chose ?'),
+  },
+  {
+    label: t('Draft a simpler procedure', 'Simplifier la démarche'),
+    description: t('Turn staff knowledge into steps. Decide who checks each fact and what evidence they can use.', 'Décrivez les étapes avec les agents. Précisez qui vérifie chaque information et à partir de quels justificatifs.'),
+    title: t('What must the licensing office check?', 'Que doit vérifier le service chargé des autorisations ?'),
+    rows: [
+      [t('Applicant', 'Demandeuse'), t('Submit the application without a letter.', 'Déposer la demande sans joindre de lettre.')],
+      [t('Licensing office', 'Service chargé des autorisations'), t('Check identity. Ask the Companies Office to confirm registration and appointment.', 'Vérifier l’identité de la dirigeante. Demander au Registre des sociétés de confirmer l’immatriculation et le mandat.')],
+    ],
+    insight: t('Keep a way to challenge an outdated reply.', 'Permettre à la dirigeante de contester une réponse qui n’est plus à jour.'),
+  },
+  {
+    label: t('Look for exceptions', 'Prévoir les exceptions'),
+    description: t('Try a disputed record or a missing reply. Keep unanswered questions visible for the people who can settle them.', 'Testez le cas d’une fiche contestée ou d’une absence de réponse. Signalez les questions en suspens aux personnes qui peuvent les trancher.'),
+    title: t('What if the Companies Office doesn’t reply?', 'Et si le Registre des sociétés ne répond pas ?'),
+    rows: [
+      [t('Expected outcome', 'Résultat attendu'), t('The application stays open.', 'Le dossier reste ouvert.')],
+      [t('Staff action', 'Intervention des agents'), t('Ask the Companies Office for confirmation again.', 'Relancer le Registre des sociétés.')],
+    ],
+    insight: t('Who updates the applicant while they wait?', 'Qui tient la dirigeante informée pendant ce délai ?'),
+  },
+] : [
+  {
+    label: t('Configure the application', 'Configurer le formulaire'),
+    description: t('Ask AI to draft changes to the form and its checks. Review the differences with staff before you accept them.', 'Demandez à l’IA de proposer des modifications du formulaire et des contrôles. Examinez-les avec les agents avant de les accepter.'),
+    title: t('Apply without an appointment letter', 'Déposer une demande sans lettre de nomination'),
+    rows: [
+      [t('Company name and number', 'Nom et numéro d’immatriculation de la société'), t('Required', 'Obligatoires')],
+      [t('Appointment letter', 'Lettre de nomination'), t('Remove the required upload.', 'Ne plus exiger cette pièce au dépôt de la demande.')],
+    ],
+    insight: t('Keep a separate way to submit a letter if the applicant disputes the reply.', 'Prévoir un autre moyen de transmettre la lettre si la dirigeante conteste la réponse.'),
+  },
+  {
+    label: t('Connect the staff tasks', 'Organiser les tâches'),
+    description: t('Decide who can do each task and when. Your developers connect the workflow to existing systems.', 'Précisez qui peut intervenir à chaque étape et à quel moment. Vos développeurs relient la démarche à vos systèmes existants.'),
+    title: t('Check the company director', 'Vérifier le mandat de la dirigeante'),
+    rows: [
+      [t('Licensing officer', 'Agent chargé du dossier'), t('Verify the applicant’s identity.', 'Vérifier l’identité de la dirigeante.')],
+      [t('Companies Office', 'Registre des sociétés'), t('Confirm the company’s registration and the director’s current appointment.', 'Confirmer l’immatriculation de la société et la validité du mandat de la dirigeante.')],
+    ],
+    insight: t('A disputed reply goes back to staff for review.', 'En cas de contestation, les agents réexaminent le dossier.'),
+  },
+  {
+    label: t('Test the difficult cases', 'Tester les cas difficiles'),
+    description: t('Try the service as an applicant and an officer. Compare the result with your specification before release.', 'Testez la démarche du point de vue de la demandeuse puis de l’agent. Comparez le résultat au cahier des charges avant la mise en service.'),
+    title: t('What if the Companies Office doesn’t reply?', 'Et si le Registre des sociétés ne répond pas ?'),
+    rows: [
+      [t('Application', 'Demande'), t('Submitted without a letter', 'Déposée sans lettre')],
+      [t('Expected status', 'État attendu'), t('Pending', 'En attente')],
+    ],
+    insight: t('Prompt staff to check again. Leave the application open.', 'Inviter les agents à relancer le Registre des sociétés. Garder le dossier ouvert.'),
+  },
+];
+---
+<fieldset>
+  <legend>{designer
+    ? t('Explore the design of a fictional pharmacy licence', 'Conception de la démarche pour ouvrir une pharmacie, exemple fictif')
+    : t('Explore the implementation of a fictional pharmacy licence', 'Mise en œuvre de la démarche pour ouvrir une pharmacie, exemple fictif')}</legend>
+  <div class="explorer">
+    {features.map(({ label, description }, index) => (
+      <>
+        <input type="radio" name="feature" id={'feature-' + index} checked={index === 0}
+          aria-controls={'example-' + index} style={{ '--row': index + 1 }} />
+        <label for={'feature-' + index}>
+          <strong>{label}<Icon name="arrow" size={19}/></strong>
+          <span>{description}</span>
+        </label>
+      </>
+    ))}
+    <div class:list={['stage', { builder: !designer }]}>
+      {features.map(({ title, rows, insight, description }, index) => (
+        <article id={'example-' + index} aria-labelledby={'sample-' + index}>
+          <p class="guidance">{description}</p>
+          <div class="bar"><Icon name={designer ? 'file' : 'build'} size={18}/> {t('Pharmacy licence', 'Autorisation d’ouverture d’une pharmacie')} <span>{t('Fictional example', 'Exemple fictif')}</span></div>
+          <div class="content">
+            <h3 id={'sample-' + index}>{title}</h3>
+            <dl>
+              {rows.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+            </dl>
+            <div class="suggestion">
+              <strong><Icon name="spark" size={17}/> {index === 2 && designer ? t('Open question', 'Question en suspens') : t('AI suggestion', 'Suggestion de l’IA')}</strong>
+              <p>{insight}</p>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</fieldset>
+
+<style>
+  fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+  legend, input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .explorer {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    gap: 0 clamp(32px, 6vw, 94px);
+    align-items: stretch;
+  }
+  input { grid-row: var(--row); }
+  label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+    grid-column: 1;
+    border-top: 1px solid #c9d6e6;
+    padding: 23px 4px;
+    cursor: pointer;
+    line-height: 1.55;
+    font-size: clamp(1rem, 1.18vw, 1.125rem);
+  }
+  label:last-of-type { border-bottom: 1px solid #c9d6e6; }
+  label strong, .bar, .suggestion strong { display: flex; align-items: center; gap: 9px; }
+  label strong {
+    color: var(--registry-ink);
+    font-weight: 600;
+    font-size: clamp(1.2rem, 1.67vw, 1.55rem);
+    letter-spacing: -.03em;
+    justify-content: space-between;
+    line-height: 1.25;
+  }
+  label:hover strong, input:checked + label strong { color: var(--registry-blue); }
+  input:checked + label { border-color: var(--registry-blue); box-shadow: inset 0 2px var(--registry-blue); }
+  input:focus-visible + label { outline: 3px solid var(--registry-blue); outline-offset: 3px; z-index: 1; }
+  .stage {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    background: linear-gradient(135deg,#e1f1ff,#b9d6f9);
+    padding: clamp(28px, 3.5vw, 60px);
+    border-radius: 18px;
+  }
+  .stage.builder { background: linear-gradient(135deg,#173e7a,#0d2446); }
+  /* Reserve the tallest example's space, so switching samples never moves the controls. */
+  article {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    transition-property: none;
+    width: min(100%, 462px);
+    align-self: center;
+    justify-self: center;
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--offset-md);
+    color: var(--registry-ink);
+    font-size: 1rem;
+    line-height: 1.48;
+  }
+  input:nth-of-type(1):checked ~ .stage article:nth-child(1),
+  input:nth-of-type(2):checked ~ .stage article:nth-child(2),
+  input:nth-of-type(3):checked ~ .stage article:nth-child(3) { visibility: visible; }
+  .guidance { display: none; }
+  .bar { flex-wrap: wrap; padding: 15px 6%; border-bottom: 1px solid var(--registry-rule); font-weight: 600; font-size: .96rem; }
+  .bar span { color: var(--registry-muted); font-weight: 500; font-size: .85rem; margin-left: auto; }
+  .content { padding: 6%; }
+  h3 { font-size: clamp(1.25rem, 1.6vw, 1.5rem); margin-bottom: 18px; }
+  dl { margin: 0; }
+  dl div { margin-bottom: 14px; }
+  dt { font-weight: 600; font-size: .9rem; }
+  dd { margin: 3px 0 0; color: var(--registry-body); }
+  .suggestion { background: var(--registry-paper); padding: 15px 5%; border-radius: 8px; }
+  .suggestion strong { color: var(--registry-blue); font-size: .9rem; }
+  .suggestion p { margin: 6px 0 0; line-height: 1.4; }
+  @media (max-width: 800px) {
+    .explorer { grid-template-columns: 1fr; }
+    label { padding-block: 14px; }
+    label span { display: none; }
+    .guidance { display: block; padding: 5% 6%; margin: 0; border-bottom: 1px solid var(--registry-rule); color: var(--registry-body); }
+    label strong :global(svg) { transform: rotate(90deg); }
+    .stage { grid-column: 1; grid-row: auto; margin-top: 24px; border-radius: 12px; }
+  }
+  @media (max-width: 520px) {
+    .stage { padding: 22px 14px; }
+    article { font-size: .95rem; }
+    .bar { padding-block: 12px; gap: 6px; font-size: .86rem; }
+    .bar span { font-size: .75rem; }
+  }
+  @media print {
+    input, label, legend { display: none; }
+    .guidance { display: block; }
+    .explorer, .stage { display: block; padding: 0; background: none; }
+    .stage article { visibility: visible; width: 100%; margin-bottom: 12px; box-shadow: none; break-inside: avoid; }
+    .content { padding: 0; }
+  }
+</style>

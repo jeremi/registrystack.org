@@ -1,0 +1,295 @@
+---
+import { contactEmail } from '../../data/contact';
+import { draftTemplate } from '../../lib/govtech-enquiry';
+import { enquiryTypesFor, type EnquiryType } from '../../lib/govtech-draft';
+import { studioPages } from '../../data/govtech-site';
+import { studioPages as frenchPages } from '../../data/fr/govtech-site';
+import { studioLocale } from '../../lib/govtech-locale';
+
+const { fr, t } = studioLocale(Astro.url.pathname);
+const enquiryTypes = enquiryTypesFor(fr);
+const page = (fr ? frenchPages : studioPages).find(option => option.key === 'contact')!;
+---
+<section class="section" id="brief" aria-labelledby="brief-heading">
+  <div class="section-inner compose">
+    <div class="section-heading">
+      <p class="eyebrow">{t('Contact Aubex', 'Contacter Aubex')}</p>
+      <h1 id="brief-heading">{page.title}</h1>
+      <p id="brief-intro">{page.lead}</p>
+      <div class="notice">
+        <p>{t('Email', 'Écrivez à')} <a href={'mailto:' + contactEmail}>{contactEmail}</a> {t('directly or prepare a draft here. You send it from your email app.', 'ou préparez votre brouillon ici. Vous l’enverrez depuis votre messagerie.')}</p>
+      </div>
+      <div class="letter" aria-hidden="true"></div>
+    </div>
+    <div class="workspace">
+      <div id="brief-questions">
+        <h2>{t('Write to Aubex.', 'Écrire à Aubex.')}</h2>
+        <p>{t('Use the email address above. These questions can help you start. Leave out personal records and confidential information.', 'Écrivez-nous à l’adresse ci-dessus. Pour préparer votre message, aidez-vous des questions suivantes. N’incluez ni données issues de dossiers individuels ni informations confidentielles.')}</p>
+        {Object.values(enquiryTypes).map(({ question, hint }) => <div><h3>{question}</h3><p>{hint}</p></div>)}
+      </div>
+      <form id="enquiry" method="dialog" autocomplete="off" hidden>
+        <fieldset>
+          <legend>{t('What would you like to do?', 'Que souhaitez-vous faire ?')}</legend>
+          <div class="choices">
+            {Object.entries(enquiryTypes).map(([type, { label }]) => (
+              <label>
+                <input type="radio" name="type" value={type} data-mail={draftTemplate(type as EnquiryType, fr)} checked={type === 'service'} />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label for="context">{t('Product or topic', 'Produit ou sujet')} <span>{t('Optional', '(facultatif)')}</span></label>
+        <input id="context" name="context" type="text" maxlength="200" />
+        <label for="message" id="question">{enquiryTypes.service.question}</label>
+        <p id="hint">{enquiryTypes.service.hint}</p>
+        <textarea rows="5" id="message" name="message" aria-describedby="hint" maxlength="4000" required></textarea>
+        <label for="organisation">Organisation <span>{t('Optional', '(facultatif)')}</span></label>
+        <input id="organisation" type="text" name="organisation" maxlength="200" />
+        <div class="personal">
+          <div>
+            <label for="name">{t('Your name', 'Votre nom')} <span>{t('Optional', '(facultatif)')}</span></label>
+            <input id="name" type="text" name="name" maxlength="120" />
+          </div>
+          <div>
+            <label for="email">{t('Email address', 'Adresse électronique')} <span>{t('Optional', '(facultatif)')}</span></label>
+            <input id="email" type="email" name="email" maxlength="254" />
+          </div>
+        </div>
+        <p class="local">{t('Keep personal records and confidential details out of the message. Drafts stay in your browser until you download one or open it in an email app.', 'N’incluez ni données issues de dossiers individuels ni informations confidentielles dans votre message. Le brouillon reste dans votre navigateur jusqu’à ce que vous le téléchargiez ou l’ouvriez dans votre messagerie.')}</p>
+        <button class="button button-primary" type="submit">{t('Review draft', 'Relire le brouillon')} <span aria-hidden="true">→</span></button>
+      </form>
+      <div id="review" hidden>
+        <h2 id="draft-heading" tabindex="-1">{t('Review your draft.', 'Relisez votre brouillon.')}</h2>
+        <pre id="draft-text"></pre>
+        <p>{t('Nothing has been sent. Check your message in your email app and send it when you’re ready.', 'Rien n’a été envoyé. Vérifiez le message dans votre messagerie avant de l’envoyer.')}</p>
+        <p id="long-draft" hidden>{t('This draft is too long for an email link. Copy the full text above or download it to attach to your email.', 'Ce brouillon est trop long pour être ouvert depuis un lien. Copiez le texte intégral ci-dessus ou téléchargez-le pour le joindre à votre courriel.')}</p>
+        <div class="actions">
+          <a class="button button-primary" id="draft-email" hidden>{t('Open in email app', 'Ouvrir dans ma messagerie')}</a>
+          <button class="button button-secondary" id="download" type="button">{t('Download draft', 'Télécharger le brouillon')}</button>
+          <button class="button button-secondary" id="edit" type="button">{t('Edit draft', 'Modifier le brouillon')}</button>
+        </div>
+        <p class="local">{t('Using webmail? Copy the text into a message to', 'Vous utilisez une messagerie en ligne ? Copiez le texte dans un courriel adressé à')} <strong>{contactEmail}</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { accessHeading, draftMailto, enquiryDefaults, enquiryTypesFor, formatEnquiry, type EnquiryType } from '../../lib/govtech-draft';
+  import { quoteMessage, readQuote } from '../../lib/govtech-pricing';
+
+  const form = document.querySelector<HTMLFormElement>('#enquiry');
+  if (form) {
+    const fr = document.documentElement.lang === 'fr';
+    const enquiryTypes = enquiryTypesFor(fr);
+    const params = new URLSearchParams(location.search);
+    const defaults = enquiryDefaults(params);
+    const types = form.querySelectorAll<HTMLInputElement>('input[name=type]');
+    const choice = () => form.querySelector<HTMLInputElement>('input[name=type]:checked')!;
+    const selected = () => choice().value as EnquiryType;
+    const message = form.querySelector<HTMLTextAreaElement>('#message')!;
+    const review = document.getElementById('review')!;
+    const draft = document.getElementById('draft-text')!;
+    const compose = document.querySelector<HTMLAnchorElement>('#draft-email')!;
+    const longDraft = document.getElementById('long-draft')!;
+    const topic = form.querySelector<HTMLInputElement>('#context')!;
+    const title = document.getElementById('brief-heading')!;
+    const intro = document.getElementById('brief-intro')!;
+    const original = { title: title.textContent, intro: intro.textContent };
+    const accessIntro = fr
+      ? 'Décrivez une démarche et les personnes concernées. Vous pouvez partir d’une idée ou d’une procédure existante.'
+      : 'Tell us about one service and who needs it. You can start with a new idea or an existing process.';
+    function showQuestion() {
+      const access = selected() === 'preview';
+      title.textContent = access ? accessHeading(topic.value, fr) : original.title;
+      intro.textContent = access ? accessIntro : original.intro;
+      const prompt = enquiryTypes[selected()];
+      document.getElementById('question')!.textContent = prompt.question;
+      document.getElementById('hint')!.textContent = prompt.hint;
+    }
+    topic.value = defaults.context;
+    // Keep the product selected when a bookmarked access request changes language.
+    if (defaults.type === 'preview' && defaults.context === 'Service Builder') {
+      const alternate = document.querySelector<HTMLAnchorElement>('header .language')!;
+      const other = new URL(alternate.href);
+      other.searchParams.set('context', defaults.context);
+      alternate.href = other.href;
+    }
+    const quote = defaults.type === 'proposal' && readQuote(params);
+    if (quote) {
+      if (!message.value) message.value = quoteMessage(quote, fr);
+      // Recreate the quote in the other language without copying the edited message.
+      const alternate = document.querySelector<HTMLAnchorElement>('header .language')!;
+      const other = new URL(alternate.href);
+      other.searchParams.set('plan', quote.plan);
+      if (quote.country) other.searchParams.set('country', quote.country);
+      alternate.href = other.href;
+    }
+    topic.addEventListener('change', showQuestion);
+    types.forEach(input => {
+      input.checked = input.value === defaults.type;
+      input.addEventListener('change', showQuestion);
+    });
+    showQuestion();
+    const missingMessage = fr
+      ? 'Décrivez le service ou le projet avant de relire votre brouillon.'
+      : 'Describe the service or project before reviewing your draft.';
+    if (fr) {
+      // The browser's default validation messages can be in a different language.
+      message.addEventListener('invalid', () => message.setCustomValidity(missingMessage));
+      const email = form.querySelector<HTMLInputElement>('#email')!;
+      email.addEventListener('invalid', () => email.setCustomValidity('Saisissez une adresse électronique valide.'));
+      email.addEventListener('input', () => email.setCustomValidity(''));
+    }
+    message.addEventListener('input', () => message.setCustomValidity(''));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!message.value.trim()) {
+        message.setCustomValidity(missingMessage);
+        message.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      const text = formatEnquiry({
+        type: selected(),
+        context: String(data.get('context') ?? ''),
+        organisation: String(data.get('organisation') ?? ''),
+        name: String(data.get('name') ?? ''),
+        email: String(data.get('email') ?? ''),
+        message: message.value,
+      }, fr);
+      draft.textContent = text;
+      const href = draftMailto(choice().dataset.mail!, text);
+      if (href) compose.href = href;
+      else compose.removeAttribute('href');
+      compose.hidden = !href;
+      longDraft.hidden = !!href;
+      form.hidden = true;
+      review.hidden = false;
+      document.getElementById('draft-heading')!.focus();
+    });
+    document.getElementById('edit')!.addEventListener('click', () => {
+      compose.removeAttribute('href');
+      draft.textContent = '';
+      review.hidden = true;
+      form.hidden = false;
+      message.focus();
+    });
+    document.getElementById('download')!.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([draft.textContent ?? ''], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fr ? 'govtech-brouillon.txt' : 'govtech-project-brief.txt';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    document.getElementById('brief-questions')!.hidden = true;
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  .compose {
+    display: grid;
+    grid-template-columns: minmax(0, .81fr) minmax(0, 1.19fr);
+    gap: clamp(36px, 6vw, 88px);
+  }
+  .compose .section-heading { margin-bottom: 0; }
+  h1 { font-size: clamp(2.125rem, 4vw, 3.375rem); line-height: 1.06; }
+  .notice { margin-top: 22px; border-top: 1px solid var(--registry-paper-rule); padding-top: 18px; }
+  .section-heading .notice p:not(.eyebrow) { font-size: var(--type-body-sm); line-height: 1.5; margin: 0; }
+  .notice a { font-weight: 600; overflow-wrap: anywhere; }
+  .local { font-size: var(--type-base); line-height: 1.5; }
+  #review .local { margin-top: 18px; overflow-wrap: anywhere; }
+  #draft-email[hidden] { display: none; }
+  .letter {
+    width: min(320px, 100%);
+    aspect-ratio: 2;
+    margin: 28px auto 0;
+    background: url('/illustrations/govtech/prints/contact-sm.webp') center / contain no-repeat;
+    background-image: image-set(url('/illustrations/govtech/prints/contact-sm.webp') 1x, url('/illustrations/govtech/prints/contact.webp') 2x);
+  }
+  .workspace {
+    min-width: 0;
+    border-radius: 18px;
+    background: var(--registry-paper-half);
+    padding: clamp(24px, 3vw, 42px);
+  }
+  .workspace :is(label, legend) { font-weight: 600; }
+  .workspace :is(input, textarea):focus-visible { outline-offset: 2px; }
+  fieldset { margin: 0 0 28px; min-width: 0; padding: 0; border: 0; }
+  legend, label { font-weight: 700; color: var(--registry-ink); display: block; padding: 0; }
+  legend { margin-bottom: 10px; }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .choices label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 14px 10px;
+    border: 1px solid var(--registry-blue-rule);
+    border-radius: 9px;
+    background: white;
+    color: var(--registry-blue);
+    font-size: var(--type-md);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .choices label:hover { border-color: var(--registry-blue); }
+  .choices label:has(:checked) {
+    border-color: var(--registry-blue);
+    box-shadow: inset 0 0 0 1px var(--registry-blue);
+    background: var(--registry-active);
+  }
+  input[type="radio"] { cursor: pointer; margin: 0; width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--registry-blue); }
+  label span { margin-left: 4px; font-weight: 400; font-size: var(--type-base); color: var(--registry-muted); }
+  #hint { font-size: var(--type-body-sm); line-height: 1.5; margin: 6px 0 0; }
+  input:not([type="radio"]), textarea {
+    margin: 8px 0 22px;
+    border: 1px solid #72879f;
+    border-radius: 7px;
+    padding: 10px 12px;
+    font: 400 var(--type-body-sm)/1.5 var(--registry-font);
+    width: 100%;
+    color: var(--registry-ink);
+    background: var(--registry-white);
+  }
+  textarea { resize: vertical; display: block; min-height: 120px; }
+  .personal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .button { font-family: var(--registry-font); font-size: var(--type-body-sm); cursor: pointer; gap: 16px; }
+  #draft-text {
+    padding: clamp(18px, 3vw, 32px);
+    color: var(--registry-ink);
+    background: var(--registry-paper-half);
+    border-radius: 8px;
+    border: 1px solid var(--registry-paper-rule);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 400 var(--type-body)/1.6 var(--registry-font);
+  }
+  #draft-heading { scroll-margin-top: 28px; }
+  @media (max-width: 980px) {
+    .workspace { padding: 20px; }
+    .choices label { padding: 12px; }
+    .personal { grid-template-columns: 1fr; gap: 0; }
+  }
+  @media (max-width: 760px) {
+    .compose { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    #brief .section-inner { padding-top: 28px; }
+    .notice { margin-top: 16px; }
+    .choices { gap: 6px; }
+    .choices label { font-size: var(--type-base); padding: 9px 8px; gap: 7px; }
+    .letter { display: none; }
+    .section-heading > p { margin-bottom: 0; }
+    .section-heading .notice p:not(.eyebrow) { font-size: var(--type-md); }
+    .notice { padding-top: 14px; }
+    .workspace { background: white; padding: 0; }
+    #hint { font-size: var(--type-md); }
+    fieldset { margin-bottom: 18px; }
+  }
+  @media (max-width: 349px) {
+    .choices label { font-size: var(--type-sm); padding-inline: 3px; }
+  }
+</style>

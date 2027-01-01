@@ -1,0 +1,195 @@
+---
+import { compareCutoff, cutoffs } from '../lib/enrolment-example.mjs';
+
+const { cutoff, rows, summary } = compareCutoff();
+---
+
+<div class="enrolment" data-enrolment>
+  <fieldset hidden>
+    <legend>Try a proposed cut-off</legend>
+    <div class="choices">
+      {cutoffs.map(({ day, date }) => (
+        <label>
+          <input type="radio" name="enrolment-cutoff" data-cutoff={day} value={day} checked={date === cutoff} />
+          {date}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <table aria-label="Does the child meet the age rule?">
+    <thead>
+      <tr>
+        <th scope="col">Child turns six</th>
+        <th scope="col">Current <span>{cutoffs[0].date}</span></th>
+        <th scope="col">Proposed <span data-proposal>{cutoff}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(row => (
+        <tr data-changed={String(row.changed)}>
+          <th scope="row">{row.birthday}</th>
+          <td>{row.current}</td>
+          <td><span data-result>{row.proposed}</span> <strong hidden={!row.changed}>Changed</strong></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p role="status">{summary}</p>
+  <p class="note">
+    The education authority must approve any rule change.
+    Meeting the age rule alone does not guarantee a place.
+  </p>
+</div>
+
+<script>
+  import { compareCutoff } from '../lib/enrolment-example.mjs';
+
+  for (const panel of document.querySelectorAll('[data-enrolment]')) {
+    const controls = panel.querySelector('fieldset')!;
+    const results = panel.querySelectorAll<HTMLTableRowElement>('tbody tr');
+    controls.addEventListener('change', () => {
+      const choice = controls.querySelector<HTMLInputElement>('input:checked')!;
+      const { cutoff, rows, summary } = compareCutoff(choice.value);
+      panel.querySelector('[data-proposal]')!.textContent = cutoff;
+      results.forEach((result, index) => {
+        const { proposed, changed } = rows[index];
+        result.dataset.changed = String(changed);
+        result.querySelector('[data-result]')!.textContent = proposed;
+        result.querySelector('strong')!.hidden = !changed;
+      });
+      panel.querySelector('[role="status"]')!.textContent = summary;
+    });
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .enrolment {
+    background: var(--registry-paper);
+    border: 1px solid var(--registry-paper-rule);
+    border-radius: 8px;
+    box-shadow: var(--offset-md);
+    color: var(--registry-ink);
+    container-type: inline-size;
+    line-height: 1.4;
+    min-width: 0;
+    padding: clamp(12px, 2.4vw, 28px);
+  }
+  fieldset {
+    border: 0;
+    margin: 0 0 18px;
+    min-width: 0;
+    padding: 0;
+  }
+  legend {
+    font-size: var(--type-lg);
+    font-weight: 700;
+    margin-bottom: 10px;
+    padding: 0;
+  }
+  .choices {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  label {
+    align-items: center;
+    background: var(--registry-white);
+    border: 1px solid var(--registry-muted);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    font-size: var(--type-md);
+    font-weight: 600;
+    gap: 6px;
+    justify-content: center;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  input {
+    accent-color: var(--registry-blue);
+    height: 16px;
+    margin: 0;
+    width: 16px;
+  }
+  label:hover { background: var(--registry-active); }
+  label:has(:checked) {
+    background: var(--registry-blue);
+    border-color: var(--registry-blue);
+    color: var(--registry-white);
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--registry-blue);
+    outline-offset: 2px;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: var(--type-md);
+    overflow-wrap: anywhere;
+    table-layout: fixed;
+    text-align: left;
+    width: 100%;
+  }
+  th, td {
+    border-top: 1px solid var(--registry-paper-rule);
+    padding: 12px 6px;
+  }
+  th { font-weight: 600; }
+  thead th {
+    color: var(--registry-body);
+    font-size: var(--type-base);
+    vertical-align: bottom;
+  }
+  thead span {
+    color: var(--registry-ink);
+    display: block;
+    font-size: var(--type-body-sm);
+    font-weight: 700;
+  }
+  [data-changed="true"] {
+    background: var(--registry-white);
+    box-shadow: inset 3px 0 var(--registry-stamp);
+  }
+  strong {
+    color: var(--registry-stamp);
+    font: 600 var(--type-xs)/1.4 var(--registry-mono);
+    text-transform: uppercase;
+  }
+  [role="status"] {
+    border-top: 1px solid var(--registry-paper-rule);
+    color: var(--registry-blue);
+    font-size: var(--type-body-sm);
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0 0 5px;
+    padding-top: 12px;
+  }
+  .note {
+    color: var(--registry-body);
+    font-size: var(--type-base);
+    margin: 0;
+  }
+  @container (max-width: 390px) {
+    label {
+      flex-direction: column;
+      font-size: var(--type-sm);
+      gap: 3px;
+      padding-block: 7px;
+    }
+    table, thead span, [role="status"] { font-size: var(--type-base); }
+    th, td { padding-inline: 4px; }
+    tbody th { padding-left: 7px; }
+  }
+  @container (max-width: 310px) {
+    thead span {
+      max-width: 100%;
+      overflow-wrap: break-word;
+      width: min-content;
+    }
+  }
+  @container (max-width: 285px) {
+    table, thead th, thead span { font-size: var(--type-sm); }
+  }
+</style>

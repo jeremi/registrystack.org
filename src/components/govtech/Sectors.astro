@@ -1,0 +1,70 @@
+---
+import { sectorPages as original } from '../../data/govtech-site';
+import { sectorPages as french } from '../../data/fr/govtech-site';
+import { studioLocale } from '../../lib/govtech-locale';
+import Icon from './ProductIcon.astro';
+
+const { fr, t, link } = studioLocale(Astro.url.pathname);
+const sectors = fr ? french : original;
+---
+<section class="section" id="directory" aria-labelledby="directory-title">
+  <div class="section-inner">
+    <div>
+      <h2 id="directory-title">{t('Find a service by sector.', 'Trouvez un service par secteur.')}</h2>
+      <div role="search" hidden>
+        <label for="sector-search">{t('Search sectors and examples', 'Rechercher un secteur ou un exemple')}</label>
+        <input id="sector-search" type="search" aria-controls="sector-list"
+          placeholder={t('Try “licence” or “farm”', 'Par exemple « clinique » ou « marché »')} />
+        <p role="status" data-empty={t('No matching sector. Try a different word.', 'Aucun résultat. Essayez un autre mot.')}></p>
+      </div>
+      <a class="inline-cta" href={link('/govtech/solutions/#marketplace')}>{t('Search starting configurations', 'Rechercher une configuration de départ')} <Icon name="arrow" size={17} /></a>
+    </div>
+    <ul id="sector-list">
+      {sectors.map(({ label, href, example, title, lead }) => (
+        <li data-terms={title + ' ' + lead}>
+          <a href={link(href)}>
+            <h3>{label}</h3>
+            <span>{example}</span>
+            <Icon name="arrow" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<script>
+  const search = document.querySelector<HTMLInputElement>('#sector-search')!;
+  const status = document.querySelector<HTMLElement>('#directory [role=status]')!;
+  const normalise = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const items = [...document.querySelectorAll<HTMLElement>('#sector-list li')].map(item => ({
+    item, text: normalise(item.innerText + ' ' + item.dataset.terms),
+  }));
+  function filter() {
+    const terms = normalise(search.value).match(/[a-z0-9]+/g) ?? [];
+    let count = 0;
+    for (const {item, text} of items) {
+      item.hidden = !terms.every(term => text.includes(term));
+      if (!item.hidden) count++;
+    }
+    status.textContent = !terms.length ? '' : count ? count + ' / ' + items.length : status.dataset.empty!;
+  }
+  search.addEventListener('input', filter);
+  search.closest<HTMLElement>('[role=search]')!.hidden = false;
+  window.addEventListener('pageshow', filter);
+</script>
+<style>
+  .section-inner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(32px, 7vw, 100px); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { border-top: 1px solid var(--registry-paper-rule); }
+  li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 16px; padding-block: 20px; align-items: center; }
+  li a:hover { text-decoration: none; }
+  li a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+  h3 { margin: 0; color: var(--registry-blue); }
+  li span { grid-column: 1; color: var(--registry-body); line-height: 1.5; }
+  li :global(svg) { grid-column: 2; grid-row: 1 / 3; }
+  label { display: block; font-weight: 600; }
+  input { display: block; border: 1px solid var(--registry-muted); border-radius: 6px; width: 100%; padding: 12px; margin-block: 10px; font: inherit; }
+  .inline-cta { display: inline-flex; gap: 10px; min-height: 44px; align-items: center; }
+  @media (max-width: 800px) { .section-inner { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+  @media print { [role=search] { display: none; } li { break-inside: avoid; } }
+</style>

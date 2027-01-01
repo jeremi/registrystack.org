@@ -1,0 +1,14 @@
+---
+import { studioLocale } from '../../lib/govtech-locale';
+import { registryStack } from '../../lib/govtech-links';
+const { t, link, en, english } = studioLocale(Astro.url.pathname);
+---
+<div class="footer-col">
+  <p class="footer-col-title">{t('Technology', 'Technologie')}</p>
+  <ul>
+    <li><a href={link(registryStack.home)}>Registry Stack ↗</a></li>
+    <li><a href={link('/govtech/solutions/#marketplace')}>{t('Marketplace', 'Catalogue')}</a></li>
+    <li><a href={registryStack.selfHosting} hreflang={english}>{t('Operator guide', 'Guide d’exploitation')}{en} ↗</a></li>
+    <li><a href="https://docs.registrystack.org/" hreflang={english}>Documentation{en} ↗</a></li>
+  </ul>
+</div>

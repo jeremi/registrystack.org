@@ -1,0 +1,111 @@
+---
+import { solutionDetails } from '../../data/govtech-solutions';
+import { solutionDetails as frenchDetails } from '../../data/fr/govtech-solutions';
+import { studioLocale } from '../../lib/govtech-locale';
+import { servicesFor } from '../../lib/govtech-enquiry';
+import Icon from './ProductIcon.astro';
+import ExampleSteps from './ExampleSteps.astro';
+import SolutionFaq from '../SolutionFaq.astro';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const { fr, t, link, en, english } = studioLocale(Astro.url.pathname);
+const page = (fr ? frenchDetails : solutionDetails).find(item => item.slug === slug);
+if (!page) throw new Error(`Unknown GovTech solution: ${slug}`);
+---
+
+<section class="section" id="example" aria-labelledby="example-title">
+  <div class="section-inner">
+    <div class="section-heading">
+      <p class="eyebrow">{t('Worked example', 'Exemple pas à pas')}</p>
+      <h2 id="example-title">{page.heading}</h2>
+      <p>{page.caption}</p>
+    </div>
+    <ExampleSteps name="stage" legend={t('Choose a stage', 'Choisir une étape')} steps={page.stages.map((stage, index) => ({
+      ...stage, id: 'stage-' + (index + 1), panelId: 'stage-' + (index + 1) + '-panel',
+    }))} />
+  </div>
+</section>
+
+<section class="section section-muted" aria-labelledby="changes-title">
+  <div class="section-inner split">
+    <div>
+      <p class="eyebrow">{t('Decisions for your team', 'Décisions à prendre')}</p>
+      <h2 id="changes-title">{page.office}</h2>
+      <p>{t('Use', 'Utilisez')} <a href={link('/govtech/service-designer/')}>Service Designer</a> {t('to agree the rules with staff and record them in a specification.', 'pour convenir des règles avec les agents et les consigner dans le cahier des charges.')}</p>
+    </div>
+    <div>
+      {page.changes.map(([problem, response]) => (
+        <div class="change">
+          <h3>{problem}</h3>
+          <p>{response}</p>
+        </div>
+      ))}
+      <div class="change">
+        <h3>{t('What to test with staff', 'Tests à réaliser avec les agents')}</h3>
+        <p>{page.design}</p>
+        <a class="inline-cta" href={link('/govtech/how-it-works/')}>{t('See how to test a change', 'Voir comment tester une modification')} <Icon name="arrow" size={17} /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="configurations" aria-labelledby="configurations-title">
+  <div class="section-inner split">
+    <div>
+      <p class="eyebrow">{t('Marketplace', 'Catalogue de configurations')}</p>
+      <h2 id="configurations-title">{t('Choose a starting configuration.', 'Choisissez une configuration de départ.')}</h2>
+      <p>{page.scope}</p>
+      <ul>
+        {page.configurations.map(({ href, title }) => (
+          <li><a class="inline-cta" href={href} hreflang={english}>{title}{en}<span aria-hidden="true">↗</span></a></li>
+        ))}
+      </ul>
+      <p class="access">{t('Access is free on request. The Registry Stack team reviews your request and replies by email.', 'L’accès est gratuit sur demande. L’équipe de Registry Stack examine votre demande et vous répond par courriel.')}</p>
+    </div>
+    <div>
+      <h3>{t('What you need to build', 'Ce qu’il reste à développer')}</h3>
+      <p>{t('Use', 'Utilisez')} <a href={link('/govtech/service-builder/')}>Service Builder</a> {t('to try your rules with fictional data and keep the tests.', 'pour tester vos règles avec des données fictives et conserver les tests.')}</p>
+      <p>{page.connections}</p>
+      <h3>{t('Who can run the service?', 'Qui peut exploiter le service ?')}</h3>
+      <p>{t('Your team can build and run the service or appoint an', 'Votre équipe peut développer et exploiter le service ou en charger un')} <a href={link('/govtech/partners/')}>{t('implementation partner', 'partenaire de mise en œuvre')}</a>. {t('Aubex offers implementation support and quotes separately for', 'Aubex vous accompagne dans la mise en œuvre et propose sur devis séparé')} <a href={link(servicesFor(slug) + '#hosting')}>{t('production hosting and operations', 'l’hébergement et l’exploitation en production')}</a>.</p>
+      <a class="inline-cta" href={link(servicesFor(slug))}>{t('Implementation and support', 'Mise en œuvre et assistance')} <Icon name="arrow" size={17} /></a>
+    </div>
+  </div>
+</section>
+
+<div class="questions">
+  <SolutionFaq heading={t('What else should you plan for?', 'Que faut-il prévoir d’autre ?')} muted items={page.questions.map(([q, a]) => ({ q, a }))} />
+</div>
+
+<style>
+  #example .section-heading { margin-bottom: 24px; }
+  .split, .questions :global(.section-inner) {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: clamp(32px, 7vw, 110px);
+  }
+  .split p:last-child, .questions :global(.section-heading) { margin: 0; }
+  .change + .change { border-top: 1px solid var(--registry-paper-rule); padding-top: 26px; margin-top: 26px; }
+  .inline-cta { display: inline-flex; align-items: center; gap: .55em; min-height: 42px; line-height: 1.4; }
+  ul { list-style: none; padding: 0; margin: 24px 0 16px; border-top: 1px solid var(--registry-paper-rule); }
+  li a {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--registry-paper-rule);
+    padding-block: 14px;
+  }
+  .access { font-size: 1rem; }
+  .split p + h3 { margin-top: 32px; }
+  .questions :global(.faq-list) { margin-top: 0; align-self: start; gap: 0; }
+  .questions :global(.faq-item) { background: transparent; border: 0; border-bottom: 1px solid var(--registry-paper-rule); }
+  .questions :global(.faq-item summary) { padding-inline: 0; font-weight: 600; }
+  .questions :global(.faq-answer) { padding: 0 0 20px; border: none; }
+  @media (max-width: 760px) {
+    .split, .questions :global(.section-inner) { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .questions :global(.section-inner) { gap: 0; }
+  }
+</style>

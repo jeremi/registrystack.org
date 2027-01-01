@@ -1,3 +1,9 @@
+// GovTech Studio is exported to its own origin. Its absolute developer
+// links must never be resolved against the parent build.
+export function developerDestination(source, href) {
+  if (source.startsWith('govtech/') && href.startsWith('https://registrystack.org/')) return href;
+}
+
 export const defaultRequestTimeoutMs = 10_000;
 export const defaultLinkConcurrency = 6;
 

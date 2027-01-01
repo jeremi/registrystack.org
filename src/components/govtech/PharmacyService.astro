@@ -1,0 +1,185 @@
+---
+import Icon from './ProductIcon.astro';
+import { publicEntry } from '../../lib/govtech-pharmacy';
+import { studioLocale } from '../../lib/govtech-locale';
+
+const { t } = studioLocale(Astro.url.pathname);
+const term = t(publicEntry.Term, 'du 1er janvier au 31 décembre 2027');
+const entry = [
+  [t('Pharmacy', 'Pharmacie'), publicEntry.Pharmacy],
+  [t('Site', 'Adresse'), publicEntry.Site],
+  [t('Term', 'Période de validité'), term],
+];
+---
+
+<div id="pharmacy-service" hidden>
+  <div class="journey">
+    <p class="label">{t('Service preview', 'Aperçu du service')}</p>
+    <ol>
+      <li value="1" data-stage="configuration">Configuration</li>
+      <li value="2" data-stage="applicant">{t('Application', 'Demande')}</li>
+      <li value="3" data-stage="officer">{t('Officer review', 'Examen du dossier')}</li>
+      <li value="4" data-stage="result">{t('Result', 'Résultat')}</li>
+    </ol>
+    <p class="scenario" data-scenario></p>
+  </div>
+  <div class="screen">
+    <div data-step="configuration" role="group" aria-labelledby="config-title" tabindex="-1">
+      <p class="label"><Icon name="spark" size={18}/> {t('AI suggestion', 'Suggestion de l’IA')}</p>
+      <h4 id="config-title">{t('Check the appointment after submission', 'Vérifier le mandat après le dépôt de la demande')}</h4>
+      <dl>
+        <div><dt>{t('Form PH-01', 'Formulaire PH-01')}</dt><dd>{t('Remove the required upload in field 4.2.', 'Ne plus exiger la lettre à la rubrique 4.2.')}</dd></div>
+        <div><dt>{t('Staff checks', 'Vérifications des agents')}</dt><dd>{t('Verify identity. Ask the Companies Office to confirm registration and appointment.', 'Vérifier l’identité. Demander au Registre des sociétés de confirmer l’immatriculation et le mandat.')}</dd></div>
+        <div><dt>{t('Disputed reply', 'Réponse contestée')}</dt><dd>{t('Allow a newer letter. Request fresh confirmation.', 'Accepter une lettre plus récente. Demander une nouvelle confirmation.')}</dd></div>
+        <div><dt>{t('No reply', 'Aucune réponse')}</dt><dd>{t('Keep the application open and ask again.', 'Garder le dossier ouvert et relancer le Registre des sociétés.')}</dd></div>
+      </dl>
+      <p>{t('Test this draft before approval. The licensing office still needs to check whether the letter serves another purpose.', 'Testez cette proposition avant de la valider. Le service chargé des autorisations doit encore vérifier si la lettre sert à autre chose.')}</p>
+      <button type="button" class="primary" data-action="try">{t('Try as Mirela', 'Jouer le rôle de Mirela')} <Icon name="arrow" size={18}/></button>
+    </div>
+
+    <div data-step="applicant" role="group" aria-labelledby="applicant-title" tabindex="-1" hidden>
+      <p class="label">{t('Applicant · Mirela', 'Demandeuse · Mirela')}</p>
+      <h4 id="applicant-title">{t('Check your application summary', 'Vérifiez le récapitulatif de votre demande')}</h4>
+      <dl>
+        <div><dt>{t('Pharmacy', 'Pharmacie')}</dt><dd>{publicEntry.Pharmacy}</dd></div>
+        <div><dt>{t('Site', 'Adresse')}</dt><dd>{publicEntry.Site}</dd></div>
+        <div><dt>{t('Your role', 'Votre fonction')}</dt><dd>{t('Company director', 'Dirigeante de la société')}</dd></div>
+        <div><dt>{t('Pharmacist', 'Pharmacien')}</dt><dd>Ivo</dd></div>
+      </dl>
+      <p>{t('You can apply without an appointment letter. The licensing office will check your appointment with the Companies Office.', 'Vous pouvez déposer votre demande sans lettre de nomination. Le service chargé des autorisations vérifiera votre mandat auprès du Registre des sociétés.')}</p>
+      <button type="button" class="primary" data-action="submit">{t('Submit example application', 'Envoyer la demande fictive')} <Icon name="arrow" size={18}/></button>
+    </div>
+
+    <div data-step="officer" role="group" aria-labelledby="officer-title" tabindex="-1" hidden>
+      <p class="label">{t('Licensing officer · Application received', 'Agent chargé du dossier · Demande reçue')}</p>
+      <h4 id="officer-title">{publicEntry.Pharmacy}</h4>
+      <dl>
+        <div><dt>{t('Identity', 'Identité')}</dt><dd>{t('Mirela’s identity verified', 'Identité de Mirela vérifiée')}</dd></div>
+        <div>
+          <dt>{t('Company', 'Société')}</dt>
+          <dd data-when="confirmed disputed">{t('Registration confirmed', 'Immatriculation confirmée')}</dd>
+          <dd data-when="missing">{t('Awaiting confirmation of registration', 'Immatriculation en attente de confirmation')}</dd>
+        </div>
+        <div>
+          <dt>{t('Appointment', 'Mandat de dirigeante')}</dt>
+          <dd data-when="confirmed">{t('Companies Office confirms Mirela is a current director', 'Le Registre des sociétés confirme que Mirela est toujours dirigeante de la société')}</dd>
+          <dd data-when="disputed">{t('Companies Office reports the appointment ended on 30 April 2026', 'Selon le Registre des sociétés, le mandat a pris fin le 30 avril 2026')}</dd>
+          <dd data-when="missing">{t('No reply from the Companies Office', 'Aucune réponse du Registre des sociétés')}</dd>
+        </div>
+        <div data-when="confirmed"><dt>Inspection</dt><dd>{t(`${publicEntry.Site} passed on 14 August 2026`, `Avis favorable le 14 août 2026 pour le site situé au ${publicEntry.Site}`)}</dd></div>
+        <div data-when="confirmed"><dt>{t('Pharmacy Council', 'Ordre des pharmaciens')}</dt><dd>{t('Ivo’s registration confirmed', 'Inscription d’Ivo confirmée')}</dd></div>
+      </dl>
+      <div data-when="confirmed">
+        <p>{t('You are the independent reviewer. You took no part in the inspection or recommendation.', 'Vous examinez le dossier en toute indépendance. Vous n’avez participé ni à l’inspection ni à la rédaction de la recommandation.')}</p>
+        <button type="button" class="primary" data-action="approve"><Icon name="decision" size={18}/> {t('Approve licence', 'Accorder l’autorisation')}</button>
+      </div>
+      <div data-when="disputed">
+        <p>{t('Mirela disputes the reply. She provides a newer letter showing an appointment from 1 May 2026.', 'Mirela conteste la réponse. Elle fournit une lettre plus récente qui atteste sa nomination à compter du 1er mai 2026.')}</p>
+      </div>
+      <p data-when="missing">{t('Both checks are pending. A missing reply does not mean the appointment has expired.', 'Les deux vérifications sont en attente. L’absence de réponse ne signifie pas que le mandat a expiré.')}</p>
+      <button type="button" class="primary" data-action="ask" data-when="disputed missing">{t('Ask the Companies Office again', 'Relancer le Registre des sociétés')} <Icon name="arrow" size={18}/></button>
+    </div>
+
+    <div data-step="pending" role="group" aria-labelledby="pending-title" tabindex="-1" hidden>
+      <p class="label">{t('Licensing officer · Pending', 'Agent chargé du dossier · En attente')}</p>
+      <h4 id="pending-title">{t('The application stays open', 'Le dossier reste ouvert')}</h4>
+      <p data-when="disputed">{t('You asked the Companies Office to check Mirela’s new appointment. Her letter remains private.', 'Vous avez demandé au Registre des sociétés de vérifier le nouveau mandat de Mirela. Sa lettre reste confidentielle.')}</p>
+      <p data-when="missing">{t('You asked the Companies Office again. Your team still needs to decide who updates Mirela and when.', 'Vous avez relancé le Registre des sociétés. Votre équipe doit encore décider qui informe Mirela et à quel moment.')}</p>
+      <p>{t('Site inspection and the pharmacist check must wait for confirmation. No licence has been issued. The pharmacy stays off the public register.', 'Il faut attendre la confirmation pour inspecter les locaux et vérifier l’inscription du pharmacien. Aucune autorisation n’a été délivrée. La pharmacie ne figure pas au registre public.')}</p>
+    </div>
+
+    <div data-step="issued" role="group" aria-labelledby="issued-title" tabindex="-1" hidden>
+      <p class="label"><Icon name="check" size={18}/> {t('Approved · 18 August 2026', 'Autorisation accordée · 18 août 2026')}</p>
+      <h4 id="issued-title">{t('Licence granted for 2027', 'Autorisation accordée pour 2027')}</h4>
+      <p>{t('Mirela receives the decision privately. The pharmacy may open only with a registered pharmacist in charge.', 'La décision est communiquée à Mirela à titre confidentiel. La pharmacie ne peut ouvrir que sous la responsabilité d’un pharmacien inscrit à l’Ordre.')}</p>
+      <p>{t('The register checks permission to record the licence. Only the pharmacy, site and term appear in public.', 'Le registre vérifie que l’agent est habilité à inscrire l’autorisation. Le public voit uniquement le nom de la pharmacie, son adresse et la période de validité.')}</p>
+      <div class="outputs">
+        <button type="button" class="primary" data-action="licence"><Icon name="file" size={18}/> {t('View licence', 'Voir l’autorisation')}</button>
+        <button type="button" data-action="public">{t('View public record', 'Voir la fiche publique')} <Icon name="arrow" size={18}/></button>
+      </div>
+    </div>
+
+    <div data-step="licence" role="group" aria-labelledby="licence-title" tabindex="-1" hidden>
+      <div class="licence">
+        <p class="label">{t('Private · Company copy', 'Confidentiel · Exemplaire de la société')}</p>
+        <h4 id="licence-title">{t('Pharmacy licence', 'Autorisation d’ouverture d’une pharmacie')}</h4>
+        <dl>
+          <div><dt>{t('Company', 'Société')}</dt><dd>{publicEntry.Pharmacy}</dd></div>
+          <div><dt>{t('Licensed premises', 'Locaux autorisés')}</dt><dd>{publicEntry.Site}</dd></div>
+          <div><dt>{t('Term', 'Période de validité')}</dt><dd>{term}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div data-step="public" role="group" aria-labelledby="public-title" tabindex="-1" hidden>
+      <p class="label">{t('Public record', 'Fiche publique')}</p>
+      <h4 id="public-title">{t('Pharmacy register', 'Registre des pharmacies')}</h4>
+      <dl>
+        {entry.map(([field, value]) => (
+          <div><dt>{field}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+    </div>
+
+    <div data-comparison hidden>
+      <p><strong>{t('Expected', 'Résultat attendu')}</strong> <span data-expectation></span></p>
+      <p><strong>{t('Result', 'Résultat')}</strong>
+        <span data-when="confirmed">{t('Mirela applied without a letter. Staff confirmed the appointment before the reviewer granted the licence.', 'Mirela a déposé sa demande sans lettre. Les agents ont vérifié son mandat avant que l’agent indépendant n’accorde l’autorisation.')}</span>
+        <span data-when="disputed">{t('Staff accepted the newer letter and requested a fresh check. The application is still open.', 'Les agents ont accepté la lettre plus récente et demandé une nouvelle vérification. Le dossier reste ouvert.')}</span>
+        <span data-when="missing">{t('Staff requested confirmation again. The application is still pending.', 'Les agents ont relancé le Registre des sociétés. La demande reste en attente.')}</span>
+      </p>
+      <a href="#outputs">{t('Review the specification', 'Consulter le cahier des charges')} <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="navigation">
+      <button type="button" data-action="back"><Icon name="back" size={17}/> {t('Back', 'Retour')}</button>
+      <button type="button" data-action="draft">{t('Choose another case', 'Choisir un autre cas')}</button>
+    </div>
+  </div>
+</div>
+
+<div class="transcript">
+  <h3>Service Builder</h3>
+  <p>{t(`In this example, AI suggests removing field 4.2 and checking the appointment after submission. Mirela applies for ${publicEntry.Pharmacy} without a letter. Staff verify her identity and ask the Companies Office to confirm registration and appointment.`,
+    `Dans cet exemple, l’IA propose de supprimer la rubrique 4.2 et de vérifier le mandat après le dépôt de la demande. Mirela dépose sa demande pour ${publicEntry.Pharmacy} sans joindre de lettre. Les agents vérifient son identité et demandent au Registre des sociétés de confirmer l’immatriculation et le mandat.`)}</p>
+  <p>{t('If Mirela disputes the reply, she can provide a newer letter. If there is a dispute or no reply, staff ask again. The application stays open and nothing is published.', 'Mirela peut fournir une lettre plus récente si elle conteste la réponse. En cas de contestation ou d’absence de réponse, les agents relancent le Registre des sociétés. Le dossier reste ouvert et rien n’est publié.')}</p>
+  <p>{t(`With confirmation, a satisfactory inspection and a registered pharmacist, an independent reviewer can grant the licence. The company receives its licence privately. The public register shows only ${publicEntry.Pharmacy} at ${publicEntry.Site} for the term ${term}.`,
+    `Une fois l’immatriculation et le mandat confirmés, un agent indépendant peut accorder l’autorisation si l’inspection est favorable et si le pharmacien est inscrit à l’Ordre. La société reçoit son autorisation à titre confidentiel. Le registre public indique uniquement le nom de la pharmacie (${publicEntry.Pharmacy}), son adresse (${publicEntry.Site}) et la période de validité (${term}).`)}</p>
+</div>
+
+<style>
+  [hidden] { display: none !important; }
+  #pharmacy-service { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .journey, .screen, .transcript { padding: clamp(22px, 2.8vw, 40px); }
+  .journey { background: var(--registry-active); border-radius: 0 0 0 12px; }
+  .label { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 600 .77rem/1.4 var(--registry-mono); color: var(--registry-blue); letter-spacing: .075em; text-transform: uppercase; }
+  ol { padding: 0; list-style: decimal-leading-zero inside; }
+  li { border-left: 3px solid transparent; padding: 8px 12px; }
+  li::marker { font: .9rem var(--registry-mono); }
+  [aria-current] { border-color: var(--registry-blue); color: var(--registry-blue); background: white; font-weight: 600; }
+  .scenario { margin: 24px 0 0; border-top: 1px solid var(--registry-blue-rule); padding-top: 16px; }
+  [data-step] { scroll-margin-block: 100px; }
+  h4 { margin: 0 0 16px; font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.25; letter-spacing: -.025em; color: var(--registry-ink); }
+  dl { margin: 0 0 18px; }
+  dl div { display: grid; grid-template-columns: 10rem 1fr; gap: 12px; padding-block: 10px; line-height: 1.45; border-top: 1px solid var(--registry-rule); }
+  dt { font-weight: 600; color: var(--registry-ink); }
+  dd { margin: 0; }
+  .outputs, .navigation { display: flex; gap: 6px 24px; flex-wrap: wrap; }
+  .navigation { margin-top: 16px; }
+  [data-comparison] { margin-top: 20px; padding: 18px; background: var(--registry-paper-half); border-radius: 6px; }
+  [data-comparison] strong { display: block; color: var(--registry-ink); }
+  [data-comparison] p { margin-bottom: 10px; }
+  [data-comparison] a { font-weight: 600; }
+  .licence { padding: clamp(16px, 2vw, 28px); border: 4px double var(--registry-blue-rule); }
+  .licence h4 { font: 1.8rem Georgia, serif; color: var(--registry-blue); }
+  @media (max-width: 840px) {
+    #pharmacy-service { display: block; }
+    .journey { padding: 12px 16px; border-radius: 0; }
+    .journey .label, li:not([aria-current]) { display: none; }
+    .scenario, ol, li { margin: 0; padding: 0; border: 0; font-size: .94rem; }
+    [aria-current] { background: transparent; }
+    .screen { padding: 18px 16px; }
+  }
+  @media (max-width: 570px) {
+    dl div { grid-template-columns: 1fr; gap: 3px; }
+  }
+</style>
