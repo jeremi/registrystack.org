@@ -1,5 +1,6 @@
 ---
 // Shared next steps for organizational readers and technical evaluators.
+import { govTechLinks } from '../data/govtech';
 import { englishHreflang, localeForPath, localizedPath, translator } from '../i18n';
 interface Props {
   eyebrow?: string;
@@ -16,13 +17,13 @@ interface Props {
 // `primaryHref` to an English page says so in `primaryLabel`.
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
-const pricingHref = localizedPath('/pricing/', locale);
+const pricingHref = govTechLinks(locale).pricing;
 const {
   eyebrow = t('Next step', 'Passer à l’étape suivante'),
   heading = t('Explore the software with your own team.', 'Explorez le logiciel avec votre équipe.'),
   primaryLabel = t('See the developer tutorials', 'Suivez un tutoriel pour développeurs'),
-  primaryHref = localizedPath('/#developers', locale),
-  body = t('The software is open source. Your technical team can evaluate it themselves. Or you can work with us on implementation and ongoing support. Both are paid services.', 'Le logiciel est open source : évaluez-le par vous-mêmes, ou travaillez avec nous sur la mise en œuvre et l’assistance technique dans la durée.'),
+  primaryHref = localizedPath('/examples/#catalogue', locale),
+  body = t('Try the open-source software with your team. GovTech Studio offers paid implementation and support.', 'Votre équipe peut tester le logiciel libre. GovTech Studio propose des prestations de mise en œuvre et d’assistance.'),
   emphasis = 'docs',
   note,
 } = Astro.props;

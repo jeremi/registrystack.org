@@ -2,10 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   contactRequestPresentation,
+  requestContext,
   requestSourcePage,
   submitStarterRequest,
   starterRequestEndpoint,
 } from '../src/lib/starter-request.ts';
+
+test('old product enquiry bookmarks show the current name without rewriting other topics', () => {
+  assert.equal(requestContext(' Registry Studio '), 'Service Builder');
+  assert.equal(requestContext('GovTech Studio'), 'GovTech Studio');
+  assert.equal(requestContext('My Registry Studio project'), 'My Registry Studio project');
+});
 
 test('a withdrawn consent signal cancels a pending request without an automatic retry', async (t) => {
   const controller = new AbortController();

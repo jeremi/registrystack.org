@@ -1,0 +1,46 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { govTechLinks } from '../../data/govtech';
+import { guides, quickstart } from '../../data/quickstart';
+import ExploreLink from '../explore/ExploreLink.astro';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const studio = govTechLinks(locale);
+const l = (href: string) => localizedPath(href, locale);
+---
+<section class="ownership" id="open-source" aria-labelledby="ownership-title">
+  <div class="dev-wrap">
+    <div>
+      <p class="dev-kicker">{t('Self-hosted · Apache 2.0 core', 'Auto-hébergement · Cœur sous Apache 2.0')}</p>
+      <h2 id="ownership-title">{t('Your infrastructure. Your data. Your rules.', 'Gardez la maîtrise de vos données.')}</h2>
+      <p>{t(
+        'Start locally with sample data. Keep your configuration in Git and your register in PostgreSQL. Run it on your own infrastructure or appoint a provider to manage deployment, backups and updates.',
+        'Commencez sur votre ordinateur avec des données fictives. Conservez la configuration dans Git et le registre dans PostgreSQL. Vous pouvez exploiter le service sur votre infrastructure ou confier le déploiement, les sauvegardes et les mises à jour à un prestataire de votre choix.',
+      )}</p>
+      <p>{t(`The release used in this example is a Beta. APIs can change before 1.0. Read the`, `L’exemple utilise la version bêta ${quickstart.release}. Les API peuvent changer avant la version 1.0. Consultez les`)}
+        <ExploreLink href={guides.limitations}>{t('known limitations', 'limites connues')}</ExploreLink>.</p>
+    </div>
+    <div class="actions">
+      <a class="dev-button" href={l('/self-hosting/')}>{t('Explore self-hosting', 'Préparer l’hébergement')} <Icon name="arrow" /></a>
+      <a class="dev-link" href={studio.operations}>{t('Explore managed hosting', 'Confier l’hébergement à un prestataire')} <Icon name="out" /></a>
+    </div>
+  </div>
+</section>
+<style>
+  .ownership {
+    padding-block: clamp(52px, 5vw, 80px);
+    background: radial-gradient(ellipse at 88% 120%, #183c7b80, transparent 65%), var(--dev-panel);
+    border-block: 1px solid var(--dev-line);
+  }
+  .ownership .dev-wrap { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+  .ownership h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
+  .ownership p:not(.dev-kicker) { max-width: 63ch; margin: 0; }
+  .ownership p + p { margin-top: 0.9rem; }
+  .actions { display: grid; gap: 10px; min-width: 246px; }
+  @media (max-width: 760px) {
+    .ownership .dev-wrap { flex-direction: column; align-items: start; gap: 24px; }
+    .actions { min-width: 0; }
+  }
+</style>

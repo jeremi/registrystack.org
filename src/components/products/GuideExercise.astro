@@ -1,0 +1,62 @@
+---
+import type { ProductKey } from '../../data/product-guides';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { exercises } from '../../data/fr/licence';
+import { runs } from '../../data/licence-example';
+import { quickstart } from '../../data/quickstart';
+import CodeBlock from '../learn/CodeBlock.astro';
+import Icon from '../Icon.astro';
+
+interface Props { productKey: Exclude<ProductKey, 'base-registry'> }
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const run = runs[Astro.props.productKey];
+const copy = locale === 'fr' ? exercises[Astro.props.productKey] : run;
+// The licence setup includes BReg. Independent examples need only the launcher first.
+const installation = run.products.includes('breg') ? '/get-started/#install' : '/get-started/#launcher';
+const components = run.products.filter(name => name !== 'breg');
+---
+<section id="product-example" aria-labelledby="exercise-title">
+  <div class="dev-wrap dev-section start">
+    <div id="developers">
+      <p class="dev-kicker">{t('Run it yourself', 'Essai en local')} · {quickstart.release}</p>
+      <h2 id="exercise-title">{copy.title}</h2>
+      <p class="dev-lead">{copy.body}</p>
+      <p>
+        <a href={localizedPath(installation, locale)}>{t('Start with a new installation of', 'Commencez par une nouvelle installation de')} rstack {quickstart.release}{run.products.includes('breg') && t(' with breg', ' avec breg')}</a>{run.docker && t(' and start Docker', ' et lancez Docker')}.
+        {components.map((name, index) => (
+          <>{index ? t(' then ', ' puis ') : t(' Run ', ' Exécutez ')}<code>rstack install {name}</code>{index === components.length - 1 ? '.' : ','}</>
+        ))}
+        {t('Save the archive in an empty folder and run the commands there.', 'Enregistrez l’archive dans un dossier vide et lancez les commandes depuis ce dossier.')}
+      </p>
+      <p class="systems">{t('Use macOS on Apple silicon or Linux on x86-64 or Arm64 with glibc 2.34 or later.', 'Utilisez un Mac avec puce Apple ou un système Linux x86-64 ou Arm64 avec glibc 2.34 ou une version ultérieure.')}</p>
+      <a class="dev-button" href="/examples/licence.tar.gz" download>{t('Download the example', 'Télécharger l’exemple')} <Icon name="down" size={16} /></a>
+    </div>
+    <CodeBlock label={'licence/' + run.folder} text={run.localCommands}>
+      <p class="passed"><Icon name="check" size={16} />{run.result}</p>
+      <p>{t('When you’re done, run', 'Pour terminer, lancez')} <code>{quickstart.stop}</code> {t('in this folder.', 'dans le même dossier.')}</p>
+    </CodeBlock>
+  </div>
+</section>
+<style>
+  #product-example {
+    background: radial-gradient(ellipse at 86% 32%, #112d60, transparent 70%), linear-gradient(142deg, #0b1c3c, #091323);
+    border-block: 1px solid #2a4169;
+  }
+  .start { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 32px 6%; }
+  h2, p { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin: 16px 0; text-wrap: pretty; }
+  #developers p:not([class]), .start :global(figure) p { font-size: 1rem; }
+  #developers p a { color: #a8caff; text-decoration: underline; text-underline-offset: .2em; }
+  .systems { margin-top: 12px; font-size: .9rem; color: var(--dev-muted); }
+  .dev-button { margin-top: 24px; }
+  .start :global(figure) { overflow: hidden; border-radius: 12px; border-color: #406295; }
+  .start :global(figure pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .start :global(figure) .passed { display: flex; align-items: center; gap: 10px; color: var(--dev-green); font: .87rem/1.6 var(--dev-mono); }
+  .passed + p { margin-top: 10px; }
+  @media (max-width: 800px) {
+    .start { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -1,9 +1,5 @@
 ---
-// "How it fits your institution" for a solution area: each product the area
-// leads to, from products.ts, with its job in this area, then how the area
-// fits the institution, including any systems it chooses to retain. A register family also
-// links to the review queue page, which applies to any register.
-import type { SolutionArea } from '../data/solutions';
+// Use the products named in this walkthrough, in the order they appear.
 import { products as englishProducts } from '../data/products';
 import { products as frenchProducts } from '../data/fr/products';
 import { localeForPath, localizedPath, translator } from '../i18n';
@@ -14,36 +10,32 @@ interface Item {
 }
 
 interface Props {
-  area: SolutionArea;
   heading: string;
-  jobs: Record<string, string>;
+  jobs: Partial<Record<(typeof englishProducts)[number]['key'], string>>;
   extra?: Item[];
   muted?: boolean;
 }
 
-const { area, heading, jobs, extra = [], muted = false } = Astro.props;
+const { heading, jobs, extra = [], muted = false } = Astro.props;
 // French pages list the French products and link to their French pages.
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const products = locale === 'fr' ? frenchProducts : englishProducts;
-const areaProducts = area.products.map((key) => {
+const parts = Object.entries(jobs).map(([key, job]) => {
   const product = products.find((p) => p.key === key);
-  if (!product) throw new Error(`solution area ${area.key} names unknown product ${key}`);
-  const job = jobs[key];
-  if (!job) throw new Error(`solution area ${area.key} has no job sentence for product ${key}`);
+  if (!product || !job) throw new Error(`Missing product or description for ${key}`);
   return { product, job };
 });
 ---
 <section id="fit" class={muted ? 'section section-muted' : 'section'} aria-labelledby="solution-fit-title">
   <div class="section-inner product-fit">
     <div class="section-heading compact">
-      <p class="eyebrow">{t('How it fits your institution', 'Comment cela s’intègre dans votre institution')}</p>
+      <p class="eyebrow">{t('Integration', 'Intégration')}</p>
       <h2 id="solution-fit-title">{heading}</h2>
       <slot />
-      {area.kind === 'register-family' && <p><a class="inline-cta" href={localizedPath('/solutions/review-changes/#what-your-office-calls-it', locale)}>{t('See how staff review a request', 'Voir comment les agents examinent une demande')} <span aria-hidden="true">→</span></a></p>}
     </div>
     <dl>
-      {areaProducts.map(({ product, job }) => (
+      {parts.map(({ product, job }) => (
         <>
           <dt><a href={localizedPath(product.href, locale)}>{product.name}</a></dt>
           <dd>{job}</dd>

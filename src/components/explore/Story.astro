@@ -1,0 +1,69 @@
+---
+// The licence example as the people in it see it. No commands here.
+import { stories } from '../../data/fr/examples';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import ExploreLink from './ExploreLink.astro';
+import { licenceScreens, signedAnswer } from '../../data/licence-example';
+import { appBlocks } from '../../data/screens';
+import { productGuides } from '../../data/product-guides';
+import letter from '../../../examples/licence-letter/responses/letter-page-1.png';
+import Icon from '../Icon.astro';
+import Screen from '../Screen.astro';
+import ScreensNote from '../ScreensNote.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const products = productGuides(locale);
+---
+<ol class="story">
+  {licenceScreens.map(({ title, text, show, by }) => (
+    <li>
+      <div class="text">
+        <h2>{t(title, stories[show].title)}</h2>
+        <p>{t(text, stories[show].body)}</p>
+        <p class="by">{by.map(key => <a href={localizedPath('/products/' + key + '/', locale)}>{products[key].product.name}</a>)}</p>
+      </div>
+      <div class="picture">
+        {show === 'answer' ? (
+          <dl class="answer">
+            <div><dt>{t('Planning office asks', 'Le service de l’urbanisme demande')}</dt><dd>{t('Is licence SUR-0042 active on the register?', 'L’autorisation SUR-0042 est-elle en vigueur ?')}</dd></div>
+            <div><dt>{t('Licence office answers', 'Le service des autorisations répond')}</dt><dd class="yes">{signedAnswer ? t('Yes', 'Oui') : t('No', 'Non')} <span><Icon name="check" size={18} />{t('Signed', 'Réponse signée')}</span></dd></div>
+          </dl>
+        ) : show === 'letter' ? (
+          <div class="letter"><img src={letter.src} width={letter.width} height={letter.height} loading="lazy" decoding="async"
+            alt={t('A letter titled Licence reinstated, addressed to Amina Diallo. It gives the licence number, the holder, the status and the date.', 'Courrier en anglais adressé à Amina Diallo. Il confirme la levée de la suspension et indique le numéro de l’autorisation et la date.')} /></div>
+        ) : <Screen name={show} eager={show === 'request'} />}
+      </div>
+    </li>
+  ))}
+</ol>
+<div class="blocks">
+  <p>{t('These screens use', 'Ces écrans utilisent')} <ExploreLink href={appBlocks.site}>Registry Stack App Blocks</ExploreLink>{t(', our open-source React pages. You can change them or build your own.', ', des pages React open source. Vous pouvez les adapter ou créer vos propres écrans.')} <ExploreLink href={appBlocks.gallery}>{t('See more screens', 'Voir la galerie')}</ExploreLink>.</p>
+  <ScreensNote />
+</div>
+<style>
+  .story { margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; list-style: none; counter-reset: step; }
+  .story > li {
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+    padding-block: clamp(2rem, 4vw, 3.2rem); border-top: 1px solid var(--dev-line); counter-increment: step;
+  }
+  h2 { margin: 0; font-size: clamp(1.4rem, 2.3vw, 1.9rem); line-height: 1.25; }
+  h2::before { content: counter(step) '. '; color: var(--dev-blue); }
+  .text p { margin: .9rem 0 0; font-size: 1.1rem; line-height: 1.6; text-wrap: pretty; }
+  .text .by { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .95rem; }
+  .by a, .blocks :global(a) { color: var(--dev-blue); text-decoration: underline; text-underline-offset: .2em; }
+  .by a { padding-block: .3rem; }
+  .answer { margin: 0; border: 1px solid #3c63b4; border-radius: 12px; background: var(--dev-panel); }
+  .answer div { padding: 1.3rem 1.6rem; }
+  .answer div + div { border-top: 1px solid var(--dev-line); }
+  dt { color: var(--dev-muted); font-size: 1rem; }
+  dd { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: .35rem 0 0; font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 600; }
+  .yes { color: var(--dev-green); }
+  .yes span { display: inline-flex; align-items: center; gap: .4rem; font-size: 1rem; font-weight: 400; color: var(--dev-text); }
+  .letter { max-height: 23rem; overflow: hidden; border: 1px solid #3c63b4; border-radius: 12px; background: #fff; }
+  .letter img { display: block; width: 100%; height: auto; }
+  .blocks { padding: 1.4rem 1.6rem; border: 1px solid var(--dev-line); border-radius: 12px; background: var(--dev-panel); }
+  .blocks p { margin: 0; font-size: 1.05rem; }
+  .blocks :global(.note) { margin-top: .6rem; font-size: 1rem; }
+  @media (max-width: 55rem) { .story > li { grid-template-columns: minmax(0, 1fr); } }
+</style>

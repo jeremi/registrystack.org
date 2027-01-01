@@ -12,7 +12,7 @@ featured: true
 status: published
 ---
 
-> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. Evidence Gateway continues, and the decision guidance in this article describes the current product boundary.
+> **Note, October 2026.** Registry Relay was retired upstream on 3 October 2026 and receives no further releases or security fixes. Its [decision record](https://docs.registrystack.org/decisions/registry-relay-retirement-2026-10-03/) explains why. This article uses the former name Evidence Gateway for [Registry Evidence](/products/evidence-gateway/). The decision guidance in this article describes the current product boundary.
 
 Most registry integrations start with the wrong question. "Which API do we
 need?" assumes the answer is an API. Two questions come first: who maintains the

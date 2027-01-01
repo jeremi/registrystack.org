@@ -1,0 +1,64 @@
+{
+  "as": "planning-office",
+  "request": {
+    "method": "POST",
+    "path": "/v1/evidence",
+    "contentType": "application/json",
+    "body": {
+      "requestNonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "requirement": "urn:solmara:requirement:licence-active:v1",
+      "purpose": "licence-check",
+      "subjects": [
+        {
+          "role": "subject",
+          "selector": {
+            "profile": "breg-8-registry-7-licence-12-by-reference",
+            "values": {
+              "reference": "SUR-0042"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/jose+json",
+    "body": {
+      "protected": "eyJhbGciOiJFUzI1NiIsImtpZCI6IlhodjFQUHQ5ZjNJWVdyZTdJUGdhQ2xKVGR3b211QklmdkFLVEN5UWlQUWMiLCJ0eXAiOiJldmlkZW5jZStqd3MiLCJjdHkiOiJhcHBsaWNhdGlvbi9ldmlkZW5jZStqc29uIn0",
+      "payload": "eyJzY2hlbWEiOiJyZWdpc3RyeS5hc3NlcnRpb24tZXZpZGVuY2UvdjEiLCJhc3N1cmFuY2VQcm9maWxlIjoibG9jYWwiLCJzdWJqZWN0QmluZGluZyI6ImF1ZGllbmNlLXNjb3BlZCIsImNoYW5uZWwiOiJzb3VyY2UiLCJyZXF1ZXN0Tm9uY2UiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIiwiaWQiOiJ1cm46dWxpZDowMU1COFMzQzZHVzNIQkZGWDVQRloxUDRSMyIsInR5cGUiOiJFdmlkZW5jZSIsInN1cHBvcnRzUmVxdWlyZW1lbnQiOiJ1cm46c29sbWFyYTpyZXF1aXJlbWVudDpsaWNlbmNlLWFjdGl2ZTp2MSIsImlzQ29uZm9ybWFudFRvIjoidXJuOnNvbG1hcmE6ZXZpZGVuY2U6bGljZW5jZS1hY3RpdmUiLCJpc3N1ZWRCeSI6InVybjpleGFtcGxlOmlzc3Vlcjpsb2NhbC1ldmlkZW5jZSIsInByb3ZpZGVkQnkiOiJ1cm46ZXhhbXBsZTpwcm92aWRlcjpsb2NhbC1ldmlkZW5jZSIsImlzc3VlZEF0IjoiMjAyNy0wMS0wMVQxNDowNToxNVoiLCJvYnNlcnZlZEF0IjoiMjAyNy0wMS0wMVQxNDowNToxNVoiLCJ2YWxpZFVudGlsIjoiMjAyNy0wMS0wMVQxNDoxMDoxNVoiLCJwdXJwb3NlIjoibGljZW5jZS1jaGVjayIsImF1ZGllbmNlIjoidXJuOnNvbG1hcmE6cGxhbm5pbmctb2ZmaWNlIiwiY29uZmlndXJhdGlvblJldmlzaW9uIjoic2hhMjU2OjYxYTEzODhkOGY1Mjc3ODFmNzA3YjQ2ODU3ZGZmMTc0ODYxNzY2NTM5ZTU0YmEyNmNjOGExNDRkZWYyM2IyMDYiLCJzdWJqZWN0cyI6W3sicm9sZSI6InN1YmplY3QiLCJiaW5kaW5nIjoidXJuOmV2aWRlbmNlOnN1YmplY3Q6djFfUjNPNXJwdHNvVDRiVkFtZkR6bW0tcVdzQXRsd0dfSUpUZUZ3TUVpV1BzNCJ9XSwic3VwcG9ydGVkVmFsdWVzIjpbeyJwcm92aWRlc1ZhbHVlRm9yIjoidXJuOnNvbG1hcmE6Y29uY2VwdDpsaWNlbmNlLWFjdGl2ZSIsInZhbHVlIjpmYWxzZX1dfQ",
+      "signature": "rsez5b1KtzwROOB4l7PBizVtlhHdM6DZQ6eTn0zkTTXm5OI4ea8Cg9lOoOdIARzblSa7MmNf22W3ngg2agLl-w"
+    }
+  },
+  "decodedPayload": {
+    "schema": "registry.assertion-evidence/v1",
+    "assuranceProfile": "local",
+    "subjectBinding": "audience-scoped",
+    "channel": "source",
+    "requestNonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "id": "urn:ulid:01MB8S3C6GW3HBFFX5PFZ1P4R3",
+    "type": "Evidence",
+    "supportsRequirement": "urn:solmara:requirement:licence-active:v1",
+    "isConformantTo": "urn:solmara:evidence:licence-active",
+    "issuedBy": "urn:example:issuer:local-evidence",
+    "providedBy": "urn:example:provider:local-evidence",
+    "issuedAt": "2027-01-01T14:05:15Z",
+    "observedAt": "2027-01-01T14:05:15Z",
+    "validUntil": "2027-01-01T14:10:15Z",
+    "purpose": "licence-check",
+    "audience": "urn:solmara:planning-office",
+    "configurationRevision": "sha256:61a1388d8f527781f707b46857dff174861766539e54ba26cc8a144def23b206",
+    "subjects": [
+      {
+        "role": "subject",
+        "binding": "urn:evidence:subject:v1_R3O5rptsoT4bVAmfDzmm-qWsAtlwG_IJTeFwMEiWPs4"
+      }
+    ],
+    "supportedValues": [
+      {
+        "providesValueFor": "urn:solmara:concept:licence-active",
+        "value": false
+      }
+    ]
+  }
+}

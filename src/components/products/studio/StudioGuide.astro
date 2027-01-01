@@ -1,0 +1,217 @@
+---
+// Reader: a programme team or implementer assessing the authoring workspace.
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import Icon from '../../Icon.astro';
+import CodeBlock from '../../learn/CodeBlock.astro';
+import ReviewDesign from './ReviewDesign.astro';
+import { govTechLinks } from '../../../data/govtech';
+import { quickstart } from '../../../data/quickstart';
+import { designBrief as briefEn } from '../../../data/studio-guide';
+import { designBrief as briefFr } from '../../../data/fr/studio-guide';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const studio = govTechLinks(locale);
+const designBrief = locale === 'fr' ? briefFr : briefEn;
+---
+<section class="studio-hero" aria-labelledby="studio-title">
+  <div class="dev-wrap split">
+    <div>
+      <p class="dev-kicker"><a href={localizedPath('/products/', locale)}>{t('Products', 'Produits')}</a> / Service Builder <span>{t('Preview', 'Préversion')}</span></p>
+      <h1 id="studio-title">{t('Design a public service.', 'Concevez un service public.')} <span>{t('Try it together.', 'Testez-le ensemble.')}</span></h1>
+      <p class="dev-lead">{t('Use Service Builder to decide what to record and who needs to see it. Developers and programme staff can review the same service map and try a working version in a browser.', 'Avec Service Builder, choisissez les informations à conserver et les personnes qui peuvent les consulter. Développeurs et responsables du programme examinent le même schéma du service et testent une version fonctionnelle dans leur navigateur.')}</p>
+      <p class="availability">{t('GovTech Studio hosts this optional commercial tool. The Preview is available by invitation. Use fictional data only.', 'GovTech Studio héberge cet outil commercial facultatif. La préversion est accessible sur invitation. Utilisez uniquement des données fictives.')}</p>
+      <div class="hero-actions">
+        <a class="dev-button" href={studio.builder}>
+          {t('Explore Service Builder', 'Découvrir Service Builder')}
+          <Icon name="out" size={16} />
+        </a>
+        <a class="dev-link" href="#workspace">{t('See the workspace', 'Voir l’espace de travail')} <Icon name="down" size={16} /></a>
+      </div>
+    </div>
+    <ReviewDesign />
+  </div>
+</section>
+
+<section id="workspace" class="dev-section" aria-labelledby="model-title">
+  <div class="dev-wrap split">
+    <div>
+      <p class="dev-kicker">{t('Authoring workspace', 'Espace de conception')}</p>
+      <h2 id="model-title">{t('Agree how a request should work.', 'Définissez ensemble le traitement d’une demande.')}</h2>
+      <ol>
+        <li>
+          <h3>{t('Follow the request', 'Suivre la demande')}</h3>
+          <p>{t('Open the service map and follow the steps from application to review. Check what staff can see and which changes they can request.', 'Ouvrez le schéma du service. Suivez chaque étape, du dépôt de la demande à son examen. Vérifiez ce que les agents peuvent consulter et les modifications qu’ils peuvent demander.')}</p>
+        </li>
+        <li>
+          <h3>{t('Compare the changes', 'Comparer les modifications')}</h3>
+          <p>{t('Edit a field in the register model or open', 'Dans l’interface en anglais, modifiez un champ du modèle de registre ou ouvrez')} <strong lang="en">Files</strong> {t('to edit the source. In', 'pour modifier les fichiers source. Dans')} <strong lang="en">Review</strong>{t(', compare the draft with the original and read the results of the product checks.', ', comparez le brouillon à l’original et consultez les résultats des contrôles.')}</p>
+        </li>
+        <li>
+          <h3>{t('Save to your working copy', 'Enregistrer dans votre copie de travail')}</h3>
+          <p>{t('When the checks pass, save the changes to the product’s configuration files. Commit them to the project branch in Git as a separate step.', 'Une fois les contrôles réussis, enregistrez les modifications dans les fichiers de configuration du produit. Créez ensuite un commit sur la branche Git du projet.')}</p>
+        </li>
+      </ol>
+      <p class="sharing">{t('The hosted service stores saved, uncommitted work in the project repository about an hour after your last edit and when you sign out. Other project members can read it there.', 'Le service hébergé copie dans le dépôt du projet les modifications que vous avez enregistrées, même sans commit. Ce transfert a lieu environ une heure après votre dernière modification et à la déconnexion. Les autres membres du projet peuvent alors consulter votre travail.')} <a href="/privacy/#privacy-govtech-title" hreflang={english}>{t('How we store your work', 'Conservation de vos modifications (en anglais)')}</a></p>
+    </div>
+    <div class="demo">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<section id="fit" class="dev-section" aria-labelledby="review-title">
+  <div class="dev-wrap split">
+    <div>
+      <p class="dev-kicker">{t('Licence example · Local exercise', 'Autorisation d’exercer · Essai en local')}</p>
+      <h2 id="review-title">{t('Try the change with your own coding agent.', 'Testez la modification avec votre assistant de programmation.')}</h2>
+      <p class="dev-lead">{t('Amina has paid the fees on her suspended licence. The licensing team wants a colleague to review her request for reinstatement using the licence number in place of her name.', 'Amina a réglé ses arriérés et demande la levée de la suspension de son autorisation d’exercer. Pour l’examen de la demande, le service souhaite présenter à une collègue le numéro de l’autorisation à la place du nom d’Amina.')}</p>
+      <p>{t('Download the Registry Stack', 'Téléchargez l’exemple de Registry Stack')} {quickstart.release}{t(' example. Open', '. Ouvrez')} <code>licence/licence-register</code> {t('on your computer and give your agent this brief. You can try it without a Service Builder account.',
+        'sur votre ordinateur. Donnez cette consigne à votre assistant de programmation. Cet exercice ne nécessite aucun compte Service Builder.')}</p>
+      <div class="links">
+        <a class="dev-button secondary" href="/examples/licence.tar.gz" download>{t('Download the example', 'Télécharger l’exemple')} <Icon name="down" size={16} /></a>
+        <a class="dev-link" href={localizedPath('/products/#service-example', locale)}>{t('See the recorded requests', 'Voir les requêtes enregistrées')} <Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+    <CodeBlock brief label={t('Licence review', 'Examen de la demande')} text={designBrief}>
+      <p class="check">{t('Check that the review would show the number without the name. The reason and the suspended status should stay the same.', 'Vérifiez que seul le numéro apparaît à la place du nom. Le motif et le statut « Suspendue » doivent rester inchangés.')}</p>
+    </CodeBlock>
+  </div>
+</section>
+
+<section class="dev-section hosted" aria-labelledby="hosted-title">
+  <div class="dev-wrap split">
+    <div>
+      <p class="dev-kicker">{t('Hosted projects', 'Projets hébergés')}</p>
+      <h2 id="hosted-title">{t('Run a preview from Git.', 'Lancez un aperçu à partir de Git.')}</h2>
+      <p class="dev-lead">{t('Use the project page to try a version your team has committed. You can also connect an AI coding agent of your choice.', 'Sur la page du projet, testez une version que votre équipe a enregistrée dans Git. Vous pouvez aussi connecter l’assistant de programmation IA de votre choix.')}</p>
+      <p>{t('Under', 'Ouvrez')} <strong lang="en">Technical details</strong>, {t('select', 'puis sélectionnez')} <strong lang="en">Connect a coding agent</strong>. {t('The setup instructions cover Claude Code, Codex, OpenCode and Goose.',
+        'Les instructions couvrent Claude Code, Codex, OpenCode et Goose.')}</p>
+      <p>{t('The agent edits files in its own copy of the project. Review the changes and share them through Git.', 'L’assistant modifie les fichiers dans sa propre copie du projet. Examinez les changements, puis partagez-les avec Git.')}</p>
+    </div>
+    <div class="tools">
+      <h3>{t('What the agent can run', 'Outils à la disposition de l’assistant')}</h3>
+      <p>{t('On a configured project, the Model Context Protocol (MCP) lets your agent use these tools with your permissions.', 'Une fois le projet configuré, le protocole MCP (Model Context Protocol) permet à votre assistant d’utiliser ces outils avec vos droits d’accès.')}</p>
+      <dl>
+        <div>
+          <dt><code>check</code></dt>
+          <dd>{t('Run the project checks on a Git commit.', 'Lancer les contrôles du projet sur un commit Git.')}</dd>
+        </div>
+        <div>
+          <dt><code>run_preview</code></dt>
+          <dd>{t('Start or update a development preview so your team can try the service.', 'Lancer ou actualiser un aperçu de développement pour que votre équipe teste le service.')}</dd>
+        </div>
+        <div>
+          <dt><code>deploy_test</code></dt>
+          <dd>{t('Deploy a commit to a separate test environment with fictional data. This requires a page and supports at most one register.', 'Déployer un commit dans un environnement de test distinct avec des données fictives. Le projet doit contenir au moins une page et au plus un registre.')}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="access dev-section" aria-labelledby="access-title">
+  <div class="dev-wrap split">
+    <div>
+      <p class="dev-kicker">{t('Access and licensing', 'Accès et licence')}</p>
+      <h2 id="access-title">{t('Try Service Builder with your team.', 'Testez Service Builder en équipe.')}</h2>
+      <p>{t('Request an invitation from GovTech Studio to try the hosted workspace with fictional data. Service Builder has', 'Demandez une invitation à GovTech Studio pour tester l’espace de travail avec des données fictives. Service Builder est soumis à des')} <a href="/terms/#terms-license-title" hreflang={english}>{t('separate licensing terms', 'conditions de licence distinctes (en anglais)')}</a>.</p>
+      <a class="dev-button" href={studio.builderAccess}>
+        {t('Request access', 'Demander un accès')}
+        <Icon name="out" size={16} />
+      </a>
+    </div>
+    <div class="operation">
+      <h3>{t('Keep your project files', 'Conservez les fichiers de votre projet')}</h3>
+      <p>{t('You can edit the same configuration files and run Registry Stack without Service Builder. Your institution decides when to deploy. Run the service yourself, appoint a provider or ask us to quote separately for hosting and operation.', 'Vous pouvez modifier les mêmes fichiers de configuration et utiliser Registry Stack sans Service Builder. Votre institution décide du déploiement. Vous pouvez exploiter le service vous-même, en confier l’exploitation à un prestataire ou nous demander un devis distinct pour l’hébergement et l’exploitation.')}</p>
+      <div class="links">
+        <a class="dev-link" href={studio.design}>{t('Service design support', 'Aide à la conception du service')} <Icon name="out" size={16} /></a>
+        <a class="dev-link" href={studio.customization}>{t('Explore implementation support', 'Aide à la mise en œuvre')} <Icon name="out" size={16} /></a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .split {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(36px, 5vw, 78px); align-items: center;
+  }
+  .dev-section { padding-block: clamp(52px, 6vw, 88px); }
+  h1, h2, h3, p, dl, dd, ol { margin: 0; }
+  h1, h2, h3 { scroll-margin-top: 92px; }
+  h2 { font-size: clamp(2rem, 3.2vw, 2.85rem); }
+  h3 { font-size: 1.27rem; letter-spacing: -.025em; }
+  p { text-wrap: pretty; }
+  p + p, h2 + p { margin-top: 16px; }
+  p a:not(.dev-link, .dev-button) { text-decoration: underline; text-underline-offset: .2em; }
+  p code, strong { color: var(--dev-text); }
+  .dev-kicker { margin-bottom: 16px; font-size: .75rem; flex-wrap: wrap; }
+  .dev-lead { font-size: clamp(1.05rem, 1.36vw, 1.2rem); }
+  .studio-hero {
+    background: radial-gradient(ellipse 52% 85% at 79% 38%, #173c79, transparent 98%),
+      linear-gradient(160deg, #081830, #070e1c 75%);
+    border-bottom: 1px solid #273957;
+  }
+  .studio-hero .split { padding-block: clamp(52px, 5.5vw, 84px); }
+  .studio-hero .dev-kicker a { letter-spacing: inherit; text-decoration: none; }
+  .studio-hero .dev-kicker a:hover { text-decoration: underline; }
+  .dev-kicker span { color: var(--dev-accent); margin-left: .4em; }
+  h1 { font-size: clamp(2.85rem, 4.65vw, 4.05rem); line-height: 1.06; letter-spacing: -.055em; }
+  h1 span { color: #78abff; display: block; letter-spacing: inherit; }
+  .studio-hero .dev-lead { margin-top: 22px; }
+  .availability { font-size: .96rem; color: #d3e2ff; }
+  .hero-actions, .links {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+    gap: 6px 24px; margin-top: 24px;
+  }
+  .split .dev-button, .split .dev-link { gap: 8px; font-size: .96rem; }
+  .split .dev-button { padding-inline: 18px; }
+  .split a :global(svg) { flex-shrink: 0; }
+
+  ol { padding: 0; list-style: none; counter-reset: step; margin-top: 30px; }
+  li { position: relative; padding-left: 46px; counter-increment: step; }
+  li + li { margin-top: 22px; }
+  li::before {
+    content: counter(step, decimal-leading-zero); font: 500 .9rem/1.7 var(--dev-mono);
+    position: absolute; left: 0; color: #8eb6ff;
+  }
+  li p, .tools p, .operation p { margin-top: 8px; font-size: 1rem; }
+  .sharing { border-top: 1px solid #314363; padding-top: 16px; margin-top: 22px; font-size: .91rem; }
+  .demo :global(.film) { margin-top: 0; color: var(--dev-muted); }
+  .demo :global(.film video) { background: #060e1f; border-color: #375789; border-radius: 12px; }
+  .demo :global(.film figcaption), .demo :global(.film-transcript) { font-size: .925rem; }
+  .demo :global(.film-transcript summary) { color: var(--dev-blue); padding-block: 6px; }
+
+  #fit { background: linear-gradient(125deg, #0d2144, #081222); border-block: 1px solid #263d61; }
+  #fit :global([data-learn-code]) { border-radius: 12px; border-color: #426196; }
+  #fit :global([data-learn-code] figcaption) { border-radius: 12px 12px 0 0; background: #122443; }
+  .check { font-size: .97rem; }
+  .tools { background: #0c1932; border: 1px solid #33568e; border-radius: 12px; padding: 5%; }
+  dl { margin-top: 20px; }
+  dl div { display: grid; grid-template-columns: 7.7rem 1fr; gap: 12px; border-top: 1px solid #2e456e; padding-top: 16px; }
+  dl div + div { margin-top: 16px; }
+  dt { color: #9ac0ff; font-size: .98rem; }
+  dd { color: #d2e0fa; font-size: .98rem; line-height: 1.55; }
+
+  .access { border-top: 1px solid #2b4369; background: linear-gradient(125deg, #102954, #081221); }
+  .access .dev-button { margin-top: 22px; }
+  .operation h3 { font-size: 1.45rem; }
+  .operation .links { margin-top: 14px; }
+  @media (max-width: 960px) {
+    .split { grid-template-columns: minmax(0, 1fr); max-width: 650px; gap: 34px; }
+    h1 { font-size: clamp(2.25rem, 9.5vw, 3.75rem); }
+    h2 { font-size: clamp(1.9rem, 6.6vw, 2.6rem); }
+  }
+  @media (max-width: 560px) {
+    .studio-hero .split { padding-block: 38px 52px; gap: 24px; }
+    .dev-kicker { font-size: .69rem; }
+    .dev-kicker span { margin: 0; }
+    .studio-hero .dev-lead { margin-top: 16px; }
+    .hero-actions, .links { margin-top: 18px; column-gap: 16px; }
+    .split .dev-button, .split .dev-link, .availability { font-size: .91rem; }
+    .split .dev-button { padding-inline: 14px; }
+    li { padding-left: 32px; }
+    dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+</style>

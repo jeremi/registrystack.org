@@ -1,0 +1,215 @@
+---
+import { localeForPath, localizedPath, translator, englishHreflang } from '../../i18n';
+import { choices, groups } from '../../data/fr/product-overview';
+import { platformGroups } from '../../data/platform';
+import { catalogue, tasks } from '../../data/product-overview';
+import { guides, quickstart } from '../../data/quickstart';
+import { repository } from '../../data/developer';
+import Icon from '../Icon.astro';
+import ProductGlyph from './ProductGlyph.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const language = (href: string) => englishHreflang(href, locale);
+---
+<section class="choose" aria-labelledby="products-title">
+  <div class="dev-wrap layout">
+    <div class="intro">
+      <p class="dev-kicker">{t("Registry Stack components", "Composants de Registry Stack")} · {quickstart.release}</p>
+      <h1 id="products-title">{t("Build your service.", "Créez votre service.")} <span>{t("One component at a time.", "Un composant à la fois.")}</span></h1>
+      <p class="dev-lead">{t("Start a register, add a staff review or check a fact in a system you already run. Choose the components you need and connect them through their APIs.", "Créez un registre, faites examiner une demande par un agent ou vérifiez une information dans l’un de vos systèmes. Choisissez les composants dont vous avez besoin et reliez-les par leurs API.")}</p>
+      <div class="actions">
+        <a class="dev-button" href="#tasks">{t("Choose by task", "Trouver un composant")} <Icon name="down" size={16} /></a>
+        <a class="dev-link" href="#service-example">{t("See how they work together", "Suivre une demande")} <Icon name="down" size={16} /></a>
+      </div>
+      <div class="facts">
+        <a href={l('/terms/#terms-license-title')} hreflang={language('/terms/#terms-license-title')}><Icon name="check" size={15} /> {t("Apache 2.0 core", "Cœur sous Apache 2.0 (en anglais)")}</a>
+        <a href={l('/self-hosting/')} hreflang={language('/self-hosting/')}><Icon name="check" size={15} /> {t("Self-hosted", "Auto-hébergement")}</a>
+        <a href={guides.limitations} hreflang="en"><Icon name="check" size={15} /> {t("Beta limitations", "Limites de la bêta (en anglais)")}</a>
+      </div>
+      <details class="compatibility">
+        <summary>{t("Coming from an earlier version?", "Vous utilisez une version antérieure ?")}</summary>
+        <p id="compatibility">{t("Version 0.63 supports new installations only. Use separate directories and new databases. Keep the existing installation with its data and audit history.", "La version 0.63 est réservée aux nouvelles installations. Utilisez des répertoires distincts et de nouvelles bases de données. Conservez l’installation existante avec ses données et son journal d’audit.")}
+          {t("APIs can change before 1.0. See the ", "Les API peuvent évoluer avant la version 1.0. Consultez les ")}<a href={guides.limitations} hreflang="en">{t("known limitations", "limites connues (en anglais)")}</a>.</p>
+        <p>{t("Scheduling becomes Booking, Render becomes Document Generation and Messaging becomes Notifications.", "Scheduling devient Booking, Render devient Document Generation et Messaging devient Notifications.")}</p>
+        <p>{t("Keep existing cases on the original Coordinator installation. There is no migration to Flow.", "Conservez les dossiers existants sur l’installation d’origine de Coordinator. Vous ne pouvez pas les migrer vers Flow.")}
+          <a href="https://docs.registrystack.org/v/0.62.0/" hreflang="en">{t("0.62 documentation", "Documentation 0.62 (en anglais)")}</a> ·
+          <a hreflang="en" href={repository + '/blob/' + quickstart.release + '/release/notes/' + quickstart.release + '.md'}>{t("0.63 release notes", "Notes de version 0.63 (en anglais)")}</a>
+        </p>
+      </details>
+    </div>
+
+    <nav id="architecture" aria-label={t("Component map", "Schéma des composants")}>
+      {platformGroups.map(group => (
+        <div class={group.key}>
+          <h2>{t(group.name, groups[group.key])}</h2>
+          <ul>
+            {catalogue.filter(part => part.group === group.key).map(part => (
+              <li>
+                <a href={'#component-' + part.id} data-map={part.id}>
+                  <ProductGlyph productKey={part.key} compact />
+                  <span>{part.label}{part.key === 'flow' && <small>{t('Preview', 'Préversion')}</small>}</span>
+                  <Icon name="down" size={15} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+
+    <div class="tasks" id="tasks">
+      <p class="dev-kicker">{t("Find a starting point", "Choix des composants")}</p>
+      <h2>{t("What are you building?", "Que voulez-vous faire ?")}</h2>
+      <div class="choices">
+        {tasks.map(task => (
+          <details name="task" data-task={task.id}>
+            <summary>{t(task.label, choices[task.id][0])}<Icon name="down" size={17} /></summary>
+            <div class="recommendation">
+              <p>{t("Start with ", "Commencez par ")}{task.components.map((part, i) => (
+                <>{i > 0 && t(' and ', ' et ')}<a href={'#component-' + part.id}>{part.name}</a></>
+              ))}.</p>
+              <p>{t(task.result, choices[task.id][1])}</p>
+              <div class="guides">
+                {task.components.map(part => (
+                  <a class="dev-link" href={part.tutorial} hreflang="en">
+                    {task.components.length > 1 ? t(part.label + ' tutorial', 'Tutoriel ' + part.label + ' (en anglais)') : t('Open the tutorial', 'Ouvrir le tutoriel (en anglais)')} <Icon name="out" size={15} />
+                  </a>
+                ))}
+                <a class="map-link" href="#architecture">{t("Show on map", "Voir sur le schéma")} <Icon name="stack" size={14} /></a>
+              </div>
+            </div>
+          </details>
+        ))}
+      </div>
+      <a class="dev-link all" href="#connections">{t("Browse all ", "Voir les ")}{catalogue.length} {t('components', 'composants')} <Icon name="down" size={16} /></a>
+    </div>
+  </div>
+</section>
+<script>
+  const tasks = document.querySelectorAll<HTMLDetailsElement>('[data-task]');
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-map]');
+  function highlight() {
+    const active = document.querySelector<HTMLDetailsElement>('[data-task][open]');
+    for (const link of links) {
+      const match = active?.querySelector('a[href="' + link.hash + '"]');
+      link.toggleAttribute('data-highlighted', Boolean(match));
+    }
+  }
+  for (const task of tasks) task.addEventListener('toggle', highlight);
+  highlight();
+</script>
+<style>
+  .choose {
+    background: radial-gradient(ellipse 66% 56% at 79% 15%, #17376a, transparent 90%),
+      linear-gradient(168deg, #081830, #07101f 55%, #080f1c);
+    border-bottom: 1px solid #263755;
+  }
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.09fr);
+    grid-template-areas: 'intro map' 'tasks map'; align-items: start;
+    gap: clamp(56px, 6vw, 82px) 6%; padding-block: clamp(48px, 5vw, 80px) clamp(56px, 6vw, 88px);
+  }
+  .intro { grid-area: intro; align-self: center; padding-top: 12px; }
+  h1, h2, p, ul { margin: 0; }
+  .dev-kicker { font-size: .75rem; margin-bottom: 19px; }
+  h1 { font-size: clamp(2.85rem, 4.65vw, 4.05rem); line-height: 1.06; letter-spacing: -.055em; text-wrap: initial; }
+  h1 span { display: block; color: #78abff; letter-spacing: inherit; text-wrap: balance; }
+  .dev-lead { margin: 22px 0 30px; text-wrap: pretty; font-size: clamp(1.05rem, 1.36vw, 1.2rem); }
+  .actions, .facts, .guides { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 22px; }
+  .actions .dev-button, .actions .dev-link { font-size: .955rem; gap: 8px; }
+  .actions .dev-button { padding-inline: 18px; }
+  .facts { margin-top: 14px; gap: 0 16px; }
+  .facts a { display: inline-flex; align-items: center; min-height: 34px; gap: 5px; font-size: .825rem; color: #bdd0ee; }
+  .facts :global(svg) { color: #6bcfff; }
+  a:hover, summary:hover { color: white; text-decoration: underline; text-underline-offset: .22em; }
+  .compatibility { margin-top: 5px; font-size: .93rem; }
+  .compatibility summary { width: fit-content; color: var(--dev-blue); padding-block: 8px; }
+  .compatibility p { margin: 8px 0 12px; max-width: 55ch; }
+  .compatibility a, .recommendation p a { text-decoration: underline; text-underline-offset: 3px; }
+
+  #architecture {
+    grid-area: map; scroll-margin-top: 90px; border-radius: 16px;
+    background: linear-gradient(136deg, #102751, #0b1936 68%, #091731);
+    border: 1px solid #4365a2; box-shadow: var(--offset-lg);
+    padding: 21px 23px 24px; display: grid; gap: 20px;
+  }
+  @media (min-width: 961px) and (min-height: 720px) {
+    #architecture { position: sticky; top: max(86px, (100vh - 535px) / 2); }
+  }
+  nav h2 {
+    display: flex; align-items: center; gap: 9px; color: var(--tone);
+    font-size: 1rem; letter-spacing: -.015em; margin-bottom: 10px;
+  }
+  nav h2::before { content: ''; width: 7px; height: 7px; background: var(--tone); }
+  nav h2::after { content: ''; height: 1px; background: #294573; flex: 1; }
+  nav ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+  .services li:last-child { grid-column: 1 / -1; }
+  nav a {
+    display: grid; grid-template-columns: 39px minmax(0, 1fr) auto; align-items: center; height: 100%; gap: 10px;
+    padding: 6px 12px 6px 10px; min-height: 49px; background: #0a1630;
+    border-radius: 7px; border: 1px solid #2e4976; color: var(--dev-text);
+    font: 600 clamp(.87rem, 1.14vw, .98rem)/1.3 var(--registry-font); letter-spacing: -.018em;
+  }
+  nav a > :global(svg:last-child) { color: #8ca9d9; }
+  nav a:hover, nav a:focus-visible { background: #1b3866; border-color: var(--tone); }
+  nav a[data-highlighted] { background: #10373c; border-color: var(--dev-green); box-shadow: inset 3px 0 var(--dev-green); }
+  nav a[data-highlighted] > :global(svg:last-child) { color: var(--dev-green); }
+  small { font: 500 .71rem var(--dev-mono); color: var(--dev-accent); margin-left: .72em; }
+  .tasks { grid-area: tasks; scroll-margin-top: 95px; }
+  .tasks h2 { font-size: clamp(1.95rem, 3.2vw, 2.8rem); margin-bottom: 32px; }
+  .all { margin-top: 16px; }
+  .choices { border-top: 1px solid #35517d; }
+  .choices details { border-bottom: 1px solid #273c5f; }
+  .choices summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 3px; gap: 14px; font-size: 1.025rem; font-weight: 600; line-height: 1.45;
+  }
+  .choices summary::-webkit-details-marker { display: none; }
+  .choices summary :global(svg) { color: var(--dev-blue); flex-shrink: 0; }
+  .choices details[open] summary { color: #a1c4ff; }
+  .choices details[open] summary :global(svg) { transform: rotate(180deg); }
+  .recommendation { padding: 0 12px 12px 3px; font-size: .98rem; }
+  .recommendation p + p { margin-top: 5px; }
+  .recommendation p a { color: var(--dev-green); font-weight: 600; }
+  .guides { margin-top: 5px; }
+  .guides .dev-link { font-size: .92rem; gap: 7px; }
+  .map-link { display: none; }
+  @media (max-width: 1100px) {
+    .layout { column-gap: 4%; }
+    #architecture { padding: 18px; gap: 16px; }
+    nav a { grid-template-columns: 32px 1fr auto; min-height: 46px; gap: 7px; padding-inline: 8px; }
+  }
+  @media (max-width: 960px), (max-height: 719px) {
+    .map-link { min-height: 40px; display: inline-flex; align-items: center; gap: 7px; font-size: .91rem; }
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: minmax(0,1fr); grid-template-areas: 'intro' 'map' 'tasks'; max-width: 660px; gap: 46px; }
+    .intro { padding-top: 0; }
+    h1 { font-size: clamp(2.1rem, 9.5vw, 3.6rem); }
+    .dev-lead { margin: 17px 0 24px; }
+    nav a { font-size: 1rem; }
+  }
+  @media (max-width: 540px) {
+    .layout { padding-top: 38px; gap: 32px; }
+    .actions { justify-content: flex-start; }
+    .actions .dev-link { font-size: .925rem; }
+    .dev-kicker { font-size: .7rem; }
+    .facts { gap: 0 10px; margin-top: 10px; }
+    .facts a { font-size: .75rem; }
+    .compatibility { font-size: .88rem; }
+    #architecture { border-radius: 12px; padding: 16px 12px; gap: 16px; }
+    nav h2 { font-size: .93rem; }
+    nav a { grid-template-columns: 30px 1fr; gap: 6px; font-size: .83rem; min-height: 54px; padding: 6px; }
+    nav a > :global(svg:last-child) { display: none; }
+    small { display: block; margin: 2px 0 0; }
+    .choices summary { font-size: 1rem; }
+  }
+  @media (max-width: 355px) {
+    nav ul { grid-template-columns: 1fr; }
+    nav a { grid-template-columns: 32px 1fr auto; min-height: 43px; font-size: .9rem; }
+    nav a > :global(svg:last-child) { display: block; }
+    small { display: inline; margin-left: .6em; }
+  }
+</style>

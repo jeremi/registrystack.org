@@ -1,52 +1,39 @@
 ---
-import Base from '../layouts/Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+import Developer from '../layouts/Developer.astro';
+import Icon from '../components/Icon.astro';
 
-const pageTitle = 'Page not found | Registry Stack';
-const pageDescription = 'This page does not exist, or it moved. Find your way back from here.';
+const links = [
+  ['/products/', 'Browse the products'],
+  ['https://docs.registrystack.org/', 'Read the documentation'],
+  ['/for-institutions/', 'Plan a service'],
+  ['/examples/#models', 'Find a Marketplace model'],
+];
 ---
-
-<Base title={pageTitle} description={pageDescription} noindex>
-  <SiteHeader />
-
-  <main id="main-content" tabindex="-1">
-    <section class="hero" aria-labelledby="not-found-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">404</p>
-          <h1 id="not-found-title">This page does not exist, or it moved.</h1>
-          <p class="hero-lead">
-            Check the address or use one of the links below.
-          </p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="/">Go to the homepage</a>
-            <a class="button button-secondary" href="/pricing/">Implementation and pricing</a>
-          </div>
-        </div>
+<Developer title="Page not found | Registry Stack"
+  description="Find a Registry Stack example, product or implementation guide." noindex>
+  <section class="dev-wrap dev-section recovery" aria-labelledby="not-found-title">
+    <div>
+      <p class="dev-kicker">404 / Registry Stack</p>
+      <h1 id="not-found-title">Page not found.</h1>
+      <p class="dev-lead">Check the address or pick up a working example.</p>
+      <div class="actions">
+        <a class="dev-button" href="/get-started/">Get started <Icon name="terminal" /></a>
+        <a class="dev-button secondary" href="/examples/">Browse examples <Icon name="arrow" /></a>
       </div>
-    </section>
-
-    <section class="section" aria-labelledby="not-found-links-title">
-      <div class="section-inner">
-        <div class="section-heading">
-          <h2 id="not-found-links-title">Pages and resources</h2>
-        </div>
-        <ul class="check-list">
-          <li><a href="/">Home</a>, an overview of Registry Stack.</li>
-          <li><a href="/products/base-registry/">Base Registry Engine</a>, to maintain your organization&rsquo;s records.</li>
-          <li><a href="/products/evidence-gateway/">Evidence Gateway</a>, to let an approved service check a fact.</li>
-          <li><a href="/solutions/">Solutions</a>, organized by service area.</li>
-          <li><a href="https://docs.registrystack.org/">Documentation</a>, the technical reference.</li>
-          <li><a href="/pricing/">Implementation and pricing</a>, paid help for your project or your team.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
-
-  <SiteFooter />
-</Base>
-
+    </div>
+    <ul role="list">
+      {links.map(([href, label]) => <li>
+        <a href={href}>{label} <Icon name={href.startsWith('/') ? 'arrow' : 'out'} /></a>
+      </li>)}
+    </ul>
+  </section>
+</Developer>
 <style>
-  .check-list a { text-decoration: underline; }
+  .recovery { display: grid; grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { border-bottom: 1px solid var(--dev-line); }
+  li:first-child { border-top: 1px solid var(--dev-line); }
+  li a { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  @media (max-width: 850px) { .recovery { grid-template-columns: 1fr; } }
 </style>

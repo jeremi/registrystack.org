@@ -1,0 +1,79 @@
+---
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { reviewSteps as stepsEn } from '../../../data/casework-guide';
+import { reviewSteps as stepsFr } from '../../../data/fr/casework-guide';
+import { captureRelease } from '../../../data/quickstart';
+import Exchange from '../../Exchange.astro';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const reviewSteps = locale === 'fr' ? stepsFr : stepsEn;
+---
+<section id="api-explorer" aria-labelledby="rule-title" class="dev-section">
+  <div class="dev-wrap">
+    <p class="dev-kicker">{t('Recorded API calls', 'Appels à l’API enregistrés')} · {captureRelease}</p>
+    <h2 id="rule-title">{t('Trace the decision through the API.', 'Suivez la décision dans les appels à l’API.')}</h2>
+    <p class="dev-lead">{t('In this fictional example, Amina has paid her overdue fees. An officer proposes reinstating her licence. Compare the two officers’ requests and check what the register saved.', 'Dans cet exemple fictif, Amina a réglé ses arriérés. Un agent propose de lever la suspension de son autorisation d’exercer. Comparez sa requête à celle de sa collègue, puis vérifiez ce que le registre a enregistré.')}</p>
+
+    <div data-switch data-initial="claim">
+      <div class="steps" data-controls hidden role="group" aria-label={t('Recorded requests', 'Requêtes enregistrées')}>
+        {reviewSteps.map(({ id, label }, i) => (
+          <button type="button" data-choice={id} aria-controls={'call-' + id}>
+            <span aria-hidden="true">0{i + 1}</span>{label}
+          </button>
+        ))}
+      </div>
+      {reviewSteps.map(({ id, title, body, sample }) => (
+        <article data-pane={id} id={'call-' + id} aria-labelledby={'call-title-' + id}>
+          <div class="policy">
+            <h3 id={'call-title-' + id}>{title}</h3>
+            <p>{body}</p>
+            <Exchange sample={{ rules: sample.rules }} archive="/examples/licence.tar.gz" />
+          </div>
+          <Exchange sample={{ request: sample.request, responses: sample.responses }} />
+        </article>
+      ))}
+    </div>
+    <div class="links">
+      <a class="dev-link" href={localizedPath('/get-started/#review', locale)}>{t('Add this review to a register', 'Ajouter cette étape à un registre')} <Icon name="arrow" size={16} /></a>
+      <a class="dev-link" href="#fit">{t('Connect your application', 'Relier votre application')} <Icon name="down" size={16} /></a>
+    </div>
+  </div>
+</section>
+<style>
+  #api-explorer { background: linear-gradient(160deg, #090e1a, #070a12 70%); }
+  p, h2, h3 { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  #rule-title { scroll-margin-top: 40px; }
+  .dev-lead { margin-top: 16px; max-width: 70ch; text-wrap: pretty; }
+  .steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 32px; }
+  button {
+    display: flex; align-items: center; justify-content: center; gap: .75em; padding: 10px 6px;
+    min-height: 52px; border-bottom: 2px solid #2e405d; color: var(--dev-muted);
+    font: 600 1.03rem/1.35 var(--registry-font);
+  }
+  button span { color: #a4b8db; font: 500 .83rem var(--dev-mono); }
+  button[aria-pressed=false]:hover { color: white; background: #112143; }
+  button[aria-pressed=true] {
+    color: white; border-color: var(--dev-blue); background: linear-gradient(0deg,#163677,transparent);
+  }
+  article {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 4%; align-items: start;
+    margin-top: 32px;
+  }
+  article + article { border-top: 1px solid var(--dev-line); padding-top: 32px; }
+  [data-active] article { border: none; padding-top: 0; }
+  h3 { font-size: clamp(1.35rem, 2vw, 1.7rem); }
+  .policy p { margin: 10px 0 20px; font-size: 1.02rem; text-wrap: pretty; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 18px; }
+  @media (max-width: 820px) {
+    article { grid-template-columns: minmax(0, 1fr); margin-top: 24px; gap: 12px; }
+    .steps { margin-top: 24px; }
+    button, .dev-link { font-size: .94rem; }
+  }
+  @media (max-width: 550px) {
+    button { flex-direction: column; font-size: .85rem; gap: 5px; padding: 10px 3px; }
+    button span { font-size: .76rem; }
+  }
+</style>

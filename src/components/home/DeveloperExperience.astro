@@ -1,0 +1,136 @@
+---
+import { expectedResults, flowPreview, ruleTabs } from '../../data/home-rules';
+import { resultsFr, rulesFr } from '../../data/fr/home';
+import { englishHreflang, localeForPath, localizedPath, translator } from '../../i18n';
+import Exchange from '../Exchange.astro';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const tabs = ruleTabs.map(tab => ({ ...tab, ...(locale === 'fr' ? rulesFr[tab.id] : {}) }));
+---
+<section id="developer-experience" aria-labelledby="tools-heading">
+  <div id="example" class="dev-wrap dev-section">
+    <p class="dev-kicker">{t('How you build', 'Dans le projet')}</p>
+    <h2 id="tools-heading">{t('Define the rules. Test them. Run them.', 'Définissez vos règles et testez-les en local.')}</h2>
+    <p class="dev-lead">{t(
+      'Who can approve Amina’s request? Read the rule in the licence project, then run its tests on your computer.',
+      'Qui peut approuver la demande d’Amina ? Consultez la règle dans le projet, puis lancez les tests sur votre ordinateur.',
+    )}</p>
+
+    <div id="customization" data-switch data-initial="reviews">
+      <div class="editor">
+        <div class="tabs" data-controls hidden role="group" aria-label={t('Licence examples', 'Règles et tests du registre des autorisations')}>
+          {tabs.map(tab => (
+            <button type="button" data-choice={tab.id} aria-controls={'rule-' + tab.id}>{tab.label}</button>
+          ))}
+        </div>
+        {tabs.map(tab => (
+          <article data-pane={tab.id} id={'rule-' + tab.id} aria-label={tab.label}>
+            <h3 class="fallback">{tab.label}</h3>
+            {'rule' in tab ? (
+              <Exchange archive="/examples/licence.tar.gz" sample={{ rules: [tab.rule] }} />
+            ) : (
+              <div class="flow">
+                <h3>Registry Flow <span>{t('Preview', 'Préversion')}</span></h3>
+                <pre><code>{tab.command}</code></pre>
+              </div>
+            )}
+            <p>{tab.description}</p>
+          </article>
+        ))}
+      </div>
+      <div class="results" data-show-for={ruleTabs.filter(tab => 'rule' in tab).map(tab => tab.id).join(' ')}>
+        <h3>{t('Expected results', 'Résultats attendus')}</h3>
+        <ol>
+          {expectedResults.map(({ id, label, status }) => (
+            <li>
+              <Icon name="check" size={18} />
+              {t(label, resultsFr[id])}
+              <span class:list={['status', { refused: status >= 400 }]}>HTTP {status}</span>
+            </li>
+          ))}
+        </ol>
+        <p>{t(
+          'After approval, the register checks that the licence hasn’t changed since the request. Then it marks the licence active.',
+          'Après l’approbation, le registre vérifie que la fiche n’a pas changé depuis la demande. Il lève ensuite la suspension.',
+        )}</p>
+        <a class="dev-button" href={localizedPath('/get-started/', locale)}>{t('Try changing a rule', 'Modifier la règle et relancer le test')} <Icon name="arrow" /></a>
+      </div>
+      <div class="renewal" data-show-for={flowPreview.id}>
+        <h3>{t('Simulated renewal', 'Simulation de renouvellement')}</h3>
+        <p>{t(
+          'If the reviewer approves, the procedure asks the register to change the expiry date. If the reviewer refuses, it stops without asking for a change.',
+          'En cas d’accord, la procédure demande au registre de modifier la date d’expiration. En cas de refus, elle s’arrête sans demander de modification.',
+        )}</p>
+        <a class="dev-link" href={flowPreview.href} hreflang={englishHreflang(flowPreview.href, locale)}>{t('Try the Flow tutorial', 'Suivre le tutoriel Flow (en anglais)')} <Icon name="out" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  #developer-experience {
+    background: radial-gradient(ellipse at 12% 110%, #143b86, transparent 70%),
+      linear-gradient(110deg, #102458, #0b1633);
+    border-block: 1px solid #213b72;
+  }
+  h2 { margin: 0; }
+  .dev-lead { max-width: 77ch; color: #d2e0fc; margin: 16px 0 clamp(26px, 3vw, 40px); }
+  #customization {
+    display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 78px); align-items: start;
+  }
+  .editor {
+    container-type: inline-size;
+    min-width: 0; border: 1px solid #3c598a; border-radius: 14px;
+    background: #060f22; box-shadow: var(--offset-md);
+  }
+  .tabs {
+    display: flex; flex-wrap: wrap; border-bottom: 1px solid #324a73;
+    background: #0c1933; border-radius: 14px 14px 0 0;
+  }
+  .tabs button {
+    flex: 1 0 auto; padding: 14px 11px; color: #bdd0ee;
+    font: 600 .93rem/1.35 var(--registry-font);
+    border-bottom: 3px solid transparent;
+  }
+  .tabs button:hover, .tabs button[aria-pressed=true] {
+    color: #fff; background: linear-gradient(transparent, #224481);
+  }
+  .tabs button[aria-pressed=true] { border-color: #83b3ff; }
+  .tabs button:focus-visible { outline-offset: -5px; }
+  h3 { margin: 0; font-size: 1.35rem; }
+  .fallback { padding: 18px; }
+  [data-active] .fallback { display: none; }
+  article :global(.part) { border: none; border-radius: 0; }
+  article :global(.part figcaption) { background: #0b162b; }
+  article :global(.part pre) { padding-block: 18px 8px; }
+  article p, .renewal p, .results p { color: #d2e0fc; font-size: 1rem; line-height: 1.58; }
+  article p {
+    margin: 0; padding: 16px clamp(14px, 1.5vw, 20px);
+    border-top: 1px solid #263b5e; background: #0c1933; border-radius: 0 0 14px 14px;
+  }
+  .flow { padding: 20px; }
+  .flow h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .flow span { color: var(--dev-accent); font: 500 .85rem var(--dev-mono); }
+  .flow pre { margin-top: 22px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--dev-green); }
+  ol { padding: 0; margin: 18px 0; list-style: none; }
+  li {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid #365184; font-size: 1rem;
+  }
+  li :global(svg), .status { color: var(--dev-green); }
+  .status { font: 500 .8rem/1.5 var(--dev-mono); }
+  .refused { color: #ffb8a8; }
+  .results p { margin: 0 0 22px; }
+  @media (max-width: 940px) {
+    #customization { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container (max-width: 28rem) {
+    .tabs button { flex-basis: 27%; padding: 13px 6px; font-size: .88rem; white-space: nowrap; }
+  }
+  @media (max-width: 560px) {
+    li { gap: 8px; font-size: .95rem; }
+    .status { font-size: .75rem; }
+  }
+</style>

@@ -1,0 +1,21 @@
+{
+  "as": "officer",
+  "request": {
+    "method": "POST",
+    "path": "/v1/review-tasks/58073369-df49-41d9-84ab-74c2a0a36108/claim",
+    "body": null
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/problem+json",
+    "body": {
+      "code": "review.initiator-excluded",
+      "detail": "You submitted this request, and this review stage excludes the person who submitted it. Another reviewer must take it.",
+      "failedCheck": "separation-of-duties",
+      "status": 403,
+      "title": "Review initiator excluded",
+      "traceId": "01a2d190e5af91f3a13949098b9842ef",
+      "type": "https://id.registrystack.org/problems/registry-casework/review/initiator-excluded"
+    }
+  }
+}

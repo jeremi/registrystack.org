@@ -1,0 +1,88 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { notices as frenchFirst } from '../../../data/fr/messaging-guide';
+import { notices as englishFirst } from '../../../data/messaging-guide';
+import { captureRelease } from '../../../data/quickstart';
+import ProductGlyph from '../ProductGlyph.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const notices = locale === 'fr' ? frenchFirst : englishFirst;
+---
+<figure id="notice-preview" data-switch data-initial={locale}>
+  <figcaption>
+    <div class="glyph"><ProductGlyph productKey="messaging" compact /></div>
+    <strong>{t('Email preview', 'Aperçu du courriel')}</strong>
+    <span>{t('Fictional example ·', 'Exemple fictif ·')} {captureRelease}</span>
+  </figcaption>
+  <div class="mail" aria-live="polite">
+    {notices.map(({ locale, label, from, to, subject, text }) => (
+      <article data-pane={locale} id={'notice-' + locale} aria-labelledby={'subject-' + locale}>
+        <p class="language" lang={locale}>{label}</p>
+        <p class="subject" id={'subject-' + locale} lang={locale}>{subject}</p>
+        <dl>
+          <dt>{t('From', 'De')}</dt><dd>{from}</dd>
+          <dt>{t('To', 'À')}</dt><dd>{to}</dd>
+        </dl>
+        <p class="message" lang={locale}>{text}</p>
+      </article>
+    ))}
+  </div>
+  <div data-controls hidden role="group" aria-label={t('Email language', 'Langue du courriel')}>
+    {notices.map(({ locale, label }) => (
+      <button type="button" lang={locale} data-choice={locale} aria-controls={'notice-' + locale}>{label}</button>
+    ))}
+  </div>
+</figure>
+<style>
+  figure, dl, p, dd { margin: 0; }
+  figure {
+    min-width: 0; padding: 0 5% 5%; border: 1px solid #4d71ac; border-radius: 16px;
+    background: #08152b; box-shadow: var(--offset-lg);
+  }
+  figcaption { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding-block: 16px; }
+  .glyph { width: 36px; }
+  figcaption strong { font-size: 1.04rem; letter-spacing: -.02em; }
+  figcaption span { margin-left: auto; font: .78rem/1.5 var(--dev-mono); color: #b7ccef; }
+  .mail { display: grid; gap: 18px; }
+  article {
+    padding: clamp(20px, 2.2vw, 32px); border-radius: 10px;
+    background: linear-gradient(155deg, #fff, #edf4ff); color: #102449;
+  }
+  .language { color: #2755ab; font: 500 .88rem/1.5 var(--dev-mono); margin-bottom: 8px; }
+  [data-active] .language { display: none; }
+  .subject {
+    font-size: clamp(1.25rem, 1.75vw, 1.62rem); font-weight: 700;
+    color: inherit; letter-spacing: -.035em; line-height: 1.22; text-wrap: pretty;
+  }
+  dl {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 14px;
+    margin-top: 16px; padding-bottom: 18px; border-bottom: 1px solid #b9c9e6; font-size: .92rem;
+  }
+  dt { color: #506180; }
+  dd { color: #234477; font-weight: 500; }
+  .message { margin-top: 20px; font-size: 1.035rem; line-height: 1.5; color: inherit; white-space: pre-line; }
+  [data-controls] { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+  button {
+    background: #0c1d3c; border: 1px solid #3c5887; border-radius: 8px;
+    font: 600 .97rem/1.4 var(--registry-font); color: #c5d6ef; min-height: 46px;
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  @media (max-width: 550px) {
+    figcaption { gap: 2px 8px; padding-block: 12px; }
+    figcaption strong { font-size: .93rem; }
+    figcaption span { font-size: .71rem; }
+    .glyph { width: 28px; }
+    article { padding: 16px; }
+    .subject { font-size: 1.18rem; }
+    dl { margin-top: 12px; padding-bottom: 14px; gap: 2px 10px; font-size: .83rem; }
+    .message { margin-top: 14px; font-size: .96rem; }
+    [data-controls] { margin-top: 12px; }
+  }
+  @media (max-width: 410px) {
+    figcaption { display: grid; grid-template-columns: auto 1fr; }
+    .glyph { grid-row: span 2; width: 34px; }
+    figcaption span { margin: 0; }
+  }
+</style>

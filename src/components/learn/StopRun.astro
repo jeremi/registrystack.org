@@ -1,0 +1,39 @@
+---
+import { guides, quickstart } from '../../data/quickstart';
+import { localeForPath, translator } from '../../i18n';
+import ExploreLink from '../explore/ExploreLink.astro';
+import CodeBlock from './CodeBlock.astro';
+
+interface Props {
+  step: string;
+}
+
+const t = translator(localeForPath(Astro.url.pathname));
+---
+
+<section id="stop" class="dev-wrap guide-step" aria-labelledby="stop-title">
+  <div>
+    <p class="dev-kicker">{Astro.props.step} / {t('Local data', 'Données locales')}</p>
+    <h2 id="stop-title">{t('Stop the register.', 'Arrêtez le registre.')}</h2>
+    <p>{t(
+      'Run this in the project folder. Your local data, keys and audit logs stay on this machine for the next start.',
+      'Lancez la commande depuis le dossier du projet. Les données, les clés et les journaux d’audit restent sur votre machine pour le prochain démarrage.',
+    )}</p>
+    <p>{t('If a test fails, run', 'Si un test échoue, lancez')} <code>{quickstart.status}</code>
+      {t('to see whether the service is still running.', 'pour vérifier si le service est encore actif.')}</p>
+  </div>
+  <div class="guide-stack">
+    <CodeBlock label={t('Stop this project', 'Arrêter ce projet')} text={quickstart.stop} />
+    <details id="recovery">
+      <summary>{t('Recover after a failed start or test', 'Que faire si le démarrage ou un test échoue ?')}</summary>
+      <div class="guide-stack">
+        <p>{t(
+          'Check that Docker is running. Read the failed step in the report. If the project is still active, stop it before making changes. If you see several runs, replace RUN_ID with the one you want to stop in',
+          'Vérifiez que Docker fonctionne. Repérez l’étape en échec dans le rapport. Arrêtez le service s’il est encore actif avant de modifier le projet. Si plusieurs instances sont en cours, remplacez RUN_ID par l’identifiant de celle à arrêter dans la commande',
+        )} <code>rstack dev stop RUN_ID</code>.</p>
+        <slot />
+        <ExploreLink href={guides.recovery}>{t('Read the run report', 'Interpréter le rapport de démarrage')}</ExploreLink>
+      </div>
+    </details>
+  </div>
+</section>

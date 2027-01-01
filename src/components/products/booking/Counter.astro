@@ -1,0 +1,95 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { counterScenarios } from '../../../data/booking-guide';
+import ProductGlyph from '../ProductGlyph.astro';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+---
+<figure id="counter" data-switch data-initial="both">
+  <figcaption>
+    <div class="glyph"><ProductGlyph productKey="booking" compact /></div>
+    <strong>{t('Bangkok counter', 'Accueil de Bangkok')}</strong>
+    <span>Simulation</span>
+  </figcaption>
+  <div class="slot">
+    <strong>09:00</strong>
+    <div>{t('Registry record update', 'Mise à jour d’une fiche')}<span>{t('30 minutes · Bangkok time', '30 min · heure de Bangkok')}</span></div>
+  </div>
+  <div class="stations" data-controls hidden role="group" aria-label={t('Open counter stations', 'Guichets ouverts')}>
+    {counterScenarios.map(({ id, open }) => (
+      <button type="button" data-choice={id} aria-controls={'counter-' + id}>
+        {open === 2 ? t('Both stations open', 'Deux guichets ouverts') : t('Station 2 closed', 'Guichet 2 fermé')}
+      </button>
+    ))}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {counterScenarios.map(({ id, open, allocations }) => (
+      <div id={'counter-' + id} data-pane={id}>
+        <strong class="status">{open === 2 ? t('Both stations open', 'Deux guichets ouverts') : t('Station 2 closed', 'Guichet 2 fermé')}</strong>
+        <dl>
+          {allocations.map((allocation, i) => (
+            <div class:list={{ refused: allocation === 'capacity.exhausted' }}>
+              <dt>{t('Caller ', 'Usager ')}{i + 1}</dt>
+              <dd><Icon name={allocation === 'capacity.exhausted' ? 'close' : 'check'} size={16} /><code>{allocation}</code></dd>
+            </div>
+          ))}
+        </dl>
+        <p>{open === 2
+          ? t('The first two callers take a station each. The third needs another time.', 'Les deux premiers usagers obtiennent chacun un guichet. Le troisième doit choisir un autre créneau.')
+          : t('The first caller takes the only station. The second and third need another time.', 'Le premier usager obtient la seule place. Les deux autres doivent choisir un autre créneau.')}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+<style>
+  figure {
+    margin: 0; min-width: 0; padding: 0 5% 5%; border: 1px solid #4d71ac; border-radius: 16px;
+    background: #08152b; box-shadow: var(--offset-lg);
+  }
+  figcaption, .slot, dl div, dd { display: flex; align-items: center; flex-wrap: wrap; }
+  figcaption { gap: 5px 10px; padding-block: 16px; }
+  .glyph { width: 34px; }
+  figcaption span { font: .83rem/1.5 var(--dev-mono); color: #b7ceef; margin-left: auto; }
+  .slot {
+    position: relative; gap: 10px 6%; background: linear-gradient(120deg, #275ec4, #173976); padding: 20px 6%;
+    border-radius: 10px; font-size: 1.06rem; font-weight: 600; line-height: 1.35;
+  }
+  .slot::before, .slot::after {
+    content: ''; position: absolute; top: calc(50% - 9px); height: 18px; width: 18px;
+    background: #08152b; border-radius: 50%;
+  }
+  .slot::before { left: -9px; }
+  .slot::after { right: -9px; }
+  .slot strong { font: 600 clamp(1.7rem, 3.2vw, 2.8rem)/1.2 var(--dev-mono); letter-spacing: -.05em; }
+  .slot div { border-left: 1px dashed #9bc0ff; padding-left: 6%; }
+  .slot span { display: block; margin-top: 3px; color: #d7e5ff; font-size: .9rem; font-weight: 400; }
+  .stations { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; margin-top: 22px; }
+  button {
+    background: #0c1d3c; border: 1px solid #466393; border-radius: 8px; color: #c6d9fc; min-height: 46px;
+    padding: 7px; font: 600 .95rem/1.35 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; background: #163977; color: white; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  .status { display: block; margin-top: 20px; }
+  [data-active] .status { display: none; }
+  dl { margin: 8px 0 12px; }
+  dl div { justify-content: space-between; gap: 2px 6px; padding-block: 11px; border-bottom: 1px solid #284469; }
+  dt { font-weight: 600; font-size: .98rem; }
+  dd { margin: 0; gap: 6px; font-size: .97rem; color: var(--dev-green); }
+  .refused dd { color: #ffbf9b; }
+  p { margin: 0; font-size: .98rem; text-wrap: pretty; }
+  @media (max-width: 520px) {
+    figcaption { padding-block: 12px; gap: 5px; font-size: .91rem; }
+    figcaption span { font-size: .75rem; }
+    .glyph { width: 26px; }
+    .slot { padding-block: 14px; gap: 7px 4%; font-size: .9rem; }
+    .slot div { border: none; padding: 0; }
+    .slot span { font-size: .82rem; }
+    .stations { margin-top: 14px; gap: 6px; }
+    button, dd, dt { font-size: .84rem; }
+    dd { gap: 3px; }
+    p { font-size: .91rem; }
+  }
+</style>

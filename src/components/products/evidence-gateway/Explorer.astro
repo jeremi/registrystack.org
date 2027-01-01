@@ -1,0 +1,70 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { sample } from '../../../data/evidence-gateway-guide';
+import { captureRelease } from '../../../data/quickstart';
+import Exchange from '../../Exchange.astro';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+---
+<section id="api-explorer" aria-labelledby="rule-title" class="dev-section">
+  <div class="dev-wrap">
+    <p class="dev-kicker">{t('Recorded requests ·', 'Requêtes enregistrées ·')} {captureRelease}</p>
+    <h2 id="rule-title">{t('What does the office learn?', 'Que reçoit le service de l’urbanisme ?')}</h2>
+    <p class="dev-lead">{t('Before accepting a plan, the planning office asks if Amina Diallo’s licence is active. The signed answer leaves out her name and the licence number the office supplied.', 'Avant d’accepter un plan, le service vérifie si Amina Diallo est autorisée à exercer. La réponse signée ne reprend ni son nom ni le numéro d’autorisation fourni par le service.')}</p>
+    <div class="pair">
+      <div>
+        <h3>{t('Ask by licence number', 'Indiquer le numéro de l’autorisation')}</h3>
+        <p>{t('The office names the question and its purpose. Registry Evidence checks the office’s permission before it looks up the licence.', 'Le service précise la question et le motif de sa demande. Registry Evidence vérifie ses droits avant de consulter le registre.')}</p>
+        <Exchange sample={{ request: sample.request }} archive="/examples/licence.tar.gz" />
+      </div>
+      <div>
+        <h3 id="does-title">{t('Read the status', 'Vérifier le statut')}</h3>
+        <p>{t('This rule checks whether the status in the register is', 'Cette règle vérifie si le statut inscrit au registre est')} <code>active</code>{t('. It does not check the licence expiry date.', '. Elle ne vérifie pas la date d’expiration de l’autorisation.')}</p>
+        <div>
+          <Exchange sample={{ rules: sample.rules }} archive="/examples/licence.tar.gz" />
+          <p class="outcome">{t('Both requests return HTTP 200. While the licence is suspended, the answer is', 'Les deux requêtes renvoient le code HTTP 200. Tant que l’autorisation est suspendue, la réponse vaut')} <code>false</code>{t('. Once the register applies the approved change, a fresh check returns', '. Une fois la levée de la suspension inscrite au registre, une nouvelle vérification renvoie')} <code>true</code>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="validity">
+      <h3>{t('Why ask again?', 'Pourquoi renouveler la demande ?')}</h3>
+      <p>{t('Each signed answer was valid for five minutes. The register changed before the first answer expired, so the second request returned a different answer.', 'Chaque réponse signée était valable cinq minutes. Le registre a changé avant l’expiration de la première réponse. La seconde requête a donc donné un résultat différent.')}</p>
+      <p>{t('Check that the signature is valid and the answer belongs to your request. At', 'Vérifiez la signature et assurez-vous que la réponse correspond à votre requête. Le champ')} <code>validUntil</code> {t('the answer expires. Ask again sooner if you need the latest status.', 'indique quand la réponse expire. Pour connaître le statut actuel, interrogez à nouveau le registre sans attendre cette échéance.')}</p>
+      <a class="dev-link" href="https://docs.registrystack.org/configure/verify-an-evidence-answer/" hreflang={english}>{t('Verify an answer in your application', 'Vérifier une réponse dans votre application (en anglais)')} <Icon name="out" size={16} /></a>
+    </div>
+  </div>
+</section>
+<style>
+  h2, h3, p { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  #rule-title { scroll-margin-top: 108px; }
+  .dev-lead { margin-top: 16px; max-width: 66ch; text-wrap: pretty; }
+  .pair {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4%;
+    margin-top: clamp(26px, 3.1vw, 44px);
+  }
+  .pair > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 0; align-items: start; }
+  h3 { font-size: clamp(1.3rem, 2vw, 1.65rem); }
+  h3 + p, .outcome, .validity p { font-size: 1.02rem; text-wrap: pretty; }
+  h3 + p { padding: 10px 0 20px; }
+  .outcome { padding-top: 18px; }
+  .outcome code { color: var(--dev-accent); }
+  .outcome code:last-child { color: var(--dev-green); }
+  .pair :global(.name) { overflow-wrap: anywhere; min-width: 0; }
+  .validity {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 12px 4%; margin-top: 32px; border-top: 1px solid #2e436a; padding-top: 28px;
+  }
+  .validity h3 { grid-column: 1 / -1; }
+  .validity p { padding: 0; }
+  .validity code, .pair h3 + p code { color: var(--dev-text); }
+  .validity a { justify-self: start; }
+  @media (max-width: 850px) {
+    .pair, .validity { grid-template-columns: minmax(0, 1fr); }
+    .pair > div { display: block; grid-row: auto; }
+    .pair { row-gap: 30px; }
+  }
+</style>

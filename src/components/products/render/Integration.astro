@@ -1,0 +1,143 @@
+---
+import { englishHreflang, localeForPath, localizedPath, translator } from '../../../i18n';
+import { docs } from '../../../data/developer';
+import { catalogue } from '../../../data/product-overview';
+import { productGuides } from '../../../data/product-guides';
+import { exampleDocs, quickstart } from '../../../data/quickstart';
+import Icon from '../../Icon.astro';
+import ProductGlyph from '../ProductGlyph.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const generation = catalogue.find(part => part.key === 'render')!;
+const guide = productGuides(locale).render;
+const deployment = exampleDocs(guide.operations);
+const names = [
+  [t('rstack component', 'Composant rstack'), 'document-generation'],
+  [t('Standalone command', 'Commande autonome'), 'registry-document-generation'],
+  [t('Project file', 'Fichier du projet'), 'document-generation.yaml'],
+  [t('Project kind', 'Type de projet'), 'DocumentGenerationProject'],
+  [t('Service key', 'Clé du service'), 'documentGeneration'],
+];
+const connections = [
+  { key: 'documents', task: t('Keep a verified copy in custody. Grant a named recipient access to that version.',
+    'Conservez une copie vérifiée. Donnez accès à cette version à la personne désignée.') },
+  { key: 'messaging', task: t('Request a separate email or SMS. A provider accepting the message does not confirm delivery.',
+    'Demandez séparément l’envoi d’un courriel ou d’un SMS. Quand le prestataire accepte le message, la remise reste à confirmer.') },
+] as const;
+---
+<section id="release-preview" aria-labelledby="release-title">
+  <div class="dev-wrap dev-section">
+    <div>
+      <p class="dev-kicker">Registry Document Generation · {quickstart.release}</p>
+      <h2 id="release-title">{t('The PDF routes stay the same.', 'Les routes de l’API restent les mêmes.')}</h2>
+      <p class="dev-lead">{t('The licence example uses', 'L’exemple sur l’autorisation d’exercer utilise')} <code>document-generation.yaml</code>{t('. If you have an earlier project, adapt a copy of your configuration before generating the letter.', '. Si vous avez un projet plus ancien, adaptez une copie de sa configuration avant de générer le courrier.')}</p>
+      <p class="scope">{t('Version 0.63 supports new installations only. Keep your existing installation with its data and audit history.', 'La version 0.63 est réservée aux nouvelles installations. Conservez votre installation actuelle avec ses données et son journal d’audit.')}</p>
+      <dl>
+        {names.map(([label, value]) => (
+          <div><dt>{label}</dt><dd><code>{value}</code></dd></div>
+        ))}
+      </dl>
+      <a class="dev-link" href={docs + 'operate/advanced/upgrade-and-retire/#match-the-product-names-in-your-release'} hreflang={english}>
+        {t('Check the names for your release', 'Vérifier les noms pour votre version (en anglais)')} <Icon name="out" size={16} />
+      </a>
+    </div>
+    <div class="routes">
+      <div>
+        <h3 id="does-title">{t('Generate an unsigned PDF', 'Générer un PDF non signé')}</h3>
+        <code class="route">{generation.operation}</code>
+        <p>{t('Generate the PDF offline or over HTTP. Keep the template package and renderer version. With the original data and issue time you can reproduce the file byte for byte.', 'Générez le PDF hors ligne ou par HTTP. Conservez le modèle avec ses fichiers et la version du moteur de rendu. Réutilisez les données, la date et l’heure d’émission d’origine pour reproduire le fichier à l’octet près.')}</p>
+      </div>
+      <div>
+        <div class="symbol"><ProductGlyph productKey="render" /></div>
+        <h3>{t('Add an institutional seal', 'Apposer le cachet de votre institution')}</h3>
+        <code class="route">{'POST /v1/seal/{documentType}'}</code>
+        <p>{t('The service generates and seals a new PDF in one request. Recipients can check which institution sealed it and whether the file has changed. Personal signatures need a separate process.', 'En une seule requête, le service génère un nouveau PDF et y appose le cachet électronique. Les destinataires peuvent vérifier quelle institution a apposé le cachet et si le fichier a changé depuis. La signature d’une personne fait l’objet d’une démarche distincte.')}</p>
+        <p>{t('Two sealed copies can differ because each seal includes its signing time. You can configure a timestamp authority to add a trusted timestamp.', 'Deux exemplaires peuvent différer car le cachet indique l’heure de signature. Vous pouvez configurer une autorité d’horodatage pour ajouter un horodatage de confiance.')}</p>
+        <p>{t('In production, authorise each caller through OpenID Connect. You need a certificate and a non-exportable signing key in Vault or OpenBao Transit.', 'En production, autorisez chaque application via OpenID Connect. Il vous faut un certificat et une clé de signature non exportable dans Vault ou OpenBao Transit.')}</p>
+        <div class="links">
+          <a class="dev-link" href={deployment + '#use-a-test-seal-in-development'} hreflang={english}>{t('Try a test seal', 'Essayer un cachet de test (en anglais)')} <Icon name="out" size={16} /></a>
+          <a class="dev-link" href={deployment + '#seal-documents'} hreflang={english}>{t('Set up PAdES sealing', 'Configurer le cachet PAdES (en anglais)')} <Icon name="out" size={16} /></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fit" aria-labelledby="fit-title">
+  <div class="dev-wrap dev-section">
+    <div>
+      <p class="dev-kicker">{t('Integration', 'Intégration')}</p>
+      <h2 id="fit-title">{t('Where does the PDF go?', 'Qui conserve le PDF ?')}</h2>
+      <p class="dev-lead">{t('Document Generation returns the PDF to your application and keeps no copy. Your application decides when to issue it, where to store it and who can open it.', 'Document Generation renvoie le PDF à votre application sans en conserver de copie. Votre application décide quand délivrer le document, où le conserver et qui peut le consulter.')}</p>
+      <a class="dev-link" href={localizedPath('/products/#service-example', locale)}>{t('Follow the licence through the components', 'Suivre l’autorisation d’un composant à l’autre')} <Icon name="arrow" size={16} /></a>
+      <div class="resources">
+        <a class="dev-button" href={generation.tutorial} hreflang={english}>{t('Compare two unsigned PDFs', 'Comparer deux PDF non signés (en anglais)')} <Icon name="out" size={16} /></a>
+        <a class="dev-link" href={generation.reference} hreflang={english}>{t('API reference', 'Référence de l’API (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+      <div class="links">
+        <a href={deployment} hreflang={english}>{t('Operate Document Generation', 'Exploiter Document Generation (en anglais)')}</a>
+      </div>
+    </div>
+    <nav aria-label={t('Optional connections for the letter', 'Autres composants pour conserver le courrier ou prévenir la titulaire')}>
+      <h3>{t('Storage and delivery', 'Conservation et notification')}</h3>
+      <p>{t('Keep your own systems or connect these components.', 'Vous pouvez utiliser vos propres systèmes ou y relier ces composants.')}</p>
+      {connections.map(({ key, task }) => {
+        const part = catalogue.find(item => item.key === key)!;
+        const href = localizedPath(part.href, locale);
+        const hreflang = englishHreflang(href, locale);
+        return (
+          <a href={href} hreflang={hreflang}>
+            <div class="glyph"><ProductGlyph productKey={key} compact /></div>
+            <div><strong>{part.name}{hreflang && ' (en anglais)'}</strong><span>{task}</span></div>
+            <Icon name="arrow" size={17} />
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</section>
+<style>
+  #release-preview { background: #0a0f19; border-bottom: 1px solid var(--dev-line); }
+  #fit { background: radial-gradient(ellipse at 75% 65%, #10234a, transparent 70%); }
+  .dev-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 6%; align-items: center; }
+  h2, h3, p, dd { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin: 16px 0 10px; text-wrap: pretty; }
+  dl { margin: 22px 0 10px; border-top: 1px solid var(--dev-line); }
+  dl div { display: grid; grid-template-columns: 39% minmax(0, 1fr); align-items: baseline; border-bottom: 1px solid var(--dev-line); padding: 11px 0; }
+  dt, .scope, .routes p, nav p { font-size: 1rem; }
+  dt { color: var(--dev-muted); }
+  dd, .route { font-size: .94rem; }
+  .route { display: block; margin-top: 8px; color: var(--dev-green); }
+  .routes > div + div { border-top: 1px dashed #3a527a; margin-top: 24px; padding-top: 24px; }
+  .symbol { float: right; width: clamp(68px, 7vw, 92px); margin: 0 0 10px 12px; }
+  .routes p, nav p { margin-top: 10px; text-wrap: pretty; }
+  .links, .resources { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 10px; }
+  .resources { margin-top: 20px; padding-top: 24px; border-top: 1px solid #2e436a; }
+  .dev-link, .resources a { font-size: .96rem; }
+  #fit .links a { display: flex; align-items: center; min-height: 40px; font-size: .93rem; text-decoration: underline; text-underline-offset: .22em; }
+  nav p { margin-bottom: 20px; }
+  nav a {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px;
+    background: #0c1932; border: 1px solid #33568e; border-radius: 10px; padding: 18px;
+  }
+  nav a + a { margin-top: 12px; }
+  nav a:hover, nav a:focus-visible { background: #183567; border-color: var(--dev-blue); text-decoration: none; }
+  nav strong { color: var(--dev-text); letter-spacing: -.025em; }
+  nav span { display: block; color: var(--dev-muted); margin-top: 3px; font-size: .95rem; line-height: 1.5; }
+  @media (max-width: 1060px) {
+    dl div { grid-template-columns: minmax(0, 1fr); }
+    .symbol { width: 60px; }
+  }
+  @media (max-width: 890px) {
+    .dev-wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .symbol { width: 52px; }
+    .route { clear: both; font-size: .86rem; }
+    nav a { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 12px; gap: 10px; }
+    #fit .links { gap: 0 14px; }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import { siteMove } from '../data/site-moves';
+import { localeForPath, translator } from '../i18n';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const { href, anchors } = siteMove(Astro.url.pathname);
+const canonical = new URL(href, Astro.site);
+canonical.hash = '';
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="canonical" href={canonical} />
+    <title>{t('Page moved', 'Page déplacée')} | Registry Stack</title>
+    <script is:inline define:vars={{ href, anchors }}>
+      const section = window.location.hash.slice(1);
+      window.location.replace(Object.hasOwn(anchors, section) ? anchors[section] : href);
+    </script>
+    <noscript><meta http-equiv="refresh" content={'0;url=' + href} /></noscript>
+  </head>
+  <body>
+    <main id="main-content">
+      <h1>{t('This page has moved', 'Cette page a changé d’adresse')}</h1>
+      <p><a href={href}>{t('Continue to the new page', 'Accéder à la nouvelle page')}</a></p>
+    </main>
+  </body>
+</html>

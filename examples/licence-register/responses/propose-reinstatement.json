@@ -1,0 +1,56 @@
+{
+  "as": "officer",
+  "request": {
+    "method": "POST",
+    "path": "/v1/actions/reinstate-licence/proposals",
+    "contentType": "application/json",
+    "body": {
+      "input": {
+        "licence": "5732432a-0eb9-471b-a95c-2aad3210fa71",
+        "reason": "Outstanding fees paid"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json",
+    "body": {
+      "actionId": "reinstate-licence",
+      "actionRevision": "sha256:8783d5290de5dfb1172a8347a4e8702c4275402791a80418579ec367592b8ed0",
+      "createdAt": "2027-01-01T14:04:23.177288Z",
+      "id": "6ff556d3-2636-4956-b1b8-3bd38adc62e2",
+      "input": {
+        "licence": "5732432a-0eb9-471b-a95c-2aad3210fa71",
+        "reason": "Outstanding fees paid"
+      },
+      "links": {
+        "self": {
+          "accessProfile": "officer",
+          "availability": {
+            "available": true,
+            "observedRevision": 1
+          },
+          "method": "GET",
+          "operation": "get",
+          "path": "/v1/proposals/6ff556d3-2636-4956-b1b8-3bd38adc62e2"
+        },
+        "submit": {
+          "accessProfile": "officer",
+          "availability": {
+            "available": true,
+            "observedRevision": 1
+          },
+          "ifMatch": "\"breg-proposal-hmac-sha256:ef5b1d58055445e5141e9f0f119dbb92e388cd084715357a86ab07db07275a2a\"",
+          "method": "POST",
+          "operation": "submit",
+          "path": "/v1/proposals/6ff556d3-2636-4956-b1b8-3bd38adc62e2/submit"
+        }
+      },
+      "revision": 1,
+      "state": "draft",
+      "status": "draft",
+      "submissionVersion": 1,
+      "turn": "party"
+    }
+  }
+}

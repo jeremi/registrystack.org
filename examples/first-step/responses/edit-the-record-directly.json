@@ -1,0 +1,26 @@
+{
+  "as": "officer",
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/records/licences/128e571b-cfed-47db-ba45-fc15982ea1a9",
+    "contentType": "application/json-patch+json",
+    "body": [
+      {
+        "op": "replace",
+        "path": "/data/status",
+        "value": "active"
+      }
+    ]
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/problem+json",
+    "body": {
+      "code": "mutation.proposal-required",
+      "detail": "This change needs a Proposal. The Record type does not accept it as a direct write. The actions member lists the Actions you may start instead.",
+      "status": 409,
+      "title": "Conflict",
+      "type": "https://id.registrystack.org/problems/registry-breg/mutation/proposal-required"
+    }
+  }
+}

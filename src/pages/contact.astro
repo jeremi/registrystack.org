@@ -1,13 +1,13 @@
 ---
-import Base from '../layouts/Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+import { govTechLinks } from '../data/govtech';
+import Resource from '../layouts/Resource.astro';
 import StarterRequestForm from '../components/StarterRequestForm.astro';
 import { starterRequestEndpoint as parseStarterRequestEndpoint } from '../lib/starter-request';
 
+const studio = govTechLinks('en');
 const pageTitle = 'Contact Registry Stack';
 const pageDescription =
-  'Ask about a public register service, implementation or support. Request a proposal or access to a starting configuration. Ask about privacy or website terms.';
+  'Ask about Registry Stack, privacy or website terms. Find a Marketplace model or request a proposal from GovTech Studio.';
 const endpoint = parseStarterRequestEndpoint(import.meta.env.PUBLIC_STARTER_REQUEST_ENDPOINT, 'kiosk');
 const trackedEndpoint = parseStarterRequestEndpoint(import.meta.env.PUBLIC_STARTER_REQUEST_TRACKED_ENDPOINT, 'consented');
 if (trackedEndpoint && !endpoint) {
@@ -23,43 +23,39 @@ if (endpoint && trackedEndpoint) {
 }
 ---
 
-<Base title={`${pageTitle} | Registry Stack`} description={pageDescription}>
-  <SiteHeader current="contact" />
-  <main id="main-content" tabindex="-1">
-    <section class="hero" aria-labelledby="contact-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">Contact</p>
-          <h1 id="contact-title">Tell us what you need.</h1>
-          <p class="hero-lead">
-            You can ask a question or describe a service. You can also request a proposal or access to a starting configuration. Do not include confidential records or personal case information.
-          </p>
-          <p class="hero-note" data-contact-context hidden></p>
-        </div>
+<Resource title={`${pageTitle} | Registry Stack`} description={pageDescription}>
+  <section class="hero" aria-labelledby="contact-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Contact</p>
+        <h1 id="contact-title">Tell us what you need.</h1>
+        <p class="hero-lead">Ask a question about the project or the website. Do not include confidential records or personal case information.</p>
+        <p class="hero-note">To request free access, <a href="/examples/#models">find a Marketplace model</a> and use the request form on its page.</p>
+        <p class="hero-note">For implementation or support, <a href={studio.proposal}>request a proposal from GovTech Studio</a>.</p>
+        <p class="hero-note" data-contact-context hidden></p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section section-muted" aria-label="Contact form">
-      <div class="section-inner contact-form-wrap">
-        <StarterRequestForm
-          endpoint={endpoint}
-          trackedEndpoint={trackedEndpoint}
-          requestType="question"
-          requestContext=""
-          requestFromUrl
-          headingLevel={2}
-          eyebrow="Contact Registry Stack"
-          heading="Send an enquiry"
-          intro="Describe what you need. We will review your message and reply."
-          messageLabel="Your message"
-          submitLabel="Send message"
-          successMessage="We have received your message. We will review it and reply."
-        />
-      </div>
-    </section>
-  </main>
-  <SiteFooter />
-</Base>
+  <section class="section section-muted" aria-label="Contact form">
+    <div class="section-inner contact-form-wrap">
+      <StarterRequestForm
+        endpoint={endpoint}
+        trackedEndpoint={trackedEndpoint}
+        requestType="question"
+        requestContext=""
+        requestFromUrl
+        headingLevel={2}
+        eyebrow="Contact Registry Stack"
+        heading="Send an enquiry"
+        intro="Describe what you need. We will review your message and reply."
+        messageLabel="Your message"
+        submitLabel="Send message"
+        successMessage="We have received your message. We will review it and reply."
+      />
+    </div>
+  </section>
+</Resource>
 
 <script>
   import { requestContext } from '../lib/starter-request';

@@ -1,0 +1,33 @@
+---
+// The changed lines of one file, with the lines around them.
+import type { Change } from '../lib/examples';
+import Icon from './Icon.astro';
+
+interface Props { change: Change }
+const { name, text } = Astro.props.change;
+const tags = { '+': 'ins', '-': 'del' } as const;
+---
+<figure>
+  <figcaption><Icon name="file" size={16} />{name}</figcaption>
+  <pre tabindex="0"><code>{text.split('\n').map(line => {
+    const Tag = tags[line[0] as '+' | '-'] ?? 'span';
+    return <Tag>{line + '\n'}</Tag>;
+  })}</code></pre>
+</figure>
+<style>
+  figure { margin: 0; min-width: 0; overflow: hidden; background: #060f22; border: 1px solid #334c7b; border-radius: 12px; }
+  figcaption {
+    display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 4px clamp(13px, 1.5vw, 20px);
+    background: #101e39; border-bottom: 1px solid #263b5e; color: #b7c8e6; font: 400 .8rem/1.4 var(--dev-mono);
+  }
+  pre {
+    margin: 0; padding: 12px clamp(13px, 1.5vw, 20px) 14px; background: transparent;
+    font: 400 .85rem/1.6 var(--dev-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  pre code { padding: 0; background: none; font: inherit; }
+  span { color: #a9bbdb; }
+  ins, del { text-decoration: none; }
+  ins { color: #8fdcc0; }
+  del { color: #ffb0a4; }
+  @media (max-width: 420px) { pre { font-size: .78rem; } }
+</style>

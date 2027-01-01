@@ -1,0 +1,95 @@
+---
+import { pillars } from '../../data/home';
+import Icon from '../Icon.astro';
+import PillarArt from './PillarArt.astro';
+---
+<section class="dev-section" id="why" aria-labelledby="why-title">
+  <div class="dev-wrap" id="how-it-works">
+    <div class="intro" id="registers">
+      <h2 id="why-title">Why Registry Stack?</h2>
+      <p>Every official record raises the same questions. Who can change it? Who must approve? What can another service see? You write the answers in files, and the components apply them.</p>
+    </div>
+    <div class="reasons" id="how-a-register-runs" data-switch>
+      <div class="topics" data-controls hidden role="group" aria-label="Explore Registry Stack">
+        {pillars.map((item, i) => (
+          <button type="button" data-choice={item.key} aria-controls={'why-' + item.key}>
+            <span class="number" aria-hidden="true">0{i+1}</span>
+            <span class="topic">{item.label}<small>{item.summary}</small></span>
+            <Icon name="arrow" size={20} />
+          </button>
+        ))}
+      </div>
+      <div class="panels" data-output aria-live="polite">
+        {pillars.map(item => (
+          <article data-pane={item.key} id={'why-' + item.key}>
+            <div class="scene"><PillarArt kind={item.key} /></div>
+            <div class="summary">
+              <p class="dev-kicker">{item.label}</p>
+              <h3>{item.title}</h3>
+              <p>{item.detail}</p>
+              <a href={item.href} class="dev-link">{item.link} <Icon name="arrow" size={17}/></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  #why { background: radial-gradient(ellipse at 70% 54%, #0e235066, transparent 56%); }
+  .intro { display: grid; grid-template-columns: 47% 1fr; gap: 4%; align-items: center; margin-bottom: 44px; }
+  .intro h2, .intro p { margin: 0; }
+  .intro h2 { font-size: clamp(2.1rem, 4.05vw, 3.8rem); }
+  .intro p { font-size: clamp(1rem, 1.34vw, 1.15rem); max-width: 55ch; }
+  .reasons[data-active] { display: grid; grid-template-columns: 44% minmax(0, 1fr); gap: 5%; }
+  .topics { display: grid; grid-template-rows: repeat(4,1fr); border-block: 1px solid var(--dev-line); }
+  button {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(12px,1.6vw,24px);
+    text-align: left; padding: 21px 18px; border-left: 2px solid transparent;
+  }
+  button + button { border-top: 1px solid var(--dev-line); }
+  .number { font: 500 .8rem/1 var(--dev-mono); color: #9db0d1; }
+  .topic { font: 600 clamp(1.18rem,1.72vw,1.5rem)/1.25 var(--registry-font); letter-spacing: -.035em; }
+  small { display: block; margin-top: 8px; color: var(--dev-muted); font: 400 clamp(.9rem,1.16vw,1rem)/1.45 var(--registry-font); letter-spacing: -.012em; }
+  button :global(svg) { color: #6e91cb; }
+  button:hover { background: #0b162a; }
+  button[aria-pressed=true] { background: linear-gradient(92deg,#102b5f,#0c1c3955); border-left-color: #6397ff; }
+  button[aria-pressed=true] :is(.number,:global(svg)) { color: #8bbdff; }
+  button[aria-pressed=true] :global(svg) { transform: translateX(4px); }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .reasons[data-active] .panels { grid-template-columns: 1fr; }
+  article {
+    overflow: hidden; border-radius: 16px; border: 1px solid #2b4779;
+    background: radial-gradient(ellipse at 50% 0%,#15326c 0%, transparent 68%), #0a1428;
+  }
+  .scene {
+    background: radial-gradient(#5780c44d 1px, transparent 1px) center / 17px 17px;
+    mask-image: linear-gradient(#000 88%, transparent);
+  }
+  .scene :global(svg) { display: block; width: 100%; max-width: 520px; margin: auto; }
+  .summary { padding: 14px clamp(22px,2.5vw,40px) 22px; }
+  .summary p { margin: 0; }
+  .summary h3 { margin: 0 0 12px; font-size: clamp(1.35rem,2vw,1.75rem); }
+  .summary .dev-kicker { margin-bottom: 12px; }
+  .reasons[data-active] .dev-kicker { display: none; }
+  .summary p:last-of-type { font-size: 1rem; }
+  .summary a { margin-top: 10px; }
+  @media (max-width: 990px) {
+    .reasons[data-active] { gap: 3%; }
+    button { padding-inline: 10px; }
+    .number { display: none; }
+    button { grid-template-columns: 1fr auto; }
+  }
+  @media (max-width: 780px) {
+    .intro { display: block; margin-bottom: 26px; }
+    .intro h2 { margin-bottom: 16px; }
+    .panels, .reasons[data-active] { grid-template-columns: 1fr; gap: 18px; }
+    .topics { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; border: 0; }
+    button, button + button { display: block; min-height: 58px; padding: 10px 12px; border: 1px solid var(--dev-line); border-radius: 8px; }
+    .topic { font-size: .98rem; }
+    button[aria-pressed=true] { border-color: #659dff; background: #122f64; }
+    button :global(svg), small { display: none; }
+    .summary { padding: 14px 18px 15px; }
+    .summary p:last-of-type { font-size: .95rem; }
+  }
+</style>

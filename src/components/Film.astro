@@ -1,7 +1,6 @@
 ---
-// A narrated film from the explainer series. The visitor starts it; nothing
-// plays on its own. The English captions file also supplies the transcript,
-// so the two always match: each NOTE block in the file starts a paragraph.
+// The visitor starts the film. The captions for the page's language also
+// supply the scene descriptions below it. Each NOTE starts a paragraph.
 import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { films, filmLengthsFr } from '../data/media';
@@ -41,9 +40,16 @@ const captionId = `${name}-caption`;
     {locale === 'fr' && <track kind="captions" src={`${base}-fr.vtt`} srclang="fr" label="Français" default />}
     <track kind="captions" src={`${base}-en.vtt`} srclang="en" label="English" />
   </video>
-  <figcaption id={captionId}>{caption} {locale === 'fr' ? `Film : ${filmLengthsFr[name]}, narration en anglais, sous-titres en français.` : `Film: ${film.length}, with narration and English captions.`} <a href={`${base}-720.mp4`}>{t(`Download the film (MP4, ${sizeMb} MB)`, `Télécharger le film (MP4, ${sizeMb.replace('.', ',')} Mo)`)}</a>.</figcaption>
+  <figcaption id={captionId}>
+    {caption}
+    {t(
+      `The film lasts ${film.length}. It has music and sound effects but no speech. The text on screen is in English. Optional captions describe the scenes.`,
+      `Le film dure ${filmLengthsFr[name]}. On entend de la musique et des bruitages, sans paroles. Le texte à l’écran est en anglais. Les sous-titres en français décrivent les scènes.`,
+    )}
+    <a href={`${base}-720.mp4`}>{t(`Download the film (MP4, ${sizeMb} MB)`, `Télécharger le film (MP4, ${sizeMb.replace('.', ',')} Mo)`)}</a>.
+  </figcaption>
   <details class="film-transcript">
-    <summary>{t('Read the narration', 'Lire la narration (traduction française)')}</summary>
+    <summary>{t('Read the scene descriptions', 'Lire la description des scènes')}</summary>
     {transcript.map((paragraph) => <p>{paragraph}</p>)}
   </details>
 </figure>

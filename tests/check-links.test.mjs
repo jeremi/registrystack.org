@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import test from 'node:test';
 
-import { checkExternalLink, isVerifiedBotBlock, mapWithConcurrency } from '../scripts/check-links-http.mjs';
+import { checkExternalLink, htmlHrefs, isVerifiedBotBlock, mapWithConcurrency } from '../scripts/check-links-http.mjs';
+
+test('link checks follow the same Service Builder enquiry as the browser', () => {
+  const html = '<a href="https://govtech.studio/fr/contact/?type=preview&amp;context=Service+Builder">Accès</a>' +
+    '<a href="/contact/?type=question&amp;context=A%26B">Ask</a>';
+  assert.deepEqual([...htmlHrefs(html)], [
+    'https://govtech.studio/fr/contact/?type=preview&context=Service+Builder',
+    '/contact/?type=question&context=A%26B',
+  ]);
+});
 
 test('a verified bot block applies only to the exact citation and HTTP 403', () => {
   const citation = 'https://www.oecd.org/content/dam/oecd/en/publications/reports/2024/12/digital-public-infrastructure-for-digital-governments_11fe17d9/ff525dc8-en.pdf';

@@ -1,0 +1,162 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { displayValue } from '../../data/fr/licence';
+import { revisions } from '../../data/breg-guide';
+import { captureRelease, quickstart, guides } from '../../data/quickstart';
+import ProductGlyph from './ProductGlyph.astro';
+import SurveyInstrument from './SurveyInstrument.astro';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const value = (text: string) => locale === 'fr' ? displayValue(text) : text;
+---
+<section class="product-hero" aria-labelledby="product-title">
+  <div class="dev-wrap dev-section intro">
+    <div>
+      <p class="dev-kicker"><a href={localizedPath('/products/', locale)}>{t('Products', 'Produits')}</a> / Base Registry Engine</p>
+      <h1 id="product-title">{t('Build a register.', 'Créez un registre.')} <span>{t('Decide who can change it.', 'Choisissez qui peut le modifier.')}</span></h1>
+      <p class="dev-lead">{t('Define records, permissions and business rules in YAML. Base Registry Engine gives your application a REST API, stores records in PostgreSQL and enforces your rules on every change.', 'Décrivez vos fiches, les droits d’accès et les règles de gestion en YAML. Base Registry Engine fournit une API REST à votre application. Il conserve les fiches dans PostgreSQL et vérifie vos règles à chaque modification.')}</p>
+      <div class="product-actions">
+        <a class="dev-button" href="#product-example">{t('Run an example', 'Tester l’exemple')} <Icon name="down" size={16} /></a>
+        <a class="dev-link" href="#api-explorer">{t('Explore the API', 'Explorer l’API')} <Icon name="down" size={16} /></a>
+      </div>
+      <div class="facts">
+        <a href={guides.limitations} hreflang={english} aria-label={t('Beta, known limitations', 'Bêta, limites connues (en anglais)')}>{t('Beta', 'Bêta (en anglais)')}</a>
+        <a href={localizedPath('/self-hosting/', locale)}>{t('Self-hosted', 'Auto-hébergement')}</a>
+        <a href="/terms/#terms-license-title" hreflang={english}>Apache 2.0{t('', ' (en anglais)')}</a>
+        <a href="#breg-preview">{quickstart.release} <Icon name="down" size={13} /></a>
+      </div>
+    </div>
+
+    <figure id="licence-record" data-switch data-initial="1">
+      <figcaption>
+        <div class="glyph"><ProductGlyph productKey="base-registry" compact /></div>
+        <strong>{t('Licence register', 'Registre des autorisations')}</strong>
+        <span>{t('Fictional example', 'Exemple fictif')} · {captureRelease}</span>
+      </figcaption>
+      <div aria-live="polite">
+        {revisions.map(({ revisionId, domainData: data }) => (
+          <div class="record" data-pane={revisionId} id={'revision-' + revisionId}>
+            <div class="sheet">
+              <div class="map"><SurveyInstrument /></div>
+              <p class="number">{data.reference}</p>
+              <h2>{data.holder}</h2>
+              <p class="profession">{value(data.profession)}</p>
+              <p class:list={['status', data.status]}>{value(data.status)}</p>
+            </div>
+            <p class="revision">{t('Revision', 'Version')} {revisionId}</p>
+            <p class="summary">{revisionId === '1'
+              ? t('Amina has paid the overdue fees. Her licence stays suspended while the office reviews the request.',
+                  'Amina a réglé ses arriérés. Son autorisation d’exercer reste suspendue pendant l’examen de sa demande.')
+              : t('The register checked the approval and reinstated the licence. The earlier revision stays on file.',
+                  'Le registre a vérifié l’accord et levé la suspension. Vous pouvez toujours consulter la version précédente de la fiche.')}</p>
+          </div>
+        ))}
+      </div>
+      <div class="timeline" data-controls hidden role="group" aria-label={t('Select a licence revision', 'Choisir la version de la fiche')}>
+        {revisions.map(({ revisionId, domainData }) => (
+          <button type="button" aria-controls={'revision-' + revisionId} data-choice={revisionId}>
+            <Icon name="git" size={18} />
+            <span>{t('Revision', 'Version')} {revisionId}</span>
+            <small>{value(domainData.status)}</small>
+          </button>
+        ))}
+      </div>
+    </figure>
+  </div>
+</section>
+<script>
+  import '../home/interactions';
+</script>
+<style>
+  .product-hero {
+    background: radial-gradient(ellipse 52% 85% at 79% 38%, #173c79, transparent 98%),
+      linear-gradient(160deg, #081830, #070e1c 75%);
+    border-bottom: 1px solid #273957;
+  }
+  .intro {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+    gap: clamp(42px, 5.5vw, 88px); align-items: center;
+    padding-block: clamp(56px, 6vw, 94px);
+  }
+  h1, h2, p, figure { margin: 0; }
+  .dev-kicker { margin-bottom: 18px; font-size: .77rem; flex-wrap: wrap; }
+  .dev-kicker a { letter-spacing: inherit; color: inherit; }
+  h1 { font-size: clamp(2.85rem, 4.65vw, 4.1rem); line-height: 1.055; letter-spacing: -.055em; }
+  h1 span { display: block; color: #78abff; letter-spacing: inherit; text-wrap: initial; }
+  .dev-lead { margin: 22px 0 30px; text-wrap: pretty; font-size: clamp(1.05rem, 1.36vw, 1.2rem); }
+  .product-actions, .facts, .facts a, figcaption, button, .status { display: flex; align-items: center; }
+  .product-actions, .facts { flex-wrap: wrap; gap: 6px 26px; }
+  .product-actions .dev-button, .product-actions .dev-link { font-size: .965rem; gap: 8px; }
+  .facts { gap: 0; margin-top: 16px; }
+  .facts a { min-height: 36px; font-size: .845rem; gap: 5px; color: #c1d4ee; }
+  .facts a:last-child { color: #91bbff; }
+  .facts a + a::before { content: ''; margin: 0 8px 0 13px; width: 3px; height: 3px; background: #6881ab; }
+  .facts a:hover, .dev-kicker a:hover { color: white; text-decoration: underline; text-underline-offset: .2em; }
+  figure { background: #08152b; border: 1px solid #4d71ac; border-radius: 16px; box-shadow: var(--offset-lg); min-width: 0; }
+  figcaption { flex-wrap: wrap; gap: 12px; padding: 16px 5%; border-bottom: 1px solid #263d64; }
+  .glyph { width: 32px; }
+  figcaption strong { font-size: 1.04rem; letter-spacing: -.02em; }
+  figcaption span { font: .78rem var(--dev-mono); color: #aec5ec; margin-left: auto; }
+  .record { padding: 5%; }
+  .sheet {
+    background: linear-gradient(118deg, #143577, #0d2451 80%); position: relative; isolation: isolate;
+    border-radius: 10px; border: 1px solid #4567a1; padding: clamp(20px, 2.2vw, 32px); overflow: hidden;
+  }
+  .map { position: absolute; inset: 0 0 0 auto; width: 51%; z-index: -1; display: grid; align-items: center; }
+  .map :global(svg) { width: 100%; }
+  .number { font: 600 .84rem var(--dev-mono); letter-spacing: .09em; color: #abd0ff; }
+  h2 { font-size: clamp(1.56rem, 2.28vw, 2.12rem); margin: 17px 0 2px; }
+  .profession { font-size: 1.02rem; color: #ccdcf9; }
+  .status {
+    width: fit-content; margin-top: 22px; background: #39291f; color: #ffd08b; border: 1px solid #a1733f;
+    gap: 7px; padding: 4px 11px; font-size: .85rem; font-weight: 600; border-radius: 24px;
+  }
+  .status::before { content: ''; background: currentColor; width: 7px; height: 7px; border-radius: 50%; }
+  .status.active { background: #073532; color: #84f3ce; border-color: #297564; }
+  .revision { margin-top: 12px; color: var(--dev-blue); font: 500 .9rem var(--dev-mono); }
+  figure[data-active] .revision { display: none; }
+  .summary { font-size: 1rem; text-wrap: pretty; margin-top: 18px; }
+  .timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 5% 5%; }
+  button {
+    display: grid; grid-template-columns: auto 1fr; column-gap: 12px; text-align: left; min-height: 60px;
+    background: #0c1d3c; border: 1px solid #324e7b; color: #bed0ed; padding: 10px 16px; border-radius: 8px;
+  }
+  button :global(svg) { grid-row: span 2; }
+  button span { font: 600 .96rem var(--registry-font); }
+  small { font-size: .76rem; margin-top: 2px; }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  @media (max-width: 920px) {
+    .intro { grid-template-columns: minmax(0,1fr); max-width: 635px; }
+    h1 { font-size: clamp(2.4rem, 9.5vw, 3.75rem); }
+  }
+  @media (max-width: 550px) {
+    .intro { padding-block: 36px 52px; gap: 24px; }
+    .dev-kicker { font-size: .705rem; }
+    .product-actions { column-gap: 18px; }
+    .product-actions .dev-button, .product-actions .dev-link { font-size: .915rem; }
+    .product-actions .dev-button { padding-inline: 14px; }
+    .facts { margin-top: 10px; }
+    .facts a { font-size: .76rem; }
+    .facts a + a::before { margin: 0 3px 0 8px; }
+    figcaption { gap: 8px; padding-block: 12px; }
+    figcaption strong { font-size: .89rem; }
+    .glyph { width: 25px; }
+    figcaption span { font-size: .68rem; }
+    h2 { font-size: clamp(1.22rem,5.6vw,1.56rem); }
+    .summary, .profession { font-size: .93rem; }
+    .sheet { padding: 16px; }
+    .number { font-size: .75rem; }
+    .map { width: 47%; }
+    button { column-gap: 6px; padding: 9px; }
+    button span { font-size: .86rem; }
+  }
+  @media (max-width: 360px) {
+    .glyph, button :global(svg) { display: none; }
+    button { grid-template-columns: 1fr; }
+    .map { right: -8px; }
+  }
+</style>

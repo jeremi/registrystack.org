@@ -1,0 +1,113 @@
+apiVersion: id.registrystack.org/formats/breg/project/v1
+kind: BRegProject
+project:
+  id: licences
+  canonicalBaseIri: https://licences.solmara.example
+  version: 0.1.0
+  defaultLanguage: en
+package:
+  sourceRevision: licences-0.1.0
+datasets:
+  licences: {}
+vocabularies:
+  licence-status:
+    values: [active, suspended]
+recordTypes:
+  licence:
+    route: licences
+    primaryDataset: licences
+    mutationMode: mutable
+    # A direct edit is refused. Changes go through a reviewed action.
+    mutationPolicy:
+      patch: proposal-required
+    fields:
+      - {id: reference, type: string, required: true, minimumLength: 1, maximumLength: 40, classification: internal}
+      - {id: holder, type: string, required: true, maximumLength: 100, classification: internal}
+      - {id: profession, type: string, required: true, maximumLength: 40, classification: internal}
+      - {id: status, type: vocabulary-code, vocabulary: licence-status, required: true, classification: internal}
+    constraints:
+      - {type: unique, fields: [reference]}
+    lookups:
+      - {id: by-reference, fields: [reference]}
+reviewAuthorities:
+  casework:
+    protocol: id.registrystack.org/protocols/review/v1
+actions:
+  reinstate-licence:
+    inputs:
+      - {id: licence, type: reference, target: licence, required: true, classification: internal}
+      - {id: reason, type: string, required: true, maximumLength: 200, classification: internal}
+    plan:
+      type: fixed
+      effects:
+        - id: reinstate
+          target: {fromInput: licence}
+          operation: patch
+          set:
+            status: {value: active}
+    # The approval counts only if nobody has changed the licence since.
+    commitGuards:
+      targets:
+        - {input: licence, revision: unchanged}
+    execution:
+      mode: proposal
+      proposal:
+        review:
+          type: required
+          authority: casework
+          source: licences
+          policy: {id: reinstatement}
+        # What the reviewer sees.
+        reviewContext:
+          id: reinstatement
+          fields:
+            holder: {type: record, input: licence, field: holder}
+            currentStatus: {type: record, input: licence, field: status}
+            reason: {type: input, input: reason}
+        retention: {mode: retain}
+accessProfiles:
+  officer:
+    default: true
+    principalClaim: registry_principal
+    requiredScopes: ["licences:write"]
+    permissions:
+      records:
+        - recordType: licence
+          operations: [create, get, patch, revisions]
+          revisionAccess: true
+          readableFields: [reference, holder, profession, status]
+          writableFields: [reference, holder, profession, status]
+          rowBoundaries: unrestricted
+      actions:
+        - action: reinstate-licence
+          operations: [start]
+          targets: [{recordType: licence, rowBoundaries: unrestricted}]
+      proposals:
+        - action: reinstate-licence
+          operations: [get, submit, get-review-context]
+          readableInputs: [licence, reason]
+          readableContextFields: [holder, currentStatus, reason]
+          targets: [{recordType: licence, rowBoundaries: unrestricted}]
+  # Casework uses this to check that a proposal is still open.
+  review-status:
+    actorKind: service
+    principalClaim: registry_principal
+    requiredScopes: ["licences:review-status"]
+    permissions:
+      proposals:
+        - action: reinstate-licence
+          operations: [get-review-status]
+          reviewAuthority: casework
+  # Evidence uses this to look up one licence. It cannot list or change any.
+  evidence-source:
+    actorKind: service
+    principalClaim: registry_principal
+    requiredScopes: ["licences:lookup"]
+    permissions:
+      records:
+        - recordType: licence
+          operations: [lookup]
+          readableFields: [reference, status]
+          lookups:
+            - {selector: by-reference, valueOrigin: request}
+          rowBoundaries: unrestricted

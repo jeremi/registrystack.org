@@ -1,0 +1,116 @@
+---
+import { localeForPath, translator } from '../../i18n';
+import { bregModels } from '../../data/breg-starters';
+import { bregModels as frenchModels } from '../../data/fr/breg-starters';
+import { starters } from '../../data/starters';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const models = locale === 'fr' ? frenchModels(starters) : bregModels(starters);
+---
+<section id="starter-models" class="dev-section" aria-labelledby="starter-models-title">
+  <div class="dev-wrap">
+    <p class="dev-kicker">{t('Starting configurations', 'Configurations de départ')}</p>
+    <h2 id="starter-models-title">{t('What could you register?', 'Que peut contenir votre registre ?')}</h2>
+    <p class="intro">{t('These examples show how record types connect. Expand a type to see sample fields, or select a card title to explore the model in the Marketplace.', 'Ces exemples montrent les liens entre types de fiches. Dépliez un type pour voir quelques champs. Le titre de chaque exemple ouvre le modèle dans le catalogue de configurations.')}</p>
+    <ul>
+      {models.map(model => (
+        <li>
+          <h3>
+            <a href={model.href} hreflang={english}>
+              {model.title}{t('', ' (en anglais)')} <Icon name="out" size={20} />
+            </a>
+          </h3>
+          <div class="records">
+            {model.records.map(record => (
+              <details name={'starter-' + model.id} open={record.open}>
+                <summary>
+                  <Icon name="stack" />
+                  <code>{record.id}</code>
+                </summary>
+                <dl>
+                  {record.fields.map(field => (
+                    <div>
+                      <dt><code>{field.id}</code></dt>
+                      {field.type === 'reference' ? (
+                        <dd class="reference">
+                          <span aria-hidden="true">→</span>
+                          <span class="visually-hidden">{t('References ', 'Fait référence à ')}</span>
+                          <code>{field.target}</code>
+                        </dd>
+                      ) : (
+                        <dd><code>{field.type}</code></dd>
+                      )}
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  #starter-models { background: #070e1b; border-block: 1px solid #203453; }
+  h2, h3, dd { margin: 0; }
+  .intro { max-width: 62ch; margin: 18px 0 0; text-wrap: pretty; }
+  ul {
+    display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+    list-style: none; margin: 34px 0 0; padding: 0;
+  }
+  li {
+    container-type: inline-size;
+    --tone: #91baff;
+    --pad: clamp(16px, 1.8vw, 24px);
+    background: #0a1427; border: 1px solid #2a426b; border-radius: 12px;
+  }
+  li:nth-child(2), li:nth-child(6) { --tone: var(--dev-accent); }
+  li:nth-child(3), li:nth-child(4) { --tone: var(--dev-green); }
+  li:has(a:is(:hover, :focus-visible)) { border-color: var(--tone); }
+  h3 { font-size: clamp(1.05rem, 1.55vw, 1.25rem); }
+  a {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 17px var(--pad); border-bottom: 1px solid #253b60; border-radius: 11px 11px 0 0;
+    color: var(--dev-text); background: linear-gradient(110deg, #132749, #0d1d39);
+  }
+  a :global(svg) { flex-shrink: 0; color: var(--tone); }
+  a:is(:hover, :focus-visible) { color: var(--tone); text-decoration: underline; text-underline-offset: .22em; }
+  .records { padding: 6px var(--pad) 8px; }
+  details + details { border-top: 1px solid #223756; }
+  summary {
+    display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 0;
+    list-style: none; color: var(--dev-muted); font-weight: 500; font-size: 1rem;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { flex-shrink: 0; color: var(--tone); }
+  summary::after {
+    content: ''; width: 8px; height: 8px; margin: 0 4px 0 auto; flex-shrink: 0;
+    border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(-45deg);
+  }
+  details[open] summary { color: var(--tone); font-weight: 600; }
+  details[open] summary::after { transform: translateY(-2px) rotate(45deg); }
+  summary:is(:hover, :focus-visible) { color: var(--dev-text); }
+  summary:focus-visible { outline: 2px solid var(--tone); border-radius: 4px; outline-offset: 1px; }
+  dl { margin: 0 0 12px; font-size: .95rem; }
+  dl div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding-left: 28px; line-height: 1.9; position: relative; }
+  dl div::before, dl div::after { content: ''; position: absolute; left: 9px; background: #46618b; }
+  dl div::before { top: 0; bottom: 0; width: 1px; }
+  dl div:last-child::before { height: .95em; }
+  dl div::after { top: .95em; width: 10px; height: 1px; }
+  dd { margin-left: auto; color: var(--dev-muted); text-align: right; }
+  .reference { display: flex; align-items: baseline; gap: 6px; color: var(--tone); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @container (max-width: 332px) {
+    summary { font-size: .94rem; }
+    dl { font-size: .88rem; }
+    dl div { padding-left: 21px; column-gap: 5px; }
+    dl div::after { width: 7px; }
+  }
+  @media (max-width: 1020px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { ul { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+</style>

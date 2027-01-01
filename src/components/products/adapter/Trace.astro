@@ -1,0 +1,85 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { exchanges as exchangesEn } from '../../../data/adapter-guide';
+import { exchanges as exchangesFr } from '../../../data/fr/adapter-guide';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const exchanges = locale === 'fr' ? exchangesFr : exchangesEn;
+---
+<figure id="adapter-trace" data-switch data-initial="application">
+  <figcaption>
+    <strong><Icon name="git" size={19} /> {t('Create a person', 'Créer une fiche')}</strong>
+    <span>{t('Offline simulation', 'Simulation hors ligne')}</span>
+  </figcaption>
+  <div data-controls hidden role="group" aria-label={t('Inspect a request and its reply', 'Examiner une requête et sa réponse')}>
+    {exchanges.map(({ id, label }, index) => (
+      <button type="button" data-choice={id} aria-controls={'exchange-' + id}>
+        <span aria-hidden="true">{index + 1}</span> {label}
+      </button>
+    ))}
+  </div>
+  <div aria-live="polite">
+    {exchanges.map(({ id, label, route, input, status, output, note }) => (
+      <div id={'exchange-' + id} data-pane={id}>
+        <h2>{label}</h2>
+        <div class="exchange">
+          <code class="route">{route}</code>
+          <pre class="request"><code>{JSON.stringify(input, null, 2)}</code></pre>
+          <details open={id !== 'application'}>
+            <summary><span class="status">{status}</span> {t('Expected reply', 'Réponse attendue')}</summary>
+            <pre class="reply"><code>{JSON.stringify(output, null, 2)}</code></pre>
+          </details>
+        </div>
+        <p>{note}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  figure {
+    margin: 0; min-width: 0; padding: 0 4.5% 4%; background: #08152b;
+    border: 1px solid #4d71ac; border-radius: 16px; box-shadow: var(--offset-lg);
+  }
+  figcaption, figcaption strong, button { display: flex; align-items: center; gap: 8px; }
+  figcaption { flex-wrap: wrap; justify-content: space-between; padding-block: 18px; }
+  figcaption strong { font-size: 1.03rem; }
+  figcaption :global(svg) { color: var(--dev-green); }
+  figcaption span { font: .78rem/1.5 var(--dev-mono); color: #aec5ec; }
+  [data-controls] { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 7px; }
+  button {
+    justify-content: center; min-height: 46px; padding: 7px 3px;
+    color: var(--dev-muted); background: #0c1d3c; font: 600 .94rem/1.35 var(--registry-font);
+    border-radius: 8px; border: 1px solid #385684;
+  }
+  button span {
+    display: grid; place-items: center; height: 22px; width: 22px; border-radius: 50%;
+    color: #b4cfff; background: #213d74; font: 500 .76rem var(--dev-mono);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; background: #163977; color: white; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  button[aria-pressed=true] span { color: #071020; background: #b4cfff; }
+  h2 { font-size: 1.1rem; margin: 18px 0 0; }
+  [data-active] h2 { display: none; }
+  .exchange {
+    margin: 18px 0 14px; background: #060d1b;
+    border: 1px solid #354969; border-radius: 9px;
+  }
+  .route { display: block; padding: 14px 5%; font-size: .91rem; line-height: 1.5; color: #abd0ff; }
+  pre { margin: 0; padding: 0 5% 16px; font-size: .91rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  summary { padding: 12px 5%; font-size: .94rem; font-weight: 600; color: var(--dev-muted); border-top: 1px dashed #354969; }
+  summary:hover, summary:focus-visible { color: white; }
+  .status { color: var(--dev-green); font-family: var(--dev-mono); margin-inline: 5px; }
+  p { margin: 0; font-size: .97rem; text-wrap: pretty; }
+  @media (max-width: 510px) {
+    figcaption { padding-block: 14px; }
+    figcaption strong { font-size: .94rem; }
+    figcaption span { font-size: .72rem; }
+    [data-controls] { gap: 5px; }
+    button, pre, .route { font-size: .82rem; }
+    button span { display: none; }
+    p { font-size: .92rem; }
+  }
+</style>

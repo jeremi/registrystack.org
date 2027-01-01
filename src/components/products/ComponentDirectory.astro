@@ -1,0 +1,110 @@
+---
+import { localeForPath, localizedPath, translator, englishHreflang } from '../../i18n';
+import { cards, groups, references } from '../../data/fr/product-overview';
+import { platformGroups } from '../../data/platform';
+import { captureRelease, quickstart } from '../../data/quickstart';
+import { catalogue } from '../../data/product-overview';
+import { govStackReads, mifosPayments, dspCatalogue } from '../../data/interoperability';
+import ProductGlyph from './ProductGlyph.astro';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const language = (href: string) => englishHreflang(href, locale);
+---
+<section class="dev-section" id="connections" aria-labelledby="connections-title">
+  <div class="dev-wrap">
+    <p class="dev-kicker">{t("Component directory", "Répertoire des composants")}</p>
+    <h2 id="connections-title">{t("Meet the components.", "Quel est le rôle de chaque composant ?")}</h2>
+    <p class="versions">{t("Licence guides include projects for Registry Stack ", "Les guides sur l’autorisation d’exercer proposent des projets pour Registry Stack ")}{quickstart.release}{t(". The API responses were recorded with ", ". Les réponses des API ont été enregistrées avec la version ")}{captureRelease}.</p>
+    <nav aria-label={t("Component groups", "Familles de composants")}>
+      {platformGroups.map(group => (
+        <a class={group.key} href={'#group-' + group.key}>{t(group.name, groups[group.key])} <Icon name="down" size={15} /></a>
+      ))}
+    </nav>
+    {platformGroups.map(group => (
+      <div class:list={['group', group.key]} id={'group-' + group.key}>
+        <h3 class="category">{t(group.name, groups[group.key])}</h3>
+        <div class="cards">
+          {catalogue.filter(part => part.group === group.key).map(part => (
+            <article id={'component-' + part.id} aria-labelledby={'title-' + part.id}>
+              <div class="heading">
+                <ProductGlyph productKey={part.key} compact />
+                <h3 id={'title-' + part.id}>{part.name}</h3>
+                {part.key === 'flow' && <small>{t('Preview', 'Préversion')}</small>}
+              </div>
+              <p>{t(part.job + ' ' + part.boundary, cards[part.key])}</p>
+              {part.key === 'adapter' && (
+                <p class="more">{t("Try ", "Testez les ")}<a href={govStackReads} hreflang="en">{t("GovStack draft reads", "opérations de lecture du projet de norme GovStack (en anglais)")}</a>{t(" or connect to ", " ou connectez-vous à ")}<a href={mifosPayments} hreflang="en">Mifos Payment Hub EE{t('', ' (en anglais)')}</a>{t(" with your operator’s provider pack.", " avec le module fourni par votre opérateur.")}</p>
+              )}
+              {part.key === 'discovery' && (
+                <p class="more">{t("Read public catalogues with ", "À titre expérimental, consultez des catalogues publics avec ")}<a href={dspCatalogue} hreflang="en">Dataspace Protocol 2025-1{t('', ' (en anglais)')}</a>{t(" (experimental).", ".")}</p>
+              )}
+              <code>{part.operation}</code>
+              <div class="links">
+                {!part.example && <a href={l(part.href)} hreflang={language(part.href)}>{t("Product guide", "Guide du composant")} <Icon name="arrow" size={15} /></a>}
+                <a href={part.tutorial} hreflang="en">{t('Tutorial', 'Tutoriel (en anglais)')} <Icon name="out" size={15} /></a>
+                <a href={part.reference} hreflang="en">{t(part.referenceLabel ?? 'API reference', (references[part.key] ?? 'Référence de l’API') + ' (en anglais)')} <Icon name="out" size={15} /></a>
+                {part.key === 'flow' && <a href="#evaluation">{t("Try the simulation", "Tester la simulation")} <Icon name="down" size={15} /></a>}
+                {part.example && (
+                  <a href={l(part.href)} hreflang={language(part.href)}>{t('Licence guide', 'Guide pratique')} · {quickstart.release} <Icon name="arrow" size={15} /></a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+<style>
+  #connections { background: linear-gradient(168deg, #0b152a, #070e1b 50%, #09132a); border-top: 1px solid #293852; }
+  h2, h3, p { margin: 0; }
+  h2 { margin: 16px 0; }
+  .versions { margin-bottom: 20px; font-size: 1.05rem; text-wrap: pretty; }
+  nav, .links, .heading, a, .category { display: flex; align-items: center; }
+  nav, .links, .heading { flex-wrap: wrap; }
+  nav { gap: 5px 28px; }
+  a { gap: 6px; min-height: 40px; font-size: .93rem; font-weight: 600; }
+  nav a, .category { color: var(--tone); }
+  a:hover, .more a { text-decoration: underline; text-underline-offset: .22em; }
+  .group { margin-top: clamp(32px, 4vw, 56px); }
+  .group, article { scroll-margin-top: 96px; }
+  .category { gap: 18px; margin-bottom: 18px; font-size: 1.26rem; }
+  .category::after { content: ''; height: 1px; background: #2b405f; flex: 1; }
+  .cards { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 16px; }
+  article {
+    grid-column: span 3; display: flex; flex-direction: column; min-width: 0;
+    background: linear-gradient(145deg, #11213f, #0b172e 72%); border: 1px solid #2a426b;
+    border-radius: 12px; padding: 22px 24px 12px;
+  }
+  article:target { outline: 2px solid var(--tone); outline-offset: 3px; }
+  .heading { gap: 8px 14px; }
+  .heading :global(svg) { width: 52px; }
+  .heading h3 { font-size: clamp(1.16rem,1.58vw,1.36rem); line-height: 1.22; flex: 1 1 160px; }
+  small { font: 500 .78rem var(--dev-mono); color: var(--dev-accent); }
+  article p { margin: 16px 0 20px; font-size: 1rem; text-wrap: pretty; }
+  .more { margin-top: -6px; font-size: .92rem; }
+  .more a { display: inline; }
+  code { display: block; margin-top: auto; line-height: 1.55; font-size: .86rem; padding: 12px 14px; border-radius: 7px; color: #b7d5ff; background: #050e1f; }
+  .links { gap: 0 20px; padding-top: 9px; }
+  .links a { font-size: .9rem; }
+  .links a[href^="/products/"] { font-size: .825rem; color: var(--dev-muted); }
+  .links a:first-child { color: #d3e6ff; }
+  @media (min-width: 1170px) {
+    .services article:nth-child(n+3) { grid-column: span 2; padding-inline: 18px; }
+    .services article:nth-child(n+3) .links a:last-child { flex-basis: 100%; }
+  }
+  @media (min-width: 801px) and (max-width: 1169px) {
+    .services article:last-child { grid-column: span 6; }
+  }
+  @media (max-width: 800px) {
+    .cards { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    article { grid-column: auto; padding: 17px 17px 10px; }
+    .heading :global(svg) { width: 44px; }
+    nav { gap: 0 20px; }
+    .links { gap: 0 15px; }
+    .links a { font-size: .875rem; }
+  }
+</style>

@@ -1,5 +1,20 @@
-import { marketplaceMigrationEnabled } from '../src/lib/marketplace-routes.mjs';
-import { existsSync, readFileSync } from 'node:fs';
+import { govTechLinks } from '../src/data/govtech.ts';
+import { checkServiceLinks, checkSiteMoves } from './check-service-links.mjs';
+import { catalogue } from '../src/data/product-overview.ts';
+import { exampleDocs, quickstart } from '../src/data/quickstart.ts';
+import { checkFrenchDirectory, checkFrenchExercise, checkFrenchGuide } from './check-french-products.mjs';
+import { checkGuide as checkStudio } from './check-studio-guide.mjs';
+import { checkBreg } from './check-breg.mjs';
+import { checkProducts } from './check-products.mjs';
+import { checkSamples } from './check-samples.mjs';
+import { exampleFolders, runs } from '../src/data/licence-example.ts';
+import { productGuides } from '../src/data/product-guides.ts';
+import { buildArchive } from '../src/lib/archive.ts';
+import { checkDeveloperJourney } from './developer-journey.mjs';
+import { marketplaceCollectionHref, marketplaceMigrationEnabled } from '../src/lib/marketplace-routes.mjs';
+import { registerFamilies } from '../src/data/solutions.ts';
+import { localizedPath } from '../src/i18n.ts';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -9,6 +24,8 @@ if (!existsSync(htmlPath)) {
   console.error('dist/index.html does not exist. Run npm run build first.');
   process.exit(1);
 }
+
+checkServiceLinks(resolve('dist'));
 
 const server = createServer(async (request, response) => {
   const { readFile } = await import('node:fs/promises');
@@ -22,6 +39,9 @@ const server = createServer(async (request, response) => {
     '.html': 'text/html',
     '.js': 'text/javascript',
     '.svg': 'image/svg+xml',
+    '.mp4': 'video/mp4',
+    '.vtt': 'text/vtt',
+    '.jpg': 'image/jpeg',
   }[extname(filePath)] ?? 'application/octet-stream';
   try {
     const body = await readFile(filePath);
@@ -40,48 +60,23 @@ const url = `http://127.0.0.1:${port}/`;
 const browser = await chromium.launch();
 const migrationEnabled = marketplaceMigrationEnabled(process.env.PUBLIC_MARKETPLACE_MIGRATION_ENABLED, process.env.MARKETPLACE_INDEXING_DECISION);
 const failures = [];
+await checkSiteMoves(browser, url);
+await checkDeveloperJourney(browser, url);
 
 const products = [
-  { path: '/products/base-registry/', name: 'Base Registry Engine', tutorial: '/tutorials/first-breg/' },
-  { path: '/products/evidence-gateway/', name: 'Evidence Gateway', tutorial: '/tutorials/first-evidence-assertion/' },
-  { path: '/products/casework/', name: 'Registry Casework', tutorial: '/tutorials/review-breg-changes-in-casework/' },
-  { path: '/products/render/', name: 'Registry Render', tutorial: '/tutorials/first-render-document/' },
-  { path: '/products/messaging/', name: 'Registry Messaging', tutorial: '/tutorials/first-messaging/' },
+  { path: '/products/base-registry/', name: 'Base Registry Engine' },
+  { path: '/products/evidence-gateway/', name: 'Registry Evidence' },
+  { path: '/products/casework/', name: 'Registry Casework' },
+  { path: '/products/render/', name: 'Registry Document Generation' },
+  { path: '/products/messaging/', name: 'Registry Notifications' },
 ];
-// The Products menu starts with the service overview, then products, authoring and evaluation.
-// Each core product also has a concise detail link in the homepage evaluation section.
-const productMenuHrefs = [
-  '/products/',
-  ...products.map((product) => product.path),
-  '/products/studio/',
-  'https://marketplace.registrystack.org/',
-  '/#developers',
-  'https://docs.registrystack.org/',
-];
-// AI for public services starts with its overview, then the three uses in
-// the order the overview presents them.
-const aiMenuHrefs = ['/ai/', '/ai/service-design/', '/customization/', '/ai/citizen-access/'];
-const solutionMenuHrefs = [
-  '/solutions/',
-  ...[...readFileSync(resolve('src/data/solutions.ts'), 'utf8').matchAll(/slug: '(\/solutions\/[^']+)'/g)]
-    .map((match) => match[1]),
-];
-const familySolutionHrefs = new Set(
-  [...readFileSync(resolve('src/data/solutions.ts'), 'utf8')
-    .matchAll(/slug: '(\/solutions\/[^']+)'[\s\S]*?kind: '(register-family|cross-cutting)'/g)]
-    .filter((match) => match[2] === 'register-family')
-    .map((match) => match[1]),
-);
+const productMenuHrefs = ['/products/', ...catalogue.map(part => part.href), '/products/studio/', '/clients/', '/self-hosting/'];
+const developerHrefs = ['/ai/', '/examples/', '/community/', 'https://docs.registrystack.org/', 'https://github.com/registrystack/registry-stack'];
 const redirects = [
   ['/why/', '/'],
   ['/problem/', '/'],
   ['/ecosystem/', '/'],
   ['/how-it-fits/', '/'],
-  ['/use-cases/', '/solutions/'],
-  ['/pilot/', '/pricing/'],
-  ['/pilot/#support', '/pricing/#support'],
-  ['/pilot/#scope', '/pricing/#scope'],
-  ['/pilot/#stewardship', '/pricing/'],
   ['/notary/', '/products/evidence-gateway/'],
   ['/relay/', '/products/evidence-gateway/'],
   ['/products/registry-relay/', '/products/evidence-gateway/'],
@@ -91,22 +86,8 @@ const redirects = [
   ['/solutions/casework/', '/products/casework/'],
 ];
 
-const isContactRoute = (href, type, context) => {
-  if (!href) return false;
-  const target = new URL(href, url);
-  const allowed = new Set(['type', 'context', 'source']);
-  if (target.origin !== new URL(url).origin || target.pathname !== '/contact/' ||
-      [...target.searchParams.keys()].some((key) => !allowed.has(key)) ||
-      target.searchParams.getAll('type').length !== 1 || target.searchParams.get('type') !== type) {
-    return false;
-  }
-  const contexts = target.searchParams.getAll('context');
-  return context === undefined ? contexts.length === 0 : contexts.length === 1 && contexts[0] === context;
-};
-
-// Exploring solutions, describing a service, understanding the products,
-// trying a tutorial, and finding paid help must all work without JavaScript
-// and with reduced motion.
+// Follow local examples without sending browser fixtures to the commercial site.
+// The separate handoff checks cover retired service and sector routes.
 for (const options of [
   { viewport: { width: 1440, height: 1000 }, javaScriptEnabled: false },
   { viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' },
@@ -121,25 +102,6 @@ for (const options of [
   if (!await skip.evaluate((link) => link === document.activeElement)) fail('the first keyboard stop must skip repeated navigation');
   await page.keyboard.press('Enter');
   if (!await page.locator('main').evaluate((main) => main === document.activeElement)) fail('the skip link must focus the main content without JavaScript');
-  // Buyers can enter through customization, programme-level DPI, or a local
-  // service without choosing a starter or relying on JavaScript.
-  for (const route of ['/customization/', '/digital-public-infrastructure/', '/data-spaces/', '/solutions/local-government/']) {
-    const response = await page.goto(new URL(route, url).href);
-    if (response?.status() !== 200) {
-      fail(`buyer route ${route} does not open successfully`);
-      continue;
-    }
-    if (!await page.locator('main h1').isVisible()) fail(`buyer route ${route} has no visible title`);
-    const nextSteps = page.locator('main a[href="/pricing/"], main a[href^="/contact/?type=service&context="]');
-    if (!await nextSteps.count()) fail(`buyer route ${route} has no way to discuss delivery`);
-    const serviceInquiries = page.locator('main a[data-journey="service-inquiry"]');
-    for (const inquiry of await serviceInquiries.all()) {
-      if (!isContactRoute(await inquiry.getAttribute('href'), 'service',
-          new URL(await inquiry.getAttribute('href'), url).searchParams.get('context'))) {
-        fail(`buyer route ${route} has a service inquiry without its contextual contact route`);
-      }
-    }
-  }
   const followAnchor = async (link, target, label) => {
     if (await link.count() !== 1 || await link.getAttribute('href') !== target) {
       fail(`${label} must lead to ${target}`);
@@ -152,319 +114,150 @@ for (const options of [
   };
   await page.goto(url);
 
-  // The AI for public services menu opens with an overview. Each path leads
-  // to a different next step, including for readers without JavaScript.
-  const aiMenu = page.getByRole('navigation', { name: 'Main navigation' }).locator('.nav-group').nth(2);
-  await aiMenu.locator('summary').click();
-  const aiLink = aiMenu.locator('a[href="/ai/"]');
-  if (await aiLink.count() !== 1 || !await aiLink.isVisible()) {
-    fail('the AI for public services menu must offer one visible overview link');
-  } else {
-    await aiLink.click();
-    if (new URL(page.url()).pathname !== '/ai/' || !await page.locator('main h1').isVisible()) {
-      fail('AI navigation must open the overview rather than redirect to the pilot offer');
-    } else {
-      for (const [route, nextStep] of [
-        ['/ai/service-design/', '/customization/'],
-        ['/customization/', '/pricing/'],
-        ['/ai/citizen-access/', 'https://docs.registrystack.org/configure/breg-mcp/'],
-        ['/products/studio/', '/customization/'],
-        ['/architecture/headless/', 'https://docs.registrystack.org/start/adopt/'],
-      ]) {
-        await page.goto(new URL('/ai/', url).href);
-        const link = page.locator(`main a[href="${route}"]:visible`).first();
-        if (!await link.count()) {
-          fail(`AI overview must give readers a visible link to ${route}`);
-          continue;
-        }
-        await link.click();
-        if (new URL(page.url()).pathname !== route || !await page.locator('main h1').isVisible()) {
-          fail(`the AI overview link did not open ${route}`);
-        } else if (!await page.locator(`main a[href^="${nextStep}"]:visible`).count()) {
-          fail(`${route} must offer its next step at ${nextStep}`);
-        }
-      }
-    }
-  }
-  for (const [route, exampleTarget, inquiryContext] of [
-    ['/ai/', '#uses', 'AI-assisted public services'],
-    ['/ai/service-design/', '#worked-example', 'AI-assisted service design'],
-    ['/customization/', '#change-example', 'AI-assisted implementation'],
-    ['/ai/citizen-access/', '#correction-example', 'AI for citizen access'],
-  ]) {
-    const landingUrl = new URL(route, url).href;
-    await page.goto(landingUrl);
-    const hero = page.locator('main .hero');
-    const figure = hero.locator('figure figcaption').filter({ hasText: 'Fictional example' });
-    if (route !== '/ai/' && (await figure.count() !== 1 || !await figure.isVisible())) {
-      fail(`${route} must show a labelled illustration in its hero`);
-    }
-
-    const inquiry = hero.locator('a.button-primary[data-journey="service-inquiry"]');
-    if (await inquiry.count() !== 1 || !isContactRoute(await inquiry.getAttribute('href'), 'service', inquiryContext)) {
-      fail(`${route} must lead with a contextual service inquiry`);
-    } else {
-      await inquiry.click();
-      if (!isContactRoute(page.url(), 'service', inquiryContext) || !await page.locator('#contact-title').isVisible()) {
-        fail(`${route} hero inquiry must open the contact page with its service context`);
-      }
-      await page.goto(landingUrl);
-    }
-    await followAnchor(hero.locator('a.button-secondary'), exampleTarget, `${route} hero example`);
-  }
-  // Verify the specialist page's own example rather than requiring an
-  // unrelated interface-choice page to advertise it.
-  await page.goto(new URL('/data-spaces/', url).href);
-  await followAnchor(page.locator('.hero .hero-actions a').first(), '#example', 'data spaces example');
-  await page.goto(url);
-
-  const heroPrimary = page.locator('.hero .hero-actions a').first();
-  if (await heroPrimary.count() !== 1 || await heroPrimary.getAttribute('href') !== '/solutions/' || !await heroPrimary.isVisible()) {
-    fail('hero primary action must visibly lead to /solutions/');
-  } else {
-    await heroPrimary.click();
-    await page.waitForLoadState('domcontentloaded');
-    if (new URL(page.url()).pathname !== '/solutions/' || !await page.locator('main h1').isVisible()) {
-      fail('hero primary action did not open the solutions page');
-    } else {
-      if (await page.locator('#registers .solution-area-grid a').count() !== familySolutionHrefs.size) {
-        fail('the solutions directory must retain every service family');
-      }
-      const licensing = page.locator('#registers a[href="/solutions/licensing/"]');
-      if (await licensing.count() !== 1) {
-        fail('the service catalogue must offer a route to licensing');
-      } else {
-        await licensing.click();
-        await page.waitForLoadState('domcontentloaded');
-        const localExample = page.locator('main a[href="/solutions/local-government/"]');
-        if (await localExample.count() !== 1) {
-          fail('the licensing page must provide a route to its local-permit example');
-        } else {
-          await localExample.click();
-          await page.waitForLoadState('domcontentloaded');
-          if (new URL(page.url()).pathname !== '/solutions/local-government/' || !await page.locator('main h1').isVisible()) {
-            fail('the local-permit example must open from the licensing page');
-          }
-        }
-      }
-      for (const route of ['/solutions/check-a-fact/', '/solutions/review-changes/', '/solutions/verifiable-credentials/']) {
-        await page.goto(url);
-        if (await page.locator(`#shared-work a[href="${route}"]`).count() !== 1) {
-          fail(`the homepage must offer a clear route to ${route}`);
-        }
-        await page.goto(`${url}solutions/`);
-        const taskLink = page.locator(`main a[href="${route}"]`);
-        if (await taskLink.count() !== 1) {
-          fail(`the solutions overview must offer a clear route to ${route}`);
-          continue;
-        }
-        await taskLink.click();
-        await page.waitForLoadState('domcontentloaded');
-        if (new URL(page.url()).pathname !== route || !await page.locator('main h1').isVisible()) {
-          fail(`the solutions overview link did not open ${route}`);
-        }
-        for (const anchor of ['example', 'fit']) {
-          const action = page.locator(`.hero-actions a[href="#${anchor}"]`);
-          if (await action.count() !== 1 || await page.locator(`#${anchor}`).count() !== 1) {
-            fail(`${route} must lead to its ${anchor} section`);
-          }
-        }
-      }
-      await page.goto(`${url}solutions/`);
-      const inquiry = page.locator('.final-cta a[href^="/contact/?type=service&context="]');
-      if (await inquiry.count() !== 1 || !isContactRoute(await inquiry.getAttribute('href'), 'service', 'Registry Stack')) {
-        fail('the solutions closing invitation must let readers describe their service without choosing a configuration');
-      }
-      for (const route of solutionMenuHrefs.slice(1)) {
-        const response = await page.goto(new URL(route, url).href);
-        if (response?.status() !== 200) {
-          fail(`${route} must open before a reader discusses a service`);
-          continue;
-        }
-        const contact = page.locator('.final-cta .button-primary');
-        const contactHref = await contact.getAttribute('href');
-        const contactContext = new URL(contactHref, url).searchParams.get('context');
-        if (await contact.count() !== 1 || !contactContext || !isContactRoute(contactHref, 'service', contactContext)) {
-          fail(`${route} must offer a contextual service inquiry`);
-        }
-        if (familySolutionHrefs.has(route)) {
-          const duplicateIds = await page.locator('[id]').evaluateAll(elements => {
-            const ids = elements.map(element => element.id);
-            return ids.filter((id, index) => ids.indexOf(id) !== index);
-          });
-          if (duplicateIds.length) fail(`${route} has duplicate IDs: ${duplicateIds.join(', ')}`);
-          const key = route.split('/').filter(Boolean).at(-1);
-          const collection = `https://marketplace.registrystack.org/collections/${key}/`;
-          if (await page.locator(`#starters a[href="${collection}"]`).count() !== 1 ||
-              await page.locator('main a[href^="/starters/"]').count() !== 0) {
-            fail(`${route} must hand configuration browsing to its matching marketplace collection`);
-          }
-          if (!await page.locator('main a[href="/#developers"]').count()) {
-            fail(`${route} must retain the technical evaluation route`);
-          }
-        }
-      }
-    }
-  }
-  await page.goto(url);
-  // Check visible choices and adoption facts, not the historical #customization
-  // identifier, which is retained as an inbound anchor for the AI entry.
-  const homeOrder = await page.evaluate(() => {
-    const sections = [...document.querySelectorAll('main > section')];
-    const linksTo = (section, path) => [...section.querySelectorAll('a')]
-      .some(link => new URL(link.href).pathname === path);
-    return {
-      services: sections.findIndex(section => linksTo(section, '/solutions/licensing/') && linksTo(section, '/solutions/')),
-      adoption: sections.findIndex(section => linksTo(section, '/pricing/') && /Apache[- ]2\.0/.test(section.innerText) && /Aubex/.test(section.innerText)),
-      ai: sections.findIndex(section => linksTo(section, '/ai/')),
-      technical: sections.findIndex(section => [...section.querySelectorAll('a')]
-        .some(link => new URL(link.href).hostname === 'docs.registrystack.org' && new URL(link.href).pathname.startsWith('/tutorials/'))),
-    };
-  });
-  if (Object.values(homeOrder).some(index => index < 0) ||
-      Math.max(homeOrder.services, homeOrder.adoption) >= homeOrder.technical) {
-    fail('homepage must show actual service choices and adoption/ownership before technical tutorials');
-  }
-  if (Math.max(homeOrder.services, homeOrder.adoption) >= homeOrder.ai) {
-    fail('homepage must explain service fit and ownership before the AI overview route');
-  }
-  // The licensing detail sequence keeps all four steps readable: the highlight
-  // moves, the text never changes. The pause control only exists when the
-  // script is allowed to move the highlight.
-  const checkWeek = async (label) => {
-    const daySteps = page.locator('.register-week .day-step');
-    if (await daySteps.count() !== 4 || !(await daySteps.evaluateAll((steps) => steps.every((step) => step.getBoundingClientRect().height > 0)))) {
-      fail(`${label}: the working-week sequence must show four visible steps`);
-    }
-    if (await page.locator('.register-week .day-step.is-active').count() !== 1) {
-      fail(`${label}: exactly one working-week step is highlighted`);
-    }
-    if (await page.locator('.register-week .day-pause').count() !== 0) {
-      fail(`${label}: the working-week pause control must not appear without JavaScript or with reduced motion`);
-    }
+  // On narrow viewports the same developer links live inside the menu.
+  const menu = page.locator('.nav-group');
+  const openNavigation = async () => {
+    if (await page.locator('summary .nav-compact').isVisible()) await menu.locator('summary').click();
   };
-  const heroInquiry = page.locator('.hero .hero-actions a').nth(1);
-  if (!isContactRoute(await heroInquiry.getAttribute('href'), 'service', 'Registry Stack') || !await heroInquiry.isVisible()) {
-    fail('hero secondary action must be a visible contextual "Discuss your service" form route');
-  }
-  // A register family page tells the same kind of story for its own record,
-  // and its hero leads to that figure.
-  await page.goto(`${url}solutions/licensing/`);
-  await followAnchor(page.locator('.hero .hero-actions a').first(), '#example', 'licensing hero primary action');
-  await checkWeek('licensing');
-  // These are alternative journeys. Start the developer path from a fresh page.
-  await page.goto(url);
-  const developerMenu = page.locator('.nav-group').nth(1);
-  await developerMenu.locator('summary').click();
-  const developersLink = developerMenu.locator('a[href="/#developers"]');
-  if (await developersLink.count() !== 1) fail('Products menu must lead to /#developers');
+  await openNavigation();
+  const aiLink = page.locator('.top-nav a[href="/ai/"]:visible');
+  if (await aiLink.count() !== 1) fail('navigation must offer a visible AI exercise');
   else {
-    await developersLink.click();
-    await page.waitForURL((current) => current.hash === '#developers');
-    if (!await page.locator('#developers').isVisible()) fail('the developer menu link did not reach a visible #developers');
+    await aiLink.click();
+    if (new URL(page.url()).pathname !== '/ai/' || !await page.locator('main #brief').isVisible()) {
+      fail('AI navigation must open the exercise');
+    }
+  }
+  for (const lang of ['en', 'fr']) {
+    const local = path => localizedPath(path, lang);
+    const studio = govTechLinks(lang, process.env.PUBLIC_GOVTECH_STUDIO_URL);
+    const visit = async path => {
+      const route = local(path);
+      const response = await page.goto(new URL(route, url).href);
+      if (response?.status() !== 200 || new URL(page.url()).pathname !== route ||
+          !await page.locator('main h1').isVisible() || await page.locator('html').getAttribute('lang') !== lang) {
+        fail(`${route} must open in ${lang} with a visible title`);
+      }
+    };
+    const followPage = async (container, path) => {
+      const route = local(path);
+      const link = page.locator(`${container} a[href="${route}"]`);
+      if (await link.count() !== 1 || !await link.isVisible()) {
+        fail(`${page.url()} must offer a visible link to ${route} in ${container}`);
+        return false;
+      }
+      await link.click();
+      if (page.url() !== new URL(route, url).href || !await page.locator('main h1').isVisible()) {
+        fail(`the link from ${container} did not open ${route}`);
+        return false;
+      }
+      return true;
+    };
+    for (const [route, target] of [
+      ['/digital-public-infrastructure/', '#shared-capabilities'],
+      ['/data-spaces/', '#example'],
+    ]) {
+      await visit(route);
+      await followAnchor(page.locator(`main a[href="${target}"]`).first(), target, local(route));
+      if (!await page.locator(`main a[href="${studio.project}"]`).first().isVisible()) {
+        fail(`${local(route)} must offer a direct project enquiry`);
+      }
+    }
+    await visit('/ai/');
+    if (await followPage('main #uses', '/products/studio/')) {
+      await checkStudio(page, options.javaScriptEnabled !== false);
+    }
+    await visit('/ai/');
+    if (await followPage('main #uses', '/ai/citizen-access/')) {
+      const hero = page.locator('main .hero');
+      const caption = hero.locator('figure figcaption').filter({ hasText: lang === 'fr' ? 'Exemple fictif' : 'Fictional example' });
+      if (!await caption.isVisible()) fail(`${lang} citizen access must label the fictional illustration`);
+      if (!await hero.locator(`a[href="${studio.project}"]`).isVisible()) {
+        fail(`${lang} citizen access needs a direct enquiry without form parameters`);
+      }
+      await followAnchor(hero.locator('a[href="#correction-example"]'), '#correction-example', 'citizen access');
+      if (!await page.locator('main a[href="https://docs.registrystack.org/configure/citizen-chat-assistant/"]').first().isVisible()) {
+        fail(`${lang} citizen access must offer its integration guide`);
+      }
+    }
+
+    await visit('/');
+    if (!await followPage('#services', '/for-institutions/')) continue;
+    if (!await page.locator('#developers #start-testing').isVisible() ||
+        await page.locator('#developers li:visible').count() !== 3) {
+      fail(`${lang} institutions must be able to follow the local test from either bookmark`);
+    }
+    if (!/Apache[- ]2\.0/.test(await page.locator('#open-source').innerText()) ||
+        !await page.locator(`#open-source a[href="${studio.services}"]`).isVisible()) {
+      fail(`${lang} institutional guide must distinguish the core licence from paid services`);
+    }
+    for (const route of ['/products/', '/self-hosting/', '/security/', '/examples/#models']) {
+      if (!await page.locator(`main a[href="${local(route)}"]`).first().isVisible()) fail(`${lang} institutional guide must link to ${route}`);
+    }
+    if (/\bBReg\b/.test(await page.locator('main').innerText())) fail('institutional guide exposes the internal product abbreviation');
+    await followAnchor(page.locator('#get-started a[href="#shared-work"]'), '#shared-work', 'institutional guide');
+    for (const key of ['check-a-fact', 'review-changes', 'verifiable-credentials']) {
+      const route = local('/examples/' + key + '/');
+      if (!await page.locator(`#shared-work a[href="${route}"]`).isVisible()) fail(`missing institutional example ${route}`);
+    }
+    if (await followPage('#open-source', '/architecture/headless/') &&
+        !await page.locator('main a[href="https://docs.registrystack.org/start/adopt/"]').first().isVisible()) {
+      fail(`${lang} headless architecture must lead to the adoption guide`);
+    }
+    await visit('/for-institutions/');
+    await followPage('#get-started', '/get-started/');
   }
 
-  const tutorialLinks = await page.locator('#developers a.developer-tutorial').evaluateAll(
-    (links) => links.map((link) => {
-      const { origin, pathname } = new URL(link.href);
-      return { origin, pathname };
-    }),
-  );
-  if (tutorialLinks.length !== 2 || products.slice(0, 2).some((product) =>
-    tutorialLinks.filter((link) => link.origin === 'https://docs.registrystack.org' && link.pathname === product.tutorial).length !== 1)) {
-    fail('developer chooser must link once to each maintained flagship tutorial');
-  }
-  if (!await page.locator('#developers #start-testing, #start-testing #developers').count()) {
-    fail('the old start-testing anchor must still reach the developer chooser');
-  }
-  // The public name is intentional. URLs and element IDs may still use the CLI name.
-  if (/\bBReg\b/.test(await page.locator('body').innerText())) {
-    fail('homepage exposes the internal product abbreviation');
-  }
-  // The designed service remains readable without JavaScript and with reduced motion.
-  const mockup = page.locator('figure.home-service-mockup');
-  if (!await mockup.isVisible() || !await mockup.locator('figcaption').isVisible()) {
-    fail('the designed service and its illustrative caption must remain visible');
-  }
-  for (const part of ['.application-content', '.staff-review', '.register-panel']) {
-    if (!await mockup.locator(part).isVisible()) fail(`service mockup is missing visible ${part}`);
-  }
-  if (await mockup.locator('button, input, select, textarea, [role="button"]').count()) {
-    fail('the static service illustration must not expose nonfunctional controls');
-  }
-
-  // Solutions first, then Products; opening one menu leaves the other closed.
+  // All product choices remain available on desktop and in the compact menu.
   await page.goto(url);
-  const solutionsMenu = page.locator('.nav-group').nth(0);
-  const productsMenu = page.locator('.nav-group').nth(1);
-  await solutionsMenu.locator('summary').click();
-  const solutionLinks = await solutionsMenu.locator('a').evaluateAll(
-    (links) => links.map((link) => new URL(link.href).pathname),
-  );
-  if (solutionLinks.length !== solutionMenuHrefs.length ||
-      solutionLinks.some((path, index) => path !== solutionMenuHrefs[index]) ||
-      !await solutionsMenu.locator('a').first().isVisible()) {
-    fail('the Solutions menu must list all solutions followed by service areas and shared capabilities');
+  await menu.locator('summary').click();
+  const navLinks = await page.locator('.top-nav a:visible').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  const community = page.locator('.community-menu');
+  if (await community.isVisible()) {
+    await community.locator('summary').click();
+    const communityLinks = await community.locator('a:visible').evaluateAll(links => links.map(a => a.getAttribute('href')));
+    if (!communityLinks.includes('/blog/') || !communityLinks.some(href => href.endsWith('/releases'))) fail('community menu must include field notes and releases');
+    navLinks.push(...communityLinks);
+    await community.locator('summary').click();
   }
-  const footerSolutions = await page.locator('.site-footer .footer-col').first().locator('a').evaluateAll(
-    (links) => links.map((link) => new URL(link.href).pathname),
-  );
-  if (footerSolutions.length !== solutionMenuHrefs.length ||
-      footerSolutions.some((path, index) => path !== solutionMenuHrefs[index])) {
-    fail('the footer must use the same service-area navigation as the Solutions menu');
+  for (const href of [...productMenuHrefs, ...developerHrefs, '/get-started/', '/examples/#models']) {
+    if (navLinks.filter(link => link === href).length !== 1) fail(`expected a single visible navigation link to ${href}`);
   }
-  await productsMenu.locator('summary').click();
-  const menuLinks = await productsMenu.locator('a').evaluateAll(
-    (links) => links.map((link) => {
-      const { origin, pathname, hash } = new URL(link.href);
-      return `${origin}${pathname}${hash}`;
-    }),
-  );
-  const expectedProductLinks = productMenuHrefs.map((href) => {
-    const { origin, pathname, hash } = new URL(href, url);
-    return `${origin}${pathname}${hash}`;
-  });
-  if (menuLinks.length !== expectedProductLinks.length || expectedProductLinks.some((href) => !menuLinks.includes(href))) {
-    fail(`the Products menu must list the overview, maintained products, Studio, marketplace, tutorials and documentation (found ${menuLinks.join(', ')})`);
+  const productNames = await menu.locator('.menu-products a strong').allTextContents();
+  if (productNames.join() !== [...catalogue.map(part => part.name), 'Service Builder'].join()) fail('menu must name every component and Service Builder in catalogue order');
+  for (const href of ['/for-institutions/', '/examples/', '/security/', '/products/studio/']) {
+    if (!await page.locator(`footer a[href="${href}"]`).isVisible()) fail(`footer must retain ${href}`);
   }
-  if (options.javaScriptEnabled !== false && await solutionsMenu.evaluate((menu) => menu.open)) {
-    fail('opening the Products menu must close the Solutions menu');
+  for (const product of products) {
+    if (await page.locator(`#capabilities a[href="${product.path}"]`).count() !== 1) {
+      fail(`the interactive catalogue must include ${product.name} exactly once`);
+    }
   }
-  const navLinks = await page.locator('.top-nav a').evaluateAll((links) => links.map((link) => {
-    const { origin, pathname, hash } = new URL(link.href);
-    return { origin, pathname, hash };
-  }));
-  for (const href of ['/pricing/', 'https://docs.registrystack.org/', '/contact/']) {
-    const target = new URL(href, url);
-    const index = navLinks.findIndex((link) => link.origin === target.origin &&
-      link.pathname === target.pathname && link.hash === target.hash);
-    if (index === -1 || !await page.locator('.top-nav a').nth(index).isVisible()) fail(`main navigation is missing ${href}`);
-  }
-  await productsMenu.locator('summary').click();
-  if (options.javaScriptEnabled === false) await solutionsMenu.locator('summary').click();
 
-  await productsMenu.locator('summary').click();
-  await aiMenu.locator('summary').click();
-  const aiLinks = await aiMenu.locator('a').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
-  if (aiLinks.join() !== aiMenuHrefs.join() || !await aiMenu.locator('a').first().isVisible()) {
-    fail(`the AI for public services menu must list the overview, service design, implementation and citizen access (found ${aiLinks.join(', ')})`);
-  }
-  if (options.javaScriptEnabled !== false && await productsMenu.evaluate((menu) => menu.open)) {
-    fail('opening the AI for public services menu must close the Products menu');
-  }
-  await aiMenu.locator('summary').click();
-  if (options.javaScriptEnabled === false) await productsMenu.locator('summary').click();
-
-  const productLinks = page.locator('.home-product-links a');
-  if (await productLinks.count() !== products.length) {
-    fail('homepage must retain one product detail link per maintained product');
+  for (const part of catalogue.filter(item => !item.example)) {
+    await page.goto(url);
+    const link = page.locator('#capabilities a[href="' + part.href + '"]');
+    await link.click();
+    await page.waitForLoadState('load');
+    if (new URL(page.url()).pathname !== part.href || !(await page.title()).includes(part.name)) fail(part.name + ' guide missing');
+    const main = page.locator('main');
+    for (const id of ['walkthrough', 'try-it']) {
+      if (!await main.locator('a[href="#' + id + '"]').first().isVisible() || !await main.locator('#' + id).isVisible()) fail(part.name + ' missing ' + id);
+    }
+    for (const href of [part.tutorial, part.reference]) {
+      if (!await main.locator('a[href="' + href + '"]').first().isVisible()) fail(part.name + ' missing ' + href);
+    }
+    if (await main.locator('a[href="/examples/licence.tar.gz"]').count()) fail(part.name + ' incorrectly offers the older licence example');
+    const { checkGuide } = await import('./check-' + part.key + '-guide.mjs');
+    await checkGuide(page, options.javaScriptEnabled !== false);
+    await checkFrenchExercise(page, url, part, options.javaScriptEnabled !== false);
   }
 
   // Follow the actual product links, then verify both next steps on the page
   // they open. Merely checking hrefs would miss a stale or broken destination.
   for (const product of products) {
     await page.goto(url);
-    const link = page.locator(`.home-product-links a[href="${product.path}"]`).first();
+    const link = page.locator(`#capabilities a[href="${product.path}"]`).first();
     if (!await link.isVisible()) {
       fail(`homepage is missing its ${product.name} product link`);
       continue;
@@ -476,18 +269,43 @@ for (const options of [
       fail(`${product.name} link did not open its product page`);
       continue;
     }
-    await followAnchor(page.locator('.hero .hero-actions a').first(), '#product-example', `${product.name} primary action`);
+    const key = product.path.split('/')[2];
+    const js = options.javaScriptEnabled !== false;
+    if (key === 'base-registry') await checkBreg(page, js);
+    else {
+      const { checkGuide } = await import('./check-' + key + '-guide.mjs');
+      await checkGuide(page, js);
+    }
+    await checkSamples(page, product.name);
+    const run = runs[key];
+    const exercise = page.locator('#product-example');
+    if (!(await exercise.innerText()).includes(quickstart.release) ||
+        !await exercise.locator('a[download][href="/examples/licence.tar.gz"]').isVisible()) {
+      fail(product.name + ' must identify and offer the recorded project');
+    }
+    if (await page.locator('#developers + figure [data-copy-text]').textContent() !== run.localCommands) fail(product.name + ' must show how to run its project');
+    if (!(await page.locator('#developers + figure').innerText()).includes(run.result)) fail(product.name + ' must show what a passing run says');
+    await page.goto(new URL('/fr' + product.path, url).href);
+    await checkFrenchGuide(page, catalogue.find(part => part.key === key), js);
     await page.goto(new URL(product.path, url).href);
-    await followAnchor(page.locator('.hero .hero-actions a').nth(1), '#fit', `${product.name} implementation fit action`);
-    const tutorial = page.locator(`#developers a[href^="https://docs.registrystack.org${product.tutorial}"]`);
+    await followAnchor(page.locator('.product-hero .product-actions a').first(), '#product-example', `${product.name} primary action`);
+    await page.goto(new URL(product.path, url).href);
+    await followAnchor(page.locator('.product-hero .product-actions a').nth(1), '#api-explorer', `${product.name} API action`);
+    const release = page.locator('.product-hero .facts a', { hasText: quickstart.release });
+    const target = key === 'base-registry' ? '#breg-preview' : '#release-preview';
+    await followAnchor(release, target, product.name + ' release changes');
+    if (!(await page.locator(target).innerText()).includes('0.63')) fail(product.name + ' must link to its release changes');
+    const tutorialPath = new URL(catalogue.find(part => part.key === key).tutorial).pathname;
+    const tutorial = page.locator(`#fit a[href^="https://docs.registrystack.org${tutorialPath}"]`);
     if (!await tutorial.count() || !await tutorial.first().isVisible() ||
-        new URL(await tutorial.first().getAttribute('href')).pathname !== product.tutorial) {
+        new URL(await tutorial.first().getAttribute('href')).pathname !== tutorialPath) {
       fail(`${product.name} is missing its maintained tutorial`);
     }
-    if (!await page.locator('.final-cta a[href="/pricing/"]').isVisible()) fail(`${product.name} is missing its closing pricing path`);
-    const serviceInquiry = page.locator('.final-cta .button-primary');
-    if (!await serviceInquiry.isVisible() || !isContactRoute(await serviceInquiry.getAttribute('href'), 'service', product.name)) {
-      fail(`${product.name} is missing its contextual service inquiry`);
+    const href = productGuides('en')[key].operations;
+    const deployment = key === 'render' || key === 'messaging' ? exampleDocs(href) : href;
+    const operations = page.locator(`#fit a[href="${deployment}"]`);
+    if (!await operations.count() || !await operations.first().isVisible()) {
+      fail(`${product.name} is missing its deployment guide`);
     }
     const unnamedSections = await page.locator('main > section').evaluateAll((sections) => sections.filter((section) => {
       if (section.getAttribute('aria-label')?.trim()) return false;
@@ -497,71 +315,21 @@ for (const options of [
     if (unnamedSections > 0) fail(`${product.name} has ${unnamedSections} section(s) without an accessible name`);
   }
 
-  await page.goto(`${url}products/`);
-  const journey = page.locator('figure.product-service-journey');
-  if (!await journey.isVisible() || !await journey.locator('figcaption').isVisible()) fail('product overview must show its service diagram and caption');
-  for (const product of products) {
-    if (!await journey.locator(`a[href="${product.path}"]`).isVisible()) fail(`product overview is missing the ${product.name} detail path`);
-  }
-  const implementation = page.locator('a[href="/pricing/#process"]');
-  if (!await implementation.isVisible()) fail('product overview must expose implementation responsibilities');
+  const archive = await page.request.get(new URL('/examples/licence.tar.gz', url).href);
+  if (!archive.ok() || !buildArchive(exampleFolders).equals(await archive.body())) fail('the example archive must match the example folders');
 
-  await page.goto(`${url}pricing/`);
-  // The light question comes before the brief and asks for no budget; the
-  // brief keeps budget and timing optional. Its meaning is reviewed independently.
-  const questionLinks = page.locator('main a[data-journey="ask-question"]');
-  if (await questionLinks.count() !== 1 || !isContactRoute(await questionLinks.getAttribute('href'), 'question', 'Registry Stack') ||
-      !await questionLinks.isVisible()) {
-    fail('pricing page is missing its "Ask a question" action');
-  }
-  const briefLinks = page.locator('main a[data-journey="implementation-support-inquiry"]');
-  if (await briefLinks.count() !== 1) fail('pricing page is missing its inquiry action');
-  for (const inquiry of await briefLinks.all()) {
-    if (!isContactRoute(await inquiry.getAttribute('href'), 'proposal')) {
-      fail('pricing proposal action must preserve the proposal request type');
-    }
-  }
-  const proposalGuidance = await page.locator('.pilot-brief').innerText();
-  for (const [name, field] of [
-    ['optional timing', /timing.*optional/i],
-    ['optional budget', /budget.*optional/i],
-  ]) {
-    if (!field.test(proposalGuidance)) fail(`pricing proposal guidance is missing ${name}`);
-  }
-  const inquiryLinks = briefLinks;
-  for (const inquiry of await inquiryLinks.all()) {
-    for (const price of ['US$20,000', 'US$7,500']) {
-      const priceBeforeInquiry = await inquiry.evaluate((link, expectedPrice) => {
-        const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
-        let node;
-        while ((node = walker.nextNode())) {
-          if (!node.textContent.includes(expectedPrice)) continue;
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          const rect = range.getBoundingClientRect();
-          const style = getComputedStyle(node.parentElement);
-          if (rect.width > 0 && rect.height > 0 && style.visibility === 'visible' && style.opacity !== '0' &&
-              (node.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING) &&
-              rect.top <= link.getBoundingClientRect().top) return true;
-        }
-        return false;
-      }, price);
-      if (!priceBeforeInquiry) fail(`the visible ${price} starting price must appear before each inquiry action`);
-    }
-  }
-  if (!/\/\s*year/.test(await page.locator('#support .starting-fee').innerText())) {
-    fail('the support starting price must state its annual billing period');
-  }
-  if (!await page.locator('main a[href="/#developers"]').first().isVisible()) {
-    fail('pricing page is missing the self-service developer path');
-  }
+  await checkFrenchDirectory(page, url, options.javaScriptEnabled !== false);
+  await checkProducts(page, url, options.javaScriptEnabled !== false);
+  const implementationHref = govTechLinks('en', process.env.PUBLIC_GOVTECH_STUDIO_URL).services;
+  const implementation = page.locator(`main a[href="${implementationHref}"]`);
+  if (!await implementation.first().isVisible()) fail('product overview must expose implementation responsibilities');
 
   // The migration gate verifies redirected routes separately, without sending
   // browser fixtures to the live marketplace.
   if (!migrationEnabled) {
   await page.goto(`${url}starters/`);
   const collectionLinks = await page.locator('main .configuration-areas a[href^="https://marketplace.registrystack.org/collections/"]').evaluateAll((links) => links.map((a) => a.href));
-  const expectedCollections = [...familySolutionHrefs].map((route) => `https://marketplace.registrystack.org/collections/${route.split('/').filter(Boolean).at(-1)}/`);
+  const expectedCollections = registerFamilies.map(area => marketplaceCollectionHref(area.key));
   if (collectionLinks.length !== expectedCollections.length || expectedCollections.some((href) => !collectionLinks.includes(href))) fail('the former catalogue must retain seven exact collection handoffs');
   if (await page.locator('main .starter-card').count()) fail('the former catalogue must not repeat the marketplace pack listing');
 
@@ -576,22 +344,16 @@ for (const options of [
   }
 
   await page.goto(`${url}contact/`);
-  const currentContact = page.locator('.top-nav a[aria-current="page"]').filter({ hasText: 'Contact' });
-  if (await currentContact.count() !== 1 || !await currentContact.isVisible()) {
-    fail('contact page must highlight Contact in the main navigation');
-  }
-
-  // Each AI page marks the AI menu as current, and its own entry within it.
-  for (const route of aiMenuHrefs) {
+  const contactLink = page.locator('footer a[href^="/contact/?type=question"]');
+  if (!await contactLink.isVisible()) fail('the footer must offer a question form');
+  for (const route of ['/ai/', '/examples/', '/community/', ...productMenuHrefs, '/get-started/']) {
     await page.goto(new URL(route, url).href);
-    const aiMenu = page.locator('.nav-group').nth(2);
-    if (await aiMenu.locator('summary').getAttribute('aria-current') !== 'page') {
-      fail(`${route} must mark the AI for public services menu as current`);
-    }
-    const currentEntries = await aiMenu.locator('a[aria-current="page"]').evaluateAll(
-      (links) => links.map((link) => new URL(link.href).pathname),
+    await menu.locator('summary').click();
+    if (route === '/community/' && await community.isVisible()) await community.locator('summary').click();
+    const currentEntries = await page.locator('.top-nav a[aria-current="page"]:visible').evaluateAll(
+      links => links.map(link => new URL(link.href).pathname),
     );
-    if (currentEntries.join() !== route) fail(`${route} must mark only its own AI menu entry as current`);
+    if (currentEntries.join() !== route) fail(`${route} must mark only its own navigation entry as current`);
   }
 
   // Contact source attribution must not rewrite a same-document skip link,
@@ -608,16 +370,9 @@ for (const options of [
   for (const [from, to] of redirects) {
     await page.goto(new URL(from, url).href);
     const target = new URL(to, url);
-    // Static refresh cannot carry an incoming fragment without JavaScript.
-    // Its fallback still opens the full pricing page and readable scope.
-    if (options.javaScriptEnabled === false && from.startsWith('/pilot/')) target.hash = '';
     try {
       await page.waitForURL(target.href, { timeout: 5000 });
       if (!await page.locator('main h1').isVisible()) fail(`${from} redirects to a missing page`);
-      if (from.startsWith('/pilot/')) {
-        const section = new URL(to, url).hash || '#scope';
-        if (!await page.locator(section).isVisible()) fail(`${from} redirects without readable ${section} content`);
-      }
     } catch {
       fail(`${from} did not redirect to ${target.pathname}${target.hash}`);
     }

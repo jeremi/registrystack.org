@@ -1,0 +1,148 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import * as fr from '../../../data/fr/evidence-gateway-guide';
+import * as en from '../../../data/evidence-gateway-guide';
+import { captureRelease } from '../../../data/quickstart';
+import ProductGlyph from '../ProductGlyph.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const { answers, timeout } = locale === 'fr' ? fr : en;
+const date = new Intl.DateTimeFormat(t('en-GB', 'fr-FR'), { dateStyle: 'medium', timeZone: 'UTC' });
+const clock = new Intl.DateTimeFormat(t('en-GB', 'fr-FR'), { timeStyle: 'medium', timeZone: 'UTC' });
+---
+<figure id="licence-check" data-switch data-initial="before">
+  <figcaption>
+    <div class="glyph"><ProductGlyph productKey="evidence-gateway" compact /></div>
+    <strong>{t('Planning office', 'Service de l’urbanisme')}</strong>
+    <span>{t('Fictional example ·', 'Exemple fictif ·')} {captureRelease}</span>
+  </figcaption>
+  <div class="check">
+    <h2>{t('Is licence', 'L’autorisation')} <span>{en.licence}</span> {t('active?', 'est-elle en vigueur ?')}</h2>
+    <div data-controls hidden role="group" aria-label={t('Compare licence checks', 'Comparer les réponses du registre')}>
+      {[...answers, timeout].map(({ id, label }) => (
+        <button type="button" data-choice={id} aria-controls={'answer-' + id}>{label}</button>
+      ))}
+    </div>
+
+    <div aria-live="polite" aria-atomic="true">
+      {answers.map(({ id, label, status, value, observedAt, issuedAt, validUntil }) => {
+        const minutes = (Date.parse(validUntil) - Date.parse(issuedAt)) / 60_000;
+        return (
+          <div data-pane={id} id={'answer-' + id}>
+            <p class="scenario">{label}</p>
+            <div class="reply">
+              <div class="face">
+                <div>
+                  <p class="kind">{t('Signed answer', 'Réponse signée')}</p>
+                  <strong class:list={['value', { yes: value }]}>{value ? t('Yes', 'Oui') : t('No', 'Non')}</strong>
+                  <p class="date">{date.format(new Date(issuedAt))} · UTC</p>
+                </div>
+                <div class="dial">
+                  <svg viewBox="0 0 120 120" aria-hidden="true" fill="none">
+                    <circle cx="60" cy="60" r="57" stroke="#4872b2" />
+                    <circle cx="60" cy="60" r="49" stroke="#8eb7f7" stroke-width="5" pathLength="60" stroke-dasharray=".22 .78" />
+                    <circle cx="60" cy="60" r="47" stroke="#d8eaff" stroke-width="10" pathLength="12" stroke-dasharray=".075 .925" />
+                    <circle cx="60" cy="60" r="37" stroke="#568be2" />
+                    <circle cx="60" cy="60" r="57" stroke="#9cd0ff" stroke-width="5" stroke-linecap="round"
+                      pathLength="60" stroke-dasharray={minutes + ' 60'} transform="rotate(-90 60 60)" />
+                  </svg>
+                  <span>{minutes} min</span>
+                </div>
+              </div>
+              <dl>
+                {[[t('Checked', 'Contrôle'), observedAt], [t('Issued', 'Émission'), issuedAt], [t('Expires', 'Expiration'), validUntil]].map(([label, instant]) => (
+                  <div>
+                    <dt>{label}</dt>
+                    <dd><time datetime={instant}>{clock.format(new Date(instant))}</time></dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <p class="origin">{t('Recorded response · HTTP', 'Réponse enregistrée · HTTP')} {status} · <code>{String(value)}</code></p>
+          </div>
+        );
+      })}
+      <div data-pane={timeout.id} id={'answer-' + timeout.id}>
+        <p class="scenario">{timeout.label}</p>
+        <div class="reply failure">
+          <p class="kind">{t('No signed answer', 'Aucune réponse signée')}</p>
+          <strong>{t('Unavailable', 'Indisponible')}</strong>
+          <code>{timeout.problem}</code>
+          <p>{t('The register timed out. The office cannot tell if the licence is active. It can ask again later.', 'Le registre n’a pas répondu à temps. Le service ignore si l’autorisation est en vigueur. Il peut renouveler sa demande plus tard.')}</p>
+        </div>
+        <p class="origin">{t('Illustrated test case · HTTP', 'Simulation · HTTP')} {timeout.status}</p>
+      </div>
+    </div>
+  </div>
+</figure>
+<style>
+  figure, h2, p, dl, dd { margin: 0; }
+  figure {
+    min-width: 0; border: 1px solid #4d71ac; border-radius: 16px;
+    background: #08152b; box-shadow: var(--offset-lg);
+  }
+  figcaption, .face { display: flex; align-items: center; gap: 12px; }
+  figcaption { padding: 15px 5%; border-bottom: 1px solid #263d64; }
+  .glyph { flex: 0 0 32px; }
+  figcaption strong { font-size: 1.04rem; letter-spacing: -.02em; }
+  figcaption span { font: .78rem/1.5 var(--dev-mono); color: #aec5ec; margin-left: auto; }
+  .check { padding: 5% 5% 4%; }
+  h2 { font-size: clamp(1.38rem, 2.15vw, 1.95rem); }
+  h2 span { color: #a4caff; white-space: nowrap; }
+  [data-controls] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 20px; }
+  button {
+    min-height: 46px; padding: 7px 4px; background: #0c1d3c; border-radius: 8px;
+    border: 1px solid #3c5887; color: #c9dafe; font: 600 .91rem/1.3 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  .scenario { margin-top: 24px; font-weight: 600; color: var(--dev-text); }
+  [data-active] .scenario { display: none; }
+  .reply {
+    margin-top: 14px; border-radius: 10px; border: 1px solid #4567a1;
+    background: radial-gradient(ellipse at 86% 28%, #22509b, transparent 56%), linear-gradient(118deg, #123470, #0d2451);
+  }
+  .face { padding: 18px 6%; justify-content: space-between; }
+  .kind { color: #e5eeff; font-weight: 600; font-size: .99rem; }
+  .value { display: block; font-size: clamp(2.6rem, 4vw, 3.6rem); letter-spacing: -.055em; line-height: 1.1; color: #ffd08b; }
+  .yes { color: var(--dev-green); }
+  .date, .origin { font: .83rem/1.5 var(--dev-mono); }
+  .date { margin-top: 6px; color: #d3e6ff; }
+  .dial { display: grid; grid-template-columns: minmax(0, 1fr); width: min(32%, 120px); flex-shrink: 0; place-items: center; }
+  .dial svg, .dial span { grid-area: 1 / 1; }
+  .dial svg { display: block; width: 100%; }
+  .dial span { font: 600 1rem var(--dev-mono); }
+  dl {
+    display: flex; justify-content: space-between; gap: 4px; padding: 12px 6% 14px;
+    border-top: 1px dashed #6b90ce; background: #07163266;
+  }
+  dt { color: #b7ceef; font-size: .84rem; }
+  dd { font: 500 1rem/1.5 var(--dev-mono); }
+  .origin { margin-top: 12px; color: #b9ccea; }
+  .origin code { color: white; font-size: inherit; }
+  .failure { padding: 22px 6%; background: linear-gradient(118deg, #192e56, #0e2144); }
+  .failure strong { display: block; font-size: clamp(1.75rem, 3.5vw, 2.65rem); line-height: 1.3; letter-spacing: -.045em; }
+  .failure code { color: #c6dcff; }
+  .failure p:last-child { padding-top: 16px; margin-top: 16px; border-top: 1px dashed #6b90ce; font-size: .98rem; }
+  @media (max-width: 550px) {
+    figcaption { gap: 7px; padding-block: 12px; }
+    figcaption strong { font-size: .91rem; }
+    figcaption span { font-size: .685rem; }
+    .glyph { flex-basis: 25px; }
+    [data-controls] { gap: 5px; margin-top: 16px; }
+    button { font-size: .83rem; text-wrap: balance; min-height: 50px; }
+    .face { gap: 4px; padding: 15px 5%; }
+    .dial span { font-size: .78rem; }
+    .kind { font-size: .9rem; }
+    .date, .origin { font-size: .74rem; }
+    dl { padding-inline: 5%; }
+    dt { font-size: .79rem; }
+    dd { font-size: clamp(.78rem, 3.75vw, .94rem); }
+  }
+  @media (max-width: 360px) {
+    .glyph { display: none; }
+    .dial span { font-size: .7rem; }
+    .origin { font-size: .7rem; }
+  }
+</style>

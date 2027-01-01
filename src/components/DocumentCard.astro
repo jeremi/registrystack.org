@@ -12,7 +12,7 @@ interface Props {
   hash?: string;
 }
 const t = translator(localeForPath(Astro.url.pathname));
-const { documentType = t('Printed document', 'Document imprimé'), format = 'PDF', title, fields, footnote = t('Same bytes on every reprint', 'Identique à l’octet près à chaque réimpression'), hash } = Astro.props;
+const { documentType = t('Printed document', 'Document imprimé'), format = 'PDF', title, fields, footnote = t('File fingerprint', 'Identique à l’octet près à chaque réimpression'), hash } = Astro.props;
 ---
 
 <section class="document-card" aria-label={t(`${documentType}: ${title}`, `${documentType} : ${title}`)}>

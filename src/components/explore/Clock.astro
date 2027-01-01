@@ -1,0 +1,100 @@
+---
+import { clockCases } from '../../data/explore';
+import { localeForPath, translator } from '../../i18n';
+import Choices from './Choices.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const choices = [
+  { value: 'before', text: t('1 sec before', '1 s avant') },
+  { value: 'at', text: t('Midnight', 'À minuit') },
+  { value: 'missing', text: t('No match', 'Fiche absente') },
+];
+const time = (instant: string, city: string) =>
+  new Date(instant).toLocaleTimeString('en-GB', { timeZone: 'Asia/' + city });
+---
+
+<figure class="clock">
+  <Choices name="observation" label={t('Choose a test case', 'Choisissez un cas de test')} choices={choices} selected="at" />
+  <div class="readings" aria-live="polite">
+    {clockCases.map(({ observedAt, expected }) => (
+      <div class:list={['reading', expected ? 'at' : 'before']}>
+        <div class="dial">
+          <div class="date">{t('Manila', 'Manille')} · {expected ? t('14 Oct 2026', '14 oct. 2026') : t('13 Oct 2026', '13 oct. 2026')}</div>
+          <time datetime={observedAt}>{time(observedAt, 'Manila')}</time>
+          <div class="other">Bangkok · {t('13 Oct', '13 oct.')} · {time(observedAt, 'Bangkok')}</div>
+        </div>
+        <dl>
+          <div><dt>Asia/Bangkok</dt><dd>{t('No', 'Non')}</dd></div>
+          <div><dt>Asia/Manila</dt><dd>{expected ? t('Yes', 'Oui') : t('No', 'Non')}</dd></div>
+        </dl>
+      </div>
+    ))}
+    <div class="reading missing">
+      <div class="dial">
+        <div class="date">{t('No matching record', 'Aucune fiche trouvée')}</div>
+        <strong>{t('Unavailable', 'Indisponible')}</strong>
+        <div class="other">adult-status · {t('exit 1', 'code 1')}</div>
+      </div>
+      <p>{t('The office still needs proof of age. Check the source before deciding.',
+        'L’âge reste inconnu. Le service doit consulter la source avant de statuer.')}</p>
+    </div>
+  </div>
+  <figcaption>{t('Illustration with synthetic records', 'Simulation sur des fiches fictives')}</figcaption>
+</figure>
+
+<style>
+  .clock {
+    margin: 0;
+    min-width: 0;
+    container-type: inline-size;
+    text-align: center;
+    border: 1px solid #465d87;
+    box-shadow: var(--offset-md);
+    color: var(--dev-text);
+    font-family: var(--dev-mono);
+    background: var(--dev-panel);
+  }
+  .clock:has([value="at"]:checked) .reading:not(.at),
+  .clock:has([value="before"]:checked) .reading:not(.before),
+  .clock:has([value="missing"]:checked) .reading:not(.missing) {
+    display: none;
+  }
+  .dial {
+    background:
+      radial-gradient(ellipse closest-side, #112b74 0%, transparent 100%),
+      repeating-radial-gradient(circle at 50%, #91b3ff2b 0 1px, transparent 2px 19px),
+      #0d276a;
+    padding: clamp(1.9rem, 8cqi, 3.5rem) 0.5rem;
+    position: relative;
+  }
+  .dial::before, .dial::after {
+    content: '';
+    position: absolute;
+    inset-inline: 5%;
+    top: 0;
+    height: 13px;
+    background: repeating-linear-gradient(90deg, #adc4ff 0 1px, transparent 1px 10%);
+  }
+  .dial::after { top: auto; bottom: 0; }
+  .date, .other { font-size: clamp(0.78rem, 3.2cqi, 0.92rem); }
+  .other { color: #cbd9ff; }
+  time, strong {
+    display: block;
+    color: #fff;
+    font-size: 17cqi;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.065em;
+    text-shadow: var(--offset-md);
+  }
+  strong { font-size: 11cqi; line-height: 2; }
+  dl { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); }
+  dl div, .missing p { padding: 1rem 0.45rem; margin: 0; }
+  dl div + div { border-left: 1px dashed #3e4d6d; }
+  dt, figcaption { font-size: clamp(0.75rem, 3.2cqi, 0.9rem); color: var(--dev-muted); }
+  dd { font-size: 1.5rem; margin: 0.3rem 0 0; font-weight: 600; }
+  .at div + div dd { color: var(--dev-accent); }
+  .missing p { font: 400 0.92rem/1.5 var(--dev-mono); padding-inline: 1rem; }
+  figcaption { border-top: 1px solid var(--dev-line); padding: 0.75rem; font-size: 0.78rem; }
+</style>

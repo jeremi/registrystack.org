@@ -1,0 +1,81 @@
+---
+import { examples } from '../../data/explore';
+import { quickstart } from '../../data/quickstart';
+import { localeForPath, translator } from '../../i18n';
+import Choices from './Choices.astro';
+import ExploreLink from './ExploreLink.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const rows = examples(locale);
+const choices = [
+  { value: 'all', text: t('All', 'Tous') + ' (' + rows.length + ')' },
+  { value: 'light', text: t('No Docker', 'Sans Docker') },
+  { value: 'source', text: t('Use a source', 'Interroger une source') },
+  { value: 'review', text: t('Decisions and bookings', 'Décisions et réservations') },
+  { value: 'output', text: t('Files and notices', 'Fichiers et avis') },
+  { value: 'publish', text: t('Publish and find', 'Publier et rechercher') },
+];
+---
+
+<section id="catalogue" class="dev-wrap dev-section" aria-labelledby="catalogue-title">
+  <p class="dev-kicker">{t('Local examples', 'Exemples en local')} · {quickstart.release}</p>
+  <h2 id="catalogue-title">{t('More exercises.', 'Quel test choisir ?')}</h2>
+  <p class="intro">{t(
+    'Each exercise uses its own sample project. Open the guide for the full setup and the steps to stop a run.',
+    'Chaque exercice a son propre projet. Les guides précisent les prérequis et expliquent comment arrêter les services.',
+  )}</p>
+  <div class="catalogue">
+    <Choices name="tasks" label={t('Filter examples', 'Filtrer les exemples')} choices={choices} selected="all" />
+    <ul role="list">
+      {rows.map(({ id, href, group, docker, title, result, needs }) => (
+        <li id={id} data-group={group} data-docker={String(docker)}>
+          <h3><ExploreLink href={href} class="exercise">{title}</ExploreLink></h3>
+          <p>{result}</p>
+          <span class="needs">{needs}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <nav id="walkthroughs" aria-labelledby="walkthroughs-title">
+    <h3 id="walkthroughs-title">{t('How services use a register', 'Comment les services utilisent un registre')}</h3>
+    <div>
+      <ExploreLink href="/examples/check-a-fact/">{t('Check a fact in another register', 'Vérifier une information dans un autre registre')}</ExploreLink>
+      <ExploreLink href="/examples/review-changes/">{t('Review a proposed change', 'Examiner une demande de modification')}</ExploreLink>
+      <ExploreLink href="/examples/verifiable-credentials/">{t('Issue a verifiable credential', 'Délivrer une attestation vérifiable')}</ExploreLink>
+    </div>
+  </nav>
+</section>
+
+<style>
+  .intro { max-width: 64ch; }
+  .catalogue { margin-top: 2rem; border-top: 1px solid var(--dev-line); }
+  .catalogue:has([value="light"]:checked) li[data-docker="true"],
+  .catalogue:has([value="source"]:checked) li:not([data-group="source"]),
+  .catalogue:has([value="review"]:checked) li:not([data-group="review"]),
+  .catalogue:has([value="output"]:checked) li:not([data-group="output"]),
+  .catalogue:has([value="publish"]:checked) li:not([data-group="publish"]) { display: none; }
+  ul { padding: 0; margin: 0; list-style: none; }
+  li {
+    display: grid;
+    grid-template-columns: 1.05fr 1.55fr 0.75fr;
+    align-items: center;
+    gap: 1rem 5%;
+    padding: 1.35rem 0.9rem;
+    border-block-start: 1px solid var(--dev-line);
+  }
+  li:target, li:focus-within { box-shadow: inset 3px 0 var(--dev-accent); background: var(--dev-panel); }
+  li:last-child { border-block-end: 1px solid var(--dev-line); }
+  li h3 { font-size: clamp(1.05rem, 1.45vw, 1.23rem); line-height: 1.35; margin: 0; }
+  h3 :global(.exercise) { color: var(--dev-blue); display: inline-block; padding-block: 0.35rem; }
+  li p { font-size: 1rem; margin: 0; }
+  .needs { color: var(--dev-muted); font: 400 0.82rem/1.6 var(--dev-mono); }
+  nav { margin-top: 2rem; }
+  nav h3 { margin-bottom: .6rem; }
+  nav div { display: flex; flex-wrap: wrap; column-gap: 2.5rem; }
+  nav :global(a) { display: flex; align-items: center; min-height: 44px; padding-block: .4rem; font-weight: 600; }
+  @media (max-width: 55rem) {
+    li { grid-template-columns: 1fr; gap: 0.45rem; padding-inline: 0.6rem; }
+    li h3 { font-size: 1.15rem; }
+  }
+</style>

@@ -1,0 +1,170 @@
+---
+import type { platformParts } from '../../data/platform';
+type ProductKey = typeof platformParts[number]['key'];
+interface Props { productKey: ProductKey; compact?: boolean }
+const { productKey, compact = false } = Astro.props;
+---
+<svg viewBox="0 0 88 76" aria-hidden="true" focusable="false" shape-rendering="crispEdges" class:list={['product-glyph', { compact }]}>
+  <path fill="#0a1744" d="M12 68h58v2h8v2H10v-2h2z" />
+  {productKey === 'base-registry' && (
+    <g>
+      {[42, 26, 10].map(y => (
+        <g transform={`translate(0 ${y})`}>
+          <path fill="#0b318e" d="M12 4h64v14h-4v2h-6v2h-8v2H30v-2h-8v-2h-6v-2h-4z" />
+          <path fill="#2357de" d="M12 5h46v17H30v-2h-8v-2h-6v-2h-4z" />
+          <path fill="#477cfe" d="M16 8h8v10h-8zM26 9h4v11h-4z" />
+          <path fill="#133aac" d="M36 13h22v9H36z" />
+          <path fill="#081a50" d="M60 11h4v9h-4zM68 9h4v9h-4z" />
+          <path fill="#98c3ff" d="M12 2h4V0h6v-2h8v-2h28v2h8v2h6v2h4v4h-4v2h-6v2h-8v2H30v-2h-8V8h-6V6h-4z" />
+          <path fill="#5287ff" d="M16 2h6V0h8v-2h28v2h8v2h6v3h-6v2h-8v2H30V7h-8V5h-6z" />
+          <path fill="#2257df" d="M22 2h8V0h28v2h8v2h-8v2H30V4h-8z" />
+          <path fill="#ffba68" d="M46 15h4v4h-4z" />
+          <path fill="#c2dbff" d="M52 15h4v4h-4z" />
+        </g>
+      ))}
+    </g>
+  )}
+  {productKey === 'evidence-gateway' && (
+    <g>
+      <path fill="#1039a0" d="M18 6h46v46H18z" />
+      <path fill="#548aff" d="M14 10h46v46H14z" />
+      <path fill="#c3dcff" d="M10 14h46v46H10z" />
+      <path fill="#a1c5ff" d="M12 16h42v42H12z" />
+      <path fill="#2457cf" d="M14 20h38v4H14zM14 29h16v2H14zM14 35h11v2H14zM14 41h21v2H14zM14 47h16v2H14zM14 53h26v2H14z" />
+      <path fill="#193e9a" d="M58 53h8v4h4v4h4v4h4v6h-8v-4h-4v-4h-4v-4h-4z" />
+      <path fill="#6195ff" d="M58 50h8v4h4v4h4v4h4v6h-4v-4h-4v-4h-4v-4h-8z" />
+      <path fill="#163994" d="M40 21h18v2h6v4h4v6h2v18h-2v4h-4v4h-6v2H40v-2h-6v-4h-4v-4h-2V33h2v-6h4v-4h6z" />
+      <path fill="#73aaff" d="M40 19h18v2h6v4h4v6h2v16h-2v6h-4v4h-6v2H40v-2h-6v-4h-4v-6h-2V31h2v-6h4v-4h6z" />
+      <path fill="#081d53" d="M42 23h14v2h6v4h2v4h2v12h-2v4h-2v4h-6v2H42v-2h-6v-4h-2v-4h-2V33h2v-4h2v-4h6z" />
+      <path fill="#ffba68" d="M37 38h5v4h4v-4h4v-4h4v-4h6v6h-4v4h-4v4h-4v4h-6v-4h-5z" />
+    </g>
+  )}
+  {productKey === 'casework' && (
+    <g>
+      <path fill="#102c80" d="M17 10h52v4h4v54h-4v2H17z" />
+      <path fill="#316dff" d="M16 9h50v2h3v53h-3v3H16v-3h-3V11h3z" />
+      <path fill="#98c3ff" d="M16 9h50v3H16zM13 12h3v52h-3z" />
+      <path fill="#1543b0" d="M20 16h44v47H20z" />
+      <path fill="#c5ddff" d="M18 14h44v47H18z" />
+      <path fill="#152f77" d="M27 8h6V4h14v4h6v11H27z" />
+      <path fill="#ffba68" d="M29 8h6V5h10v3h6v7H29z" />
+      <path fill="#854e22" d="M37 8h6v2h-6z" />
+      {[24, 35, 46].map(y => (
+        <g transform={`translate(0 ${y})`}>
+          <path fill="#4478dd" d="M22 0h7v7h-7zM33 0h23v2H33zM33 4h17v2H33z" />
+          <path fill="#c5ddff" d="M24 2h3v3h-3z" />
+        </g>
+      ))}
+      <path fill="#143681" d="M52 41h20v4h4v19h-4v4H52v-4h-4V45h4z" />
+      <path fill="#245bdf" d="M52 39h20v4h4v18h-4v4H52v-4h-4V43h4z" />
+      <path fill="#ffcc79" d="M52 50h5v4h3v-3h3v-3h3v-3h5v5h-3v3h-3v3h-3v3h-6v-4h-4z" />
+    </g>
+  )}
+  {productKey === 'render' && (
+    <g>
+      <path fill="#0f308b" d="M10 12h44v56H10z" />
+      <path fill="#3668ef" d="M14 8h44v56H14z" />
+      <path fill="#91baff" d="M18 4h34v4h4v4h4v4h4v48H18z" />
+      <path fill="#deebff" d="M18 4h32v14h12v44H18z" />
+      <path fill="#416fdb" d="M50 4h2v4h4v4h4v4h4v2H50zM22 10h21v4H22zM22 21h34v2H22zM22 26h32v2H22zM22 31h25v2H22zM22 36h31v2H22zM22 51h16v2H22z" />
+      <path fill="#1b3a9d" d="M50 50h18v16H57v-4H50z" />
+      <path fill="#e18d34" d="M52 51h20v18h-3v-2h-3v-2h-2v-2h-4v2h-2v2h-3v2h-3z" />
+      <path fill="#151e42" d="M52 36h20v4h4v2h2v14h-2v2h-4v4H52v-4h-4v-2h-2V42h2v-2h4z" />
+      <g class="seal-ring">
+        {Array.from({ length: 12 }, (_, index) => (
+          <path transform={`rotate(${index * 30} 62 47)`} fill="#ffba68" d="M59 29h6v6h-6z" />
+        ))}
+      </g>
+      <circle cx="62" cy="47" r="14" fill="#ffc47b" />
+      <circle cx="62" cy="47" r="11" fill="#1b3687" />
+      <path fill="#ffba68" d="M54 46h4v3h3v-3h3v-3h3v-2h3v5h-3v3h-3v3h-3v2h-3v-3h-4z" />
+    </g>
+  )}
+  {productKey === 'messaging' && (
+    <g>
+      <path fill="#214aab" d="M4 28h18v2H4zM8 35h12v2H8zM3 41h12v2H3zM8 49h13v2H8z" />
+      <path fill="#102860" d="M20 31h60v34H20z" />
+      <path fill="#1945a9" d="M18 26h60v36H18zM18 26h6v-4h6v-4h6v-4h6v-4h12v4h6v4h6v4h6v4h6v4H18z" />
+      <path fill="#749dff" d="M18 26h6v-4h6v-4h6v-4h6v-4h12v4h6v4h6v4h6v4h6v3h-8v-4h-6v-4h-6v-4H38v4h-6v4h-6v4h-8z" />
+      <path fill="#a7cdff" d="M28 8h40v39H28z" />
+      <path fill="#d5e7ff" d="M28 8h38v36H28z" />
+      <path fill="#245ad7" d="M32 15h17v3H32zM32 22h29v2H32zM32 27h24v2H32zM32 32h27v2H32z" />
+      <path fill="#ffba68" d="M54 12h9v7h-9z" />
+      <path fill="#548bff" d="M18 28h5v3h5v3h5v3h5v3h5v3h10v-3h5v-3h5v-3h5v-3h5v-3h5v33H18z" />
+      <path fill="#2556d6" d="M18 30h5v3h5v3h5v3h5v3h5v3h10v-3h5v-3h5v-3h5v-3h5v-3h5v29H18z" />
+      <path fill="#183b9c" d="M18 58h5v-3h5v-3h5v-3h5v-3h5v-3h10v3h5v3h5v3h5v3h5v3h5v3H18z" />
+      <path fill="#427fff" d="M18 61h5v-3h5v-3h5v-3h5v-3h5v-3h10v3h5v3h5v3h5v3h5v3h5v1H18z" />
+    </g>
+  )}
+  {productKey === 'documents' && (
+    <g>
+      <path fill="#183c9b" d="M10 19h26v6h42v38H10z" />
+      <path fill="#5f92ff" d="M10 15h24v4h5v5h38v9H10z" />
+      <path fill="#b9d6ff" d="M24 10h30v6h7v25H24z" />
+      <path fill="#548dff" d="M28 17h20v3H28zM28 23h26v3H28z" />
+      <path fill="#2b63df" d="M6 30h76v14h-5v21H11V44H6z" />
+      <path fill="#83b6ff" d="M6 30h76v5H6zM11 45h66v3H11z" />
+      <path fill="#1944af" d="M11 60h66v5H11zM30 40h28v13H30z" />
+      <path fill="#ffbf64" d="M34 43h20v6H34z" />
+    </g>
+  )}
+  {productKey === 'booking' && (
+    <g>
+      <path fill="#2144a0" d="M8 16h72v50H8z" />
+      <path fill="#b9d6ff" d="M8 12h70v49H8z" />
+      <path fill="#2764ed" d="M8 12h70v14H8zM21 32h8v6h-8zM38 32h8v6h-8zM55 32h8v6h-8zM21 44h8v6h-8zM38 44h8v6h-8z" />
+      <path fill="#80b1ff" d="M20 6h7v14h-7zM58 6h7v14h-7z" />
+      <path fill="#ffbb62" d="M51 42h24v5h5v16h-5v5H51v-5h-5V47h5z" />
+      <path fill="#193678" d="M60 47h5v8h7v4H60z" />
+    </g>
+  )}
+  {productKey === 'flow' && (
+    <g>
+      <path fill="#84b4ff" d="M41 18h6v22h22v18h-5V45H24v13h-5V40h22z" />
+      <path fill="#2045a8" d="M26 7h36v19H26zM5 51h31v16H5zM52 51h31v16H52z" />
+      <path fill="#669aff" d="M26 4h36v18H26zM5 49h31v14H5zM52 49h31v14H52z" />
+      <path fill="#c6e1ff" d="M32 11h24v4H32zM11 54h19v4H11zM58 54h19v4H58z" />
+      <path fill="#ffbf64" d="M40 27h8v4h4v4h4v8h-4v4h-4v4h-8v-4h-4v-4h-4v-8h4v-4h4z" />
+    </g>
+  )}
+  {productKey === 'adapter' && (
+    <g>
+      <path fill="#20479e" d="M3 31h22v14H3zM63 31h22v14H63z" />
+      <path fill="#709fff" d="M2 32h22v4H2zM64 32h22v4H64z" />
+      <path fill="#2458df" d="M14 24h9v-6h15v40H23v-6h-9zM50 18h15v6h9v28h-9v6H50z" />
+      <path fill="#93baff" d="M14 24h9v-6h15v6H27v6H14zM50 18h15v6h9v6H61v-6H50z" />
+      <path fill="#ffbe67" d="M37 27h12v6H37zM37 43h12v6H37z" />
+      <path fill="#c3ddff" d="M26 31h5v15h-5zM57 31h5v15h-5z" />
+    </g>
+  )}
+  {productKey === 'manifest' && (
+    <g>
+      <path fill="#2a56b3" d="M13 18h44v49H13zM21 8h46v55H21z" />
+      <path fill="#92bbff" d="M17 22h39v41H17z" />
+      <path fill="#d2e6ff" d="M24 8h31v6h6v6h6v40H24z" />
+      <path fill="#699bf8" d="M54 8h4v4h5v5h4v4H54z" />
+      <path fill="#3268db" d="M30 19h14v4H30zM30 30h29v4H30zM30 39h21v4H30zM30 48h16v4H30z" />
+      <path fill="#ffbf64" d="M60 35h8v5h6v6h6v6H68v14h-8V52H48v-6h6v-6h6z" />
+    </g>
+  )}
+  {productKey === 'discovery' && (
+    <g>
+      <path fill="#3166df" d="M5 14h54v44H5z" />
+      <path fill="#90beff" d="M5 14h54v5H5zM11 25h5v5h-5zM11 36h5v5h-5zM11 47h5v5h-5z" />
+      <path fill="#c9e6ff" d="M22 25h25v5H22zM22 36h25v5H22zM22 47h25v5H22z" />
+      <path fill="#173685" d="M45 24h21v5h6v6h5v17h-5v6h-6v4H45v-4h-6v-6h-5V35h5v-6h6z" />
+      <path stroke="#ffbf64" stroke-width="7" d="m66 54 14 14" />
+      <path fill="#9ad1ff" d="M46 26h19v4h6v6h4v14h-4v6h-6v4H46v-4h-6v-6h-4V36h4v-6h6z" />
+      <path fill="#2255bd" d="M47 32h17v4h5v14h-5v4H47v-4h-5V36h5z" />
+      <path fill="#ccf0ff" d="M48 36h9v4h-6v5h-4v-8z" />
+    </g>
+  )}
+</svg>
+<style>
+  .product-glyph { display: block; width: 100%; height: auto; }
+  .seal-ring { transform-origin: 62px 47px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .product-glyph:not(.compact) .seal-ring { animation: seal-turn 90s linear infinite; }
+  }
+  @keyframes seal-turn { to { transform: rotate(1turn); } }
+</style>

@@ -1,0 +1,98 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { quickstart } from '../../../data/quickstart';
+import PreviewGuide from '../PreviewGuide.astro';
+import Counter from './Counter.astro';
+import BookingApi from './BookingApi.astro';
+import CodeBlock from '../../learn/CodeBlock.astro';
+import Icon from '../../Icon.astro';
+import { docs } from '../../../data/developer';
+import { bookingCommands } from '../../../data/booking-guide';
+
+const install = 'rstack install booking &&\n  rstack booking --version';
+const refusal = 'expect:\n  type: refused\n  code: capacity.exhausted';
+
+type Props = Omit<ComponentProps<typeof PreviewGuide>, 'productKey'>;
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+---
+<PreviewGuide
+  productKey="booking"
+  {...Astro.props}
+>
+  <Counter slot="hero" />
+  <BookingApi />
+
+  <section id="try-it" aria-labelledby="counter-title">
+    <div class="dev-wrap dev-section">
+      <p class="dev-kicker">{t('Offline exercise', 'Exercice hors ligne')}</p>
+      <h2 id="counter-title">{t('Close a station and test the policy.', 'Fermez un guichet et testez les règles.')}</h2>
+      <div class="split">
+        <div>
+          <h3>{t('1. Create a test counter', '1. Simuler un accueil à deux guichets')}</h3>
+          <p>{t('Start with a ', 'Commencez par une ')}<a href={l('/get-started/#launcher')}>{t('new installation of rstack ', 'nouvelle installation de rstack ')}{quickstart.release}</a>{t('. Add Booking and check its version. Run the tests in an empty directory.', '. Ajoutez Booking et vérifiez sa version. Lancez les tests dans un dossier vide.')}</p>
+          <p>{t('The tests run offline without a database or token issuer.', 'Les tests fonctionnent hors ligne, sans base de données ni émetteur de jetons.')}</p>
+        </div>
+        <div class="commands">
+          <CodeBlock label={t('Install Booking', 'Installer Booking')} text={install} />
+          <CodeBlock label={t('Check the counter', 'Tester les guichets')} text={bookingCommands}>
+            <p>{t('Expect both fixtures to pass. In the counter test, the second caller gets ', 'Les deux scénarios doivent réussir. Dans celui des guichets, le deuxième usager obtient ')}<code>station-2</code>.</p>
+          </CodeBlock>
+        </div>
+      </div>
+      <div class="split">
+        <div>
+          <h3>{t('2. Change the test conditions', '2. Modifier les conditions du test')}</h3>
+          <p>{t('Open ', 'Ouvrez ')}<code>booking/fixtures/counter-stations.yaml</code>{t('. Under ', '. Sous ')}<code>station-2</code>{t(', set ', ', indiquez ')}<code>available: false</code>{t('. Run ', '. Relancez ')}<code>rstack booking test ./booking --format json</code>{t(' again.', '.')}</p>
+          <p>{t('Expect exit code 1. The test still expects a station for the second caller. Update the ', 'Le code de sortie est 1. Le test prévoit encore un guichet pour le deuxième usager. Modifiez le bloc ')}<code>expect</code>{t(' block in ', ' dans ')}<code>second-caller-gets-the-other-station</code>{t(' and rerun the test.', ' puis relancez le test.')}</p>
+        </div>
+        <figure>
+          <figcaption>{t('Expected result for caller 2', 'Résultat attendu pour le deuxième usager')}</figcaption>
+          <pre><code>{refusal}</code></pre>
+          <p>{t('Look for ', 'Repérez les mentions ')}<code>passed</code>{t(' and ', ' et ')}<code>offline-synthetic</code>{t('. You changed the test data. No live appointments changed.', '. Seules les données de test ont changé. Les rendez-vous réels restent inchangés.')}</p>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="access-title">
+    <div class="dev-wrap dev-section split">
+      <div>
+        <p class="dev-kicker">{t('Connecting your application', 'Connexion de votre application')}</p>
+        <h2 id="access-title">{t('Who can book a place?', 'Qui peut réserver une place ?')}</h2>
+        <p class="dev-lead">{t('A caller who can see available times still needs a task grant to book. Your service or ', 'Pouvoir consulter les créneaux libres ne suffit pas pour réserver. Votre service ou ')}<a href={l('/products/casework/')}>Registry Casework</a>{t(' can issue one for an approved task.', ' peut délivrer une autorisation de réservation pour une tâche approuvée.')}</p>
+      </div>
+      <div class="grant">
+        <h3>{t('Limit each grant', 'Délimiter chaque autorisation')}</h3>
+        <p>{t('For this example, match the service ', 'Dans cet exemple, indiquez le service ')}<code>registry-update</code>{t(' and location ', ' et le lieu ')}<code>bangkok-counter</code>{t('. Allow only the actions the caller needs.', '. Autorisez uniquement les actions nécessaires.')}</p>
+        <p>{t('The built-in issuer in ', 'L’émetteur intégré à ')}<code>rstack dev</code>{t(' issues no task grants. Use your own issuer and task authority to try a real booking.', ' ne délivre aucune autorisation de tâche. Pour tester une réservation réelle, utilisez votre propre émetteur de jetons et l’autorité qui approuve les tâches.')}</p>
+        <a class="dev-link" hreflang="en" href={docs + 'reference/booking-task-grants/'}>{t('Check the grant requirements', 'Consulter les conditions d’autorisation (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+    </div>
+  </section>
+</PreviewGuide>
+<style>
+  .split { display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.1fr); align-items: center; gap: 24px 6%; }
+  #try-it { background: radial-gradient(ellipse at 86% 32%, #112d60, transparent 70%), #091323; border-block: 1px solid var(--dev-line); }
+  #try-it .split { margin-top: 34px; }
+  .split + .split { border-top: 1px solid #304769; padding-top: 34px; }
+  h2, h3, p, figure { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  h3 + p, p + p, h2 + p { margin-top: 14px; text-wrap: pretty; }
+  p a { color: #a8caff; text-decoration: underline; text-underline-offset: .2em; }
+  code { color: var(--dev-text); }
+  .commands { display: grid; gap: 14px; min-width: 0; }
+  #try-it :global(figure) { min-width: 0; overflow: hidden; background: #070b13; border: 1px solid #405578; border-radius: 12px; }
+  #try-it :global(figure pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #try-it :global(figure) p { font-size: .96rem; }
+  figcaption { padding: 14px 5%; color: #c7d7f0; font: .86rem/1.5 var(--dev-mono); background: var(--dev-panel); }
+  figure pre { padding: 16px 5%; }
+  figure code { color: var(--dev-green); }
+  figure p { padding: 16px 5%; border-top: 1px dashed #405578; }
+  .grant { border-left: 3px solid #507ac8; padding-left: 5%; }
+  .dev-link { margin-top: 12px; }
+  @media (max-width: 880px) { .split { grid-template-columns: minmax(0,1fr); } }
+</style>

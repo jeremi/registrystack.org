@@ -1,0 +1,180 @@
+---
+// The French directory exercises retain their own project and bookmarks.
+import { guides, quickstart } from '../../data/quickstart';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import Icon from '../Icon.astro';
+import ExploreLink from '../explore/ExploreLink.astro';
+import CodeBlock from './CodeBlock.astro';
+import ModelStart from './ModelStart.astro';
+import StopRun from './StopRun.astro';
+import './guide.css';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const [localSearch, otherSearch] = quickstart.list.split('\n');
+---
+
+<div class="learn-guide model-guide">
+  <section class="guide-band" aria-labelledby="directory-title">
+    <div class="dev-wrap dev-section">
+      <p class="dev-kicker">Autre exercice · Annuaire</p>
+      <h2 id="directory-title">Qui peut consulter une fiche ?</h2>
+      <p>Dans cet annuaire fictif, le champ <code>jurisdiction</code> indique le district du contact. Chaque agent ne voit que les fiches de son district.</p>
+      <div class="guide-actions">
+        <a class="dev-button" href="#model">Créer un projet local <Icon name="down" /></a>
+        <a class="dev-button secondary" href="#marketplace">Adapter un modèle du catalogue <Icon name="down" /></a>
+        <a class="dev-link" href="#start">Tester les deux comptes</a>
+      </div>
+    </div>
+  </section>
+
+  <ModelStart />
+
+  <section id="start" class="dev-wrap guide-step" aria-labelledby="start-title">
+    <div>
+      <p class="dev-kicker">01 / {t('Optional example with Docker', 'Exemple facultatif avec Docker')}</p>
+      <h2 id="start-title">{t('Set up the SDK example.', 'Essayez un annuaire.')}</h2>
+      <p>{t(
+        'Start Docker. From outside my-register, create a separate project called contacts. Leave the files unchanged. The first run creates one fictional contact in district',
+        'Lancez Docker et créez un projet à part nommé contacts. Gardez les fichiers tels quels. Au premier démarrage, le registre crée une fiche fictive dans le district',
+      )} <code>zone-a</code>.</p>
+      <p>{t(
+        'Docker may download PostgreSQL on the first run. Wait for the report to say',
+        'Docker peut télécharger PostgreSQL au premier démarrage. Attendez que le rapport indique',
+      )} <code>ready</code>. <a href="#stop">{t('Check what to do if startup fails.', 'En cas d’échec, vérifiez si le service est actif.')}</a></p>
+      <p><a href="#install">Installez BReg</a> avant de commencer.</p>
+      {locale === 'fr' && <p>Sans Docker ? <a href={l('/examples/#midnight')}>Essayez la vérification d’âge</a></p>}
+      <p><ExploreLink href={guides.tutorial}>{t('Open the directory tutorial', 'Ouvrir le tutoriel de l’annuaire')}</ExploreLink></p>
+      <p><ExploreLink href={guides.starter}>{t('Inspect the starting files', 'Consulter les fichiers d’origine')}</ExploreLink></p>
+    </div>
+    <div class="guide-stack">
+      <CodeBlock label={t('New project', 'Nouveau projet')} text={quickstart.init}>
+        <p>{t('If the folder already exists, stop and start again in a different empty folder.',
+          'Si le dossier existe déjà, arrêtez-vous et recommencez dans un autre dossier vide.')}</p>
+      </CodeBlock>
+      <CodeBlock label={t('After successful creation', 'Après la création du projet')} text={quickstart.enter} />
+      <CodeBlock label="contacts/" text={quickstart.start} />
+    </div>
+  </section>
+
+  <section class="guide-band" id="compare" aria-labelledby="compare-title">
+    <div class="dev-wrap dev-section">
+      <div class="compare-intro">
+        <div>
+          <p class="dev-kicker">02 / {t('Two test accounts', 'Deux comptes de test')}</p>
+          <h2 id="compare-title">{t('Search as each officer.', 'Changez de compte.')}</h2>
+        </div>
+        {locale === 'en' ? (
+          <p>Both officers have the same role. Search as <code>editor</code> from the <code>contacts</code> folder.
+            What will the officer in <code>zone-b</code> see? Run the second search to check your prediction.</p>
+        ) : (
+          <p>Dans <code>registry.yaml</code>, <code>rowBoundaries</code>
+            compare le champ <code>jurisdiction</code>
+            de la fiche au district de l’agent. Que verra l’agent du district B ? Lancez les deux recherches depuis le dossier <code>contacts</code>.
+          </p>
+        )}
+      </div>
+      <div class="compare-commands">
+        <CodeBlock label="zone-a / editor" text={localSearch}>
+          <span class="expected">{t('Expected match', 'Fiche attendue')}</span>
+          <strong class="match" lang="en">Example contact</strong>
+        </CodeBlock>
+        <CodeBlock label="zone-b / foreign-editor" text={otherSearch}>
+          <span class="expected">{t('Expected result', 'Résultat attendu')}</span>
+          <strong>{t('No contacts', 'Aucune fiche')}</strong>
+        </CodeBlock>
+      </div>
+      {locale === 'en' ? (
+        <div class="sdk-next">
+          <p>In <code>registry.yaml</code>, <code>rowBoundaries</code> matches each contact’s <code>jurisdiction</code> to the officer’s district.
+            The only contact belongs to <code>zone-a</code>.</p>
+          <h3>Read three contacts from your app</h3>
+          <p>Keep the register running. Follow the <ExploreLink href={guides.changeEmail}>Action tutorial</ExploreLink> to add two contacts.
+            Then <a href="/clients/">connect your app</a> with Python 3.11+ or Node.js 24.11+ to read all three. When you finish, stop the project.</p>
+        </div>
+      ) : (
+        <div class="sdk-next">
+          <h3>Lire trois fiches depuis une application</h3>
+          <p>Gardez cet annuaire en marche. Suivez le <ExploreLink href={guides.changeEmail}>tutoriel sur les actions</ExploreLink> pour ajouter deux fiches.
+            Puis <a href={l('/clients/#directory')}>consultez les trois fiches</a> en Python 3.11+ ou Node.js 24.11+.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <StopRun step="03" />
+
+  <section class="guide-band" aria-labelledby="next-title">
+    <div class="dev-wrap dev-section">
+      <p class="dev-kicker">{t('Next steps', 'Pour aller plus loin')}</p>
+      {locale === 'en' ? (
+        <>
+          <h2 id="next-title">Choose your next test.</h2>
+          <p>In a separate project, test how a change of time zone affects the age check. Or see what you’ll need to run a register on your own infrastructure.</p>
+          <div class="guide-actions">
+            <a class="dev-button" href="/examples/#midnight">Test the midnight rule <Icon name="arrow" /></a>
+            <a class="dev-link" href="/self-hosting/">Plan your deployment <Icon name="arrow" /></a>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2 id="next-title">Ajoutez un numéro de poste à la fiche.</h2>
+          <p>Partez d’un nouveau projet pour modifier les champs et tester à nouveau les deux comptes. Gardez celui-ci pour l’exercice sur l’adresse électronique.</p>
+          <div class="guide-actions">
+            <a class="dev-button" href={l('/ai/#directory')}>Ajouter un champ avec l’IA ou à la main <Icon name="arrow" /></a>
+            <ExploreLink class="dev-link" href={guides.changeEmail}>Modifier l’adresse électronique</ExploreLink>
+            <a class="dev-link" href={l('/clients/#directory')}>Connecter une application</a>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</div>
+
+<style>
+  .model-guide :global(:is(h1, h2, h3)) {
+    font-family: var(--registry-font);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+  }
+  .model-guide :global(:is(.dev-link, .dev-button, summary)) {
+    font-family: var(--registry-font);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-size: 1rem;
+  }
+  .model-guide :global(.dev-button) { border-radius: 9px; }
+  .model-guide :global(.dev-button:not(.secondary)) { background: #285ce0; border-color: #285ce0; color: white; }
+  .model-guide :global(.dev-button:not(.secondary):hover) { background: #1e4bbf; }
+  .model-guide :global([data-learn-code]) { border-radius: 12px; overflow: hidden; }
+  .model-guide :global(.dev-kicker) { color: var(--dev-blue); }
+  .model-guide :global(.dev-kicker::before) { content: none; }
+  .model-guide #start { border-top: 1px solid var(--dev-line); }
+  .sdk-next { max-width: 68ch; margin-top: 2rem; }
+  .sdk-next h3 { margin: 1.5rem 0 .5rem; }
+  .sdk-next p { margin: 0; }
+  .sdk-next a { text-underline-offset: .2em; }
+  .compare-intro, .compare-commands {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .compare-intro { align-items: center; margin-bottom: 2rem; }
+  .compare-intro h2 { margin-bottom: 0; }
+  .compare-commands strong {
+    color: var(--dev-text);
+    font: 600 clamp(1.1rem, 2vw, 1.45rem)/1.4 var(--dev-mono);
+    letter-spacing: -0.045em;
+  }
+  .compare-commands .match { color: var(--dev-accent); }
+  .expected {
+    color: var(--dev-muted);
+    font: 400 0.8rem/1.5 var(--dev-mono);
+    display: block;
+    margin-bottom: 0.4em;
+  }
+  @media (max-width: 850px) {
+    .compare-intro, .compare-commands { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  }
+</style>

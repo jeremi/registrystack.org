@@ -1,0 +1,24 @@
+---
+import Developer from '../../layouts/Developer.astro';
+import ProductChooser from './ProductChooser.astro';
+import LicenceTrace from './LicenceTrace.astro';
+import ComponentDirectory from './ComponentDirectory.astro';
+import FlowPreview from './FlowPreview.astro';
+import Applications from '../home/Applications.astro';
+import { localeForPath, translator } from '../../i18n';
+
+const t = translator(localeForPath(Astro.url.pathname));
+---
+<Developer
+  title={t('Products | Registry Stack', 'Produits | Registry Stack')}
+  description={t(
+    'Choose Registry Stack 0.63 components for a public service. Follow a licence decision through the APIs and test a renewal with Registry Flow.',
+    'Découvrez les composants de Registry Stack 0.63. Suivez les appels aux API pour lever une suspension et simulez un renouvellement avec Registry Flow.',
+  )}
+>
+  <ProductChooser />
+  <LicenceTrace />
+  <ComponentDirectory />
+  <FlowPreview />
+  <Applications page="products" />
+</Developer>

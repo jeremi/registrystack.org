@@ -1,0 +1,171 @@
+---
+import { bannerStandards, standardsCatalogue } from '../../data/interoperability';
+import { docs } from '../../data/developer';
+import Icon from '../Icon.astro';
+import { localeForPath, translator } from '../../i18n';
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const glyphs = {
+  openapi: 'M11 4C5 4 10 15 4 15c6 0 1 11 7 11M19 4c6 0 1 11 7 11-6 0-1 11-7 11M10 15h.3m4.6 0h.3m4.6 0h.3',
+  'json-schema': 'M13 4H6a2 2 0 0 0-2 2v7m13 13h7a2 2 0 0 0 2-2v-7M4 19l7 7 15-15-7-7L4 19zM4 19h7v7M19 4v7h7',
+  geojson: 'M15 27C12 23 5 17 5 12a10 10 0 1 1 20 0c0 5-7 11-10 15zM11 12a4 4 0 1 1 8 0 4 4 0 1 1-8 0',
+  oid4vci: 'M15 3v24C8 27 3 24 3 19s5-8 12-8 10 2 12 5m-6 0h6v-6M11 5l4-2',
+  dcat: 'M15 3l12 6-12 6L3 9 15 3zM3 15l12 6 12-6M3 21l12 6 12-6',
+  'pdf-a': 'M18 3H6v24h18V9l-6-6zm0 0v7h6M9 21c5-4 8-11 6-11s0 9 6 9c2 0-3-3-12 2z',
+  shacl: 'M6 9l9-5 9 5v11l-9 6-9-6zM6 9l9 6 9-6m-9 6v11',
+  skos: 'M4 6h3v3H4zM12 8h14M4 14h3v3H4zM12 16h14M4 22h3v3H4zM12 24h10',
+  'bregdcat-ap': 'M3 11l12-7 12 7H3ZM5 23h20M3 26h24M7 14v6m6-6v6m5-6v6m5-6v6',
+  'cpsv-ap': 'M4 5h22v20H4zM4 11h22m-17 5h4m-4 4h11',
+  'ogc-api-records': 'M4 26V7l7-3 8 3 7-3v19l-7 3-8-3-7 3zm7-22v19m8-16v19',
+  'json-ld': 'M13 10l4-4a5 5 0 017 7l-4 4M10 13l-4 4a5 5 0 007 7l4-4M11 19l8-8',
+  odrl: 'M15 4L5 8v7q1 7 10 11 9-4 10-11V8ZM10 15l3 3 7-7',
+  'govstack-digital-registries': 'M3 8l12-5 12 5v2H3zM6 14v8m6-8v8m6-8v8m6-8v8M3 26h24',
+  'eclipse-dsp': 'M4 10h22l-5-5m5 15H4l5 5',
+  'sd-jwt-vc': 'M3 6h24v18H3zM9 12h3m-3 5h5m4 0 2 2 4-5',
+  cccev: 'M7 4h16v22H7zM11 10h8m-8 4h6m-6 5 2 2 5-5',
+  'w3c-did': 'M9 19a6 6 0 1 1 6-6L24 4h3v4l-4 1-1 4-5 1-2 3q-1 2-6 2ZM8 14h.2',
+  'pdf-ua': 'M3 8l12 2 12-2m-12 2v7m-6 9 6-9 6 9M12 4a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  pades: 'M8 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M10 17l-2 10 7-4 7 4-2-10m-8-6 2 2 4-4',
+  'rfc-3161': 'M4 15a11 11 0 1 0 22 0 11 11 0 1 0-22 0M15 8v7l5 3',
+};
+const count = bannerStandards.length;
+const captions = {
+  openapi: t('API contracts', 'Contrats d’API'),
+  'json-schema': t('Data models', 'Modèles de données'),
+  geojson: t('Geographic data', 'Données géographiques'),
+  dcat: t('Catalogues', 'Catalogues'),
+  oid4vci: t('Wallet issuance', 'Justificatifs numériques'),
+  'pdf-a': t('Archiving', 'Archivage'),
+  shacl: t('RDF shapes', 'Formes RDF'),
+  skos: t('Code lists', 'Listes de codes'),
+  'bregdcat-ap': t('Register metadata', 'Métadonnées des registres'),
+  'cpsv-ap': t('Public services', 'Services publics'),
+  'ogc-api-records': t('Static collections', 'Collections statiques'),
+  'json-ld': t('Linked data', 'Données liées'),
+  'govstack-digital-registries': t('Draft registry API', 'Projet d’API de registre'),
+  'eclipse-dsp': t('2025-1 · Public catalogues', '2025-1 · Catalogues publics'),
+  odrl: t('Policy descriptions', 'Description des règles'),
+  'sd-jwt-vc': t('Selective disclosure', 'Divulgation sélective'),
+  cccev: t('Evidence types', 'Types de preuves'),
+  'w3c-did': t('Local proof keys', 'Clés de preuve locales'),
+  'pdf-ua': t('Tagged PDFs', 'PDF balisés'),
+  pades: t('Document seals', 'Cachets électroniques'),
+  'rfc-3161': t('Timestamps', 'Horodatage'),
+};
+const split = Math.ceil(bannerStandards.length / 2);
+const groups = [bannerStandards.slice(0, split), bannerStandards.slice(split)];
+---
+<section id="standards" aria-labelledby="standards-title">
+  <div class="dev-wrap" data-banner>
+    <h2 id="standards-title">{t('Built on open standards', 'Des normes ouvertes')} {locale === 'fr' && <span>(références en anglais)</span>}</h2>
+    <button type="button" hidden data-motion aria-controls="standards-row"
+      aria-label={t('Pause standards banner', 'Suspendre le défilement des normes')}
+      data-resume={t('Resume standards banner', 'Reprendre le défilement des normes')}>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M4 3H7V13H4ZM9 3H12V13H9Z" />
+        <path class="play" d="M4 2L14 8L4 14Z" />
+      </svg>
+    </button>
+    <a class="skip" href="#open-source">{t('Skip standards', 'Passer la liste des normes')}</a>
+    <div class="logos" id="standards-row">
+      {groups.map(group => <div class="track">
+        {group.map(({id, name, href, ...scope}) => <a href={href} hreflang="en" title={scope[locale]}>
+          <span>
+            <svg width="27" height="27" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <path d={glyphs[id as keyof typeof glyphs]} />
+            </svg>
+            {name}
+          </span>
+          <small>{captions[id as keyof typeof captions]}</small>
+        </a>)}
+      </div>)}
+    </div>
+    <details>
+      <summary>
+        {t('Explore ' + count + ' standards and profiles', 'Voir les ' + count + ' normes et profils')}
+        <Icon name="down" size={15} />
+      </summary>
+      <div class="directory">
+        {standardsCatalogue.map(group => <div>
+          <h3>{group[locale]}</h3>
+          <ul>
+            {group.items.map(item => <li>
+              <a href={item.href} hreflang="en">{item.name} <Icon name="out" size={14} /></a>
+              <p>{item[locale]}</p>
+            </li>)}
+          </ul>
+        </div>)}
+      </div>
+      <div class="further">
+        <a href={docs + 'reference/standards/'} hreflang="en">{t('Check versions and scope in the standards register', 'Voir les versions et le périmètre de chaque norme (en anglais)')} <Icon name="out" size={16}/></a>
+        <a href="#integrations">{t('See integration examples', 'Voir les exemples d’intégration')} <Icon name="down" size={16}/></a>
+      </div>
+    </details>
+  </div>
+</section>
+<style>
+  #standards { padding: 25px 0 24px; border-bottom: 1px solid #192941; }
+  #standards h2 { text-align: center; color: var(--dev-blue); font: 600 .9rem/1.4 var(--registry-font); margin: 0 0 19px; letter-spacing: -.018em; }
+  .logos { text-align: center; }
+  .logos span, .directory a, .further a { display: inline-flex; gap: 7px; align-items: center; }
+  .logos a { color: #c2cde0; line-height: 1.3; text-decoration: none; }
+  .logos span { font: 700 1.15rem/1.45 var(--registry-font); letter-spacing: -.04em; }
+  .logos small { display: block; color: #9baecb; font-size: .78rem; margin-top: 2px; }
+  a:is(:hover,:focus-visible), summary:is(:hover,:focus-visible) { color: #fff; }
+  a:is(:hover,:focus-visible) svg { color: var(--dev-blue); }
+  details { margin-top: 13px; }
+  summary {
+    display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 42px; width: fit-content; margin: 0 auto;
+    cursor: pointer; color: var(--dev-blue); font: 500 .85rem/1.45 var(--registry-font); text-align: center; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary :global(svg) { transform: rotate(180deg); }
+  .directory { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 28px; border-block: 1px solid var(--dev-line); padding: 28px 0; margin-top: 12px; }
+  .directory h3 { font-size: 1.14rem; margin: 0 0 16px; }
+  .directory ul { list-style: none; margin: 0; padding: 0; }
+  .directory li + li { margin-top: 12px; }
+  .directory p { font-size: .86rem; margin: 0; color: var(--dev-muted); }
+  .directory a, .further a { font-size: .925rem; font-weight: 600; color: var(--dev-blue); }
+  .further { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; margin-block: 20px 10px; }
+  #standards h2 span { font-weight: 400; color: var(--dev-muted); }
+  @media (max-width: 1000px) {
+    .directory { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 620px) {
+    .logos span { font-size: 1rem; gap: 5px; }
+    .logos svg { width: 22px; height: 22px; }
+    .logos small { font-size: .74rem; }
+    .directory { grid-template-columns: 1fr; }
+  }
+  [data-banner] { position: relative; }
+  #standards [data-banner] h2 { padding: 0 44px; margin-bottom: 15px; }
+  [data-motion] {
+    display: grid; place-items: center; width: 40px; height: 40px;
+    position: absolute; right: 0; top: -10px; border-radius: 50%;
+    color: var(--dev-muted); border: 1px solid #253758;
+  }
+  [data-motion]:hover { color: white; border-color: var(--dev-blue); }
+  [data-motion]:not([data-paused]) .play, [data-paused] .pause { display: none; }
+  [data-banner] .logos {
+    display: flex; justify-content: start; gap: 0; overflow-x: auto; scrollbar-width: thin;
+    overflow-anchor: none;
+    scrollbar-color: #344c74 transparent; overscroll-behavior-inline: contain;
+    scroll-padding-inline: 22px;
+  }
+  [data-banner] .track { display: flex; flex: none; width: max-content; }
+  [data-banner] .logos a {
+    flex: none; white-space: nowrap; padding: 10px clamp(22px,2.5vw,42px);
+    min-width: clamp(150px,13.6vw,200px);
+  }
+  [data-banner] .logos a:focus-visible { outline-offset: -4px; }
+  [data-banner] .logos:not(:focus-within) {
+    mask-image: linear-gradient(90deg, transparent, black 3%, black 97%, transparent);
+  }
+  [data-motion]:not([hidden]):not([data-paused]) ~ .logos { scrollbar-width: none; }
+  .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .skip:focus { display: block; width: fit-content; margin: 0 auto; }
+  [data-banner] details { margin-top: 5px; }
+</style>
+<script>
+  import './standards-banner';
+</script>

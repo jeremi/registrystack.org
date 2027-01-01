@@ -1,0 +1,222 @@
+---
+import { docs, repository } from '../../data/developer';
+import { modelStart } from '../../data/home';
+import { guides, quickstart } from '../../data/quickstart';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { MARKETPLACE_ORIGIN, marketplacePackHref } from '../../lib/marketplace-routes.mjs';
+import Icon from '../Icon.astro';
+import ExploreLink from '../explore/ExploreLink.astro';
+import CodeBlock from './CodeBlock.astro';
+import PatchPreview from './PatchPreview.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+---
+
+<div class:list={['dev-wrap choices', { builder: locale === 'en' }]}>
+  <section id="model" aria-labelledby="model-title">
+    <p class="dev-kicker">{locale === 'en' ? <>01 / New project · {quickstart.release}</> : '01 A / Nouveau projet'}</p>
+    <h2 id="model-title">{t('Create a contact directory.', 'Créez votre modèle.')}</h2>
+    <p>
+      <a href="#install">{t('Install Base Registry Engine (BReg)', 'Installez Base Registry Engine (BReg)')}</a>
+      {t('or', 'ou')} <a href="#version">{t('check your version', 'vérifiez votre version')}</a>.
+      {t(
+        'Run this once in a new folder to create an editable contact directory. Each contact has a name and email address. Editors can read contacts only in their own district.',
+        'Lancez cette commande une seule fois dans un nouveau dossier pour créer un annuaire modifiable.',
+      )}
+    </p>
+    <CodeBlock label={t('Create the project', 'Créer le projet')} text={modelStart.init} />
+    <details>
+      <summary>{t('Or select fields from PublicSchema', 'Ou choisir les champs dans PublicSchema')}</summary>
+      <p>{t(
+        'Use this offline command in place of the first one. Enter a registry ID and title.',
+        'Remplacez la première commande par celle-ci, qui fonctionne hors ligne. Saisissez un identifiant et un titre.',
+      )}</p>
+      <CodeBlock label="PublicSchema" text={modelStart.schema} />
+      <p>{t('To try a household register, filter the concepts by', 'Pour essayer un registre des ménages, filtrez les concepts avec')}
+        <code>Household</code>. {t('Select', 'Sélectionnez')} <code>Household (publicschema-identity)</code>
+        {t('with Space and press Enter. Keep the other defaults. Review the access rules before you confirm.',
+           'avec Espace et appuyez sur Entrée. Gardez les autres choix par défaut. Vérifiez les droits avant de confirmer.')}
+      </p>
+      <p>{t('Keep the attribution notice from', 'Conservez la mention de la source du fichier')} <code>README.md</code> {t('with the project and its packages.', 'avec le projet et ses paquets.')}
+        <ExploreLink href={docs + 'tutorials/derive-a-registry-from-publicschema/'}>{t('Follow the household tutorial', 'Suivre le tutoriel sur les ménages')}</ExploreLink>
+      </p>
+    </details>
+    <a class="dev-link" href="#customize">{t('Edit the files in my-register/', 'Modifier les fichiers de my-register/')} <Icon name="down" /></a>
+  </section>
+
+  <section id="marketplace" aria-labelledby="marketplace-title">
+    <p class="dev-kicker">{t('Optional / Marketplace', '01 B / Catalogue')}</p>
+    <h2 id="marketplace-title">{t('Adapt an existing model.', 'Choisissez un modèle existant.')}</h2>
+    {locale === 'en' && (
+      <p>These three models are free on request. They target <ExploreLink href={repository + '/releases/tag/v0.59.0'}>Registry Stack v0.59.0</ExploreLink>.
+        The {quickstart.release} commands in this guide apply to the new project.</p>
+    )}
+    <p>{t('Compare the records you need with the models for', 'Comparez les fiches dont vous avez besoin aux modèles pour')}
+      <ExploreLink href={marketplacePackHref('education-institutions')}>{t('schools', 'les établissements scolaires')}</ExploreLink>,
+      <ExploreLink href={marketplacePackHref('business-register')}>{t('businesses', 'les entreprises')}</ExploreLink>
+      {t('or', 'ou')} <ExploreLink href={marketplacePackHref('driver-licensing')}>{t('driving licences', 'les permis de conduire')}</ExploreLink>.
+    </p>
+    <ExploreLink class={locale === 'en' ? undefined : 'dev-button secondary'} href={MARKETPLACE_ORIGIN + '/'}>{t('Browse the marketplace', 'Parcourir le catalogue')}</ExploreLink>
+    {locale === 'en' ? (
+      <p>Extract the package and edit a copy. From the folder containing <code>registry.yaml</code>, run the checks in its <code>README.md</code>.</p>
+    ) : (
+      <p>Ces trois modèles sont gratuits sur demande. Leurs paquets natifs ciblent BReg 0.59.0. Ce guide utilise la version {quickstart.release}. Suivez les instructions d’installation locale de votre paquet et modifiez une copie.</p>
+    )}
+    <a class="dev-link" href="#customize">{t('Adapt your copy', 'Adapter votre copie')} <Icon name="down" /></a>
+  </section>
+</div>
+
+<div class="guide-band">
+  <section id="customize" class="dev-wrap guide-step" aria-labelledby="customize-title">
+    <div>
+      <p class="dev-kicker">02 / {t('Configuration', 'Configuration')}</p>
+      <h2 id="customize-title">{t('Customise your model.', 'Adaptez votre modèle.')}</h2>
+      <p>{t('Open', 'Ouvrez')} <code>registry.yaml</code>
+        {t(
+          'in your BReg project. Start with one record and agree with the registry owner who can change it.',
+          'dans votre projet BReg. Choisissez une fiche et décidez avec le responsable du registre qui peut la modifier.',
+        )}
+      </p>
+      <a class="dev-link" href={localizedPath('/ai/#model', locale)}><Icon name="spark" /> {t('Plan the model with an AI assistant', 'Concevoir le modèle avec une IA')}</a>
+    </div>
+    <div class="guide-stack">
+      <div>
+        <h3>{t('For the new contact directory', 'Pour le nouvel annuaire')}</h3>
+        <p>{t('You can skip this edit and run the directory as it is. To try a change before the first run, add a phone extension to', 'Vous pouvez lancer l’annuaire tel quel. Pour le modifier avant le premier démarrage, ajoutez un numéro de poste facultatif à')}
+          <code>recordTypes.contact</code>. {t('Apply the changes below to both files by hand. The tests should let', 'Modifiez les deux fichiers à la main comme indiqué ci-dessous. Les tests doivent permettre à')}
+          <code>editor</code> {t('read back', 'de relire')} <code>extension: "042"</code>.
+          {t('For the same contact ID,', 'Pour le même identifiant de fiche,')} <code>foreign-editor</code>
+          {t('should get', 'doit obtenir')} <code>404</code>.
+        </p>
+        <PatchPreview />
+      </div>
+      <div>
+        <h3>{t('For other models', 'Pour les autres modèles')}</h3>
+        <p>{t('Choose your own type under', 'Choisissez votre type de fiche dans')} <code>recordTypes</code>.
+          {t('For example, a school register could store the school code as a', 'Par exemple, un registre des écoles peut conserver le code de chaque école dans un champ de type')}
+          <code>string</code> {t('to keep leading zeros.', 'pour conserver les zéros initiaux.')}
+        </p>
+        <p>{t('If each district has its own record, add a', 'Si chaque district a sa propre fiche, ajoutez un champ de type')}
+          <code>reference</code>
+          {t('field to the school. Set its', 'à la fiche de l’école. Indiquez dans')}
+          <code>target</code> {t('to the district record type.', 'le type de fiche du district.')}
+          <ExploreLink href={docs + 'configure/breg/'}>{t('See a registration with linked records', 'Voir un exemple de fiches liées')}</ExploreLink>
+        </p>
+      </div>
+      <div>
+        <h3>{t('Set access for each role', 'Fixez les droits de chaque rôle')}</h3>
+        <p>{t('Under', 'Dans')}
+          <code>accessProfiles</code>, {t('list the fields each role can read in', 'indiquez les champs que chaque rôle peut lire dans')}
+          <code>readableFields</code> {t('and those it can change in', 'et ceux qu’il peut modifier dans')} <code>writableFields</code>.
+          {t('Use', 'Utilisez')} <code>rowBoundaries</code> {t('to limit which records they can see.', 'pour limiter les fiches visibles.')}
+          <ExploreLink href={guides.access}>{t('Configure access', 'Configurer les accès')}</ExploreLink>
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="check" class="dev-wrap guide-step" aria-labelledby="check-title">
+  <div>
+    <p class="dev-kicker">03 / {t('Offline', 'Hors ligne')}</p>
+    <h2 id="check-title">{t('Check the model.', 'Vérifiez le modèle.')}</h2>
+    <p>{t('These commands use BReg', 'Ces commandes utilisent BReg')} {quickstart.release}.
+      {t('Run them from the folder containing', 'Lancez-les depuis le dossier qui contient')} <code>my-register</code>.
+      {t('For a marketplace model, use the project path and commands in its guide.', 'Pour un modèle du catalogue, utilisez le chemin et les commandes indiqués dans son guide.')}
+    </p>
+  </div>
+  <div class="guide-stack">
+    <CodeBlock label={t('Validate the files', 'Valider les fichiers')} text={modelStart.check} />
+    <p>{t('This checks your model and any tests in', 'Cette commande vérifie le modèle et les tests éventuels de')}
+      <code>tests/journeys.yaml</code> {t('without running them. You can do this without Docker. Review warnings and fix errors before you continue.',
+        'sans les exécuter. Cette étape ne nécessite pas Docker. Examinez les avertissements et corrigez les erreurs avant de continuer.')}
+    </p>
+  </div>
+</section>
+
+<section id="run" class="dev-wrap guide-step" aria-labelledby="run-title">
+  <div>
+    <p class="dev-kicker">04 / {t('Local tests', 'Tests locaux')}</p>
+    <h2 id="run-title">{t('Test access and run locally.', 'Testez les accès en local.')}</h2>
+    <p>{t('For a Marketplace model, follow its', 'Pour les tests locaux d’un modèle du catalogue, suivez son fichier')} <code>README.md</code>{t(' for local tests. The steps here use', '. Les étapes ci-dessous concernent')} <code>my-register</code>.</p>
+    <p>{t('Adapt the startup tests in', 'Adaptez les tests de démarrage dans')} <code>dev-journeys.yaml</code>.
+      {t('Use fictional data and the test accounts defined in', 'Utilisez des données fictives et les comptes de test définis dans')} <code>dev.yaml</code>.
+    </p>
+    <p>{t('The PublicSchema household example has one test account by default,', 'L’exemple de registre des ménages de PublicSchema prévoit par défaut un seul compte de test,')}
+      <code>operator</code>. {t('The startup test only lists records. Its', 'Le test de démarrage se limite à lister les fiches. La requête')}
+      <code>GET</code> {t('request should return', 'doit renvoyer')} <code>200</code>.
+    </p>
+    {locale === 'en' ? (
+      <div class="expected-reads">
+        <h3>Expected results with the phone extension patch</h3>
+        <p>In the unchanged directory, <code>editor</code> creates a contact and reads it back. If you applied the patch, both editors request the same contact ID.</p>
+        <dl>
+          <div><dt><code>editor</code></dt><dd><code>200</code> · Extension <code>"042"</code></dd></div>
+          <div><dt><code>foreign-editor</code></dt><dd><code>404</code> · Contact hidden</dd></div>
+        </dl>
+      </div>
+    ) : <p><a href="#start">Essayer un exemple à part avec deux agents</a></p>}
+  </div>
+  <div class="guide-stack">
+    <p>{t('Check the local setup and startup tests before starting Docker. This validates the plan without running the tests.',
+      'Vérifiez la configuration locale avant de lancer Docker. Cette commande vérifie le scénario de démarrage sans l’exécuter.')}</p>
+    <CodeBlock label={t('Check the development plan', 'Vérifier le scénario')} text={modelStart.checkPlan} />
+    <p>{t('Start Docker. The first run executes your startup tests.', 'Lancez Docker. Le registre exécute vos tests au premier démarrage.')}</p>
+    <CodeBlock label={t('Start the register', 'Lancer le registre')} text={modelStart.run} />
+    <p>{t('Look for', 'Cherchez')} <code>ready</code> {locale === 'en'
+        ? <>and a passing journey. For the contact directory, expect <code>Journey directory-contact passed</code>.</>
+        : <>et vérifiez que le scénario a réussi. Pour l’annuaire, cherchez <code>Journey directory-contact passed</code>.</>}
+      {t('A failed test can leave the register running.', 'En cas d’échec, le registre peut rester actif.')}
+      <ExploreLink href={guides.recovery}>{t('Read the run report', 'Lire le rapport de démarrage')}</ExploreLink>
+    </p>
+    {locale === 'en' && (
+      <p>Starting the register does not run <code>tests/journeys.yaml</code>.
+        To <ExploreLink href={guides.schemaTest}>run these schema tests separately</ExploreLink>,
+        prepare an empty PostgreSQL test database and a runtime file.</p>
+    )}
+    <CodeBlock label={t('Stop and keep local data', 'Arrêter et conserver les données locales')} text={modelStart.stop} />
+    {locale === 'en' && <p>For the SDK tutorial, <a href="#start">start a separate, unchanged directory</a>. You can keep your edits in <code>my-register</code>.</p>}
+  </div>
+</section>
+
+<style>
+  .expected-reads { margin-top: 1.65rem; }
+  .expected-reads h3 { font-size: 1.15rem; }
+  .expected-reads dl { margin: 1rem 0 0; }
+  .expected-reads dl div {
+    padding-block: .85rem;
+    border-top: 1px solid var(--dev-line);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    font-size: .94rem;
+  }
+  .expected-reads dd { margin: 0; color: var(--dev-muted); }
+  .expected-reads dd code:first-child { color: var(--dev-blue); }
+  .expected-reads dl div:first-child dd code:first-child { color: var(--dev-green); }
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--guide-gap);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .choices section { display: flex; flex-direction: column; align-items: start; gap: 1.2rem; }
+  .choices :is(h2, p) { margin: 0; }
+  .choices h2 { font-size: clamp(1.8rem, 2.75vw, 2.55rem); }
+  .choices :global(figure), .choices details { width: 100%; }
+  .choices .dev-link { margin-top: auto; }
+  .choices summary { color: var(--dev-blue); cursor: pointer; padding-block: 0.55rem; }
+  .choices details p { margin-block: 1rem; font-size: 0.975rem; }
+  #customize h3 { margin: 0 0 0.4rem; }
+  #customize .dev-link { margin-top: 1.2rem; }
+  .builder #marketplace h2 { font-size: clamp(1.5rem, 2vw, 2rem); }
+  @media (min-width: 851px) {
+    .builder { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  }
+  @media (max-width: 850px) {
+    .choices { grid-template-columns: minmax(0, 1fr); }
+    #marketplace { border-top: 1px solid var(--dev-line); padding-top: 2rem; }
+  }
+</style>

@@ -18,42 +18,42 @@ const productText: readonly ProductText[] = [
   {
     key: 'base-registry',
     solution: 'Tenue du registre',
-    intent: 'Tenir les fiches et leur historique',
+    intent: 'Définir les fiches et contrôler les accès',
     description: 'Tenue du registre, contrôle des accès et historique des modifications : un logiciel open source relié à vos services publics.',
-    tutorialLabel: 'Suivre le tutoriel du registre (en anglais)',
-    firstResult: 'Créer un registre de contacts en local, ajouter et lire une fiche, puis vérifier qu’un service relevant d’une autre juridiction ne peut pas la lister.',
+    tutorialLabel: 'Tester l’annuaire (en anglais)',
+    firstResult: 'Ouvrez un annuaire qui contient une fiche. Faites la même recherche avec les comptes de deux agents de districts différents.',
   },
   {
     key: 'evidence-gateway',
     solution: 'Vérification d’informations',
-    intent: 'Permettre à des services autorisés de vérifier une information du registre',
+    intent: 'Répondre à une question à partir d’un registre',
     description: 'Permettez à des services autorisés de vérifier une information de votre registre. Seule la réponse convenue est renvoyée, signée par l’émetteur.',
-    tutorialLabel: 'Suivre le tutoriel de vérification (en anglais)',
-    firstResult: 'Examiner le projet prédéfini de vérification de la majorité, demander sa réponse signée à une source de données fictives, puis vérifier la réponse JWS.',
+    tutorialLabel: 'Vérifier l’âge (en anglais)',
+    firstResult: 'Demandez si une personne fictive a au moins 18 ans. Vérifiez la réponse signée, puis faites un essai avec une personne absente du registre.',
   },
   {
     key: 'casework',
     solution: 'Instruction des demandes',
-    intent: 'Attribuer les examens et consigner les décisions des agents',
+    intent: 'Confier l’examen d’une demande à un agent',
     description: 'Attribution des demandes aux agents, suivi des échéances, consignation de leurs décisions : un logiciel d’examen open source relié à vos services publics.',
-    tutorialLabel: 'Lire le tutoriel sur l’examen des modifications (en anglais)',
-    firstResult: 'Préparer et valider la configuration d’une modification de registre qui doit être examinée par un agent.',
+    tutorialLabel: 'Tester l’examen (en anglais)',
+    firstResult: 'Soumettez un lot d’autorisations à un agent. Confirmez le lot avec son compte, puis consultez sa décision depuis l’application d’origine.',
   },
   {
     key: 'render',
     solution: 'Documents d’autorisation',
-    intent: 'Produire et signer numériquement des documents PDF',
+    intent: 'Créer un PDF et y apposer un cachet électronique',
     description: 'Autorisations et certificats PDF issus des données fournies et de modèles approuvés. Cachet électronique de l’institution, horodatage en option.',
-    tutorialLabel: 'Suivre le tutoriel des documents (en anglais)',
-    firstResult: 'Produire un exemple de lettre en local, puis demander le document par HTTP.',
+    tutorialLabel: 'Comparer les PDF (en anglais)',
+    firstResult: 'Créez une lettre hors ligne et par HTTP. Comparez les deux fichiers sans cachet, octet par octet.',
   },
   {
     key: 'messaging',
     solution: 'Notifications du service',
-    intent: 'Envoyer des notifications approuvées par courriel et SMS',
+    intent: 'Envoyer un courriel ou un SMS à partir d’un modèle',
     description: 'Envoyez des notifications approuvées par courriel ou SMS via votre fournisseur. Chaque demande est enregistrée et son statut d’envoi suivi.',
-    tutorialLabel: 'Suivre le tutoriel des notifications (en anglais)',
-    firstResult: 'Envoyer une notification à partir d’un modèle via un fournisseur fictif local, puis consulter son statut.',
+    tutorialLabel: 'Tester les envois (en anglais)',
+    firstResult: 'Envoyez un rappel par SMS avec une passerelle simulée et un courriel vers une boîte locale. Comparez les statuts.',
   },
 ];
 
@@ -69,8 +69,12 @@ export const products = englishProducts.map((product) => ({
 }));
 
 const companionText: readonly { key: string; job: string }[] = [
-  { key: 'scheduling', job: 'définit les capacités, les réservations provisoires et les règles de prise de rendez-vous' },
-  { key: 'manifest', job: 'publie la description du contenu du registre sous forme de catalogue lisible par d’autres services' },
+  { key: 'booking', job: 'Proposer des créneaux, poser une option et prendre rendez-vous.' },
+  { key: 'manifest', job: 'Publier une description du registre que d’autres logiciels peuvent lire.' },
+  { key: 'documents', job: 'Donner à un destinataire précis accès à une version vérifiée d’un fichier.' },
+  { key: 'flow', job: 'Exécuter une procédure au sein d’un service et tester chaque décision.' },
+  { key: 'adapter', job: 'Rendre certaines opérations d’un système existant accessibles par une API HTTP.' },
+  { key: 'discovery', job: 'Trouver un fournisseur dans un index de descriptions publiques de services.' },
 ];
 
 export const companionServices = englishCompanionServices.map((service) => ({

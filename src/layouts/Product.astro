@@ -1,75 +1,238 @@
 ---
-import Base from './Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import { describeServiceHref } from '../data/contact';
-import type { products } from '../data/products';
-import type { products as productsFr } from '../data/fr/products';
+import { Code } from 'astro:components';
+import Developer from './Developer.astro';
+import ExploreLink from '../components/explore/ExploreLink.astro';
+import ProductExample from '../components/products/ProductExample.astro';
+import ProductIntro from '../components/products/ProductIntro.astro';
+import CapabilityArt from '../components/home/CapabilityArt.astro';
+import letter from '../../examples/licence-letter/responses/letter-page-1.png';
+import { productGuides, type ProductKey } from '../data/product-guides';
+import CodeBlock from '../components/learn/CodeBlock.astro';
+import { runs } from '../data/licence-example';
+import { guides, quickstart } from '../data/quickstart';
 import { localeForPath, localizedPath, translator } from '../i18n';
 
-interface Props {
-  product: (typeof products)[number] | (typeof productsFr)[number];
-  heading: string;
-  // The hero lead. The search snippet is the product's shorter `description`.
-  description: string;
-  note?: string;
-}
-const { product, heading, description, note } = Astro.props;
-// French product pages pass the product from src/data/fr/products.ts; the
-// frame's own wording follows the page's locale.
+interface Props { productKey: ProductKey }
 const locale = localeForPath(Astro.url.pathname);
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
-const discussHref = describeServiceHref(product.name, locale);
+const guide = productGuides(locale)[Astro.props.productKey];
+const { product, example, plain } = guide;
+const run = locale === 'en' ? runs[product.key] : undefined;
+const evidence = product.key === 'evidence-gateway' && locale === 'en';
+const sourceHref = example && `https://github.com/registrystack/registry-stack/blob/${quickstart.release}/${example.file.path}`;
+const references = [
+  { label: t('API reference', 'Référence de l’API'), href: guide.api },
+  ...(run ? [{ label: product.tutorialLabel, href: product.tutorialHref }] : []),
+  ...(evidence ? [{ label: 'Test an age check at midnight', href: '/examples/#midnight' }] : []),
+  ...guide.links,
+  ...(run && !guide.links.some(link => link.href === guide.operations)
+    ? [{ label: evidence ? 'Run a packaged project with Docker Compose' : 'Self-hosting guide', href: guide.operations }] : []),
+];
 ---
-<Base title={product.name + ' | Registry Stack'} description={product.description}>
-  <SiteHeader current={product.key} />
-  <main id="main-content" tabindex="-1" class="product-page">
-    <section class="hero" aria-labelledby="product-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">{product.name}</p>
-          <h1 id="product-title">{heading}</h1>
-          <p class="hero-lead">{description}</p>
-          <div class="hero-actions" aria-label={t('Primary actions', 'Actions principales')}>
-            <a class="button button-primary" href="#product-example">{t('See an example', 'Consultez un exemple')}</a>
-            <a class="button button-secondary" href="#fit">{t('How it fits', 'Découvrez comment il s’intègre')}</a>
-          </div>
-          <p class="hero-note">{note ?? t('The software is open source. Your own team or a provider you appoint can run it. Or we can run it for you. You agree the screens and connections to other systems during implementation.', 'Logiciel open source. Votre équipe ou un prestataire désigné peut l’exploiter, ou nous l’exploitons pour vous. Les écrans et les connexions sont convenus lors de la mise en œuvre.')}</p>
+<Developer title={product.name + ' | Registry Stack'} description={product.description}>
+  <section class="product-hero" aria-labelledby="product-title">
+    <div class="dev-wrap dev-section split">
+      <div>
+        <p class="dev-kicker">
+          <a href={l('/products/')}>{t('Products', 'Produits')}</a>
+          <span aria-hidden="true">/</span> {product.name}
+        </p>
+        <h1 id="product-title">{guide.title[0]} <span>{guide.title[1]}</span></h1>
+        <p class="dev-lead">{guide.lead}</p>
+        <div class="product-actions">
+          <a class="dev-button" href="#product-example">{t('Try it locally', 'Tester en local')} <span aria-hidden="true">↓</span></a>
+          <a class="dev-button secondary" href="#fit">{t('Integrate it', 'Intégration')}</a>
         </div>
+        <p class="release">{quickstart.release} {locale === 'en' ? <a href={guides.limitations} aria-label="Beta, known limitations">Beta</a> : 'Bêta'} · {t('Self-hosted', 'Auto-hébergé')} · Apache 2.0</p>
       </div>
-    </section>
-    <slot />
-    <section class="final-cta" aria-labelledby="product-pilot-title">
-      <div class="section-inner">
-        <p class="eyebrow">{t('Discuss your service', 'Décrivez votre service')}</p>
-        <h2 id="product-pilot-title">{t('Start from the service you need to deliver.', 'Partons du service que vous devez rendre.')}</h2>
-        <p>{t('Tell us what your service must do. Together we can agree what to configure and which systems to connect. We can also agree what help your own team needs.', 'Expliquez-nous ce que votre service doit accomplir. Nous pourrons ensuite convenir de ce qu’il faut configurer, des systèmes à relier et de l’aide nécessaire à votre équipe.')}</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href={discussHref}>{t('Discuss your service', 'Décrivez votre service')}</a>
-          <a class="button button-secondary" href={l('/pricing/')}>{t('Implementation and pricing', 'Mise en œuvre et tarifs')}</a>
+      {example && <ProductExample guide={guide} example={example} />}
+      {plain && (product.key === 'render' ? (
+        <a class="letter" href={letter.src}>
+          <img src={letter.src} width={letter.width} height={letter.height}
+            alt={t('The letter tells Amina Diallo that licence SUR-0042 is active again.', 'La lettre informe Amina Diallo que son autorisation d’exercer SUR-0042 est de nouveau en vigueur.')} />
+        </a>
+      ) : <div class="art"><CapabilityArt product={product.key} /></div>)}
+    </div>
+  </section>
+
+  {plain && <ProductIntro plain={plain} productKey={product.key} />}
+
+  <section id="product-example" aria-labelledby="exercise-title">
+    <div class="dev-wrap dev-section split">
+      <div id="developers">
+        {run ? (
+          <>
+            <p class="dev-kicker">Run it yourself</p>
+            <h2 id="exercise-title">{run.title}</h2>
+            <p>{run.body}</p>
+            <div class="prerequisites">
+              <strong>
+                {run.docker && 'Docker, running, and '}<a href="/get-started/#install">rstack</a> with
+                {run.products.map((name, index) => <>{index > 0 && (index === run.products.length - 1 ? ' and ' : ', ')}<code>{name}</code></>)}
+              </strong>
+              <span>{quickstart.release} · macOS on Apple silicon or Linux x86-64 or Arm64 with glibc 2.34+</span>
+            </div>
+          </>
+        ) : example && (
+          <>
+            <p class="dev-kicker">Exercice en local</p>
+            <h2 id="exercise-title">{example.exercise}</h2>
+            <p>{product.firstResult} </p>
+            <div class="prerequisites">
+              <strong>{example.setup}</strong>
+              <span>{quickstart.release} · macOS sur puce Apple ou Linux x86-64 ou Arm64 avec glibc 2.34 ou plus</span>
+            </div>
+            <div class="product-actions">
+              <a class="dev-button" href={product.tutorialHref} hreflang="en">{product.tutorialLabel} <span aria-hidden="true">↗</span></a>
+              <ExploreLink class="dev-link" href={guide.operations}>
+                Guide d’auto-hébergement
+                <span aria-hidden="true">→</span>
+              </ExploreLink>
+            </div>
+          </>
+        )}
+      </div>
+      {run && (
+        <CodeBlock label={'licence/' + run.folder} text={run.commands}>
+          <p class="passed">Look for <code>{run.result}</code>.</p>
+        </CodeBlock>
+      )}
+      {example && <figure class="excerpt">
+        <figcaption><span>{example.file.name}</span><span>{t('Excerpt', 'Extrait')}</span></figcaption>
+        <Code code={example.file.excerpt} lang="yaml" theme="github-dark" />
+        <div class="reading">
+          <p>{example.explanation}</p>
+          <ExploreLink href={sourceHref!}>{t('View source at', 'Voir le code source de') + ' ' + quickstart.release} ↗</ExploreLink>
         </div>
-        <p class="final-cta-note"><a href={l('/products/')}>{t('See how the products fit around a register', 'Voir comment les produits s’articulent autour d’un registre')}</a>.</p>
-      </div>
-    </section>
-  </main>
-  <SiteFooter />
-</Base>
+      </figure>}
+    </div>
+  </section>
+
+  <section id="fit" class="dev-wrap dev-section split" aria-labelledby="fit-title">
+    <div>
+      <p class="dev-kicker">{t('Integration', 'Intégration')}</p>
+      <h2 id="fit-title">{guide.fit}</h2>
+      <p>{guide.integration}</p>
+      {evidence && <p class="deployment">The packaged project uses Docker Compose. Its guide assumes that you have a running Transit signing proxy.</p>}
+      <a class="dev-link" href={l('/products/#service-example')}>{t('Follow one licence through the components', 'Suivre un renouvellement')} <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="references">
+      {references.map(({ href, label }) => (
+        <li>
+          <ExploreLink href={href} class="resource">
+            <span>{label}</span>
+            <span aria-hidden="true" class="direction">{href.startsWith('/') ? '→' : '↗'}</span>
+          </ExploreLink>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Developer>
 
 <style>
-  .product-page :global(.section-inner) { padding-top: clamp(44px, 6vw, 68px); padding-bottom: clamp(44px, 6vw, 68px); }
-  .product-page :global(h2) { font-size: clamp(28px, 3.7vw, 42px); }
-  .product-page :global(.product-facts) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
-  .product-page :global(.product-facts article) { border-top: 2px solid var(--registry-blue); padding-top: 20px; }
-  .product-page :global(.product-facts p) { margin-bottom: 0; }
-  .product-page :global(.product-fit) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
-  .product-page :global(.product-fit dl) { margin: 0; }
-  .product-page :global(.product-fit dt) { font-weight: 700; color: var(--registry-ink); margin-bottom: 5px; }
-  .product-page :global(.product-fit dd) { margin: 0 0 20px; padding-bottom: 18px; border-bottom: 1px solid var(--registry-rule); line-height: 1.55; }
-  .product-page :global(.product-fit dd:last-child) { margin-bottom: 0; }
-  .product-page :global(.product-note) { border-left: 3px solid var(--registry-blue); padding-left: 18px; margin: 28px 0 0; }
-  .product-page :global(.final-cta-note) { font-size: var(--type-sm); margin-top: 12px; opacity: 0.85; }
-  @media (max-width: 700px) {
-    .product-page :global(.product-facts), .product-page :global(.product-fit) { grid-template-columns: 1fr; gap: 24px; }
+  .product-hero {
+    background: radial-gradient(ellipse at 83% 58%, #132c6d44, transparent 56%),
+      radial-gradient(#4b689b3d .8px, transparent 1px) 0 0 / 15px 15px;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(36px, 6vw, 88px);
+    align-items: center;
+  }
+  .art { border: 1px solid #2b4779; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #15326c, transparent 70%), #0a1428; }
+  /* The rest of the page is empty. The link opens all of it. */
+  .letter { display: block; padding: clamp(14px, 2.4vw, 32px) clamp(14px, 2.4vw, 32px) 0; border: 1px solid #2b4779; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #1d4391, transparent 75%), #0a1428; }
+  .letter img { display: block; width: 100%; height: auto; aspect-ratio: 910 / 500; object-fit: cover; object-position: top; border-radius: 4px 4px 0 0; background: #fff; }
+  .product-hero .dev-kicker { flex-wrap: wrap; row-gap: 4px; }
+  .product-hero .dev-kicker a { color: inherit; letter-spacing: inherit; }
+  .product-hero .dev-kicker a:hover { color: var(--dev-text); }
+  .product-hero h1 { font-size: clamp(2.16rem, 4.32vw, 3.82rem); }
+  .product-hero h1 span { display: block; color: var(--dev-blue); letter-spacing: inherit; }
+  .product-hero .dev-lead { max-width: 51ch; text-wrap: pretty; }
+  .product-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 28px; }
+  .release {
+    margin: 20px 0 0;
+    color: #a4b6d5;
+    font: 400 .8rem/1.6 var(--dev-mono);
+  }
+  .release a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+  .release::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 9px;
+    background: var(--dev-accent);
+    vertical-align: .15em;
+  }
+  #product-example {
+    background: #0a0f19;
+    border-block: 1px dashed var(--dev-line);
+  }
+  .deployment { font-size: .965rem; margin: 1rem 0 0; }
+  .prerequisites {
+    display: grid;
+    gap: 5px;
+    margin-top: 22px;
+    padding-left: 16px;
+    border-left: 2px solid var(--dev-blue);
+    color: var(--dev-muted);
+    font-size: .92rem;
+  }
+  .prerequisites a { text-decoration: underline; text-underline-offset: .2em; }
+  .passed { margin: 0; font-size: .95rem; }
+  .prerequisites strong { font-weight: 600; color: var(--dev-text); }
+  .excerpt { margin: 0; background: #070b13; border: 1px solid #3c4d6a; }
+  .excerpt figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 5%;
+    color: var(--dev-muted);
+    font: 400 .86rem/1.5 var(--dev-mono);
+    background: var(--dev-panel);
+    border-bottom: 1px solid var(--dev-line);
+  }
+  .excerpt figcaption span:first-child { color: var(--dev-text); }
+  .excerpt :global(pre) {
+    padding: 24px 5%;
+    background: transparent !important;
+    font-size: clamp(.81rem, 1.15vw, .99rem);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .reading { padding: 20px 5% 12px; border-top: 1px dashed var(--dev-line); }
+  .reading p { margin: 0 0 6px; font-size: 1rem; }
+  .references { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--dev-line); }
+  .references li { border-bottom: 1px solid var(--dev-line); }
+  .references :global(.resource) {
+    display: flex;
+    align-items: baseline;
+    gap: 4px 9px;
+    padding: 16px 0;
+    font: 600 .96rem/1.5 var(--dev-mono);
+    letter-spacing: -.02em;
+  }
+  .direction { order: 1; margin-left: auto; color: var(--dev-accent); }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .product-hero h1 { font-size: clamp(2.08rem, 6vw, 3.65rem); }
+    .product-hero .dev-lead { max-width: 62ch; }
+    .product-hero :global(.product-example) { width: min(100%, 600px); }
+  }
+  @media (max-width: 520px) {
+    .split { gap: 32px; }
+    .product-hero .dev-kicker { font-size: .68rem; }
+    .product-actions { gap: 10px; margin-top: 20px; }
+    .product-actions .dev-button { flex: 1 1 auto; }
+    #developers .product-actions { flex-direction: column; align-items: stretch; }
+    .release { font-size: .74rem; }
+    .excerpt :global(pre) { padding-inline: .75rem; font-size: .8rem; }
+    .references :global(.resource) { font-size: .9rem; }
+    .references :global(.resource .language) { white-space: normal; }
   }
 </style>

@@ -1,0 +1,85 @@
+---
+import { introFilm } from '../../data/media';
+import { filmTranscriptFr } from '../../data/fr/home';
+import { englishHreflang, localeForPath, translator } from '../../i18n';
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const transcript = locale === 'fr' ? filmTranscriptFr : introFilm.transcript;
+---
+{/* The player frame is added on click and removed on close, so a visitor who
+    does not watch the film never contacts YouTube. Without JavaScript the
+    link opens the film on YouTube. */}
+<dialog id="film" aria-labelledby="film-title" data-player={introFilm.player}>
+  <div class="bar">
+    <h2 id="film-title">{t(introFilm.title, 'Créez votre propre service public')}</h2>
+    <button type="button" id="film-close">{t('Close', 'Fermer')} <span aria-hidden="true">×</span></button>
+  </div>
+  <div class="screen" data-title={t('YouTube player: ', 'Lecteur YouTube · ')}></div>
+  <div class="description">
+    <p>{t('A seed company needs to prove that its farm is registered. See how you could build that service in fictional Solmara.',
+      'Une entreprise semencière doit prouver que son exploitation est enregistrée. Découvrez comment créer ce service à Solmara, un pays fictif.')}</p>
+    <a href={introFilm.watch} hreflang={englishHreflang(introFilm.watch, locale)}>{t('Open on YouTube', 'Voir sur YouTube (en anglais)')}</a>
+    <details>
+      <summary>{t('Read the transcript', 'Lire la traduction française')}</summary>
+      {transcript.map(paragraph => <p>{paragraph}</p>)}
+    </details>
+  </div>
+</dialog>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('.watch-film');
+  const film = document.querySelector<HTMLDialogElement>('#film');
+  const screen = film?.querySelector<HTMLElement>('.screen');
+  if (link && film?.showModal && screen) {
+    let counted = false;
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const player = document.createElement('iframe');
+      player.title = (screen.dataset.title ?? '') + film.querySelector('h2')?.textContent;
+      player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      // YouTube refuses to play when it receives no referring site.
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.src = film.dataset.player ?? '';
+      screen.replaceChildren(player);
+      film.showModal();
+      if (counted) return;
+      counted = true;
+      type Umami = { track?: (name: string, data: Record<string, string>) => void };
+      (window as Window & { umami?: Umami }).umami?.track?.('film_play', {
+        film: 'registry-stack-introduction', source_path: location.pathname,
+      });
+    });
+    film.querySelector('#film-close')?.addEventListener('click', () => film.close());
+    film.addEventListener('close', () => {
+      screen.replaceChildren();
+      link.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  dialog {
+    width: min(920px, 94vw, max(480px, (100dvh - 205px) * 16 / 9));
+    max-width: 94vw; max-height: 92dvh; margin: auto; padding: 0;
+    color: var(--dev-text); background: var(--dev-panel);
+    border: 1px solid #3a507c; border-radius: 14px; overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: rgb(2 7 18 / 86%); }
+  :global(html:has(#film[open])) { overflow: hidden; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 18px; }
+  .bar h2 { margin: 0; font-size: 1rem; letter-spacing: -.02em; line-height: 1.25; }
+  .bar button, summary, .description a { color: #a6caff; font-weight: 600; cursor: pointer; padding-block: 10px; }
+  .bar button {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    background: none; border: 0; font: inherit; font-weight: 600; white-space: nowrap;
+  }
+  .bar span { font-size: 1.45rem; line-height: 1; }
+  .screen { aspect-ratio: 16 / 9; background: #060b15; }
+  .screen :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  .description { padding: 14px 18px 6px; font-size: .95rem; color: #d2e0fa; }
+  .description p { font-size: inherit; line-height: 1.5; margin: 0; max-width: 78ch; }
+  .description a { display: inline-block; text-decoration: underline; }
+  .description details p { margin-bottom: 12px; }
+</style>

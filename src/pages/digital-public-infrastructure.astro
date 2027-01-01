@@ -1,58 +1,94 @@
 ---
 // Reader: a programme owner assessing one register or connection and how to deliver it.
-import Base from '../layouts/Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+import Developer from '../layouts/Developer.astro';
+import Architecture from '../components/architecture/Architecture.astro';
 import Illustration from '../components/Illustration.astro';
+import Icon from '../components/Icon.astro';
 import Film from '../components/Film.astro';
-import { describeServiceHref } from '../data/contact';
+import { govTechLinks } from '../data/govtech';
+const studio = govTechLinks('en');
+import { quickstart } from '../data/quickstart';
+
+const facilityGuide = 'https://docs.registrystack.org/configure/breg/#start-from-the-facility-template';
 ---
-<Base title="Registries for digital public infrastructure | Registry Stack" description="Build reusable registry capabilities with open-source software and documented interfaces. Your institution keeps control.">
-  <SiteHeader current="dpi" />
-  <main id="main-content" tabindex="-1">
-    <section class="hero hero-cover" aria-labelledby="dpi-title"><div class="hero-inner"><div class="hero-copy">
-      <p class="eyebrow">Digital public infrastructure</p>
-      <h1 id="dpi-title">One register can support many public services.</h1>
-      <p class="hero-lead">Connect public services to records that the responsible institution maintains. You can use Registry Stack’s open-source components with your own team. Or you can work with us to implement and support a service.</p>
-      <div class="hero-actions"><a class="button button-primary" href={describeServiceHref('a DPI programme')} data-journey="service-inquiry">Discuss your programme</a><a class="button button-secondary" href="#shared-capabilities">See how the pieces fit</a></div>
-      <p class="hero-note">This page is for digital-government teams, funders and implementation partners.</p>
-    </div>
-      <Illustration
-        variant="hero"
-        name="same-parts-many-services"
-        alt="Four public services, each kept by a different authority: register a farm holding (Ministry of Agriculture), apply for a child grant (Ministry of Social Affairs), apply for a market stall permit (City Council) and renew a licence (Professional Council). The two ministries run on shared infrastructure operated by a national ICT agency. The two councils each run on their own servers. All four are built from the same eleven parts: records, registry, links, services, steps, actions, roles, automations, signed answers, certificates and connectors."
-        caption="Four services from four fictional authorities, built from the same parts. The two ministries share government infrastructure. The two councils run their own servers."
-      />
-    </div></section>
+<Developer title="Registers for digital public infrastructure | Registry Stack" description="Create a facility register or connect an existing one. See how a health authority can share a status check while each public service makes its own decision.">
+  <Architecture
+    titleId="dpi-title"
+    section="Digital public infrastructure"
+    title="One register can serve"
+    accent="many public services."
+    lead="A health authority can keep one facility register. Licensing and grant services can each check a facility’s status. The authority controls what it shares. Each service decides how to use the answer."
+    example="Facility check · fictional example"
+    release={quickstart.release}
+  >
+    <Fragment slot="actions">
+      <a class="dev-button" href="#shared-capabilities">Choose a starting point <Icon name="down" /></a>
+      <a class="dev-link" href="/examples/#models-health-and-safety">Explore health register models <Icon name="arrow" /></a>
+    </Fragment>
+    <Fragment slot="steps">
+      <li><strong>Licensing office</strong>Is facility <code>FAC-001</code> active in the register?</li>
+      <li><strong>Health authority</strong>The office may check the status. The authority returns a signed answer of “active”.</li>
+      <li><strong>Licensing office</strong>Staff check the remaining conditions before deciding whether to issue a licence.</li>
+    </Fragment>
 
-    <section class="section" id="shared-capabilities" aria-labelledby="reuse-title"><div class="section-inner">
-      <div class="section-heading"><p class="eyebrow">Fit with your programme</p><h2 id="reuse-title">Build a register or connect an existing source.</h2></div>
-      <div class="value-grid dpi-adoption-grid">
-        <article><h3>Use the records you already maintain</h3><p>Connect an existing register so that authorised services can ask it defined questions. These are services that the institution holding the records has allowed to ask. They can receive answers that the institution signs digitally. A signed answer shows who issued it and that it was not altered. It does not show that the source information is true. The institution responsible for the source controls what it shares.</p><a class="inline-cta" href="/products/evidence-gateway/">Connect an existing register <span aria-hidden="true">→</span></a></article>
-        <article><h3>Create a register where one is needed</h3><p>Define the records, access rules and permitted changes. Keep the current information and its history. Connect the applications that use it.</p><a class="inline-cta" href="/products/base-registry/">Manage records and history <span aria-hidden="true">→</span></a></article>
+    <section id="shared-capabilities" aria-labelledby="reuse-title">
+      <div class="dev-wrap">
+        <p class="dev-kicker">Facility register / {quickstart.release}</p>
+        <h2 id="reuse-title">Who keeps the facility records?</h2>
+        <div class="arch-grid">
+          <article>
+            <h3>The authority already has a register</h3>
+            <p>Keep it as the source. With Registry Evidence you define a question and the services allowed to ask it. Connect the source and specify which fields may appear in the answer.</p>
+            <p>The receiving service can verify who signed the answer and whether it changed. Its accuracy still depends on the source.</p>
+            <a class="dev-link" href="/products/evidence-gateway/">Try a signed check <Icon name="arrow" /></a>
+          </article>
+          <article>
+            <h3>The authority needs a new register</h3>
+            <p>Use Base Registry Engine to define facility records and who can change them. It keeps the history of each record.</p>
+            <p>In the <a href={facilityGuide}>facility template</a>, a registrar adds <code>FAC-001</code>. The register checks that the operator is active and in the same jurisdiction. It saves the facility and its link to the operator together.</p>
+            <a class="dev-link" href="/products/base-registry/">Create a register <Icon name="arrow" /></a>
+          </article>
+        </div>
       </div>
-      <p class="dpi-example">For example, a health authority can maintain a facility register. A licensing service can check a facility’s recorded status. The health authority controls the information it shares. The licensing service applies its own rules. <a href="/solutions/health-and-safety/">Explore facility and oversight services</a>.</p>
-      <Film
-        name="registry-stack-film"
-        title="Many public services, built from the same parts"
-        caption="Fictional ministries, councils and registration offices build five services from the same parts. Each keeps its own records and answers the others with signed answers instead of copies."
-      />
-    </div></section>
+    </section>
 
-    <section class="section section-muted" aria-labelledby="fit-title"><div class="section-inner">
-      <div class="approach-split">
-        <div class="section-heading"><p class="eyebrow">Implementation and support</p><h2 id="fit-title">Work with us on your first service.</h2><p>We adapt and test one defined service with your team. A written scope for your pilot register sets out the work. It covers the records, screens and connections. It also covers hosting and handover work. Before delivery starts, we agree together who is responsible for what.</p><a class="inline-cta" href="/pricing/#process">Read how implementation works <span aria-hidden="true">→</span></a></div>
-        <div class="editorial-callout"><h3>Choose who delivers and who operates</h3><p>The core software is open source under the Apache-2.0 licence. Your institution can inspect it, adapt it and operate it. You can use your own team or another provider. Or we can run it for you. We charge for hosting separately.</p><p>We offer paid implementation and paid support. <a href="/pricing/">View the delivery and support options</a>.</p></div>
+    <section aria-labelledby="fit-title">
+      <div class="dev-wrap">
+        <p class="dev-kicker">Operating responsibilities</p>
+        <h2 id="fit-title">Decide which infrastructure to share.</h2>
+        <p>Two ministries can use the same hosting service and still manage their own registers. Agree who keeps each register up to date and who can correct a mistake. Name the operator responsible for backups and recovery.</p>
+        <Illustration
+          name="same-parts-many-services"
+          alt="The agriculture ministry registers farms and the social affairs ministry handles child grants. Both use a national ICT agency’s infrastructure. The city council issues market stall permits on its own servers. A professional council runs licence renewals on its own servers. All four services reuse the same software components."
+          caption="Four fictional authorities reuse the same components. Only the two ministries share hosting."
+        />
+        <details>
+          <summary>Watch how five services reuse the same components</summary>
+          <Film
+            name="registry-stack-film"
+            title="Many public services built from the same components"
+            caption="Fictional ministries, councils and registration offices keep their own records and exchange signed answers."
+          />
+        </details>
       </div>
-      <p class="dpi-technical">If you work in a technical team, <a href="https://docs.registrystack.org/start/adopt/">review the adoption paths</a>.</p>
-    </div></section>
+    </section>
 
-    <section class="final-cta" aria-labelledby="programme-title"><div class="section-inner"><p class="eyebrow">From programme to implementation</p><h2 id="programme-title">Discuss the first service in your programme.</h2><p>Tell us which records your programme needs and which services will use them. Tell us who will maintain those records.</p><div class="hero-actions"><a class="button button-primary" href={describeServiceHref('a DPI programme')} data-journey="service-inquiry">Discuss your programme</a><a class="button button-secondary" href="/pricing/">Implementation and pricing</a></div></div></section>
-  </main><SiteFooter />
-</Base>
-<style>
-  .dpi-adoption-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dpi-example { max-width: 860px; margin: 28px 0 0; font-size: var(--type-body-sm); }
-  .dpi-technical { margin: 28px 0 0; font-size: var(--type-base); }
-  @media (max-width: 700px) { .dpi-adoption-grid { grid-template-columns: 1fr; } }
-</style>
+    <section aria-labelledby="programme-title">
+      <div class="dev-wrap arch-split">
+        <div>
+          <p class="dev-kicker">Programme planning</p>
+          <h2 id="programme-title">Plan your first connection.</h2>
+          <p>Name the register owner and the first service that needs an answer. Agree what the service should do if the source is unavailable.</p>
+        </div>
+        <div>
+          <p>The open-source core uses the Apache 2.0 licence. Your team or a provider you choose can adapt and run it. <a href="https://docs.registrystack.org/start/adopt/">Compare the adoption paths</a>.</p>
+          <p>Your team can build the integration or choose a delivery partner. GovTech Studio offers paid implementation and support.</p>
+          <div class="arch-actions">
+            <a class="dev-button" href={studio.project} data-journey="service-inquiry">Contact GovTech Studio <Icon name="out" /></a>
+            <a class="dev-link" href={studio.pricing}>Implementation and pricing <Icon name="out" /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </Architecture>
+</Developer>

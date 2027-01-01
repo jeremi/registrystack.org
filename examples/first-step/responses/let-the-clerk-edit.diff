@@ -1,0 +1,9 @@
+--- a/registry.yaml
++++ b/registry.yaml
+@@ -45,4 +45,5 @@
+         - recordType: licence
+-          operations: [get, list]
++          operations: [get, list, patch]
+           readableFields: [reference, holder, profession, status]
++          writableFields: [reference, holder, profession, status]
+           rowBoundaries: unrestricted

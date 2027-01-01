@@ -1,15 +1,15 @@
 ---
 // French twin of src/pages/contact.astro. The form posts to the same endpoint
 // with the same fields and values; only the wording the reader sees is French.
-import Base from '../../layouts/Base.astro';
-import SiteHeader from '../../components/SiteHeader.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
+import { govTechLinks } from '../../data/govtech';
+import Resource from '../../layouts/Resource.astro';
 import StarterRequestForm from '../../components/StarterRequestForm.astro';
 import { starterRequestEndpoint as parseStarterRequestEndpoint } from '../../lib/starter-request';
 
+const studio = govTechLinks('fr');
 const pageTitle = 'Nous contacter';
 const pageDescription =
-  'Posez une question sur un registre public, demandez une proposition ou l’accès à une configuration de départ, ou écrivez-nous sur les données personnelles.';
+  'Posez une question sur Registry Stack, le site ou vos données personnelles. Consultez le catalogue de modèles ou contactez GovTech Studio pour un devis.';
 const endpoint = parseStarterRequestEndpoint(import.meta.env.PUBLIC_STARTER_REQUEST_ENDPOINT, 'kiosk');
 const trackedEndpoint = parseStarterRequestEndpoint(import.meta.env.PUBLIC_STARTER_REQUEST_TRACKED_ENDPOINT, 'consented');
 if (trackedEndpoint && !endpoint) {
@@ -25,44 +25,39 @@ if (endpoint && trackedEndpoint) {
 }
 ---
 
-<Base title={`${pageTitle} | Registry Stack`} description={pageDescription}>
-  <SiteHeader current="contact" />
-  <main id="main-content" tabindex="-1">
-    <section class="hero" aria-labelledby="contact-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">Contact</p>
-          <h1 id="contact-title">Parlez-nous de vos besoins.</h1>
-          <p class="hero-lead">
-            Posez une question, décrivez un service, demandez une proposition ou l’accès à une
-            configuration de départ. N’indiquez ni fiches confidentielles ni informations personnelles sur un dossier.
-          </p>
-          <p class="hero-note" data-contact-context hidden></p>
-        </div>
+<Resource title={`${pageTitle} | Registry Stack`} description={pageDescription}>
+  <section class="hero" aria-labelledby="contact-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Contact</p>
+        <h1 id="contact-title">Parlez-nous de vos besoins.</h1>
+        <p class="hero-lead">Posez une question sur le projet ou sur le site. N’incluez aucune donnée personnelle ni information confidentielle sur un dossier.</p>
+        <p class="hero-note">Pour accéder à un modèle, <a href="/fr/examples/#models">consultez le catalogue</a> et faites la demande sur la fiche du modèle.</p>
+        <p class="hero-note">Pour la mise en œuvre ou l’assistance, <a href={studio.proposal}>demandez un devis à GovTech Studio</a>.</p>
+        <p class="hero-note" data-contact-context hidden></p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section section-muted" aria-label="Formulaire de contact">
-      <div class="section-inner contact-form-wrap">
-        <StarterRequestForm
-          endpoint={endpoint}
-          trackedEndpoint={trackedEndpoint}
-          requestType="question"
-          requestContext=""
-          requestFromUrl
-          headingLevel={2}
-          eyebrow="Contacter Registry Stack"
-          heading="Envoyer un message"
-          intro="Parlez-nous de vos besoins. Nous examinerons votre message et vous répondrons."
-          messageLabel="Votre message"
-          submitLabel="Envoyer le message"
-          successMessage="Message reçu. Nous allons l’examiner et vous répondre."
-        />
-      </div>
-    </section>
-  </main>
-  <SiteFooter />
-</Base>
+  <section class="section section-muted" aria-label="Formulaire de contact">
+    <div class="section-inner contact-form-wrap">
+      <StarterRequestForm
+        endpoint={endpoint}
+        trackedEndpoint={trackedEndpoint}
+        requestType="question"
+        requestContext=""
+        requestFromUrl
+        headingLevel={2}
+        eyebrow="Contacter Registry Stack"
+        heading="Envoyer un message"
+        intro="Parlez-nous de vos besoins. Nous examinerons votre message et vous répondrons."
+        messageLabel="Votre message"
+        submitLabel="Envoyer le message"
+        successMessage="Message reçu. Nous allons l’examiner et vous répondre."
+      />
+    </div>
+  </section>
+</Resource>
 
 <script>
   import { contactFormText, requestContext } from '../../lib/starter-request';

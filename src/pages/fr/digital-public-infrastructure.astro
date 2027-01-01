@@ -1,59 +1,93 @@
 ---
-// French twin of src/pages/digital-public-infrastructure.astro. The styles
-// repeat the English page's, which are scoped to that file.
-import Base from '../../layouts/Base.astro';
-import SiteHeader from '../../components/SiteHeader.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
+import Developer from '../../layouts/Developer.astro';
+import Architecture from '../../components/architecture/Architecture.astro';
 import Illustration from '../../components/Illustration.astro';
+import Icon from '../../components/Icon.astro';
 import Film from '../../components/Film.astro';
-import { describeServiceHref } from '../../data/contact';
+import { govTechLinks } from '../../data/govtech';
+const studio = govTechLinks('fr');
+import { quickstart } from '../../data/quickstart';
+
+const facilityGuide = 'https://docs.registrystack.org/configure/breg/#start-from-the-facility-template';
 ---
-<Base title="Registres pour l’infrastructure publique numérique | Registry Stack" description="Créez des fonctions de registre réutilisables pour l’infrastructure publique numérique : logiciel open source, API documentées, maîtrise institutionnelle.">
-  <SiteHeader current="dpi" />
-  <main id="main-content" tabindex="-1">
-    <section class="hero hero-cover" aria-labelledby="dpi-title"><div class="hero-inner"><div class="hero-copy">
-      <p class="eyebrow">Infrastructure publique numérique (DPI, selon le sigle anglais)</p>
-      <h1 id="dpi-title">Un même registre peut servir de nombreux services publics.</h1>
-      <p class="hero-lead">Reliez les services publics aux fiches tenues par l’institution responsable : avec votre équipe et les composants open source de Registry Stack, ou avec Aubex, qui met en œuvre un service et en assure l’assistance technique.</p>
-      <div class="hero-actions"><a class="button button-primary" href={describeServiceHref('un programme d’infrastructure publique numérique', 'fr')} data-journey="service-inquiry">Parlez-nous de votre programme</a><a class="button button-secondary" href="#shared-capabilities">Découvrez comment Registry Stack s’intègre</a></div>
-      <p class="hero-note">Pour les équipes de l’administration numérique, les bailleurs de fonds et les partenaires de mise en œuvre.</p>
-    </div>
-      <Illustration
-        variant="hero"
-        name="same-parts-many-services"
-        alt="Quatre services publics, chacun tenu par une autorité différente : enregistrer une exploitation agricole (ministère de l’Agriculture), demander une allocation familiale (ministère des Affaires sociales), demander un emplacement de marché (la Ville) et renouveler une autorisation (ordre professionnel). Les deux ministères fonctionnent sur une infrastructure partagée, exploitée par l’agence nationale du numérique ; la Ville et l’ordre professionnel fonctionnent chacun sur leurs propres serveurs. Les quatre services sont bâtis à partir des onze mêmes composants : fiches, registre, liens, services, étapes, actions, rôles, automatisations, réponses signées, certificats et connecteurs."
-        caption="Quatre services de quatre autorités fictives, bâtis avec les mêmes composants. Les deux ministères partagent une infrastructure gouvernementale ; la Ville et l’ordre professionnel exploitent chacun leurs propres serveurs."
-      />
-    </div></section>
+<Developer title="Registres et infrastructure publique numérique | Registry Stack" description="Créez un registre des établissements de santé ou reliez un registre existant. Chaque service public peut vérifier le statut d’un établissement et prendre sa propre décision.">
+  <Architecture
+    titleId="dpi-title"
+    section="Infrastructure publique numérique"
+    title="Un seul registre"
+    accent="pour plusieurs services publics."
+    lead="L’autorité sanitaire tient le registre des établissements de santé. Les services chargés des autorisations et des subventions peuvent y vérifier le statut d’un établissement. L’autorité décide des informations à communiquer. Chaque service applique ses propres règles."
+    example="Établissement de santé fictif"
+    release={quickstart.release}
+  >
+    <Fragment slot="actions">
+      <a class="dev-button" href="#shared-capabilities">Choisir un point de départ <Icon name="down" /></a>
+      <a class="dev-link" href="/fr/examples/#models-health-and-safety">Voir les modèles de santé <Icon name="arrow" /></a>
+    </Fragment>
+    <Fragment slot="steps">
+      <li><strong>Service des autorisations</strong>L’établissement <code>FAC-001</code> est-il actif dans le registre ?</li>
+      <li><strong>Autorité sanitaire</strong>Le service a le droit de vérifier ce statut. L’autorité lui transmet une réponse signée indiquant « actif ».</li>
+      <li><strong>Service des autorisations</strong>Les agents vérifient les autres conditions avant de décider s’ils délivrent l’autorisation.</li>
+    </Fragment>
 
-    <section class="section" id="shared-capabilities" aria-labelledby="reuse-title"><div class="section-inner">
-      <div class="section-heading"><p class="eyebrow">Selon les besoins de votre programme</p><h2 id="reuse-title">Créez un registre ou reliez une source existante.</h2></div>
-      <div class="value-grid dpi-adoption-grid">
-        <article><h3>Partez des fiches que vous tenez déjà</h3><p>Reliez un registre existant : les services autorisés peuvent alors poser des questions définies et recevoir des réponses signées numériquement. L’institution responsable de la source décide de ce qu’elle communique.</p><a class="inline-cta" href="/fr/products/evidence-gateway/">Relier un registre existant <span aria-hidden="true">→</span></a></article>
-        <article><h3>Créez un registre là où il en faut un</h3><p>Vous définissez les fiches, les règles d’accès et les modifications autorisées. Le registre conserve les informations actuelles et leur historique ; vous y reliez les applications qui s’en servent.</p><a class="inline-cta" href="/fr/products/base-registry/">Gérer les fiches et l’historique <span aria-hidden="true">→</span></a></article>
+    <section id="shared-capabilities" aria-labelledby="reuse-title">
+      <div class="dev-wrap">
+        <p class="dev-kicker">Registre des établissements / {quickstart.release}</p>
+        <h2 id="reuse-title">Qui tient le registre des établissements ?</h2>
+        <div class="arch-grid">
+          <article>
+            <h3>L’autorité dispose déjà d’un registre</h3>
+            <p>Conservez-le comme source. Dans Registry Evidence, définissez la question et les services autorisés à la poser. Reliez le registre et précisez quels champs la réponse peut contenir.</p>
+            <p>Le service destinataire peut vérifier qui a signé la réponse et si elle a été modifiée. Son exactitude dépend de la source.</p>
+            <a class="dev-link" href="/fr/products/evidence-gateway/">Tester une réponse signée <Icon name="arrow" /></a>
+          </article>
+          <article>
+            <h3>L’autorité doit créer un registre</h3>
+            <p>Avec Base Registry Engine, définissez le contenu des fiches et les droits de modification. Le registre conserve l’historique de chaque fiche.</p>
+            <p>Dans le <a href={facilityGuide} hreflang="en">modèle de registre (en anglais)</a>, un agent ajoute l’établissement <code>FAC-001</code>. Le registre vérifie que l’exploitant est actif et relève de la même circonscription. Il enregistre à la fois l’établissement et son lien avec l’exploitant.</p>
+            <a class="dev-link" href="/fr/products/base-registry/">Créer un registre <Icon name="arrow" /></a>
+          </article>
+        </div>
       </div>
-      <p class="dpi-example">Par exemple, une autorité sanitaire peut tenir un registre des établissements de santé, et un service d’autorisation y vérifier le statut enregistré d’un établissement. L’autorité sanitaire décide des informations qu’elle communique ; le service d’autorisation applique ses propres règles. <a href="/fr/solutions/health-and-safety/">Découvrir les services liés aux établissements et à leur contrôle</a>.</p>
-      <Film
-        name="registry-stack-film"
-        title="De nombreux services publics, bâtis avec les mêmes composants"
-        caption="Des ministères, communes et bureaux d’enregistrement fictifs bâtissent cinq services avec les mêmes composants. Chacun garde ses propres fiches et fournit aux autres des réponses signées plutôt que des copies."
-      />
-    </div></section>
+    </section>
 
-    <section class="section section-muted" aria-labelledby="fit-title"><div class="section-inner">
-      <div class="approach-split">
-        <div class="section-heading"><p class="eyebrow">Mise en œuvre et assistance technique</p><h2 id="fit-title">Travaillez avec Aubex sur le premier service.</h2><p>Nous adaptons et testons avec votre équipe un service précis. Le périmètre du projet pilote, convenu par écrit, décrit les fiches, les écrans, les connexions, l’hébergement et le transfert du service ; les responsabilités sont arrêtées avant la réalisation.</p><a class="inline-cta" href="/fr/pricing/#process">Comment se déroule la mise en œuvre <span aria-hidden="true">→</span></a></div>
-        <div class="editorial-callout"><h3>Choisissez qui réalise et qui exploite le service</h3><p>Le cœur du logiciel est open source sous licence Apache-2.0. Votre institution peut l’examiner, l’adapter et l’exploiter, avec sa propre équipe ou un autre prestataire.</p><p>Aubex propose une mise en œuvre et une assistance technique payantes. <a href="/fr/pricing/">Voir les options de réalisation et d’assistance technique</a>.</p></div>
+    <section aria-labelledby="fit-title">
+      <div class="dev-wrap">
+        <p class="dev-kicker">Exploitation</p>
+        <h2 id="fit-title">Quelle infrastructure partager ?</h2>
+        <p>Deux ministères peuvent partager l’hébergement et rester chacun responsable de leur registre. Précisez qui tient les fiches à jour et qui peut corriger une erreur. Désignez l’opérateur chargé des sauvegardes et de la restauration des données.</p>
+        <Illustration
+          name="same-parts-many-services"
+          alt="Le ministère de l’Agriculture enregistre les exploitations et le ministère des Affaires sociales gère les allocations familiales. Tous deux utilisent l’infrastructure de l’agence nationale du numérique. La ville attribue des emplacements de marché et un ordre professionnel renouvelle des autorisations. Chacun utilise ses propres serveurs. Les quatre services réutilisent les mêmes composants logiciels."
+          caption="Quatre autorités fictives utilisent les mêmes composants. Seuls les deux ministères partagent l’hébergement."
+        />
+        <details>
+          <summary>Voir comment cinq services réutilisent les mêmes composants</summary>
+          <Film
+            name="registry-stack-film"
+            title="Plusieurs services publics à partir des mêmes composants"
+            caption="Des ministères, des communes et des bureaux d’enregistrement fictifs conservent leurs propres fiches et échangent des réponses signées."
+          />
+        </details>
       </div>
-      <p class="dpi-technical">Pour les équipes techniques : <a href="https://docs.registrystack.org/start/adopt/" hreflang="en">examiner les parcours d’adoption (en anglais)</a>.</p>
-    </div></section>
+    </section>
 
-    <section class="final-cta" aria-labelledby="programme-title"><div class="section-inner"><p class="eyebrow">Du programme à la mise en œuvre</p><h2 id="programme-title">Parlons du premier service de votre programme.</h2><p>Indiquez-nous les fiches nécessaires à votre programme, les services qui les utiliseront et qui les tiendra à jour.</p><div class="hero-actions"><a class="button button-primary" href={describeServiceHref('un programme d’infrastructure publique numérique', 'fr')} data-journey="service-inquiry">Parlez-nous de votre programme</a><a class="button button-secondary" href="/fr/pricing/">Mise en œuvre et assistance technique</a></div></div></section>
-  </main><SiteFooter />
-</Base>
-<style>
-  .dpi-adoption-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dpi-example { max-width: 860px; margin: 28px 0 0; font-size: var(--type-body-sm); }
-  .dpi-technical { margin: 28px 0 0; font-size: var(--type-base); }
-  @media (max-width: 700px) { .dpi-adoption-grid { grid-template-columns: 1fr; } }
-</style>
+    <section aria-labelledby="programme-title">
+      <div class="dev-wrap arch-split">
+        <div>
+          <p class="dev-kicker">Votre programme</p>
+          <h2 id="programme-title">Préparez le premier échange.</h2>
+          <p>Identifiez le responsable du registre et le premier service qui a besoin d’une réponse. Convenez de la marche à suivre si la source est indisponible.</p>
+        </div>
+        <div>
+          <p>Le cœur du logiciel est open source sous licence Apache 2.0. Votre équipe ou le prestataire de votre choix peut l’adapter et l’exploiter. <a href="https://docs.registrystack.org/start/adopt/" hreflang="en">Comparer les modes d’intégration (en anglais)</a>.</p>
+          <p>Votre équipe peut réaliser l’intégration ou en confier une partie à un prestataire. GovTech Studio propose des services de mise en œuvre et d’assistance.</p>
+          <div class="arch-actions">
+            <a class="dev-button" href={studio.project} data-journey="service-inquiry">Contacter GovTech Studio <Icon name="out" /></a>
+            <a class="dev-link" href={studio.pricing}>Mise en œuvre et tarifs <Icon name="out" /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </Architecture>
+</Developer>

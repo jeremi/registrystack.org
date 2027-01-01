@@ -1,63 +1,50 @@
 ---
-// Shared frame for the solution area pages under /solutions/<area>/. The
-// sections reuse the product page classes (product-facts, product-fit,
-// product-note) so the two layers of the site read as one.
-import Base from './Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import type { SolutionArea } from '../data/solutions';
-import { localeForPath, translator } from '../i18n';
-
-interface Action {
-  href: string;
-  label: string;
-}
+import Resource from './Resource.astro';
+import { localeForPath, localizedPath, translator } from '../i18n';
 
 interface Props {
-  area: SolutionArea;
+  title: string;
   heading: string;
-  // The hero lead. The search snippet is the area's shorter `description`.
   description: string;
-  primary?: Action;
-  secondary?: Action;
+  exampleLabel: string;
 }
 
-const { area, heading, description } = Astro.props;
-// French solution pages pass the area from src/data/fr/solutions.ts; the
-// default actions follow the page's locale.
-const t = translator(localeForPath(Astro.url.pathname));
-// Every area leads to its service example first. A register family then offers
-// optional starting configurations; a cross-cutting area offers how it fits.
-const isFamily = area.kind === 'register-family';
-const primary = Astro.props.primary ?? { href: '#example', label: t('See a service example', 'Consultez un exemple de service') };
-const secondary = Astro.props.secondary ?? (isFamily
-  ? { href: '#starters', label: t('Explore starting configurations', 'Parcourez les configurations de départ') }
-  : { href: '#fit', label: t('How it fits', 'Découvrez comment cela s’intègre') });
+const { title, heading, description, exampleLabel } = Astro.props;
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
 ---
-<Base title={area.pageTitle + ' | Registry Stack'} description={area.description ?? description}>
-  <SiteHeader current={area.key} />
-  <main id="main-content" tabindex="-1" class="solution-page">
+<Resource title={title + ' | Registry Stack'} description={description}>
+  <div class="solution-page">
     <section class="hero" aria-labelledby="solution-title">
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow">{area.name}</p>
+          <p class="eyebrow"><a href={localizedPath('/examples/', locale)}>{t('Examples', 'Exemples')}</a></p>
           <h1 id="solution-title">{heading}</h1>
           <p class="hero-lead">{description}</p>
-          <div class="hero-actions" aria-label={t('Primary actions', 'Actions principales')}>
-            <a class="button button-primary" href={primary.href}>{primary.label}</a>
-            <a class="button button-secondary" href={secondary.href}>{secondary.label}</a>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#example">{exampleLabel}</a>
+            <a class="button button-secondary" href="#fit">{t('What to connect', 'Composants à relier')}</a>
           </div>
         </div>
       </div>
     </section>
     <slot />
-  </main>
-  <SiteFooter />
-</Base>
+  </div>
+</Resource>
 
 <style>
-  .solution-page :global(.section-inner) { padding-top: clamp(44px, 6vw, 68px); padding-bottom: clamp(44px, 6vw, 68px); }
-  .solution-page :global(h2) { font-size: clamp(28px, 3.7vw, 42px); }
+  /* Use the developer palette in the civil register diagram. */
+  .solution-page {
+    --registry-active: #102548;
+    --registry-stamp-tint: #301c27;
+    --registry-blue-rule: #385789;
+    --registry-blue-rule-strong: #527bb5;
+    --registry-slate-rule: #385789;
+    --registry-slate-rule-light: var(--dev-line);
+  }
+  .solution-page :global(.service-answers) { margin: 32px 0; }
+  .solution-page :global(.refused-request) { border-color: #784844; border-left-color: var(--registry-stamp); }
+  .solution-page :global(.product-fit .section-heading) { margin-bottom: 0; }
   .solution-page :global(.product-facts) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
   .solution-page :global(.product-facts article) { border-top: 2px solid var(--registry-blue); padding-top: 20px; }
   .solution-page :global(.product-facts p) { margin-bottom: 0; }

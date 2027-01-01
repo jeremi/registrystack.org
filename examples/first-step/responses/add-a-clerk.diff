@@ -1,0 +1,54 @@
+--- a/registry.yaml
++++ b/registry.yaml
+@@ -39 +39,10 @@
+           rowBoundaries: unrestricted
++  clerk:
++    principalClaim: registry_principal
++    requiredScopes: ["licences:read"]
++    permissions:
++      records:
++        - recordType: licence
++          operations: [get, list]
++          readableFields: [reference, holder, profession, status]
++          rowBoundaries: unrestricted
+--- a/service.yaml
++++ b/service.yaml
+@@ -7 +7,5 @@
+       breg: [officer]
++  clerk:
++    actorKind: human
++    accessProfiles:
++      breg: [clerk]
+--- a/dev.yaml
++++ b/dev.yaml
+@@ -15,2 +15,6 @@
+     roles: [officer]
++  clerk:
++    subject: clerk
++    client: licence-office
++    roles: [clerk]
+ journeyFile: journeys.yaml
+--- a/journeys.yaml
++++ b/journeys.yaml
+@@ -37 +37,21 @@
+         expect: {status: 409, code: mutation.proposal-required}
++
++      - id: clerk-reads-licence
++        product: breg
++        as: clerk
++        method: GET
++        path: /v1/records/licences/{{licence}}
++        expect: {status: 200, json: {/data/domainData/status: suspended}}
++
++      # The clerk has no edit permission, so the access profile refuses the edit.
++      - id: clerk-tries-to-edit
++        product: breg
++        as: clerk
++        method: PATCH
++        path: /v1/records/licences/{{licence}}
++        headers: {If-Match: "{{licence-etag}}", Idempotency-Key: clerk-tries-to-edit}
++        # [{"op":"replace","path":"/data/status","value":"active"}]
++        raw:
++          contentType: application/json-patch+json
++          base64: W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9kYXRhL3N0YXR1cyIsInZhbHVlIjoiYWN0aXZlIn1d
++        expect: {status: 403, code: profile.not-authorized}

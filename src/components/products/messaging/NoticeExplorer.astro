@@ -1,0 +1,127 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { submissions as frenchCalls } from '../../../data/fr/messaging-guide';
+import Exchange from '../../Exchange.astro';
+import Icon from '../../Icon.astro';
+import { productRules } from '../../../data/licence-example';
+import { submissions as englishCalls } from '../../../data/messaging-guide';
+import { captureRelease, quickstart } from '../../../data/quickstart';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const submissions = locale === 'fr' ? frenchCalls : englishCalls;
+const api = 'https://docs.registrystack.org/v/' + quickstart.release.slice(1) + '/reference/apis/registry-notifications/';
+---
+<section id="api-explorer" class="dev-section" aria-labelledby="rule-title">
+  <div class="dev-wrap">
+    <div class="intro">
+      <div>
+        <p class="dev-kicker">{t('Recorded requests', 'Requêtes enregistrées')} · {captureRelease}</p>
+        <h2 id="rule-title">{t('What if your app loses the reply?', 'Que faire si la réponse se perd ?')}</h2>
+        <p class="dev-lead">{t('Once the register reinstates Amina’s licence, the application requests an email in English. If the reply goes missing, repeat the same request with the same key while the receipt is available.', 'Dès que le registre lève la suspension, l’application demande l’envoi d’un courriel en anglais à Amina Diallo. Si la réponse se perd, vous pouvez répéter la requête à l’identique avec la même clé tant que le reçu est disponible.')}</p>
+        <p>{t('The service keeps the receipt for seven days by default. These three recorded requests share one key.', 'Par défaut, le service conserve le reçu pendant sept jours. Les trois requêtes enregistrées ici utilisent la même clé d’idempotence.')}</p>
+      </div>
+      <Exchange sample={productRules.messaging} archive="/examples/licence.tar.gz" />
+    </div>
+
+    <div class="calls" data-switch data-initial="first">
+      <div data-controls hidden role="group" aria-label={t('Recorded requests with the same key', 'Requêtes enregistrées avec la même clé')}>
+        {submissions.map(({ id, label }) => (
+          <button type="button" data-choice={id} aria-controls={'submission-' + id} aria-describedby={'outcome-' + id}>{label}</button>
+        ))}
+      </div>
+      {submissions.map(({ id, label, request, responses, idempotencyKey, outcome }) => (
+        <article data-pane={id} id={'submission-' + id} aria-label={label}>
+          <h3>{label}</h3>
+          <div class="pair">
+            <Exchange sample={{ request }} archive="/examples/licence.tar.gz" />
+            <div class="result">
+              <p class="key"><strong>Idempotency-Key</strong> <code>{idempotencyKey}</code></p>
+              <Exchange sample={{ responses }} archive="/examples/licence.tar.gz" />
+              <p class="outcome" id={'outcome-' + id}>{outcome}</p>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="delivery">
+      <h3 id="does-title">{t('Did the email arrive?', 'Le courriel est-il arrivé ?')}</h3>
+      <p>{t('Check', 'Appelez')} <code>GET /v1/messages/&#123;messageId&#125;</code> {t('with the ID from the first response. The local test gateway simulates delivery.', 'avec l’identifiant de la première réponse. La passerelle de test locale simule la remise du message.')}</p>
+      <dl>
+        <div>
+          <dt><code>queued</code></dt>
+          <dd>{t('The', 'Le code')} <code>202</code> {t('response confirms that the service queued the notice.', 'confirme que le service a placé la notification en file d’attente.')}</dd>
+        </div>
+        <div>
+          <dt><code>submitted</code></dt>
+          <dd>{t('The provider accepted the message. Delivery is still unconfirmed. SMTP email stays at this stage.', 'Le prestataire a accepté le message. La remise reste à confirmer. Le statut d’un courriel envoyé par SMTP ne va pas plus loin.')}</dd>
+        </div>
+        <div>
+          <dt><code>delivered</code></dt>
+          <dd>{t('An HTTP provider configured to report delivery has confirmed it. That report cannot tell you whether Amina read the email.', 'Si votre prestataire HTTP signale les remises, ce statut confirme que le courriel est arrivé. Il ne vous dit pas si Amina l’a lu.')}</dd>
+        </div>
+      </dl>
+      <a class="dev-link" href={api} hreflang={english}>{t('Notifications API for', 'API de Notifications')} {quickstart.release}{t('', ' (en anglais)')} <Icon name="out" size={16} /></a>
+    </div>
+  </div>
+</section>
+<style>
+  #api-explorer { background: linear-gradient(160deg, #090e1a, #070a12 70%); }
+  p, h2, h3, dl, dd { margin: 0; }
+  .intro, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .intro { align-items: center; column-gap: 5%; }
+  .intro :global(.name) { min-width: 0; overflow-wrap: anywhere; }
+  .intro p:last-child { font-size: 1rem; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin: 18px 0 10px; text-wrap: pretty; }
+  #rule-title, #does-title { scroll-margin-top: 20px; }
+  .calls { margin-top: 36px; }
+  [data-controls] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  button {
+    border-bottom: 2px solid #2e405d; color: var(--dev-muted);
+    font: 600 1.025rem/1.35 var(--registry-font); min-height: 52px; padding: 8px 4px;
+  }
+  button[aria-pressed=false]:hover { color: white; background: #112143; }
+  button[aria-pressed=true] {
+    color: white; border-color: var(--dev-blue); background: linear-gradient(0deg, #163677, transparent);
+  }
+  article { margin-top: 20px; }
+  article h3 { margin-bottom: 16px; }
+  article + article { border-top: 1px solid var(--dev-line); padding-top: 32px; margin-top: 32px; }
+  [data-active] article { border: 0; padding-top: 0; margin-top: 20px; }
+  [data-active] article h3 { display: none; }
+  .pair { align-items: start; }
+  .result { display: grid; gap: 14px; }
+  .key { padding: 13px 18px; border-left: 2px solid var(--dev-blue); background: #101e39; font: .85rem/1.6 var(--dev-mono); }
+  .key strong { display: block; color: var(--dev-text); font-weight: 600; }
+  .key code { font-size: inherit; }
+  .outcome { color: #d3e2ff; font-size: 1.01rem; text-wrap: pretty; }
+  .delivery { margin-top: clamp(32px, 4vw, 58px); }
+  .delivery h3 { font-size: clamp(1.48rem, 2.45vw, 2rem); }
+  .delivery p { margin: 12px 0 24px; max-width: 72ch; }
+  .delivery p code { color: var(--dev-text); }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 14px; }
+  dl div { position: relative; border-top: 1px solid #456aab; padding: 18px 9% 0 0; }
+  dt { color: #a4c7ff; font-weight: 600; }
+  dt::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: #85afff; }
+  dd { margin-top: 6px; font-size: 1rem; color: var(--dev-muted); line-height: 1.55; }
+  @media (max-width: 820px) {
+    .intro, .pair, dl { grid-template-columns: minmax(0, 1fr); }
+    .calls { margin-top: 24px; }
+    button { font-size: .94rem; }
+    .pair { gap: 14px; }
+    .result { display: contents; }
+    .outcome { order: -2; }
+    .key { order: -1; }
+    dl div { border: 0; border-left: 1px solid #456aab; padding: 0 0 20px 20px; }
+    dl div:last-child { border-color: transparent; padding-bottom: 0; }
+    dt::before { top: 9px; left: -5px; }
+    dd { margin-top: 2px; }
+  }
+  @media (max-width: 480px) {
+    button { font-size: .84rem; }
+    .key { font-size: .79rem; padding: 10px 12px; }
+  }
+</style>

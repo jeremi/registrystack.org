@@ -1,0 +1,11 @@
+apiVersion: id.registrystack.org/formats/document-generation/project/v1alpha1
+kind: DocumentGenerationProject
+project:
+  id: licence-letters
+  version: "1"
+documentTypes:
+  - id: reinstatement
+    version: 1
+    entryFile: templates/reinstatement.typ
+    schemaFile: schemas/reinstatement.schema.json
+    labels: [en]

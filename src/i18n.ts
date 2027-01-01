@@ -1,3 +1,5 @@
+import { govTechLinks } from './data/govtech.ts';
+
 // The site is written in English, with a French version of the pages listed
 // in `frenchPagePaths`. A French page lives under src/pages/fr/ at the same
 // slug as its English page, prefixed with /fr. Pages not listed here are
@@ -8,30 +10,30 @@ export type Locale = 'en' | 'fr';
 // English paths that have a French counterpart at `/fr${path}`.
 export const frenchPagePaths = [
   '/',
-  '/solutions/',
-  '/solutions/agriculture-food-and-environment/',
-  '/solutions/business-and-tax/',
-  '/solutions/check-a-fact/',
-  '/solutions/health-and-safety/',
-  '/solutions/land-property-and-assets/',
-  '/solutions/licensing/',
-  '/solutions/local-government/',
-  '/solutions/people-and-social-programmes/',
-  '/solutions/reference-registers/',
-  '/solutions/review-changes/',
-  '/solutions/verifiable-credentials/',
+  '/get-started/',
+  '/examples/',
+  '/clients/',
+  '/community/',
+  '/self-hosting/',
+  '/for-institutions/',
+  '/examples/check-a-fact/',
+  '/examples/review-changes/',
+  '/examples/verifiable-credentials/',
   '/products/',
   '/products/base-registry/',
   '/products/evidence-gateway/',
   '/products/casework/',
   '/products/render/',
   '/products/messaging/',
+  '/products/flow/',
+  '/products/documents/',
+  '/products/adapter/',
+  '/products/manifest/',
+  '/products/discovery/',
+  '/products/booking/',
   '/products/studio/',
   '/ai/',
-  '/ai/service-design/',
   '/ai/citizen-access/',
-  '/customization/',
-  '/pricing/',
   '/faq/',
   '/security/',
   '/about/',
@@ -81,7 +83,7 @@ export const translator = (locale: Locale) => (en: string, fr: string): string =
 // so assistive technology and the French checks know the link changes
 // language. Fragments, mail links and pages with a French version get none.
 export const englishHreflang = (href: string, locale: Locale): 'en' | undefined => {
-  if (locale !== 'fr' || href.startsWith('#') || href.startsWith('mailto:')) return undefined;
+  if (locale !== 'fr' || href.startsWith(govTechLinks('fr').root) || href.startsWith('#') || href.startsWith('mailto:')) return undefined;
   if (href.startsWith('/') && !href.startsWith('//')) {
     const path = new URL(href, 'https://registrystack.org').pathname;
     return localeForPath(path) === 'fr' || translatedPaths.has(withoutLocale(path)) ? undefined : 'en';

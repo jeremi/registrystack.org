@@ -1,0 +1,18 @@
+{
+  "as": "colleague",
+  "request": {
+    "method": "POST",
+    "path": "/v1/review-tasks/58073369-df49-41d9-84ab-74c2a0a36108/decisions",
+    "contentType": "application/json",
+    "body": {
+      "decision": {
+        "type": "approve",
+        "outcome": "approved"
+      }
+    }
+  },
+  "response": {
+    "status": 204,
+    "body": null
+  }
+}

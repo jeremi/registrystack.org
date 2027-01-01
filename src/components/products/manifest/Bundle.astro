@@ -1,0 +1,84 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { Code } from 'astro:components';
+import { files as filesEn } from '../../../data/manifest-guide';
+import { files as filesFr } from '../../../data/fr/manifest-guide';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const files = locale === 'fr' ? filesFr : filesEn;
+---
+<figure id="manifest-bundle" data-switch data-initial="review">
+  <figcaption>
+    <strong><Icon name="file" size={18} /> metadata.yaml</strong>
+    <span>{t('Fictional example', 'Exemple fictif')}</span>
+  </figcaption>
+  <div class="tree">
+    <strong>{t('Child support eligibility review', 'Examen du droit à une aide familiale')}</strong>
+    <span>{t('The Child Support Authority needs proof of health coverage.', 'L’organisme demande un justificatif de couverture maladie pour l’enfant.')}</span>
+    <div data-controls hidden role="group" aria-label={t('Inspect a generated file', 'Examiner un fichier généré')}>
+      {files.map(file => (
+        <button type="button" data-choice={file.id} aria-controls={'file-' + file.id}>
+          {file.label}
+          <code>{file.name}</code>
+        </button>
+      ))}
+    </div>
+  </div>
+  {files.map(file => (
+    <div data-pane={file.id} id={'file-' + file.id}>
+      <div class="excerpt">
+        <p><code>{file.name}</code> · {t('Selected fields', 'Extrait')}</p>
+        <Code code={JSON.stringify(file.fields, null, 2)} lang="json" theme="github-dark" />
+      </div>
+      <p class="note">{file.note}</p>
+    </div>
+  ))}
+</figure>
+<style>
+  figure {
+    min-width: 0; margin: 0; border: 1px solid #4d71ac; border-radius: 16px;
+    background: #0a1831; box-shadow: var(--offset-lg);
+  }
+  figcaption, figcaption strong { display: flex; align-items: center; gap: 8px; }
+  figcaption {
+    justify-content: space-between; flex-wrap: wrap; padding: 14px 5%; border-bottom: 1px solid #304973;
+    font: .78rem/1.5 var(--dev-mono); color: var(--dev-muted);
+  }
+  figcaption strong { font-size: .9rem; color: var(--dev-text); }
+  figcaption :global(svg), .excerpt code { color: #bca9ff; }
+  .tree { text-align: center; padding: 20px 4% 16px; }
+  .tree strong { display: block; font-size: 1.17rem; line-height: 1.25; }
+  .tree span, .note { color: var(--dev-muted); font-size: .925rem; line-height: 1.5; }
+  .tree span { display: block; margin-top: 5px; }
+  [data-controls] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; position: relative; padding-top: 30px; }
+  [data-controls]::before, [data-controls]::after {
+    content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 15px; background: #819bcc;
+  }
+  [data-controls]::after {
+    top: 15px; left: calc(25% - 3px); width: calc(50% + 6px); background: transparent;
+    border: 1px solid #819bcc; border-bottom: 0; border-radius: 7px 7px 0 0;
+  }
+  button {
+    border: 1px solid #47618a; border-radius: 8px; color: var(--dev-muted); background: #0e2040;
+    font: 600 .97rem/1.3 var(--registry-font); padding: 10px 4px;
+  }
+  button code { display: block; margin-top: 5px; font: .81rem/1.4 var(--dev-mono); }
+  button:hover, button[aria-pressed=true] { border-color: #9fbaff; background: #19396e; color: white; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  .excerpt { border-block: 1px solid #2e466d; background: #060f20; padding: 15px 5%; }
+  p { margin: 0; }
+  .excerpt p { font: .77rem/1.5 var(--dev-mono); margin-bottom: 10px; }
+  .excerpt :global(pre) {
+    background: none !important; white-space: pre-wrap; overflow-wrap: anywhere;
+    font-size: clamp(.81rem, 1.1vw, .91rem); line-height: 1.55;
+  }
+  .note { padding: 14px 5% 17px; }
+  @media (max-width: 480px) {
+    [data-controls] { gap: 8px; }
+    button { font-size: .86rem; }
+    button code { font-size: .69rem; }
+    figcaption { font-size: .7rem; }
+  }
+</style>

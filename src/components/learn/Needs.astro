@@ -1,0 +1,21 @@
+---
+// What the reader needs before a guide. The slot holds the list items.
+import { localeForPath, translator } from '../../i18n';
+import ReleaseNote from './ReleaseNote.astro';
+
+const t = translator(localeForPath(Astro.url.pathname));
+interface Props { id: string; heading?: 'h2' | 'h3' }
+const { id, heading: Heading = 'h2' } = Astro.props;
+---
+<div class="needs">
+  <Heading id={id} class="title">{t('What you need', 'Prérequis')}</Heading>
+  <ul><slot /></ul>
+  <ReleaseNote />
+</div>
+<style>
+  .needs { margin: 0; padding: 1.25rem 1.4rem; background: #0a1427; border: 1px solid #334c7b; border-radius: 12px; }
+  .needs .title { margin: 0 0 .75rem; font-size: 1.2rem; line-height: 1.35; }
+  ul { margin: 0; padding-left: 1.1rem; }
+  .needs :global(li + li) { margin-top: .45rem; }
+  .needs :global(p) { margin: 1rem 0 0; }
+</style>

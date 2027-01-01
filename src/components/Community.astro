@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import Developer from '../layouts/Developer.astro';
+import { englishHreflang, localeForPath, localizedPath, translator } from '../i18n';
+import { repository } from '../data/developer';
+import { guides, quickstart } from '../data/quickstart';
+import { askQuestionHref } from '../data/contact';
+import Icon from './Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const english = (href: string) => englishHreflang(href,locale);
+const notes = (await getCollection('blog', ({data}) => data.status === 'published'))
+  .sort((a,b) => +b.data.publishedAt - +a.data.publishedAt || a.data.order - b.data.order);
+const translated: Record<string,string> = {
+  'choose-a-registry-interface': 'Avez-vous besoin des fiches ou seulement de la réponse ?',
+  'before-you-connect-a-registry-define-the-question': 'Avant de relier un registre, précisez la question',
+  'reconstruct-registry-access': 'Quelles traces conserver après la consultation d’un registre ?',
+};
+const date = new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const paths = [
+  {
+    title: t('Ask a question', 'Poser une question'),
+    detail: t('Tell us what you want to build and which component you tried. Leave out real records and credentials.', 'Décrivez votre projet et le composant essayé. Gardez les données réelles et les identifiants confidentiels.'),
+    href: askQuestionHref('Registry Stack', locale), link: t('Contact us', 'Nous contacter'),
+  },
+  {
+    title: t('Report a problem', 'Signaler un problème'),
+    detail: t('Look for an existing issue first. For a new report, include the release, a synthetic example and the result you expected.', 'Vérifiez les signalements existants. Indiquez la version, un exemple fictif et le résultat attendu.'),
+    href: repository + '/issues', link: t('Browse issues', 'Consulter les tickets'),
+  },
+  {
+    title: t('Suggest a change', 'Proposer une modification'),
+    detail: t('Include a test that shows the change. Sign off each commit under the Developer Certificate of Origin. Maintainers review contributions.', 'Joignez un test qui montre l’effet de la modification. Attestez l’origine de chaque contribution avec le Developer Certificate of Origin. Les responsables du projet examinent vos propositions.'),
+    href: repository + '/blob/main/CONTRIBUTING.md', link: t('Read the contribution guide', 'Lire le guide de contribution'),
+  },
+  {
+    title: t('Report a security concern', 'Signaler un problème de sécurité'),
+    detail: t('Send a potential vulnerability to the maintainers privately. Keep the details out of public issues.', 'Contactez les responsables du projet en privé si vous soupçonnez une faille. Évitez les tickets publics.'),
+    href: '/security/#security-report-title', link: t('How to report privately', 'Faire un signalement privé'),
+  },
+];
+---
+<Developer title={t('Community and releases | Registry Stack', 'Communauté et versions | Registry Stack')}
+  description={t('Find Registry Stack releases, ask a question, report a bug or contribute an improvement. Read field notes from the project.', 'Retrouvez les versions de Registry Stack, posez vos questions, signalez une anomalie et contribuez au projet. Consultez les notes de terrain.')}>
+  <section class="dev-wrap dev-section opening" aria-labelledby="community-heading">
+    <div>
+      <p class="dev-kicker">{t('Community', 'Communauté')}</p>
+      <h1 id="community-heading">{t('Build it here.', 'Créez ici.')} <span>{t('Share what you learn.', 'Partagez vos découvertes.')}</span></h1>
+      <p class="dev-lead">{t('Run an example. Tell us where you got stuck. A reproducible bug report helps the next team as much as a fix.', 'Essayez un exemple. Dites-nous où vous avez rencontré une difficulté. Un signalement reproductible aide la prochaine équipe autant qu’un correctif.')}</p>
+      <div class="actions">
+        <a class="dev-button" href={repository} hreflang={english(repository)}><Icon name="github" size={21} />{t('View on GitHub', 'GitHub (en anglais)')}</a>
+        <a class="dev-link" href="#contribute">{t('Get involved', 'Participer')} <Icon name="down" /></a>
+      </div>
+    </div>
+    <section class="release" aria-labelledby="release-title">
+      <div class="graph" aria-hidden="true">
+        <svg viewBox="0 0 440 110" fill="none" stroke-width="3">
+          <path d="M0 77H440M60 77C83 77 83 28 113 28H278Q298 28 310 55T343 77" stroke="#5688ff"/>
+          <path d="M147 77H391" stroke="#ffbb72"/>
+          {[60,147,241,343,391].map(cx => <circle cx={cx} cy="77" r="8" stroke={cx === 391 ? '#ffbb72' : '#8cb2ff'} fill="#0a1126" />)}
+          {[113,191,278].map(cx => <circle cx={cx} cy="28" r="6" stroke="#8cb2ff" fill="#0a1126"/>)}
+          <circle cx="391" cy="77" r="17" stroke="#ffbb72" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="release-copy">
+        <p class="dev-kicker">{t('Current release', 'Version actuelle')}</p>
+        <h2 id="release-title">{quickstart.release} <small>{t('Beta', 'Bêta')}</small></h2>
+        <p>{t('Match the software and documentation to the same release. Verify the files before installing.', 'Choisissez la même version du logiciel et de la documentation. Vérifiez les fichiers avant l’installation.')}</p>
+        <div class="release-links">
+          <a href={l('/products/#compatibility')}>{t('Check compatibility', 'Vérifier la compatibilité')} <Icon name="arrow" size={15}/></a>
+          {[
+            [guides.assets,t('Release notes and downloads','Notes et téléchargements')],
+            [guides.verify,t('Verify the release','Vérifier la version')],
+            [repository + '/releases',t('All releases','Toutes les versions')],
+          ].map(([href,label]) => <a href={href} hreflang={english(href)}>{label}{t('',' (en anglais)')} <Icon name="out" size={15}/></a>)}
+        </div>
+      </div>
+    </section>
+  </section>
+  <section class="paths" id="contribute" aria-labelledby="paths-title">
+    <div class="dev-wrap dev-section">
+      <h2 id="paths-title">{t('How can you help?', 'Comment participer ?')}</h2>
+      {paths.map((item,index) => (
+        <article class="item">
+          <h3><small aria-hidden="true">0{index + 1}</small>{item.title}</h3>
+          <p>{item.detail}</p>
+          <a href={l(item.href)} hreflang={english(item.href)}>
+            {item.link}{english(item.href) && ' (en anglais)'}
+            <Icon name={item.href.startsWith('/')?'arrow':'out'} size={17} />
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="dev-wrap dev-section notes" aria-labelledby="notes-title">
+    <p class="dev-kicker">{t('Field notes', 'Notes de terrain')}</p>
+    <h2 id="notes-title">{t('Read the guides.', 'Consultez les guides.')}</h2>
+    {notes.map(post => <a class="article-link" href={'/blog/' + post.id + '/'} hreflang={english('/blog/')}>
+      <time datetime={post.data.publishedAt.toISOString()}>{date.format(post.data.publishedAt)}</time>
+      <span>{t(post.data.title, translated[post.id] ?? post.data.title)}{t('',' (en anglais)')}</span>
+      <Icon name="arrow" />
+    </a>)}
+    <div class="actions">
+      <a class="dev-link" href="/blog/" hreflang={english('/blog/')}>{t('More field notes', 'Toutes les notes (en anglais)')} →</a>
+      <a class="dev-link" href="/rss.xml" hreflang={english('/rss.xml')}>{t('RSS feed', 'Flux RSS (en anglais)')} ↗</a>
+    </div>
+  </section>
+</Developer>
+<style>
+  .opening { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 7%; }
+  h1 span { color: var(--dev-blue); display: block; letter-spacing: inherit; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; margin-top: 28px; }
+  .release { background: var(--dev-panel); border: 1px solid #4e6086; box-shadow: var(--offset-md); }
+  .graph { background: radial-gradient(#375caa8a .8px, transparent 1px) center/15px 15px,#08112a; }
+  .graph svg { display: block; width: 100%; }
+  .release-copy { padding: clamp(20px,2.2vw,34px); }
+  .release-copy p:not(.dev-kicker),article p { font-size: 1rem; }
+  .release h2 { display: flex; align-items: center; gap: 16px; font-size: 2rem; }
+  small,time { color: var(--dev-accent); font: 400 .82rem/1.5 var(--dev-mono); }
+  .release-links, .item, .article-link { border-top: 1px solid var(--dev-line); }
+  .release-links a, .item a, .article-link {
+    display: flex; align-items: center; gap: 12px; min-height: 42px;
+    font: 600 .9rem/1.45 var(--dev-mono); letter-spacing: -.028em;
+  }
+  .release-links a { justify-content: space-between; }
+  .paths { background: #0c111d; border-block: 1px solid var(--dev-line); }
+  .paths h2,.notes h2 { margin-bottom: 44px; }
+  .item { display: grid; grid-template-columns: 1fr 1.25fr .75fr; gap: 6%; padding: 30px 0; align-items: baseline; }
+  .item h3 { display: flex; gap: 18px; align-items: baseline; font-size: 1.25rem; }
+  .item :is(h3,p) { margin: 0; }
+  .item :global(svg) { flex-shrink: 0; }
+  .article-link { padding: 22px 0; display: grid; grid-template-columns: 165px 1fr auto; font-size: clamp(1.02rem,1.55vw,1.35rem); color: var(--dev-text); }
+  .article-link :global(svg) { color: var(--dev-blue); }
+  @media (max-width: 850px) {
+    .opening, .item { grid-template-columns: 1fr; gap: 44px; }
+    .item { gap: 14px; }
+    .article-link { grid-template-columns: 1fr auto; }
+    .article-link time { grid-column: 1/-1; }
+  }
+</style>

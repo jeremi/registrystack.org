@@ -12,10 +12,10 @@ import StarterRecordType from '../../components/StarterRecordType.astro';
 import StarterTechnical from '../../components/StarterTechnical.astro';
 import MarketplaceCatalogueRedirect from '../../components/MarketplaceCatalogueRedirect.astro';
 import { products } from '../../data/products';
-import { describeServiceHref } from '../../data/contact';
+import { govTechLinks } from '../../data/govtech';
 import { areaForStarter, starterHoldsText, starterLead, starters, startersSource, type Starter } from '../../data/starters';
-import { actionDescriptionWords, sourceHost, words } from '../../data/starter-words';
-import { marketplaceMigrationEnabled, marketplacePackHref } from '../../lib/marketplace-routes.mjs';
+import { actionDescriptionWords, sourceHost, starterSnapshotScope, words } from '../../data/starter-words';
+import { isArchiveOnlyStarter, marketplaceMigrationEnabled, marketplacePackHref } from '../../lib/marketplace-routes.mjs';
 
 export function getStaticPaths() {
   return starters.map((starter) => ({ params: { id: starter.id }, props: { starter } }));
@@ -26,19 +26,20 @@ interface Props {
 }
 const { starter } = Astro.props;
 const migrateStarter = marketplaceMigrationEnabled(process.env.PUBLIC_MARKETPLACE_MIGRATION_ENABLED, process.env.MARKETPLACE_INDEXING_DECISION);
-const marketplaceHref = marketplacePackHref(starter.id);
+const marketplaceHref = isArchiveOnlyStarter(starter.id) ? null : marketplacePackHref(starter.id);
 
 const area = areaForStarter(starter.id);
 if (!area) throw new Error(`starter ${starter.id} is not assigned to a register family in solutions.ts`);
 const baseRegistry = products.find((p) => p.key === 'base-registry')!;
 
-const discussHref = describeServiceHref(starter.title);
+const discussHref = govTechLinks('en').project;
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 const list = (items: string[]) => items.join(', ');
 const recordTypeLabel = (id: string) => starter.recordTypes.find((type) => type.id === id)?.label ?? id;
 const actionLabel = (id: string) => starter.actions.find((action) => action.id === id)?.label ?? id;
-const lead = starterLead(starter);
+const scope = starterSnapshotScope(starter.id);
+const lead = scope?.lead ?? starterLead(starter);
 const holds = starterHoldsText(starter);
 const requiredFields = starter.recordTypes.some((type) => type.fields.some((field) => field.required));
 const allCreateOnly = starter.recordTypes.length > 0 && starter.recordTypes.every((type) => type.mutationMode === 'create-only');
@@ -49,25 +50,29 @@ const sources = starter.sourceUrls.map((href) => {
   return { href, host: sourceHost(href), rest: rest === '/' ? '' : rest };
 });
 
-const pageTitle = `${starter.title}: reference model | Registry Stack`;
-const pageDescription = `${starter.title} reference model from ${startersSource.breg.version}. View the current configuration and request access in the marketplace.`;
+const pageTitle = `${scope?.title ?? starter.title}: reference model | Registry Stack`;
+const archiveNotice = 'The Marketplace has no current configuration for this model.';
+const pageDescription = scope?.lead ?? `${starter.title} reference model from ${startersSource.breg.version}. ${marketplaceHref ? 'View the current configuration and request access in the marketplace.' : archiveNotice}`;
 ---
 
-{migrateStarter ? <MarketplaceCatalogueRedirect destination={marketplaceHref} title={starter.title} fragmentIds={['starter-title', 'records-title', 'actions-title', 'access-title', 'whats-inside']} /> : <Base title={pageTitle} description={pageDescription}>
+{migrateStarter && marketplaceHref ? <MarketplaceCatalogueRedirect destination={marketplaceHref} title={starter.title} fragmentIds={['starter-title', 'records-title', 'actions-title', 'access-title', 'whats-inside']} /> : <Base title={pageTitle} description={pageDescription}>
   <SiteHeader current="starters" />
   <main class="starter-page" id="main-content" tabindex="-1">
     <section class="hero" aria-labelledby="starter-title">
       <div class="hero-inner">
         <div class="hero-copy">
           <p class="eyebrow">
-            <a href={area.slug}>{area.name}</a>
-            <span class="starter-reference-label">Reference model</span>
+            <a href={'/examples/#models-' + area.key}>{area.name}</a>
+            <span class="starter-reference-label">{scope ? 'Catalogue title' : marketplaceHref ? 'Reference model' : 'Archived model'}</span>
           </p>
           <h1 id="starter-title">{starter.title}</h1>
           <p class="hero-lead">{lead}</p>
-          <p class="hero-note starter-hero-terms">This reference page describes the {startersSource.breg.version} model snapshot. The marketplace holds the current configuration, with free access available on request.</p>
+          {scope?.recordDescription && (
+            <StarterTechnical label="Original catalogue wording" items={[{ term: 'Historical summary', value: starter.summary }]} />
+          )}
+          <p class="hero-note starter-hero-terms">This reference page describes the {startersSource.breg.version} model snapshot. {marketplaceHref ? 'The marketplace holds the current configuration, with free access available on request.' : archiveNotice}</p>
           <div class="hero-actions" aria-label="Primary actions">
-            <a class="button button-primary" href={marketplaceHref} data-journey="marketplace-current-configuration">View the current configuration</a>
+            {marketplaceHref && <a class="button button-primary" href={marketplaceHref} data-journey="marketplace-current-configuration">View the current configuration</a>}
             <a class="button button-secondary" href={discussHref}>Discuss your service</a>
           </div>
         </div>
@@ -90,7 +95,12 @@ const pageDescription = `${starter.title} reference model from ${startersSource.
           <p class="starter-legend">Each kind of record carries a sensitivity label: Public; Staff only, for records kept inside the office; Restricted, for the most sensitive. A field carries its own label, shown in the technical details, which can differ from the record’s. “Who can do what” lists the kinds of record each role can see.</p>
         </div>
         <div class="starter-records">
-          {starter.recordTypes.map((type) => <StarterRecordType type={type} recordTypeLabel={recordTypeLabel} />)}
+          {starter.recordTypes.map((type) => (
+            <StarterRecordType
+              type={scope?.recordDescription ? { ...type, description: scope.recordDescription } : type}
+              recordTypeLabel={recordTypeLabel}
+            />
+          ))}
         </div>
         {requiredFields && <p class="starter-legend"><span aria-hidden="true">*</span> A field every entry must have.</p>}
       </div>
@@ -182,10 +192,13 @@ const pageDescription = `${starter.title} reference model from ${startersSource.
     <section class="section" id="whats-inside" aria-labelledby="inside-title">
       <div class="section-inner">
         <div class="section-heading compact">
-          <p class="eyebrow">Free of charge</p>
-          <h2 id="inside-title">What is included</h2>
-          <p>The core configuration defines records, actions, and access. Your technical team can adapt it and generate a registry project with the {baseRegistry.name} command-line tools.</p>
-          <p>You can inspect the catalogue details without requesting access. If you are planning a wider service, discuss your requirements first and use the starter only if it is a useful technical starting point.</p>
+          {marketplaceHref && <p class="eyebrow">Free of charge</p>}
+          <h2 id="inside-title">{marketplaceHref ? 'What is included' : 'What the archived model included'}</h2>
+          <p>
+            {starter.actions.length > 0 ? 'The core configuration defines records, actions, and access.' : 'The core configuration defines records and access.'}
+            {marketplaceHref && ` Your technical team can adapt it and generate a registry project with the ${baseRegistry.name} command-line tools.`}
+          </p>
+          {marketplaceHref && <p>You can inspect the catalogue details without requesting access. If you are planning a wider service, discuss your requirements first and use the starter only if it is a useful technical starting point.</p>}
         </div>
         <div class="starter-inside">
           <div>
@@ -199,8 +212,12 @@ const pageDescription = `${starter.title} reference model from ${startersSource.
             <p>The core configuration describes the registry itself. A staff-screen definition, when marked as included, is a separate description for an application to implement. It is not part of the registry runtime and is not a deployed staff application.</p>
             <h3>Review before implementation</h3>
             <p>Compare the model with your law, policy, forms, current data, staff responsibilities, and connected systems. Changes may involve more than adding fields or roles, and the starter does not supply migration, identity, integration, hosting, or operating procedures.</p>
-            <p class="starter-request"><a class="button button-primary" href={marketplaceHref} data-journey="marketplace-current-configuration">View the current configuration</a></p>
-            <p class="starter-legend">Use the marketplace to inspect the current model and request free access. There is no obligation to start an implementation.</p>
+            {marketplaceHref && (
+              <>
+                <p class="starter-request"><a class="button button-primary" href={marketplaceHref} data-journey="marketplace-current-configuration">View the current configuration</a></p>
+                <p class="starter-legend">Use the marketplace to inspect the current model and request free access. There is no obligation to start an implementation.</p>
+              </>
+            )}
             <div class="starter-inside-technical">
               <StarterTechnical
                 label="configuration values"
@@ -222,7 +239,7 @@ const pageDescription = `${starter.title} reference model from ${startersSource.
           <h2 id="next-title">Where to go next.</h2>
         </div>
         <ul class="starter-next">
-          <li><a class="inline-cta" href={area.slug}>See {area.name.toLowerCase()} <span aria-hidden="true">→</span></a></li>
+          <li><a class="inline-cta" href={'/examples/#models-' + area.key}>See {area.name.toLowerCase()} <span aria-hidden="true">→</span></a></li>
           <li><a class="inline-cta" href={baseRegistry.href}>Read about {baseRegistry.name} <span aria-hidden="true">→</span></a></li>
           <li><a class="inline-cta" href={baseRegistry.tutorialHref}>{baseRegistry.tutorialLabel} <span aria-hidden="true">→</span></a></li>
         </ul>
@@ -232,7 +249,9 @@ const pageDescription = `${starter.title} reference model from ${startersSource.
     <DocsHandoff
       eyebrow="Discuss your service"
       heading="Start with your requirements."
-      body="Describe the service, the register, and the systems involved. We can discuss whether a current configuration fits and what integration and delivery work remains."
+      body={marketplaceHref
+        ? 'Describe the service, the register, and the systems involved. We can discuss whether a current configuration fits and what integration and delivery work remains.'
+        : 'Describe the service you need, who will use it and which records it should keep.'}
       primaryLabel="Describe your service"
       primaryHref={discussHref}
       emphasis="docs"

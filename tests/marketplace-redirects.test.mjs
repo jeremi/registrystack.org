@@ -12,17 +12,27 @@ test('migration defaults off and true requires an explicit indexing decision', (
   for (const decision of ['require-indexable', 'accept-current-noindex']) assert.equal(marketplaceMigrationEnabled('true', decision), true);
 });
 
-test('all84 pack routes and seven collections retain exact unique destinations', () => {
+const archivedOnly = 'firearms-possessors';
+const activeIds = ids.filter((id) => id !== archivedOnly);
+
+test('all 84 snapshots remain, with exact destinations for 83 active packs and seven collections', () => {
   assert.equal(ids.length, 84);
   assert.equal(new Set(ids).size, 84);
+  assert.equal(activeIds.length, 83);
   const redirects = marketplaceRedirects(ids);
-  assert.equal(Object.keys(redirects).length, 85);
+  assert.equal(Object.keys(redirects).length, 84);
   assert.equal(redirects['/starters/'], `${MARKETPLACE_ORIGIN}/`);
-  for (const id of ids) assert.equal(redirects[`/starters/${id}/`], `${MARKETPLACE_ORIGIN}/packs/${id}/`);
-  assert.equal(new Set(Object.values(redirects)).size, 85);
+  assert.equal(Object.hasOwn(redirects, `/starters/${archivedOnly}/`), false);
+  for (const id of activeIds) {
+    const listing = id === 'social-registry' ? 'programme-enrollment' : id;
+    assert.equal(redirects[`/starters/${id}/`], `${MARKETPLACE_ORIGIN}/packs/${listing}/`);
+  }
+  assert.equal(new Set(Object.values(redirects)).size, 84);
   assert.deepEqual(registerFamilies.map((area) => area.key), keys);
   for (const key of keys) assert.equal(marketplaceCollectionHref(key), `${MARKETPLACE_ORIGIN}/collections/${key}/`);
   assert.throws(() => marketplaceRedirects(['same', 'same']), /Duplicate/);
+  assert.throws(() => marketplaceRedirects([archivedOnly, archivedOnly]), /Duplicate/);
+  assert.throws(() => marketplacePackHref(archivedOnly), /archive/i);
 });
 
 test('route builders reject malformed keys and nonstring values', () => {
@@ -70,6 +80,18 @@ const fixtureFetch = ({ robots = 'User-agent: *\nAllow: /\n', noindex = false, s
   if (href.endsWith('/robots.txt')) return new Response(robots, { status: 200 });
   return new Response(`<link rel="canonical" href="${canonical ?? href}"><meta name="robots" content="${noindex ? 'noindex,nofollow' : 'index,follow'}">`, { status, headers: header ? { 'x-robots-tag': header } : {} });
 };
+
+test('preflight requests exactly the active destinations and no archived-only pack', async () => {
+  const requested = [];
+  const fetchFixture = fixtureFetch();
+  const report = await inspectMarketplace({ starterIds: ids, collectionKeys: keys, fetchImpl: async (href) => {
+    requested.push(href);
+    return fetchFixture(href);
+  } });
+  const expected = [`${MARKETPLACE_ORIGIN}/`, ...keys.map(marketplaceCollectionHref), ...activeIds.map(marketplacePackHref)];
+  assert.deepEqual(requested.sort(), [`${MARKETPLACE_ORIGIN}/robots.txt`, ...expected].sort());
+  assert.deepEqual(report.pages.map((page) => page.href).sort(), expected.sort());
+});
 
 test('indexable decision checks actual response metadata and crawl policy', async () => {
   const input = { starterIds: ['one'], collectionKeys: ['licensing'] };

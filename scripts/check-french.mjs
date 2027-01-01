@@ -15,6 +15,9 @@ import { chromium } from 'playwright';
 
 import { episodesPagePath, frenchPagePaths as listedFrenchPagePaths } from '../src/i18n.ts';
 
+import { govTechLinks } from '../src/data/govtech.ts';
+
+const studio = govTechLinks('fr', process.env.PUBLIC_GOVTECH_STUDIO_URL);
 const dist = resolve('dist');
 const siteOrigin = 'https://registrystack.org';
 
@@ -195,6 +198,12 @@ const inspectFrenchPage = async (page, sourcePath) => {
       continue;
     }
     const saysEnglish = link.hreflang === 'en' || /\ben anglais\b/i.test(link.text);
+    if (target.origin === new URL(studio.root).origin) {
+      if (!target.href.startsWith(studio.root) || saysEnglish) {
+        failures.push(sourcePath + ': expected a French GovTech Studio destination, got ' + link.href);
+      }
+      continue;
+    }
     if (target.origin !== siteOrigin) {
       // An outside site states its language; most are in English.
       // A link marked data-language-unknown (the video channel) names no language.
@@ -318,7 +327,10 @@ try {
           .filter((element) => {
             const style = getComputedStyle(element);
             if (style.display === 'none' || style.visibility !== 'visible') return false;
-            const bounds = element.getBoundingClientRect();
+            const banner = element.closest('#standards-row');
+            if (banner && (!['auto', 'scroll'].includes(getComputedStyle(banner).overflowX) ||
+              element.getBoundingClientRect().width > banner.clientWidth)) return true;
+            const bounds = (banner || element).getBoundingClientRect();
             return bounds.width > 0 && (bounds.left < -1 || bounds.right > document.documentElement.clientWidth + 1);
           })
           .slice(0, 5)

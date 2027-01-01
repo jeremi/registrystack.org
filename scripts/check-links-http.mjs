@@ -1,6 +1,13 @@
 export const defaultRequestTimeoutMs = 10_000;
 export const defaultLinkConcurrency = 6;
 
+// Astro escapes query separators in href attributes, including cross-site links.
+export function* htmlHrefs(html) {
+  for (const [, href] of html.matchAll(/\shref="([^"]+)"/g)) {
+    yield href.replaceAll("&amp;", "&");
+  }
+}
+
 // This exact OECD report was retrieved and its content reviewed on 2026-10-23.
 // OECD returns 403 to Node's automated requests. Other response codes and URLs
 // remain failures so this exception cannot conceal a removed or changed source.

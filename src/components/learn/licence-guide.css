@@ -1,0 +1,15 @@
+/* The English guides that follow the licence example. */
+.learn-guide.licence-guide :is(h1, h2, h3, .dev-button, .dev-link, summary) { font-family: var(--registry-font); }
+.learn-guide.licence-guide .guide-hero { background: radial-gradient(ellipse at 70% 20%, #103166, #070f21 80%); }
+.learn-guide.licence-guide .guide-intro h1 { font-size: clamp(2.2rem, 3.8vw, 3.4rem); }
+.learn-guide.licence-guide .guide-intro h1 span { display: block; }
+.learn-guide.licence-guide .guide-intro p a { text-decoration: underline; text-underline-offset: .2em; }
+.learn-guide.licence-guide .dev-kicker { color: var(--dev-blue); }
+.learn-guide.licence-guide .dev-button { border-radius: 8px; }
+.learn-guide.licence-guide [data-learn-code] { border-radius: 12px; overflow: hidden; }
+.learn-guide.licence-guide .printed { margin: 0; color: var(--dev-text); font: 400 .85rem/1.6 var(--dev-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.learn-guide.licence-guide .step-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem 2rem; }
+.learn-guide.licence-guide .step-links h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.learn-guide.licence-guide .step-links ul { margin: 0; padding: 0; list-style: none; }
+.learn-guide.licence-guide .step-links a { display: inline-block; padding-block: .3rem; font-weight: 600; }
+@media (max-width: 420px) { .learn-guide.licence-guide .printed { font-size: .78rem; } }

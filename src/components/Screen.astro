@@ -1,0 +1,18 @@
+---
+import { localeForPath } from '../i18n';
+import { screens } from '../data/screens';
+
+interface Props { name: keyof typeof screens; eager?: boolean }
+const { name, eager = false } = Astro.props;
+const { wide, narrow } = screens[name];
+const alt = localeForPath(Astro.url.pathname) === 'fr' ? screens[name].fr : screens[name].alt;
+const base = '/examples/screens/' + name;
+---
+<picture>
+  <source media="(max-width: 40rem)" srcset={base + '-narrow.webp'} width={narrow[0]} height={narrow[1]} />
+  <img src={base + '-wide.webp'} width={wide[0]} height={wide[1]} {alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</picture>
+<style>
+  picture { display: block; }
+  img { display: block; width: 100%; height: auto; border: 1px solid #3c63b4; border-radius: 12px; }
+</style>

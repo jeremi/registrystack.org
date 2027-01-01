@@ -1,0 +1,39 @@
+apiVersion: id.registrystack.org/formats/breg/project/v1
+kind: BRegProject
+project:
+  id: licences
+  canonicalBaseIri: https://licences.solmara.example
+  version: 0.1.0
+  defaultLanguage: en
+package:
+  sourceRevision: licences-0.1.0
+datasets:
+  licences: {}
+vocabularies:
+  licence-status:
+    values: [active, suspended]
+recordTypes:
+  licence:
+    route: licences
+    primaryDataset: licences
+    mutationMode: mutable
+    # A direct edit is refused, even for an officer who may edit licences.
+    mutationPolicy:
+      patch: proposal-required
+    fields:
+      - {id: reference, type: string, required: true, maximumLength: 40, classification: internal}
+      - {id: holder, type: string, required: true, maximumLength: 100, classification: internal}
+      - {id: profession, type: string, required: true, maximumLength: 40, classification: internal}
+      - {id: status, type: vocabulary-code, vocabulary: licence-status, required: true, classification: internal}
+accessProfiles:
+  officer:
+    default: true
+    principalClaim: registry_principal
+    requiredScopes: ["licences:write"]
+    permissions:
+      records:
+        - recordType: licence
+          operations: [create, get, list, patch]
+          readableFields: [reference, holder, profession, status]
+          writableFields: [reference, holder, profession, status]
+          rowBoundaries: unrestricted

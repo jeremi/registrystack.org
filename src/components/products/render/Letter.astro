@@ -1,0 +1,99 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { letterDate, letterFields as frenchFields } from '../../../data/fr/render-guide';
+import page from '../../../../examples/licence-letter/responses/letter-page-1.png';
+import { letterFields as englishFields, licence } from '../../../data/render-guide';
+import { captureRelease } from '../../../data/quickstart';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const letterFields = locale === 'fr' ? frenchFields : englishFields;
+---
+<figure id="licence-letter" data-switch data-initial="holder">
+  <figcaption>
+    <strong><Icon name="file" size={18} /> {t('Unsigned PDF', 'PDF non signé (en anglais)')}</strong>
+    <span>{t('Fictional PDF ·', 'Exemple fictif ·')} {captureRelease}</span>
+  </figcaption>
+  <a class="letter" href={page.src} hreflang={english}>
+    <span class="paper">
+      <img src={page.src} width={page.width} height={page.height}
+        alt={t(`Licence reinstated. The Solmara Licence Office tells ${licence.holder} that licence ${licence.reference} is active again from ${licence.date}.`,
+          `Le service des autorisations de Solmara informe ${licence.holder} que son autorisation d’exercer ${licence.reference} est de nouveau en vigueur depuis le ${letterDate}.`)} />
+      <span class="rows" aria-hidden="true">
+        {letterFields.map(({ id }, index) => <span data-show-for={id} style={{ gridRow: index + 1 }}></span>)}
+      </span>
+    </span>
+    <span class="caption">
+      <span>{t('Fictional licence', 'Autorisation fictive')}</span>
+      <strong>{t('Open full image', 'Agrandir l’image (en anglais)')} <Icon name="out" size={15} /></strong>
+    </span>
+  </a>
+  <div class="fields">
+    <div data-controls hidden role="group" aria-label={t('Highlight a field in the letter', 'Surligner un champ du courrier')}>
+      {letterFields.map(({ id, label }) => (
+        <button type="button" data-choice={id} aria-controls={'letter-' + id}>{label}</button>
+      ))}
+    </div>
+    <dl aria-label={t('Template fields and their values', 'Champs du modèle et valeurs utilisées')} aria-live="polite">
+      {letterFields.map(({ id, value }) => (
+        <div data-pane={id} id={'letter-' + id}>
+          <dt><span>Typst</span> <code>d.{id}</code></dt>
+          <dd><Icon name="arrow" size={18} /> {value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</figure>
+<style>
+  figure {
+    margin: 0; min-width: 0; border: 1px solid #4d71ac; border-radius: 16px; scroll-margin-top: 20px;
+    background: #08152b; box-shadow: var(--offset-lg);
+  }
+  figcaption, .caption, strong, [data-pane], dd { display: flex; align-items: center; gap: 8px; }
+  figcaption, .caption { justify-content: space-between; flex-wrap: wrap; }
+  figcaption { padding: 16px 5%; color: #aec5ec; font: .78rem/1.5 var(--dev-mono); }
+  figcaption strong { color: var(--dev-text); font: 600 1rem/1.4 var(--registry-font); }
+  figcaption :global(svg) { color: var(--dev-blue); }
+  .letter { display: block; margin-inline: 4%; text-decoration: none; }
+  .caption { padding: 10px 1%; font-size: .88rem; }
+  .caption span { color: var(--dev-muted); }
+  .caption strong { font-weight: 600; gap: 4px; }
+  .letter:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+  /* Show the area from (60, 62) to (850, 462) in the 910 × 1287 capture.
+     The four printed rows occupy y=269 to y=416. The link opens the original. */
+  .paper {
+    position: relative; display: block; aspect-ratio: 790 / 400; overflow: hidden;
+    background: white; border-radius: 5px;
+  }
+  .paper img {
+    position: absolute; top: calc(-62 / 400 * 100%); left: calc(-60 / 790 * 100%);
+    width: calc(910 / 790 * 100%); max-width: none; height: auto;
+  }
+  .rows { display: none; position: absolute; inset: 51.75% 6% 11.5%; grid-template-rows: repeat(4, 1fr); }
+  [data-active] .rows { display: grid; }
+  .rows span { background: #408aff30; box-shadow: inset 3px 0 #205cc6; outline: 1px solid #407be2; }
+  .fields { padding: 16px 4% 18px; border-top: 1px solid #2b446c; }
+  [data-controls] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+  button {
+    min-height: 44px; padding: 6px 3px; border: 1px solid #385684; border-radius: 7px;
+    background: #0c1d3c; color: var(--dev-muted); font: 600 .93rem/1.3 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  dl, dd { margin: 0; }
+  [data-pane] { justify-content: center; flex-wrap: wrap; gap: 0 14px; font-size: 1rem; }
+  dt { color: #a6c9ff; }
+  dt span { color: var(--dev-muted); font-size: .86rem; margin-right: 5px; }
+  dd { gap: 14px; font-weight: 600; }
+  dd :global(svg) { color: var(--dev-blue); }
+  @media (max-width: 480px) {
+    figcaption { padding-block: 12px; font-size: .7rem; }
+    figcaption strong { font-size: .9rem; }
+    .caption, button { font-size: .81rem; }
+    [data-controls] { gap: 4px; }
+    [data-controls]:lang(fr) { grid-template-columns: repeat(2, 1fr); }
+    [data-pane] { font-size: .93rem; }
+  }
+</style>

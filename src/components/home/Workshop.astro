@@ -1,0 +1,114 @@
+---
+import { readFileSync } from 'node:fs';
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { districtBrief, districtPatchHref } from '../../data/quickstart';
+import Icon from '../Icon.astro';
+import Copy from './Copy.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (path: string) => localizedPath(path, locale);
+// Show the actual additions from the same patch the exercise downloads.
+const patch = readFileSync('public' + districtPatchHref, 'utf8');
+const [schema, test] = patch.split('--- a/dev-journeys.yaml');
+const changes = (diff: string) => diff.split('\n').filter(line => line.startsWith('+') && !line.startsWith('+++')).join('\n');
+const steps = [
+  {
+    id: 'schema', label: t('Review the field', 'Relire le champ'),
+    file: 'registry.yaml', code: changes(schema),
+    note: t('The extension is text, so 042 keeps its leading zero. The district boundary stays in place.', 'Le poste est une chaîne de caractères. Le zéro de 042 est préservé. La règle du district reste en place.'),
+  },
+  {
+    id: 'assertions', label: t('Check both editors', 'Tester les deux agents'),
+    file: 'dev-journeys.yaml', code: changes(test),
+    note: t('Agree the expected results with the register owner. Check the same contact by ID in each district.', 'Fixez les résultats attendus avec le responsable du registre. Vérifiez le même identifiant dans chaque district.'),
+  },
+  {
+    id: 'brief', label: t('See the prompt', 'Voir la consigne'),
+    file: t('Coding assistant', 'Assistant de programmation'), code: districtBrief(locale),
+    note: t('Start in a fresh directory before the first run. Use only the synthetic example.', 'Utilisez uniquement les données fictives dans un nouveau projet, avant le premier lancement.'),
+  },
+];
+---
+<section class="dev-section" id="customization" aria-labelledby="ai-title">
+  <div class="dev-wrap studio" data-switch>
+    <div class="copy">
+      <p class="dev-kicker">{t('Build with AI', 'Créer avec l’IA')}</p>
+      <h2 id="ai-title">{t('Add a field. ', 'Ajoutez un champ. ')}<span>{t('Read the diff.', 'Relisez le diff.')}</span></h2>
+      <p>{t(
+        'Ask your coding assistant to add a phone extension to the directory. Review the field and the tests that keep each editor in their district. The register runs without an AI model.',
+        'Demandez à votre assistant d’ajouter un numéro de poste à l’annuaire. Vérifiez le champ et les tests qui limitent l’accès de chaque agent à son district. Le registre fonctionne sans modèle d’IA.',
+      )}</p>
+      <div class="steps" role="group" aria-label={t('Explore the change', 'Examiner la modification')} data-controls hidden>
+        {steps.map((step,index) => <button type="button" data-choice={step.id} aria-controls={'edit-' + step.id}>
+          <span aria-hidden="true">0{index+1}</span>{step.label}<Icon name="arrow" size={18} />
+        </button>)}
+      </div>
+    </div>
+    <div class="editor" data-output aria-live="polite">
+      {steps.map(step => (
+        <article data-pane={step.id} id={'edit-' + step.id}>
+          <div class="tab">
+            <Icon name={step.id === 'brief' ? 'spark' : 'file'} />
+            <span>{step.file}</span>
+            {step.id === 'brief'
+              ? <Copy label={t('Copy the prompt', 'Copier la consigne')} text />
+              : <small>{t('Added lines', 'Lignes ajoutées')}</small>}
+          </div>
+          <pre lang={step.id === 'brief' ? locale : 'en'}><code data-copy-text>{step.code}</code></pre>
+          <p>{step.note}</p>
+        </article>
+      ))}
+    </div>
+    <div class="next">
+      <a href={l('/ai/')} class="dev-button">{t('Build with AI', 'Créer avec l’IA')} <Icon name="arrow" /></a>
+      <a href={l('/ai/#patch')} class="dev-link">{t('Apply the patch by hand', 'Appliquer le diff à la main')} <Icon name="arrow" size={16} /></a>
+    </div>
+  </div>
+</section>
+<style>
+  #customization { background: linear-gradient(114deg, #0d1b34, #070f20); }
+  .studio { display: grid; grid-template-columns: .8fr 1.2fr; column-gap: 6%; align-items: center; }
+  .copy { align-self: end; }
+  .copy h2 span { color: var(--dev-blue); display: block; letter-spacing: inherit; }
+  .copy p:last-of-type { margin-bottom: 24px; }
+  .steps { display: grid; border-bottom: 1px solid var(--dev-line); }
+  .steps button {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center;
+    text-align: left; padding: 16px 0; border-top: 1px solid var(--dev-line);
+    color: #a0b1d2; font: 600 1rem/1.45 var(--registry-font);
+  }
+  .steps button:hover,.steps button[aria-pressed=true] { color: var(--dev-text); }
+  .steps button[aria-pressed=true] { border-top-color: var(--dev-blue); }
+  .steps button[aria-pressed=true] span, .steps button[aria-pressed=true] :global(svg) { color: var(--dev-accent); }
+  .steps button span { font: .8rem var(--dev-mono); }
+  .editor {
+    min-width: 0; grid-row: span 2; border: 1px solid #354b72; border-radius: 15px; overflow: clip;
+    background: #070b13; box-shadow: var(--offset-md);
+  }
+  .editor article { display: flex; flex-direction: column; min-height: 390px; }
+  .tab {
+    display: flex; align-items: center; gap: 11px; min-height: 50px; padding: 5px 16px;
+    background: var(--dev-panel); border-bottom: 1px solid var(--dev-line); font: 400 .86rem/1.35 var(--dev-mono);
+  }
+  .tab span { margin-right: auto; }
+  .tab small { font-size: .74rem; color: var(--dev-muted); }
+  .editor pre {
+    margin-block: auto; padding: clamp(18px, 2.15vw, 31px); line-height: 1.65;
+    font-size: clamp(.8rem,1.1vw,.925rem); white-space: pre-wrap; color: #97e9ca;
+  }
+  .editor [data-pane=brief] pre { color: #c5d9ff; }
+  .editor p { margin: 0; background: var(--dev-panel); padding: 16px 22px; font-size: .9rem; border-top: 1px dashed var(--dev-line); }
+  .next { align-self: start; display: flex; align-items: center; gap: 8px 21px; flex-wrap: wrap; margin-top: 28px; }
+  .next .dev-link { font-size: .82rem; gap: 6px; }
+  @media (max-width: 860px) {
+    .studio { grid-template-columns: 1fr; }
+    .steps { margin-bottom: 19px; }
+    .steps button { padding-block: 12px; }
+    .editor { grid-row: auto; }
+    .editor article { min-height: 0; }
+    .editor pre { font-size: .78rem; }
+    .tab { padding-inline: 10px; font-size: .78rem; }
+    .next { justify-content: space-between; }
+  }
+</style>

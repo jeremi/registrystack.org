@@ -1,228 +1,99 @@
 ---
+import { govTechLinks } from '../../data/govtech';
+const studio = govTechLinks('en');
 // Reader: a programme owner or architect deciding how Registry Stack fits
 // behind existing citizen and staff applications.
-import Base from '../../layouts/Base.astro';
-import SiteHeader from '../../components/SiteHeader.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
-import DocsHandoff from '../../components/DocsHandoff.astro';
+import Developer from '../../layouts/Developer.astro';
+import Architecture from '../../components/architecture/Architecture.astro';
 import Illustration from '../../components/Illustration.astro';
+import Icon from '../../components/Icon.astro';
+import { repository } from '../../data/developer';
+import { quickstart } from '../../data/quickstart';
 
-const pageTitle = 'Headless architecture for public services | Registry Stack';
-const pageDescription =
-  'Connect your portal or staff application to Registry Stack through documented interfaces. Each product enforces your institution’s access rules.';
-const adoptionDocsHref = 'https://docs.registrystack.org/start/adopt/';
-const pythonExampleHref =
-  'https://github.com/registrystack/registry-stack/tree/v0.46.0/products/platform/examples/python-composition';
+const pythonExampleHref = `${repository}/tree/${quickstart.release}/products/platform/examples/python-composition`;
 ---
+<Developer title="Headless architecture for public services | Registry Stack" description="Connect your portal or staff application to Registry Stack. Follow a licence proposal from staff review to a separately authorised register update.">
+  <Architecture
+    titleId="headless-title"
+    section="Headless architecture"
+    title="Keep your portal."
+    accent="Connect it to the register."
+    lead="Your portal or staff application calls Registry Stack through documented APIs. You choose the screens and manage sign-in. Each product checks what the caller may see or change."
+    example="Licence application · example"
+    release={quickstart.release}
+  >
+    <Fragment slot="actions">
+      <a class="dev-button" href="#python-example-title">Follow the Python example <Icon name="down" /></a>
+      <a class="dev-link" href="/clients/">Compare clients <Icon name="arrow" /></a>
+    </Fragment>
+    <Fragment slot="steps">
+      <li id="experience-layer-title"><strong>Your staff application</strong>An officer proposes issuing a licence.</li>
+      <li id="interface-layer-title"><strong>Registry Casework</strong>A reviewer approves that version. The register is still unchanged.</li>
+      <li id="authority-layer-title"><strong>Base Registry Engine</strong>The application asks to apply the change. The register checks the version and the caller’s permission.</li>
+    </Fragment>
 
-<Base title={pageTitle} description={pageDescription}>
-  <SiteHeader current="headless" />
-
-  <main id="main-content" tabindex="-1">
-    <section class="hero hero-cover" aria-labelledby="headless-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">Headless architecture</p>
-          <h1 id="headless-title">Use Registry Stack behind the portal you already run.</h1>
-          <p class="hero-lead">
-            Headless means Registry Stack has no screens of its own for this use. Your existing portal or staff application calls Registry Stack through documented interfaces (APIs). You choose the screens people use. Each Registry Stack product checks what the caller can see and do.
-          </p>
-          <div class="hero-actions">
-            <a class="button button-primary" href={adoptionDocsHref}>Review the adoption paths</a>
-            <a class="button button-secondary" href="/pricing/#process">Plan the work with us</a>
-          </div>
-          <p class="hero-note">You can add or change an interface and keep the same register and the same access rules.</p>
+    <section aria-labelledby="python-example-title">
+      <div class="dev-wrap arch-split">
+        <div>
+          <p class="dev-kicker">Python / {quickstart.release}</p>
+          <h2 id="python-example-title">What happens after approval?</h2>
+          <p>In the Python example, an officer proposes a licence for an existing application. The original application stays on file.</p>
+          <a class="dev-link" href={pythonExampleHref}>Inspect the Python source <Icon name="out" /></a>
+        </div>
+        <div>
+          <article>
+            <h3>Record the decision</h3>
+            <p>A reviewer examines the proposal in <a href="/products/casework/">Registry Casework</a>. The <code>decide</code> command records the review. Approval alone gives the reviewer no permission to update the register.</p>
+          </article>
+          <article>
+            <h3>Apply the approved version</h3>
+            <p>The application runs <code>reconcile</code> with separate permission. It reads the proposal again. <a href="/products/base-registry/">Base Registry Engine</a> checks the version and applies the change only if its own rules allow it.</p>
+          </article>
+          <article>
+            <h3>Check the notice</h3>
+            <p>After the update, the application asks <a href="/products/messaging/">Registry Notifications</a> to send a notice through a provider. If the response goes missing, the application checks the original receipt without resubmitting the notice. Acceptance alone leaves delivery unconfirmed.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="channels-title">
-      <div class="section-inner">
-        <div class="section-heading">
-          <p class="eyebrow">Interfaces around the products that hold the rules</p>
-          <h2 id="channels-title">Offer the service where people already work.</h2>
-          <p>
-            A portal or staff application can call the products it needs. You can also connect an approved assistant to a configured registry task. Each product checks access when it receives a request.
-          </p>
+    <section aria-labelledby="channels-title">
+      <div class="dev-wrap">
+        <p class="dev-kicker" id="channel-map-title">Interfaces</p>
+        <h2 id="channels-title">Choose what each interface can do.</h2>
+        <div class="arch-grid">
+          <article>
+            <h3 id="contract-title">Portal or staff application</h3>
+            <p>Call the HTTP APIs directly or <a href="/clients/">use a client library</a>. Check which products your language supports. Your application tracks requests and handles failures. You can change the screens and keep the same access rules.</p>
+          </article>
+          <article>
+            <h3>Approved assistant</h3>
+            <p>In the <a href="/ai/citizen-access/">citizen access Preview</a>, Registry MCP connects an assistant to Base Registry Engine through the Model Context Protocol. The assistant can read permitted details and prepare a draft. The assistant cannot submit it. The person checks and submits the request on your site using the page that Registry Confirmation provides.</p>
+          </article>
         </div>
-
-        <figure class="channel-map" aria-labelledby="channel-map-title channel-map-caption">
-          <h3 id="channel-map-title">How an interface reaches the service</h3>
-          <div class="channel-map-grid">
-            <section aria-labelledby="experience-layer-title">
-              <p class="map-label">Experience</p>
-              <h4 id="experience-layer-title">Your chosen interface</h4>
-              <ul>
-                <li>Your existing citizen portal</li>
-                <li>Your staff casework screens</li>
-                <li>An approved assistant</li>
-              </ul>
-            </section>
-            <span class="map-arrow" aria-hidden="true">&rarr;</span>
-            <section aria-labelledby="interface-layer-title">
-              <p class="map-label">Interface</p>
-              <h4 id="interface-layer-title">A documented channel</h4>
-              <ul>
-                <li>The public HTTP contract</li>
-                <li>A released language client</li>
-                <li>Configured MCP tools</li>
-              </ul>
-            </section>
-            <span class="map-arrow" aria-hidden="true">&rarr;</span>
-            <section aria-labelledby="authority-layer-title">
-              <p class="map-label">Authority</p>
-              <h4 id="authority-layer-title">The product that owns the result</h4>
-              <ul>
-                <li>Base Registry Engine owns the records</li>
-                <li>Registry Casework owns the decisions</li>
-                <li>Evidence Gateway owns the answers</li>
-              </ul>
-            </section>
-          </div>
-          <figcaption id="channel-map-caption">
-            A portal or staff application can use the APIs of the products it connects to. The assistant shown uses Model Context Protocol (MCP) to reach a configured Base Registry Engine task.
-          </figcaption>
-        </figure>
-
+        <p id="channel-map-caption">Another service may need only a registration check. With <a href="/products/evidence-gateway/">Registry Evidence</a> it can ask for a signed answer without reading the full business record.</p>
         <Illustration
           name="requests-and-signed-answers"
-          alt="Requests come in to a Business register kept by the Business Registration Office on its own servers: from an online portal where a requester asks to register a business, a staff app where a registrar reviews, and an optional AI assistant that helps people ask for a service. The register keeps business records and runs the service steps check, review, decide and run an action. It asks the Population register of the Civil Registration Office for a signed answer, and reaches the tax authority’s existing system through a connector. Signed answers go out to a City Council permit service and a Ministry of Agriculture farmer registry, which each ask whether a business is registered, to other institutions’ systems through an API, and to a checker who scans the certificate’s QR code or reads a digital wallet credential."
-          caption="A fictional business register: a portal, a staff app and an optional assistant send requests in. Other services and systems receive signed answers, never the record."
+          alt="An applicant uses a portal to register a business. Staff review requests in their application. An optional assistant helps prepare a request. The business register checks the population register and connects to the tax system. A city council and the agriculture ministry can each ask whether a business is registered. Other systems can check signed answers by API, QR code or digital wallet."
+          caption="In this fictional business register the registration office holds the records. The council and the ministry receive signed answers."
         />
       </div>
     </section>
 
-    <section class="section section-muted" aria-labelledby="contract-title">
-      <div class="section-inner">
-        <div class="section-heading center">
-          <p class="eyebrow">Choosing the right contract</p>
-          <h2 id="contract-title">Match each interface to the task and to who is responsible.</h2>
-          <p>Each channel has a different scope. Whichever channel you use, each product still checks what the caller is allowed to do.</p>
+    <section aria-labelledby="handoff-title">
+      <div class="dev-wrap arch-split">
+        <div>
+          <p class="dev-kicker" id="proof-limit-title">Implementation</p>
+          <h2 id="handoff-title">Start with one portal request.</h2>
         </div>
-        <div class="value-grid">
-          <article>
-            <h3>Call the public product APIs</h3>
-            <p>Your application can use the public product APIs. It can also use the released Node.js and Python clients, or the Rust client built from source. Your team manages sign-in. Your team also follows each request through its steps and handles failures.</p>
-          </article>
-          <article>
-            <h3>Connect an approved assistant</h3>
-            <p>Model Context Protocol (MCP) is an open standard. It connects an approved assistant to selected tasks. The released tools for citizens can read permitted details and prepare a draft. The person then submits the draft on your institution’s own site. The assistant does not submit it. These tools can do less than the HTTP APIs.</p>
-          </article>
-          <article>
-            <h3>Registry Casework approval is not a register change</h3>
-            <p>A Registry Casework approval records a review decision. Base Registry Engine still requires its own permission before an application can change a record. That permission is independent of the approval. This means a decision does not change the register by itself.</p>
-          </article>
+        <div>
+          <p>Identify the product that owns the result and the caller allowed to request it. Plan how to recover if you lose the response. Your team or a delivery partner can adapt the screens and connect sign-in.</p>
+          <div class="arch-actions">
+            <a class="dev-button" href="https://docs.registrystack.org/start/adopt/">Review the adoption paths <Icon name="out" /></a>
+            <a class="dev-link" href={studio.pricing}>Implementation and pricing <Icon name="out" /></a>
+          </div>
         </div>
       </div>
     </section>
-
-    <section class="section" aria-labelledby="python-example-title">
-      <div class="section-inner approach-split">
-        <div class="section-heading">
-          <p class="eyebrow">Public source code example</p>
-          <h2 id="python-example-title">See how an application coordinates a record change.</h2>
-          <p>In the Python example from release v0.46.0:</p>
-          <ul class="prose-list">
-            <li>the application submits a proposal to Base Registry Engine</li>
-            <li>the application gives staff the commands to review the proposal in Registry Casework</li>
-            <li>a separately authorised caller applies the approved version</li>
-            <li>the application can also submit a notice through Registry Messaging, which asks a provider to send a message</li>
-          </ul>
-          <p>The application tracks the steps and handles retries. Each product checks the credentials presented to it. Each product also applies its own rules.</p>
-          <a class="inline-cta" href={pythonExampleHref}>Inspect the v0.46.0 Python reference application <span aria-hidden="true">&rarr;</span></a>
-        </div>
-        <div class="editorial-callout" aria-labelledby="proof-limit-title">
-          <h3 id="proof-limit-title">Who builds the interface?</h3>
-          <p>Your own team or a delivery partner can do this work, or we can do it for you. The work is to build or adapt the screens, connect sign-in and implement recovery when a request fails. Agree this work in the implementation scope.</p>
-        </div>
-      </div>
-    </section>
-
-    <DocsHandoff
-      eyebrow="For your technical team"
-      heading="Choose the smallest set of products and the interface your service needs."
-      body="Review the maintained adoption paths. Then define the user journey and the credentials in the implementation scope. Define the product boundaries and the recovery work there too."
-      primaryLabel="Review the adoption paths"
-      primaryHref={adoptionDocsHref}
-      emphasis="docs"
-    />
-  </main>
-
-  <SiteFooter />
-</Base>
-
-<style>
-  .channel-map {
-    background: var(--registry-paper);
-    border: 1px solid var(--registry-paper-rule);
-    margin: 0;
-    padding: clamp(24px, 5vw, 48px);
-  }
-
-  .channel-map > h3 {
-    font-size: var(--type-2xl);
-    line-height: 1.35;
-    margin-bottom: 28px;
-  }
-
-  .channel-map-grid {
-    align-items: stretch;
-    display: grid;
-    gap: 18px;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  }
-
-  .channel-map-grid section {
-    background: var(--registry-white);
-    border-top: 3px solid var(--registry-blue);
-    padding: 24px;
-  }
-
-  .channel-map-grid h4 {
-    font-size: var(--type-xl);
-    line-height: 1.35;
-    margin: 6px 0 14px;
-  }
-
-  .map-label {
-    color: var(--registry-blue);
-    font: 700 var(--type-2xs)/1.5 var(--registry-mono);
-    letter-spacing: 0.08em;
-    margin: 0;
-    text-transform: uppercase;
-  }
-
-  .channel-map-grid ul {
-    line-height: 1.6;
-    margin-bottom: 0;
-    padding-left: 1.2rem;
-  }
-
-  .channel-map-grid li + li {
-    margin-top: 8px;
-  }
-
-  .map-arrow {
-    align-self: center;
-    color: var(--registry-red);
-    font: 700 var(--type-2xl)/1 var(--registry-mono);
-  }
-
-  .channel-map figcaption {
-    color: var(--registry-muted);
-    font-size: var(--type-sm);
-    line-height: 1.6;
-    margin-top: 24px;
-  }
-
-  @media (max-width: 920px) {
-    .channel-map-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .map-arrow {
-      justify-self: center;
-      transform: rotate(90deg);
-    }
-  }
-</style>
+  </Architecture>
+</Developer>

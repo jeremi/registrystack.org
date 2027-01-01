@@ -1,0 +1,132 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { quickstart } from '../../../data/quickstart';
+import PreviewGuide from '../PreviewGuide.astro';
+import Permit from './Permit.astro';
+import CodeBlock from '../../learn/CodeBlock.astro';
+import Icon from '../../Icon.astro';
+import { docs } from '../../../data/developer';
+import { approvalInputs as approvalInputsEn, earlyEndings, permitCommands, permitRuns } from '../../../data/flow-guide';
+import { approvalInputs as approvalInputsFr } from '../../../data/fr/flow-guide';
+
+type Props = Omit<ComponentProps<typeof PreviewGuide>, 'productKey'>;
+
+const applicationInput = '<flow:input name="application" from="read.application"/>\n';
+const approvalPrefix = '<flow:input name="approval" from="';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const approvalInputs = locale === 'fr' ? approvalInputsFr : approvalInputsEn;
+---
+<PreviewGuide
+  productKey="flow"
+  {...Astro.props}
+>
+  <Permit slot="hero" />
+
+  <section id="walkthrough" aria-labelledby="proof-title">
+    <div class="dev-wrap dev-section split">
+      <div>
+        <p class="dev-kicker">{t('Permit procedure · Simulation', 'Demande d’autorisation · Simulation')}</p>
+        <h2 id="proof-title">{t('Which value proves approval?', 'Qu’est-ce qui prouve l’accord de l’agent ?')}</h2>
+        <p class="dev-lead">{t('The register needs both the application and proof of the decision. Try sending the application reference for both.', 'Le registre a besoin de la demande et d’un justificatif de la décision. Essayez de fournir la référence de la demande dans les deux cas.')}</p>
+        <p>{t('In the ', 'Dans la tâche ')}<strong lang="en">Register permit</strong>{t(' task, change the source of ', ', changez la source de ')}<code>issue.approval</code>{t('. The offline checker can spot a mistake before you connect any services.', '. Le vérificateur peut repérer une erreur hors ligne, avant de connecter les services.')}</p>
+      </div>
+      <figure id="proof-map" data-switch data-initial="application">
+        <figcaption><Icon name="file" size={17} /> permits/processes/issue.bpmn</figcaption>
+        <div class="switch" data-controls hidden role="group" aria-label={t('Source of the approval input', 'Source du justificatif d’approbation')}>
+          {approvalInputs.map(({ id, label }) => (
+            <button type="button" data-choice={id} aria-controls={'proof-' + id}>{label}</button>
+          ))}
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          {approvalInputs.map(({ id, from, error, detail }) => (
+            <div id={'proof-' + id} data-pane={id}>
+              <pre><code>{applicationInput}<span>{approvalPrefix}<b>{from}</b>"/&gt;</span></code></pre>
+              <div class="finding">
+                <strong>{error ? <><samp>{error}</samp>{t(' at ', ' à ')}<code>/issue/approval</code></> : t('Approval source accepted', 'Source du justificatif acceptée')}</strong>
+                <p>{detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="try-it" aria-labelledby="test-title">
+    <div class="dev-wrap dev-section split">
+      <div>
+        <p class="dev-kicker">{t('Offline exercise', 'Exercice hors ligne')}</p>
+        <h2 id="test-title">{t('Run the five permit examples.', 'Testez les cinq scénarios.')}</h2>
+        <p class="dev-lead">{t('The permit starter simulates the replies from each service. A refusal passes the test when the procedure stops where it should. No permit is issued.', 'Le projet simule les réponses de chaque service. En cas de refus, le test réussit si la procédure s’arrête à l’étape prévue. Aucune autorisation n’est délivrée.')}</p>
+        <p>{t('Start with a ', 'Commencez par une ')}<a href={l('/get-started/#launcher')}>{t('new installation of rstack ', 'nouvelle installation de rstack ')}{quickstart.release}</a>{t('. Run ', '. Lancez ')}<code>rstack install flow</code>{t(' to install the checker and both hosts. Test the example in an empty directory without a database or service credentials.', ' pour installer le vérificateur et les deux programmes d’exécution. Testez l’exemple dans un dossier vide. Aucune base de données ni aucun identifiant de connexion ne sont nécessaires.')}</p>
+        <p>{t('Try the incorrect mapping above. Run ', 'Reproduisez l’erreur ci-dessus. Lancez ')}<code>rstack flow check permits</code>{t(' to find the error. Restore ', ' pour la repérer. Rétablissez ')}<code>review.receipt</code>{t(' and run ', ' puis relancez ')}<code>rstack flow test permits</code>{t(' again.', '.')}</p>
+      </div>
+      <CodeBlock label={t('Permit starter', 'Demande d’autorisation')} text={permitCommands}>
+        <h3>{t('Expected endings', 'Résultats attendus')}</h3>
+        <dl>
+          {[...permitRuns, ...earlyEndings].map(({ file, end }) => (
+            <div><dt>{file}</dt><dd>{end}</dd></div>
+          ))}
+        </dl>
+        <p>{t('The last two examples stop before review. The fee calculation needs more information or has no matching rate.', 'Dans les deux derniers cas, la procédure s’arrête avant l’examen du dossier. Il manque des informations pour calculer les frais ou aucun tarif ne correspond.')}</p>
+      </CodeBlock>
+    </div>
+  </section>
+
+  <section aria-labelledby="office-title">
+    <div class="dev-wrap dev-section split">
+      <div>
+        <p class="dev-kicker">{t('Connected services', 'Services connectés')}</p>
+        <h2 id="office-title">{t('Who can issue the permit?', 'Qui peut délivrer l’autorisation ?')}</h2>
+        <p class="dev-lead"><a href={l('/products/casework/')}>Registry Casework</a>{t(' records the officer’s decision. Flow passes the receipt to ', ' enregistre la décision de l’agent. Flow transmet le justificatif à ')}<a href={l('/products/base-registry/')}>Base Registry Engine</a>{t('. The register checks the request and owns the change.', '. Le registre vérifie la demande et décide s’il peut appliquer la modification.')}</p>
+        <a class="dev-link" hreflang="en" href={docs + 'configure/flow/'}>{t('Adapt a licence renewal', 'Adapter une procédure de renouvellement (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+      <div class="new-project">
+        <h3>{t('Starting a new Flow project', 'Démarrer un projet Flow')}</h3>
+        <p>{t('Registry Flow is a preview for one office. Its formats, API and clients may change in any release. Use a fresh database and keep development runs separate.', 'Registry Flow est disponible en préversion pour les procédures d’un seul service. Ses formats, son API et ses clients peuvent changer à chaque version. Utilisez une base de données neuve et isolez vos essais de développement.')}</p>
+        <p>{t('Keep existing Coordinator cases on their original installation. Flow cannot migrate or resume them.', 'Gardez les dossiers Coordinator sur leur installation d’origine. Flow ne peut ni les migrer ni reprendre leur traitement.')}</p>
+      </div>
+    </div>
+  </section>
+</PreviewGuide>
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.1fr); align-items: center; gap: 30px 6%; }
+  h2, h3, p, figure, dl, dd { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  h2 + p, p + p, h3 + p { margin-top: 14px; text-wrap: pretty; }
+  p a { color: #a8caff; text-decoration: underline; text-underline-offset: .2em; }
+  code, p strong { color: var(--dev-text); }
+  figure, #try-it :global(figure) { overflow: hidden; min-width: 0; background: #070b13; border: 1px solid #405578; border-radius: 12px; }
+  figcaption { padding: 14px 5%; display: flex; gap: 10px; align-items: center; color: #c7d7f0; font: .86rem/1.5 var(--dev-mono); background: var(--dev-panel); }
+  figcaption :global(svg) { flex-shrink: 0; color: var(--dev-blue); }
+  .switch { display: grid; grid-template-columns: 1fr 1fr; }
+  button { font: 600 1rem/1.4 var(--registry-font); min-height: 48px; padding: 8px; color: #c6d9fc; border-bottom: 2px solid #304259; }
+  button:hover, button[aria-pressed=true] { background: #132d5f; border-color: var(--dev-blue); color: white; }
+  button:focus-visible { outline-offset: -4px; }
+  pre, #try-it :global(figure pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre { font-size: .91rem; padding: 22px 5%; line-height: 1.8; }
+  pre code { color: #a9bedf; }
+  pre span { color: var(--dev-text); }
+  pre b, .finding strong { color: #ffb1a3; }
+  #proof-receipt :is(b, strong) { color: var(--dev-green); }
+  .finding { border-top: 1px dashed #405578; padding: 16px 5% 20px; background: #0a1324; }
+  .finding strong { font-size: .96rem; }
+  .finding p, #try-it :global(figure) p { font-size: .96rem; margin-top: 6px; }
+  #try-it { background: radial-gradient(ellipse at 86% 32%, #112d60, transparent 70%), #091323; border-block: 1px solid var(--dev-line); }
+  #try-it h3 { font-size: 1.05rem; letter-spacing: -.02em; }
+  dl { margin-block: 10px; }
+  dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 5px 0; color: #c6d9fc; font: .87rem/1.5 var(--dev-mono); }
+  dd { color: var(--dev-green); }
+  .dev-link { margin-top: 12px; }
+  .new-project { border-left: 3px solid #507ac8; padding-left: 5%; }
+  @media (max-width: 880px) { .split { grid-template-columns: minmax(0,1fr); } }
+  @media (max-width: 510px) {
+    figcaption, pre { font-size: .8rem; }
+    button { font-size: .9rem; }
+    dl div { display: block; font-size: .82rem; }
+  }
+</style>

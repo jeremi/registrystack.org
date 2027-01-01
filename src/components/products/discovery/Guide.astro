@@ -1,0 +1,173 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { quickstart } from '../../../data/quickstart';
+import { releaseSource } from '../../../data/product-overview';
+import { Code } from 'astro:components';
+import PreviewGuide from '../PreviewGuide.astro';
+import Match from './Match.astro';
+import CodeBlock from '../../learn/CodeBlock.astro';
+import Icon from '../../Icon.astro';
+import { attempts, listing, local, resolvePath, searchPath } from '../../../data/discovery-guide';
+
+type Props = Omit<ComponentProps<typeof PreviewGuide>, 'productKey'>;
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+
+const steps = [
+  {
+    id: 'resolve', label: t('1. Resolve the requirement', '1. Identifier le justificatif'),
+    request: 'POST ' + resolvePath, response: { alternatives: attempts[0].alternatives },
+    note: t('The operator’s rule requires an exact match on jurisdiction. Here one evidence type meets the requirement.', 'La règle de l’opérateur exige que le territoire corresponde exactement. Ici, un seul type de justificatif convient.'),
+    excerpt: t('Response · Selected fields', 'Extrait de la réponse'),
+  },
+  {
+    id: 'find', label: t('2. Find the provider', '2. Trouver un organisme'),
+    request: 'GET ' + searchPath, response: listing,
+    note: t('This search filters by evidence type alone. One provider advertises that type. Check the jurisdictions it serves before you select it.', 'Cette recherche filtre uniquement par type de justificatif. Un organisme le propose. Avant de le choisir, vérifiez quels territoires il couvre.'),
+    excerpt: t('First item · Selected fields', 'Extrait du premier résultat'),
+  },
+];
+---
+<PreviewGuide
+  productKey="discovery"
+  {...Astro.props}
+>
+  <Match slot="hero" />
+
+  <section id="walkthrough" aria-labelledby="lookup-title">
+    <div class="dev-section dev-wrap split">
+      <div>
+        <p class="dev-kicker">{t('Discovery API · Simulated example', 'API de Discovery · Simulation')}</p>
+        <h2 id="lookup-title">{t('Find a provider in two API calls.', 'Trouvez un organisme en deux appels à l’API.')}</h2>
+        <p class="dev-lead">{t('Your application needs proof that someone is an adult. Ask which type of evidence counts in this jurisdiction. Then look for a service that offers it.', 'Votre application doit vérifier qu’une personne est majeure. Demandez quel type de justificatif est accepté sur ce territoire. Recherchez ensuite un service qui le fournit.')}</p>
+        <p>{t('Your application checks whether to trust the provider each time. It calls the provider directly with its own credentials. The provider authorises each request.', 'À chaque utilisation, votre application vérifie si elle peut faire confiance à l’organisme. Elle le contacte directement avec ses propres identifiants. L’organisme contrôle chaque demande d’accès.')}</p>
+        <a class="dev-link" href={l('/products/evidence-gateway/')}>{t('See how Registry Evidence authorises a check', 'Voir comment Registry Evidence autorise une vérification')} <Icon name="arrow" size={16} /></a>
+      </div>
+      <div data-switch data-initial="resolve">
+        <div data-controls hidden role="group" aria-label={t('Inspect the two Discovery requests', 'Examiner les deux requêtes à Discovery')}>
+          {steps.map(step => (
+            <button type="button" data-choice={step.id} aria-controls={'query-' + step.id}>{step.label}</button>
+          ))}
+        </div>
+        {steps.map(step => (
+          <div data-pane={step.id} id={'query-' + step.id}>
+            <h3>{step.label}</h3>
+            <div class="exchange">
+              <p class="request">
+                <code>{step.request}</code>
+                {step.id === 'resolve' && <code>{JSON.stringify(attempts[0].request)}</code>}
+              </p>
+              <p>{step.excerpt}</p>
+              <Code code={JSON.stringify(step.response, null, 2)} lang="json" theme="github-dark" />
+            </div>
+            <p class="note">{step.note}</p>
+            {step.id === 'find' && (
+              <details>
+                <summary>{t('What can the application save?', 'Que peut conserver l’application ?')}</summary>
+                <p>{t('Save the ', 'Conservez ')}<code>recordId</code>{t(' and ', ' et ')}<code>bindingId</code>{t(' with the ', ' avec ')}<code>catalogRevision</code>{t(' and ', ' et ')}<code>mappingRevision</code>{t('. This selection grants no access. Review changes to the endpoint or evidence type before renewing it.', '. Ce choix ne donne aucun droit d’accès. Avant de le renouveler, vérifiez si l’adresse de l’API ou le type de justificatif a changé.')}</p>
+              </details>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="try-it" aria-labelledby="index-title">
+    <div class="dev-section dev-wrap">
+      <div class="split">
+        <div>
+          <p class="dev-kicker">{t('Local exercise', 'Exercice en local')} · {quickstart.release}</p>
+          <h2 id="index-title">{t('Search after the source goes offline.', 'Interrogez l’index une fois la source hors ligne.')}</h2>
+        </div>
+        <div>
+          <p>{t('Start with a ', 'Commencez par une ')}<a href={l('/get-started/#launcher')}>{t('new installation of rstack ', 'nouvelle installation de rstack ')}{quickstart.release}</a>{t(' and run ', ' puis lancez ')}<code>rstack install discovery</code>.</p>
+          <p>{t('Open two terminals at the root of the ', 'Ouvrez deux terminaux à la racine du code source de ')}<a hreflang="en" href={releaseSource}>Registry Stack {quickstart.release}{t(' source tree', ' (en anglais)')}</a>{t('. You need Python 3 and curl. Keep ports ', '. Vous avez besoin de Python 3 et de curl. Laissez les ports ')}<code>38090</code>{t(' and ', ' et ')}<code>38080</code>{t(' free.', ' libres.')}</p>
+        </div>
+      </div>
+      <ol>
+        <li class="split">
+          <div>
+            <h3>{t('1. Serve the example description', '1. Publier la description d’exemple en local')}</h3>
+            <p>{t('The tutorial’s ', 'Le fichier ')}<code>origins.yaml</code>{t(' approves one local source. This server makes the fictional provider’s description available at ', ' du tutoriel autorise une seule source locale. Ce serveur publie la description de l’organisme fictif à l’adresse ')}<code>{listing.originUrl}</code>.</p>
+          </div>
+          <CodeBlock label="Terminal 1 · Source" text={local.source} />
+        </li>
+        <li class="split">
+          <div>
+            <h3>{t('2. Build and serve the index', '2. Créer l’index et le mettre à disposition')}</h3>
+            <p>{t('The check runs offline. Expect ', 'La vérification s’effectue hors ligne. Elle affiche ')}<code>valid origins=1 mappings=1</code>{t(' and a warning about the local address. Packaging reads the description once. Discovery then serves that copy without a database.', ' et un avertissement sur l’adresse locale. Lors de la création de l’index, Discovery lit la description une seule fois. Il met ensuite cette copie à disposition sans base de données.')}</p>
+            <p>{t('Wait for the index to start. Press ', 'Attendez le démarrage de l’index. Appuyez sur ')}<kbd>Ctrl+C</kbd>{t(' in terminal 1 to stop the source. Leave terminal 2 running.', ' dans le terminal 1 pour arrêter la source. Laissez tourner le terminal 2.')}</p>
+          </div>
+          <CodeBlock label="Terminal 2 · Index" text={local.index} />
+        </li>
+        <li class="split">
+          <div>
+            <h3>{t('3. Find the age check', '3. Trouver qui peut vérifier l’âge')}</h3>
+            <p>{t('Expect one alternative for adult status, then one service with ', 'Vous obtenez un justificatif possible pour la majorité, puis un service dont le champ ')}<code>endpointUrl</code>{t(' set to ', ' vaut ')}<code>{listing.endpointUrl}</code>{t('. The query still works because it reads the packaged index.', '. La recherche fonctionne toujours car elle utilise la copie intégrée à l’index.')}</p>
+            <p>{t('Press ', 'Appuyez sur ')}<kbd>Ctrl+C</kbd>{t(' in terminal 2 to stop Discovery.', ' dans le terminal 2 pour arrêter Discovery.')}</p>
+          </div>
+          <CodeBlock label="Terminal 1 · Application" text={local.query} />
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="fit" class="dev-section dev-wrap split" aria-labelledby="source-title">
+    <div>
+      <p class="dev-kicker">{t('Other sources', 'Autres sources')}</p>
+      <h2 id="source-title">{t('Already publish a data catalogue?', 'Vous publiez déjà un catalogue de données ?')}</h2>
+    </div>
+    <div>
+      <p>{t('Keep your DCAT 3 catalogue or generate one with ', 'Conservez votre catalogue DCAT 3 ou créez-en un avec ')}<a href={l('/products/manifest/')}>Registry Manifest</a>{t('. Approve the catalogue URL under ', '. Approuvez l’adresse du catalogue avec ')}<code>profile: dcat-jsonld</code>{t('. Rebuild the index and restart Discovery when a description changes.', '. Quand une description change, recréez l’index et redémarrez Discovery.')}</p>
+      <p>{t('Use ', 'Utilisez ')}<code>GET /v1/catalog</code>{t(' to find data services. For the Evidence search above, the operator uses ', ' pour trouver des services de données. Pour la recherche de justificatifs ci-dessus, l’opérateur utilise ')}<code>profile: registry-discovery-v1</code>{t(' to index the provider descriptions.', ' pour indexer les descriptions des organismes.')}</p>
+    </div>
+  </section>
+</PreviewGuide>
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: 30px 6%; }
+  h2, h3, p, ol { margin: 0; }
+  p + p, h2 + p, h3 + p, .dev-link { margin-top: 16px; }
+  .dev-lead { text-wrap: pretty; }
+  p a, details a { text-decoration: underline; text-underline-offset: .2em; color: #b6d2ff; }
+  p code, kbd { color: var(--dev-text); }
+  [data-controls] { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-bottom: 14px; }
+  button {
+    min-height: 46px; padding: 8px; border: 1px solid #385684; border-radius: 8px;
+    background: #0c1d3c; color: var(--dev-muted); font: 600 .96rem/1.35 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  [data-pane] h3 { margin-bottom: 14px; }
+  [data-active] h3 { display: none; }
+  [data-pane] + [data-pane] { margin-top: 26px; }
+  [data-active] [data-pane] { margin-top: 0; }
+  .exchange { background: #070b13; border: 1px solid #405578; border-radius: 12px; }
+  .exchange p { padding: 0 4%; font: .81rem/1.55 var(--dev-mono); }
+  .exchange .request { background: var(--dev-panel); padding-block: 15px; border-bottom: 1px solid var(--dev-line); border-radius: 12px 12px 0 0; }
+  .request code { font-size: .94rem; color: #acccff; }
+  .request code + code { display: block; margin-top: 8px; color: var(--dev-text); font-size: .865rem; }
+  .exchange :global(pre) {
+    padding: 10px 4% 18px; background: none !important; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .note { font-size: 1rem; margin-top: 14px; }
+  #try-it {
+    background: radial-gradient(ellipse at 86% 32%, #112d60, transparent 70%), linear-gradient(142deg, #0b1c3c, #091323);
+    border-block: 1px solid #2a4169;
+  }
+  details { margin-top: 8px; font-size: .96rem; }
+  summary { color: #b6d2ff; font-weight: 600; padding-block: 10px; }
+  ol { padding: 0; list-style: none; }
+  li { border-top: 1px solid #34517d; margin-top: 32px; padding-top: 32px; }
+  li p { font-size: 1rem; }
+  #try-it :global(figure) { border-radius: 12px; border-color: #406295; }
+  #try-it :global(figcaption) { border-radius: 12px 12px 0 0; }
+  #try-it :global(figure pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 860px) {
+    .split { grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
+    button { font-size: .88rem; }
+  }
+</style>

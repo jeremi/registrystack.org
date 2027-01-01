@@ -1,0 +1,65 @@
+---
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { productGuides } from '../../../data/product-guides';
+import { catalogue } from '../../../data/product-overview';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const guide = productGuides(locale)['evidence-gateway'];
+const evidence = catalogue.find(part => part.key === 'evidence-gateway')!;
+---
+<section id="fit" aria-labelledby="fit-title" class="dev-section">
+  <div class="dev-wrap">
+    <div>
+      <p class="dev-kicker">{t('Integration', 'Intégration')}</p>
+      <h2 id="fit-title">{t('Who decides whether to accept the plan?', 'Qui décide d’accepter le plan ?')}</h2>
+      <p class="dev-lead">{t('The planning office makes that decision. The signature lets it check who issued the answer and whether it changed.', 'La décision revient au service de l’urbanisme. La signature lui permet de vérifier qui a émis la réponse et de détecter toute modification.')}</p>
+      <p>{t('Connect your own API or use', 'Connectez votre propre API ou utilisez')} <a href={localizedPath('/products/base-registry/', locale)}>Base Registry Engine</a>{t('. Give Registry Evidence permission to read the fields it needs. The register owner remains responsible for their accuracy.', '. Autorisez Registry Evidence à lire les champs nécessaires. Le responsable du registre veille à l’exactitude de ces données.')}</p>
+      <p>{t('In the licence example,', 'Dans cet exemple, un agent propose de lever la suspension.')} <a href={localizedPath('/products/casework/', locale)}>Registry Casework</a> {t('records the review decision. Only the register can apply the change.', 'enregistre la décision d’une collègue. Seul le registre peut appliquer la modification.')}</p>
+      <a class="dev-link" href={localizedPath('/products/#service-example', locale)}>{t('Follow the licence through the components', 'Suivre l’autorisation d’un composant à l’autre')} <Icon name="arrow" size={16} /></a>
+    </div>
+    <div class="next">
+      <h3>{t('Try a different question', 'Essayer une autre question')}</h3>
+      <p>{t('Check whether an applicant is at least 18 without receiving their date of birth.', 'Vérifiez si une personne a au moins 18 ans sans recevoir sa date de naissance.')}</p>
+      <div class="links">
+        <a class="dev-button" href={evidence.tutorial} hreflang={english}>{t('Try the age check', 'Vérifier l’âge (en anglais)')} <Icon name="out" size={16} /></a>
+        <a class="dev-link" href={localizedPath('/examples/#midnight', locale)}>{t('Test the age check at midnight', 'Tester la règle d’âge à minuit')} <Icon name="arrow" size={16} /></a>
+      </div>
+      <h3>{t('Connect and deploy', 'Connexion et déploiement')}</h3>
+      <nav aria-label={t('Registry Evidence developer guides', 'Guides techniques de Registry Evidence')}>
+        <a href="https://docs.registrystack.org/tutorials/connect-an-institution-source/" hreflang={english}>{t('Connect a source API', 'Connecter l’API d’un registre (en anglais)')} <Icon name="out" size={16} /></a>
+        <a href={evidence.reference} hreflang={english}>{t('API reference', 'Référence de l’API (en anglais)')} <Icon name="out" size={16} /></a>
+        <a href="https://docs.registrystack.org/tutorials/build-and-deploy-evidence-project/" hreflang={english}>{t('Build and check a deployment package', 'Préparer et vérifier le paquet de déploiement (en anglais)')} <Icon name="out" size={16} /></a>
+        <a href={guide.operations} hreflang={english}>{t('Run the package with Docker Compose', 'Lancer le paquet avec Docker Compose (en anglais)')} <Icon name="out" size={16} /></a>
+      </nav>
+      <p class="requirement">{t('The Docker Compose guide requires a running Transit signing proxy.', 'Pour suivre le guide Docker Compose, vous devez disposer d’un proxy de signature Transit en service.')}</p>
+    </div>
+  </div>
+</section>
+<style>
+  #fit { background: radial-gradient(ellipse at 75% 65%, #10234a, transparent 70%); }
+  .dev-wrap { display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 7%; }
+  h2, h3, p { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  p:not([class]), .dev-lead { margin-top: 14px; text-wrap: pretty; }
+  p:not([class]) { font-size: 1.02rem; }
+  p a { color: #a8caff; text-decoration: underline; text-underline-offset: .2em; }
+  p a:hover { color: white; }
+  p + .dev-link { margin-top: 12px; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 20px 0 30px; }
+  .links a { font-size: .96rem; }
+  nav { margin-top: 12px; }
+  nav a {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-block: 10px; min-height: 46px; border-bottom: 1px solid #304873; font-size: 1rem; font-weight: 600;
+  }
+  nav a:hover { text-decoration: underline; text-underline-offset: .22em; }
+  nav :global(svg) { flex-shrink: 0; }
+  .requirement { margin-top: 12px; font-size: .92rem; }
+  @media (max-width: 860px) {
+    .dev-wrap { grid-template-columns: minmax(0, 1fr); }
+    .next { border-top: 1px solid #304873; padding-top: 28px; }
+  }
+</style>

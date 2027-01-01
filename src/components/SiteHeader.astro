@@ -1,142 +1,195 @@
 ---
-// Shared top navigation for every marketing page. Marketing is organized by
-// the register a team keeps, then the products; implementation detail lives
-// in the docs.
-// The page's locale comes from its path: under /fr/ the labels are French and
-// internal links go to the French page where one exists. Entries that stay in
-// English carry an `fr` label ending "(en anglais)".
-import { products } from '../data/products';
-import { products as productsFr } from '../data/fr/products';
-import { solutionAreas } from '../data/solutions';
-import { solutionAreas as solutionAreasFr } from '../data/fr/solutions';
-import { contactHref } from '../data/contact';
+import Icon from './Icon.astro';
+import SiteSearch from './SiteSearch.astro';
+import { platformParts } from '../data/platform';
+import { buildNavigation, repository } from '../data/developer';
 import { englishHreflang, hasFrenchPage, localeForPath, localizedPath, translator } from '../i18n';
-const { current } = Astro.props;
+
 const pathname = Astro.url.pathname;
 const locale = localeForPath(pathname);
-const isFrench = locale === 'fr';
 const t = translator(locale);
 const l = (href: string) => localizedPath(href, locale);
-const areas = isFrench ? solutionAreasFr : solutionAreas;
-const registerFamilies = areas.filter((area) => area.kind === 'register-family');
-const crossCutting = areas.filter((area) => area.kind === 'cross-cutting');
-
-// AI for public services opens with its overview, then one entry per use in
-// the order the overview presents them.
-const aiEntries = [
-  { href: '/ai/service-design/', label: 'Service design', intent: 'Prepare a brief and test a prototype', key: 'ai-service-design',
-    fr: 'Conception du service', frIntent: 'Préparer une note de cadrage et tester un prototype' },
-  { href: '/customization/', label: 'Implementation', intent: 'Adapt a service to your rules', key: 'customization',
-    fr: 'Mise en œuvre', frIntent: 'Adapter un service à vos règles' },
-  { href: '/ai/citizen-access/', label: 'Citizen access', intent: 'Help people prepare a request', key: 'ai-citizen-access',
-    fr: 'Accès des citoyens', frIntent: 'Aider les personnes à préparer une demande' },
+const [overview, ...links] = buildNavigation(locale);
+const productEntries = [
+  ...platformParts.map(part => ({ name: part.name, href: part.href, intent: part[locale] })),
+  { name: 'Service Builder', href: '/products/studio/', intent: t('Design a service with your team', 'Concevoir un service en équipe') },
 ];
-const links = [
-  { href: '/pricing/', label: 'Implementation and pricing', key: 'pricing', fr: 'Mise en œuvre et tarifs' },
-  { href: 'https://docs.registrystack.org/', label: 'Docs', key: 'docs', fr: 'Documentation (en anglais)' },
+const current = (href: string) => pathname === href ? 'page' : undefined;
+const productPage = pathname.startsWith(overview.href);
+const tools = [
+  { href: '/examples/#models', label: t('Marketplace models', 'Modèles du catalogue') },
+  { href: '/self-hosting/', label: t('Self-hosting', 'Auto-hébergement') },
 ];
-const evaluationLinks = [
-  { href: 'https://marketplace.registrystack.org/', label: 'Configuration marketplace', key: 'starters', fr: 'Catalogue de configurations (en anglais)' },
-  { href: '/#developers', label: 'Developer tutorials', key: 'developers', fr: 'Tutoriels pour les développeurs' },
-  { href: 'https://docs.registrystack.org/', label: 'Documentation', key: 'docs', fr: 'Documentation (en anglais)' },
+
+const project = [
+  { href: l('/community/'), label: t('Community overview', 'Communauté') },
+  { href: l('/community/#contribute'), label: t('Contribute', 'Contribuer') },
+  { href: '/blog/', label: t('Field notes', 'Articles (en anglais)') },
+  { href: repository + '/releases', label: t('Releases', 'Versions (en anglais)') },
+  { href: repository + '/issues', label: t('GitHub issues', 'Tickets GitHub (en anglais)') },
 ];
-// French entries that lead to an English page say so to assistive technology
-// as well as in their label.
-const englishTarget = (href: string) => englishHreflang(href, locale);
 
-const onSolutionPage = current === 'solutions' || current === 'local-government' || solutionAreas.some((area) => area.key === current);
-const onProductPage = current === 'products' || current === 'studio' || current === 'starters' || products.some((product) => product.key === current);
-const inAiSection = /^(\/fr)?\/ai\//.test(pathname) || aiEntries.some((entry) => entry.key === current);
-// The flagship products lead the menu; the data order is otherwise kept.
-const productEntries = [...(isFrench ? productsFr : products)].sort((a, b) => Number(b.featured) - Number(a.featured));
-
-// The language switch leads to the same page in the other language. An
-// English page with no French version leads to the French home page, and
-// says so; there is no automatic redirect by browser language.
-const samePageInFrench = hasFrenchPage(pathname);
-const languageSwitch = isFrench
-  ? { href: localizedPath(pathname, 'en'), lang: 'en', label: 'English', ariaLabel: 'Read this page in English' }
-  : samePageInFrench
-    ? { href: localizedPath(pathname, 'fr'), lang: 'fr', label: 'Français', ariaLabel: 'Lire cette page en français' }
-    : { href: '/fr/', lang: 'fr', label: 'Français', ariaLabel: 'Accueil du site en français' };
+// Use the equivalent page where one exists, otherwise offer the French home.
+const languageSwitch = locale === 'fr'
+  ? { href: localizedPath(pathname, 'en'), lang: 'en', label: 'Read this page in English' }
+  : { href: hasFrenchPage(pathname) ? localizedPath(pathname, 'fr') : '/fr/', lang: 'fr',
+      label: hasFrenchPage(pathname) ? 'Lire cette page en français' : 'Accueil du site en français' };
 ---
-
 <a class="skip-link" href="#main-content">{t('Skip to main content', 'Aller au contenu principal')}</a>
 <header class="site-header">
-  <a class="brand" href={l('/')} aria-label={t('Registry Stack home', 'Accueil de Registry Stack')}>
-    <span class="brand-mark" aria-hidden="true">RS</span>
-    <span>Registry Stack</span>
-  </a>
-  <nav class="top-nav" aria-label={t('Main navigation', 'Navigation principale')}>
-    <details class="nav-group" name="main-navigation">
-      <summary aria-current={onSolutionPage ? 'page' : undefined}>Solutions</summary>
-      <div class="nav-group-panel">
-        <a href={l('/solutions/')} aria-current={current === 'solutions' ? 'page' : undefined}>
-          <span class="nav-entry-name">{t('All solutions', 'Toutes les solutions')}</span>
-          <span class="nav-entry-blurb">{t('For national, regional and local government', 'Pour les administrations nationales, régionales et locales')}</span>
+  <div class="header-inner">
+    <a class="brand" href={l('/')} aria-label={t('Registry Stack home', 'Accueil de Registry Stack')}>
+      <span class="brand-mark" aria-hidden="true">RS</span><span>Registry Stack</span>
+    </a>
+    <nav class="top-nav" aria-label={t('Main navigation', 'Navigation principale')}>
+      <details class="nav-group">
+        <summary aria-current={productPage ? 'location' : undefined}>
+          <span class="nav-wide">{overview.label}<svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="m2 3 4 4 4-4"/></svg></span>
+          <span class="nav-compact"><span class="nav-label">Menu</span><svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M1 5h18M1 13h18"/></svg></span>
+        </summary>
+        <div class="nav-group-panel">
+          <a href={overview.href} aria-current={current(overview.href)}>{t('All products', 'Tous les produits')} <Icon name="arrow" /></a>
+          <div class="nav-compact menu-pages">
+            {links.map(link => (
+              <a href={link.href} hreflang={englishHreflang(link.href,locale)} aria-current={current(link.href)}>
+                {link.label}{link.href.startsWith('https:') && <Icon name="out" size={15}/>}
+              </a>
+            ))}
+          </div>
+          <div class="menu-products catalogue">
+            {productEntries.map(product => (
+              <a href={l(product.href)} hreflang={englishHreflang(product.href, locale)} aria-current={current(l(product.href))}>
+                <strong>{product.name}</strong><span>{product.intent}{englishHreflang(product.href, locale) && ' (en anglais)'}</span>
+              </a>
+            ))}
+          </div>
+          {tools.map(tool => <a href={l(tool.href)} aria-current={current(l(tool.href))}>{tool.label}<Icon name="arrow" size={16} /></a>)}
+        </div>
+      </details>
+      {links.map(link => link.href === l('/community/') ? (
+        <details class="community-menu nav-wide">
+          <summary aria-current={current(link.href)}>{link.label}<svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="m2 3 4 4 4-4"/></svg></summary>
+          <div class="nav-group-panel">
+            {project.map(entry => <a href={entry.href} hreflang={englishHreflang(entry.href,locale)} aria-current={current(entry.href)}>
+              {entry.label}<Icon name={entry.href.startsWith('https:') ? 'out' : 'arrow'} size={15}/>
+            </a>)}
+          </div>
+        </details>
+      ) : (
+        <a class:list={['nav-wide', { 'nav-github': link.href === repository }]} href={link.href}
+          hreflang={englishHreflang(link.href,locale)} aria-current={current(link.href)}>
+          {link.href === repository && <Icon name="github" size={18} />}
+          <span>{link.href === repository ? 'GitHub' : link.label}</span>
+          {link.href.startsWith('https:') && link.href !== repository && <Icon name="out" size={13} />}
         </a>
-        <hr class="nav-group-rule" />
-        {registerFamilies.map((area) => (
-          <a href={l(area.slug)} aria-current={current === area.key ? 'page' : undefined}>
-            <span class="nav-entry-name">{area.name}</span>
-            <span class="nav-entry-blurb">{area.intent}</span>
-          </a>
-        ))}
-        <hr class="nav-group-rule" />
-        <p class="nav-group-label">{t('Shared capabilities', 'Fonctions communes')}</p>
-        {crossCutting.map((area) => (
-          <a href={l(area.slug)} aria-current={current === area.key ? 'page' : undefined}>
-            <span class="nav-entry-name">{area.name}</span>
-            <span class="nav-entry-blurb">{area.intent}</span>
-          </a>
-        ))}
-      </div>
-    </details>
-    <details class="nav-group" name="main-navigation">
-      <summary aria-current={onProductPage ? 'page' : undefined}>{t('Products', 'Produits')}</summary>
-      <div class="nav-group-panel">
-        <a href={l('/products/')} aria-current={current === 'products' ? 'page' : undefined}><span class="nav-entry-name">{t('How the products fit together', 'Comment les produits s’articulent')}</span><span class="nav-entry-blurb">{t('A register service, from review to notice', 'Un service de registre, de l’examen à la notification')}</span></a>
-        <hr class="nav-group-rule" />
-        {productEntries.map((product) => (
-          <a href={l(product.href)} aria-current={current === product.key ? 'page' : undefined}>
-            <span class="nav-entry-name">{product.name}</span>
-            <span class="nav-entry-blurb">{product.intent}</span>
-          </a>
-        ))}
-        <hr class="nav-group-rule" />
-        <p class="nav-group-label">{t('Authoring', 'Conception')}</p>
-        <a href={l('/products/studio/')} aria-current={current === 'studio' ? 'page' : undefined}><span class="nav-entry-name">Registry Studio</span><span class="nav-entry-blurb">{t('Review and configure services · Preview', 'Examiner et configurer les services · préversion')}</span></a>
-        <hr class="nav-group-rule" />
-        {evaluationLinks.map((link) => (
-          <a href={l(link.href)} hreflang={englishTarget(link.href)} aria-current={current === link.key ? 'page' : undefined}>
-            <span class="nav-entry-name">{t(link.label, link.fr)}</span>
-          </a>
-        ))}
-      </div>
-    </details>
-    <details class="nav-group" name="main-navigation">
-      <summary aria-current={inAiSection ? 'page' : undefined}>{t('AI for public services', 'L’IA pour les services publics')}</summary>
-      <div class="nav-group-panel">
-        <a href={l('/ai/')} aria-current={current === 'ai' ? 'page' : undefined}><span class="nav-entry-name">{t('Three uses of AI', 'Trois usages de l’IA')}</span><span class="nav-entry-blurb">{t('Your institution reviews and approves', 'Votre institution examine et approuve')}</span></a>
-        <hr class="nav-group-rule" />
-        {aiEntries.map((entry) => (
-          <a href={l(entry.href)} aria-current={current === entry.key ? 'page' : undefined}>
-            <span class="nav-entry-name">{t(entry.label, entry.fr)}</span>
-            <span class="nav-entry-blurb">{t(entry.intent, entry.frIntent)}</span>
-          </a>
-        ))}
-      </div>
-    </details>
-    {links.map((link) => (
-      <a href={l(link.href)} hreflang={englishTarget(link.href)} aria-current={current === link.key ? 'page' : undefined}>{t(link.label, link.fr)}</a>
-    ))}
-    <a class="nav-emphasis" href={contactHref(undefined, undefined, locale)} aria-current={current === 'contact' ? 'page' : undefined}>Contact</a>
-    <a
-      class="language-switch"
-      href={languageSwitch.href}
-      lang={languageSwitch.lang}
-      hreflang={languageSwitch.lang}
-      aria-label={languageSwitch.ariaLabel}
-    >{languageSwitch.label}</a>
-  </nav>
+      ))}
+      <SiteSearch />
+      <a class="language-switch" href={languageSwitch.href} lang={languageSwitch.lang}
+        hreflang={languageSwitch.lang} aria-label={languageSwitch.label} title={languageSwitch.label}>{languageSwitch.lang.toUpperCase()}</a>
+      <a class="nav-start" href={l('/get-started/')} aria-current={current(l('/get-started/'))}>
+        {t('Get started', 'Démarrer')} <Icon name="arrow" size={15} />
+      </a>
+    </nav>
+  </div>
 </header>
+<style>
+  .site-header {
+    background: #070d18; color: #eff4fd; border-bottom: 1px solid #202c41;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .header-inner {
+    width: min(1380px, 100% - 7vw); min-height: 67px; margin-inline: auto;
+    display: flex; align-items: center; gap: clamp(24px, 4.6vw, 82px);
+  }
+  .site-header :focus-visible { outline-color: #91b7ff; }
+  .brand, .brand-mark { display: inline-flex; align-items: center; white-space: nowrap; color: #eff4fd; }
+  .brand { gap: 10px; font-size: 1.18rem; letter-spacing: -.045em; font-weight: 700; text-decoration: none; }
+  .brand span { letter-spacing: inherit; }
+  .brand-mark {
+    justify-content: center; background: #295fff; border-radius: 5px; width: 34px; height: 34px;
+    box-shadow: inset 0 0 0 1px #8eb4ff4f; font: 600 1rem var(--registry-mono);
+  }
+  .top-nav, .top-nav > a, summary, .nav-wide, .nav-compact, .nav-group-panel a {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .top-nav {
+    flex: 1; gap: clamp(14px, 1.8vw, 31px); font: 600 .9rem/1.4 var(--registry-font);
+  }
+  .top-nav > a, .nav-group-panel a, summary {
+    min-height: 40px; min-width: 36px; justify-content: center;
+    color: #c8d3e6; text-decoration: none; cursor: pointer;
+  }
+  .top-nav a span, .nav-wide { letter-spacing: -.018em; }
+  .top-nav a:hover, .top-nav summary:hover, .top-nav [aria-current], details[open] summary { color: #87b6ff; }
+  details { position: relative; }
+  details.community-menu { display: block; }
+  summary { list-style: none; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  .nav-group-panel {
+    background: #0d1627; border: 1px solid #344561; border-radius: 12px; box-shadow: var(--offset-md);
+    position: absolute; left: -18px; top: calc(100% + 10px); width: min(390px, 92vw);
+    max-height: calc(100dvh - 92px); overflow-y: auto; overscroll-behavior: contain; padding: 9px;
+  }
+  @media (min-width: 760px) {
+    .nav-group-panel:has(.catalogue) { width: min(676px, 92vw); }
+    .menu-products.catalogue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .community-menu .nav-group-panel { width: 252px; }
+  .nav-group-panel a { padding: 10px 12px; justify-content: space-between; border-radius: 6px; }
+  .nav-group-panel a:hover { background: #152442; }
+  .menu-products { border-block: 1px solid #303c58; padding-block: 7px; margin-block: 5px; }
+  .menu-products a { display: grid; justify-content: start; gap: 3px; }
+  .menu-products a span { font: 400 .84rem/1.4 var(--registry-font); letter-spacing: 0; color: #acbddf; }
+  .top-nav .nav-github { margin-left: auto; gap: 8px; color: #eff4fd; }
+  .top-nav .nav-github:hover { color: #9cbeff; }
+  .top-nav .language-switch { font-size: .8rem; margin-inline: -8px; }
+  .top-nav .nav-start {
+    background: #285ce0; color: white; gap: 9px; padding-inline: 15px; border-radius: 7px;
+    font-weight: 600; letter-spacing: -.015em; white-space: nowrap; box-shadow: inset 0 0 0 1px #86b0ff60;
+  }
+  .top-nav .nav-start:hover { background: #3268eb; color: white; }
+  .top-nav :global(.search-trigger) { border-radius: 7px; }
+  .top-nav :global(#site-search) { border-radius: 13px; }
+  .top-nav :global(#site-search input), .top-nav :global(#site-search button) { border-radius: 6px; }
+  .top-nav .nav-wide { white-space: nowrap; }
+  .nav-compact { display: none; }
+  :global(html[lang=fr]) .header-inner { gap: 3vw; }
+  :global(html[lang=fr]) .top-nav { gap: clamp(14px, 1.45vw, 24px); }
+  .menu-pages { flex-direction: column; align-items: stretch; gap: 0; }
+  .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 1320px) {
+    .header-inner { width: calc(100% - 5.5vw); gap: 3vw; }
+    .top-nav { gap: 1.45vw; font-size: .855rem; }
+    .brand { font-size: 1.1rem; }
+  }
+  @media (max-width: 1250px) {
+    :global(html[lang=fr]) .top-nav .nav-wide { display: none; }
+    :global(html[lang=fr]) .top-nav .nav-compact { display: flex; }
+    :global(html[lang=fr]) .nav-group { position: static; order: 3; }
+    :global(html[lang=fr]) .top-nav { justify-content: end; gap: 18px; }
+    :global(html[lang=fr]) .nav-group-panel { top: 100%; right: 4vw; left: auto; }
+  }
+  @media (max-width: 1090px) {
+    .site-header { position: relative; }
+    .header-inner { min-height: 62px; }
+    .top-nav .nav-wide { display: none; }
+    .top-nav .nav-compact { display: flex; }
+    .nav-group { position: static; order: 3; }
+    .top-nav { justify-content: end; gap: 18px; }
+    .nav-group-panel { top: 100%; right: 4vw; left: auto; }
+  }
+  @media (max-width: 620px) {
+    .brand { font-size: .97rem; gap: 7px; }
+    .brand-mark { width: 29px; height: 29px; font-size: .86rem; }
+    .top-nav .nav-start { font-size: .8rem; padding-inline: 10px; min-height: 36px; }
+    .top-nav .nav-start :global(svg) { display: none; }
+    .top-nav, :global(html[lang=fr]) .top-nav { gap: 10px; }
+    .header-inner { width: calc(100% - 8vw); gap: 5px; }
+    .top-nav :global(.search-trigger) { background: transparent; border: none; }
+    :global(html[lang=fr]) .header-inner { gap: 5px; }
+  }
+  @media (max-width: 374px) {
+    .brand span:last-child { display: none; }
+    .brand-mark { width: 36px; height: 36px; }
+  }
+</style>

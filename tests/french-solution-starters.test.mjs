@@ -1,22 +1,27 @@
 // Run with: npm test
-// The register family pages in French. SolutionStarters shows no catalogue
-// text: it links to the English-only marketplace collection, so there are no
-// starter names to translate; the link itself is labelled and marked English.
+// The French model index links to English Marketplace pages.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import * as en from '../src/data/register-week.ts';
 import * as fr from '../src/data/fr/register-week.ts';
-import { solutionAreas } from '../src/data/solutions.ts';
+import { exampleModels } from '../src/data/example-models.ts';
+import { siteMove } from '../src/data/site-moves.ts';
+import { registerFamilies } from '../src/data/fr/solutions.ts';
+import { englishHreflang, localizedPath } from '../src/i18n.ts';
+import catalogue from '../src/data/starters.json' with { type: 'json' };
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('SolutionStarters follows the locale and marks the English marketplace link', () => {
-  const source = read('src/components/SolutionStarters.astro');
-  assert.match(source, /translator\(locale\)/);
-  assert.match(source, /localeForPath\(Astro\.url\.pathname\)/);
-  assert.match(source, /\(en anglais\)/);
-  assert.match(source, /hreflang=\{englishHreflang\(/);
+test('French model, collection and archive links announce the change to English', () => {
+  const { families, archived } = exampleModels(catalogue.starters, 'fr');
+  for (const { href } of [...families, ...families.flatMap(family => family.models), ...archived]) {
+    assert.equal(localizedPath(href, 'fr'), href);
+    assert.equal(englishHreflang(href, 'fr'), 'en');
+  }
+  const links = read('src/components/explore/ExploreLink.astro');
+  assert.match(links, /\(en anglais\)/);
+  assert.match(links, /hreflang=\{hreflang\}/);
 });
 
 test('RegisterWeek and RegisterDay follow the locale', () => {
@@ -34,17 +39,15 @@ test('the French register-week data names the same products as the English', () 
   assert.throws(() => fr.weekProduct('missing'), /Unknown product/);
 });
 
-test('each register family has a French page built from the French data', () => {
-  const families = solutionAreas.filter((area) => area.kind === 'register-family');
+test('every former French starter bookmark lands on a named family in the French index', () => {
+  const { families } = exampleModels(catalogue.starters, 'fr');
   assert.equal(families.length, 7);
-  for (const area of families) {
-    const path = `src/pages/fr/solutions/${area.key}.astro`;
-    assert.ok(existsSync(new URL(`../${path}`, import.meta.url)), `${path} exists`);
-    const source = read(path);
-    assert.match(source, /data\/fr\/solutions/);
-    assert.match(source, /data\/fr\/register-week/);
-    assert.match(source, /id="[a-z]+-week"/);
-    assert.match(source, /fictives?\./);
-    assert.doesNotMatch(source, /—/);
+  for (const area of registerFamilies) {
+    const { href, anchors } = siteMove('/fr' + area.slug);
+    const family = families.find(item => item.name === area.name);
+    assert.ok(family, area.name);
+    assert.equal(anchors.starters, '/fr/examples/#' + family.id);
+    assert.equal(href, 'https://govtech.studio/fr/sectors/' + area.key + '/');
+    assert.doesNotMatch(family.name, /—/);
   }
 });

@@ -1,0 +1,14 @@
+apiVersion: id.registrystack.org/formats/breg/journeys/v1
+kind: BRegJourneys
+journeys:
+  - id: register-a-licence
+    steps:
+      - id: register
+        actor: officer
+        recordType: licence
+        accessProfile: officer
+        claims: {principal: officer, scopes: ["licences:write"]}
+        request:
+          type: create
+          data: {reference: SUR-0042, holder: Amina Diallo, profession: Surveyor, status: active}
+        expect: {outcome: success, status: 201}

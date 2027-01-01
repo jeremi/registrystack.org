@@ -1,0 +1,125 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { quickstart } from '../../../data/quickstart';
+import PreviewGuide from '../PreviewGuide.astro';
+import Trace from './Trace.astro';
+import CodeBlock from '../../learn/CodeBlock.astro';
+import Icon from '../../Icon.astro';
+import { commands, excerpts } from '../../../data/adapter-guide';
+import { docs } from '../../../data/developer';
+
+type Props = Omit<ComponentProps<typeof PreviewGuide>, 'productKey'>;
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+---
+<PreviewGuide
+  productKey="adapter"
+  {...Astro.props}
+>
+  <Trace slot="hero" />
+  <section id="walkthrough" aria-labelledby="mapping-title">
+    <div class="dev-wrap dev-section">
+      <div>
+        <p class="dev-kicker">{t('Route configuration', 'Configuration de la route')}</p>
+        <h2 id="mapping-title">{t('Which ID goes into the second call?', 'Quel identifiant utiliser au deuxième appel ?')}</h2>
+        <p class="dev-lead">{t('The application knows ', 'L’application connaît ')}<code>person-17</code>{t('. The source needs its own draft ID, ', '. Pour finaliser la fiche, le système source utilise son propre identifiant de brouillon, ')}<code>source-17</code>{t(', to finish the record.', '.')}</p>
+        <h3>{t('Select the operation', 'Choisir l’opération')}</h3>
+        <p>{t('In ', 'Dans ')}<code>project.yaml</code>{t(' the ', ', le profil ')}<code>records-writer</code>{t(' profile can create a person with the ', ' peut créer une fiche individuelle avec le droit ')}<code>records.write</code>{t(' scope. The route allows up to two source calls.', '. La route autorise deux appels au maximum au système source.')}</p>
+        <h3>{t('Map the draft ID', 'Reprendre l’identifiant du brouillon')}</h3>
+        <p>{t('In ', 'Dans ')}<code>pack.yaml</code>{t(' the route reads ', ', la route lit ')}<code>$.sourceId</code>{t(' from the draft reply. It puts that value in the next request as ', ' dans la réponse à la création du brouillon. Elle ajoute cette valeur à la requête suivante sous la forme ')}<code>source_id=source-17</code>.</p>
+        <a class="dev-link" hreflang="en" href={docs + 'configure/adapter-routes/'}>{t('Explore the route language', 'Consulter la syntaxe des routes (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+      <div class="files" data-switch data-initial="project">
+        <div data-controls hidden role="group" aria-label={t('Inspect a configuration excerpt', 'Examiner un extrait de configuration')}>
+          {excerpts.map(({ id, file }) => (
+            <button type="button" data-choice={id} aria-controls={'mapping-' + id}>{file}</button>
+          ))}
+        </div>
+        {excerpts.map(({ id, file, code }) => (
+          <div id={'mapping-' + id} data-pane={id}>
+            <h3>{file}</h3>
+            <pre><code>{code}</code></pre>
+          </div>
+        ))}
+        <p>{t('Excerpts from the Adapter example', 'Extraits de l’exemple fourni avec Adapter')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="try-it" aria-labelledby="replay-title">
+    <div class="dev-wrap dev-section">
+      <div>
+        <p class="dev-kicker">{t('Offline replay', 'Simulation hors ligne')} · {quickstart.release}</p>
+        <h2 id="replay-title">{t('Test the route without writing a record.', 'Testez la route sans enregistrer de fiche.')}</h2>
+        <p class="dev-lead">{t('Start with a ', 'Commencez par une ')}<a href={l('/get-started/#launcher')}>{t('new installation of rstack ', 'nouvelle installation de rstack ')}{quickstart.release}</a>{t('. Run ', '. Lancez ')}<code>rstack install adapter</code>{t(' and open an empty directory.', ' puis ouvrez un dossier vide.')}</p>
+        <p>{t('The first check validates the example files. Look for ', 'La première vérification valide les fichiers d’exemple. Repérez la mention ')}<samp>fixtures: contracts only, replay not run</samp>.</p>
+        <p>{t('Replay runs the route against ', 'La dernière commande rejoue le scénario de ')}<code>adapter/fixtures/recovery.yaml</code>{t('. The fixture intercepts both requests and checks the final ', '. Le test intercepte les deux requêtes et vérifie que la réponse finale porte le code ')}<code>201</code>{t(' response. You need no database or credentials.', '. Vous n’avez besoin ni d’une base de données ni d’identifiants.')}</p>
+      </div>
+      <CodeBlock label="Registry Adapter" text={commands}>
+        <p class="expected">{t('Expected replay', 'Résultat attendu')}</p>
+        <p class="counts">{t('One fixture with one entry, two source exchanges and one simulated write.', 'Un scénario avec une entrée, deux échanges avec le système source et une écriture simulée.')}</p>
+      </CodeBlock>
+    </div>
+  </section>
+
+  <section id="fit" aria-labelledby="access-title">
+    <div class="dev-wrap dev-section">
+      <div>
+        <p class="dev-kicker">{t('Connecting a service', 'Connexion à un service')}</p>
+        <h2 id="access-title">{t('Limit what the source account can reach.', 'Limitez les droits du compte sur le système source.')}</h2>
+      </div>
+      <div>
+        <p>{t('Use the record API with trusted machine clients only. Adapter checks the operation and record type. It has no per-record access rules. A client with the right scope can reach every record the source account allows for that operation.', 'Réservez l’API du registre aux applications de confiance. Adapter vérifie l’opération et le type de fiche. Il ne contrôle pas les droits fiche par fiche. Une application habilitée a donc accès à toutes les fiches que le compte source autorise pour cette opération.')}</p>
+        <p>{t('To bring selected fields into ', 'Pour importer certains champs dans ')}<a href={l('/products/base-registry/')}>Base Registry Engine</a>{t(', configure a separate ingestion job. The register checks whether the job can run the chosen action.', ', configurez une tâche d’import distincte. Le registre vérifie si cette tâche peut exécuter l’action choisie.')}</p>
+        <a class="dev-link" hreflang="en" href={docs + 'security/adapter/'}>{t('Review Adapter access controls', 'Consulter les contrôles d’accès d’Adapter (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+    </div>
+  </section>
+</PreviewGuide>
+
+<style>
+  .dev-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 6%; align-items: center; }
+  h2, h3, p { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  p { text-wrap: pretty; }
+  .dev-lead { margin-top: 18px; }
+  h3 { font-size: 1.2rem; margin-top: 24px; letter-spacing: -.02em; }
+  h3 + p { margin-top: 7px; font-size: 1rem; }
+  p + p { margin-top: 14px; font-size: 1rem; }
+  p code, samp { color: var(--dev-text); }
+  samp { font: .91rem/1.65 var(--dev-mono); }
+  p a { color: #a7caff; text-decoration: underline; text-underline-offset: .2em; }
+  .dev-link { margin-top: 10px; font-size: .96rem; }
+  .files { border-radius: 12px; border: 1px solid #406295; background: #080f1c; }
+  [data-controls] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  button {
+    background: #0c1932; font: 500 .92rem/1.35 var(--dev-mono); color: var(--dev-muted);
+    border-bottom: 1px solid #406295; padding: 12px 4px; min-height: 48px;
+  }
+  button:first-child { border-top-left-radius: 12px; }
+  button:last-child { border-top-right-radius: 12px; }
+  button[aria-pressed=true], button:hover { color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  .files h3 { font: 500 1rem var(--dev-mono); padding-inline: 5%; color: #b6d2ff; }
+  [data-active] h3 { display: none; }
+  pre { font-size: .875rem; padding: 20px 5%; white-space: pre-wrap; overflow-wrap: anywhere; color: #d3e4ff; }
+  .files p { padding: 12px 5%; font-size: .9rem; border-top: 1px dashed #354969; }
+  #try-it {
+    background: radial-gradient(ellipse at 86% 32%, #112d60, transparent 70%), #091323;
+    border-block: 1px solid #2a4169;
+  }
+  #try-it :global(figure) { overflow: hidden; border-radius: 12px; border-color: #406295; }
+  #try-it :global(figure pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .expected { font-size: .93rem; }
+  .counts { margin-top: 5px; font-size: .98rem; color: var(--dev-green); }
+  #fit p:not(.dev-kicker) { font-size: 1.03rem; }
+  @media (max-width: 860px) {
+    .dev-wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 510px) {
+    button, pre { font-size: .8rem; }
+  }
+</style>

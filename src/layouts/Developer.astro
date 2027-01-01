@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/developer.css';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogImagePath?: string;
+  ogImageAlt?: string;
+}
+
+const path = Astro.url.pathname;
+const guide = !['/', '/fr/'].includes(path);
+---
+<Base {...Astro.props} developer>
+  <SiteHeader slot="header" />
+  <main id="main-content" class:list={['developer', { 'developer-guide': guide }]} tabindex="-1">
+    <slot />
+  </main>
+  <SiteFooter />
+</Base>

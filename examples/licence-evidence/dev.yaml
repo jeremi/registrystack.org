@@ -1,0 +1,61 @@
+apiVersion: id.registrystack.org/formats/rstack/dev/v1alpha1
+kind: RStackDev
+issuer: run
+audiences:
+  breg: urn:solmara:licences
+  casework: urn:solmara:review
+  evidence: urn:solmara:evidence
+bindings:
+  # The register sends each proposal to Casework. Casework reads it back.
+  bregReviewAuthority:
+    id: casework
+    producer: licences
+    identity: register
+    runIssuerBinding:
+      producer:
+        expectedIssuer: https://identity.solmara.example
+        expectedProfile: register
+        expectedSubject: register
+      initiator:
+        expectedIssuer: https://identity.solmara.example
+        trust: run-test-people
+  caseworkContextProvider:
+    id: licences
+    identity: review-status
+    action: reinstate-licence
+  evidenceSource:
+    connection: registry
+    identity: evidence-source
+people:
+  officer:
+    subject: officer
+    client: licence-office
+    roles: [officer, reviewer]
+  colleague:
+    subject: colleague
+    client: licence-office
+    roles: [officer, reviewer]
+  administrator:
+    subject: administrator
+    client: licence-office
+    roles: [administrator]
+  register:
+    subject: register
+    client: register
+    roles: [register]
+  review-status:
+    subject: review-status
+    client: review-status
+    roles: [review-status]
+  evidence-source:
+    subject: evidence-source
+    client: evidence-source
+    roles: [evidence-source]
+  planning-office:
+    subject: planning-office
+    client: planning-office
+    roles: [planning-office]
+    claims:
+      evidence:
+        evidence_audience: urn:solmara:planning-office
+journeyFile: journeys.yaml

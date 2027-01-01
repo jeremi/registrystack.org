@@ -1,0 +1,21 @@
+accessProfiles:
+  planning-office:
+    actorKind: service
+    authority: organizational
+    grants:
+      - audienceFrom: authenticated-requester
+        definition: licence-active
+        purpose: licence-check
+        representations:
+          - signed-jws
+        subjectBinding: audience-scoped
+        subjects:
+          - lookup: breg-8-registry-7-licence-12-by-reference
+            role: subject
+            valueOrigin: request
+    requesterTags:
+      - planning-office
+apiVersion: id.registrystack.org/formats/evidence/target-authority/v1alpha1
+kind: EvidenceTargetAuthority
+project: licence-evidence
+target: local

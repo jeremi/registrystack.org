@@ -1,0 +1,99 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { Code } from 'astro:components';
+import { attempts as attemptsEn, listing } from '../../../data/discovery-guide';
+import { attempts as attemptsFr } from '../../../data/fr/discovery-guide';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const attempts = locale === 'fr' ? attemptsFr : attemptsEn;
+---
+<figure id="discovery-example" data-switch data-initial="exact">
+  <figcaption>
+    <strong><Icon name="stack" size={18} /> {t('Adult status', 'Majorité')}</strong>
+    <span>{t('Simulated search', 'Recherche simulée')}</span>
+  </figcaption>
+  <p class="question">{t('Who can confirm that an applicant is an adult?', 'Qui peut confirmer que le demandeur est majeur ?')}</p>
+  <div data-controls hidden role="group" aria-label={t('Change the requirement request', 'Modifier la demande de justificatif')}>
+    {attempts.map(item => (
+      <button type="button" data-choice={item.id} aria-controls={'match-' + item.id}>{item.label}</button>
+    ))}
+  </div>
+  <div aria-live="polite">
+    {attempts.map(item => (
+      <div data-pane={item.id} id={'match-' + item.id}>
+        <div class="request">
+          <strong>{item.label}</strong>
+          <Code code={JSON.stringify(item.request, null, 2)} lang="json" theme="github-dark" />
+        </div>
+        {item.alternatives[0] ? (
+          <ol>
+            <li>
+              <span>{t('Matching evidence type', 'Type de justificatif accepté')}</span>
+              <code>{item.alternatives[0].evidenceTypeIds[0]}</code>
+            </li>
+            <li>
+              <span>{t('Provider advertising this type', 'Organisme qui propose ce justificatif')}</span>
+              <strong>Example Evidence</strong>
+              <code>{listing.endpointUrl}</code>
+            </li>
+          </ol>
+        ) : (
+          <div class="empty">
+            <strong>{t('No matching rule', 'Aucune règle applicable')}</strong>
+            <code>"alternatives": []</code>
+            <p>{t('This index requires a jurisdiction. Include it to find the evidence type before you search for a provider.', 'Cet index exige un territoire. Précisez-le pour connaître le type de justificatif accepté, puis recherchez un organisme.')}</p>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+</figure>
+<style>
+  figure {
+    margin: 0; min-width: 0; background: #0a1831; border: 1px solid #4d71ac;
+    border-radius: 16px; box-shadow: var(--offset-lg);
+  }
+  figcaption, figcaption strong { display: flex; align-items: center; gap: 8px; }
+  figcaption {
+    justify-content: space-between; flex-wrap: wrap; color: #c1cfeb; font: .78rem/1.5 var(--dev-mono);
+    padding: 15px 5%; border-bottom: 1px solid #304973;
+  }
+  figcaption strong { color: var(--dev-text); font: 600 1rem/1.4 var(--registry-font); }
+  figcaption :global(svg) { color: #bea8ff; }
+  .question { margin: 0; color: var(--dev-text); padding: 20px 5% 16px; font-size: 1.23rem; font-weight: 600; line-height: 1.3; }
+  [data-controls] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 5% 16px; }
+  button {
+    min-height: 44px; padding: 8px; border: 1px solid #47618a; border-radius: 8px;
+    background: #0e2040; color: var(--dev-muted); font: 600 .96rem/1.3 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { background: #19396e; border-color: #9fbaff; color: white; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  .request { background: #060f20; border-block: 1px solid #2e466d; padding: 16px 5%; }
+  .request strong { display: block; margin-bottom: 10px; }
+  [data-active] .request strong { display: none; }
+  .request :global(pre), code { font-size: clamp(.81rem, 1.1vw, .9rem); }
+  .request :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; background: none !important; }
+  ol { margin: 0; padding: 20px 5% 25px; list-style: none; }
+  li { position: relative; padding-left: 28px; }
+  li:first-child { padding-bottom: 16px; }
+  li:first-child::before { content: ''; position: absolute; left: 5px; top: 10px; height: 100%; width: 2px; background: #455e89; }
+  li::after {
+    content: ''; position: absolute; top: 5px; left: 0; width: 12px; height: 12px;
+    background: #0a1831; border: 2px solid #9dbefe; border-radius: 50%;
+  }
+  li:last-child::after { border-color: var(--dev-green); }
+  li span { display: block; color: var(--dev-muted); font-size: .89rem; line-height: 1.45; }
+  li strong, .empty strong { display: block; font-size: 1.18rem; margin-top: 3px; }
+  li code { color: #b5ceff; }
+  li:last-child code { color: var(--dev-green); }
+  .empty { margin: 5%; border-left: 2px solid var(--dev-accent); padding-left: 16px; }
+  .empty code { color: var(--dev-accent); }
+  .empty p { margin: 10px 0 0; font-size: 1rem; }
+  @media (max-width: 460px) {
+    button { font-size: .85rem; padding-inline: 5px; }
+    .question { font-size: 1.07rem; }
+    figcaption { font-size: .715rem; }
+  }
+</style>

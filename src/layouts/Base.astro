@@ -3,9 +3,11 @@ import '../styles/global.css';
 import TrackingPreferences from '../components/TrackingPreferences.astro';
 import { marketingTrackingUrl } from '../lib/marketing-tracking';
 import { articleLd, organizationLd, websiteLd } from '../lib/structured-data.ts';
+import { homepage } from '../data/home';
 import { alternatePaths, localeForPath } from '../i18n.ts';
 
 interface Props {
+  developer?: boolean;
   title?: string;
   description?: string;
   // Error pages (404) have no canonical route and should stay out of indexes.
@@ -22,22 +24,18 @@ interface Props {
 // English ones, and the French social card is og-image-fr.png.
 const locale = localeForPath(Astro.url.pathname);
 const isFrench = locale === 'fr';
+const home = homepage(locale);
 const {
-  title = isFrench
-    ? 'Registry Stack | Le logiciel des registres officiels et des services qui en dépendent'
-    : 'Registry Stack | Software for official registers and the services that use them',
-  description = isFrench
-    ? 'Logiciel open source pour les registres des administrations nationales, régionales et locales, avec un accompagnement à la conception et à la mise en œuvre assisté par l’IA.'
-    : 'Open-source registry software for national, regional and local government, with AI-assisted design and implementation support.',
+  title = 'Registry Stack | ' + home.headline,
+  description = home.description,
   noindex = false,
+  developer = false,
   type = 'website',
   publishedAt,
   updatedAt,
   author = 'Registry Stack',
   ogImagePath = isFrench ? '/og-image-fr.png' : '/og-image.png',
-  ogImageAlt = isFrench
-    ? 'Registry Stack : le logiciel des registres officiels et des services qui en dépendent.'
-    : 'Registry Stack: Software for official registers and the services that use them.',
+  ogImageAlt = 'Registry Stack. ' + home.headline,
 } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, 'https://registrystack.org').toString();
 // A page that exists in both languages names both, and English as the
@@ -69,7 +67,7 @@ const umamiDomains = import.meta.env.PUBLIC_UMAMI_DOMAINS?.trim() || 'registryst
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} class:list={[{ 'terminal-page': developer }]}>
   <head>
     <script is:inline>
       document.documentElement.classList.add('js');
@@ -118,10 +116,9 @@ const umamiDomains = import.meta.env.PUBLIC_UMAMI_DOMAINS?.trim() || 'registryst
     }
   </head>
   <body>
+    <slot name="header" />
+    {mauticUrl && <TrackingPreferences mauticUrl={mauticUrl} canonicalUrl={canonicalUrl} />}
     <slot />
-    {mauticUrl && (
-      <TrackingPreferences mauticUrl={mauticUrl} canonicalUrl={canonicalUrl} />
-    )}
     <script is:inline>
       // Progressive enhancement only: the nav disclosure works without it,
       // and analytics is skipped when Umami is not loaded.
@@ -179,7 +176,7 @@ const umamiDomains = import.meta.env.PUBLIC_UMAMI_DOMAINS?.trim() || 'registryst
       });
 
       document.addEventListener('click', (event) => {
-        for (const menu of document.querySelectorAll('.nav-group[open]')) {
+        for (const menu of document.querySelectorAll('.top-nav details[open]')) {
           if (!menu.contains(event.target)) menu.removeAttribute('open');
         }
         const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
@@ -196,17 +193,17 @@ const umamiDomains = import.meta.env.PUBLIC_UMAMI_DOMAINS?.trim() || 'registryst
         } catch (_error) {}
       });
       // Only one header menu stays open: opening one closes the other.
-      for (const group of document.querySelectorAll('.nav-group')) {
+      for (const group of document.querySelectorAll('.top-nav details')) {
         group.addEventListener('toggle', () => {
           if (!group.open) return;
-          for (const other of document.querySelectorAll('.nav-group[open]')) {
+          for (const other of document.querySelectorAll('.top-nav details[open]')) {
             if (other !== group) other.removeAttribute('open');
           }
         });
       }
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
-        for (const menu of document.querySelectorAll('.nav-group[open]')) {
+        for (const menu of document.querySelectorAll('.top-nav details[open]')) {
           const restoreFocus = menu.contains(document.activeElement);
           menu.removeAttribute('open');
           if (restoreFocus) menu.querySelector('summary')?.focus();

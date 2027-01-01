@@ -1,0 +1,74 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import Icon from '../../Icon.astro';
+import { quickstart } from '../../../data/quickstart';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+---
+<section id="release-preview" aria-labelledby="preview-title">
+  <div class="dev-wrap dev-section">
+    <div>
+      <p class="dev-kicker">Registry Evidence · {quickstart.release}</p>
+      <h2 id="preview-title">{t('Who can ask which question?', 'Qui peut poser quelle question ?')}</h2>
+      <p class="dev-lead">{t('In 0.63 you must set', 'Dans la version 0.63, renseignez')} <code>allowedClients</code> {t('for each token issuer in your Evidence target. List the applications you admit. Each one still needs permission for the question and its purpose.', 'pour chaque émetteur de jetons dans la configuration de déploiement d’Evidence. Indiquez les applications qui peuvent se connecter. Chacune doit aussi avoir le droit de poser la question pour le motif indiqué.')}</p>
+      <p>{t('Version 0.63 supports new installations only. Keep the existing installation and its data together.', 'La version 0.63 est réservée aux nouvelles installations. Conservez votre installation actuelle avec ses données.')}</p>
+      <a class="dev-link" href="https://docs.registrystack.org/tutorials/control-who-can-request-evidence/" hreflang={english}>{t('Set permissions for each application', 'Définir les droits de chaque application (en anglais)')} <Icon name="out" size={16} /></a>
+    </div>
+
+    <figure data-switch data-initial="region">
+      <figcaption>{t('Tutorial example · Both applications can connect', 'Exemple du tutoriel · Les deux applications peuvent se connecter')}</figcaption>
+      <h3>{t('Which region does the applicant live in?', 'Dans quelle région vit la personne ?')}</h3>
+      <div data-controls hidden role="group" aria-label={t('Choose the application asking for the region', 'Choisir l’application qui demande la région')}>
+        <button type="button" data-choice="region" aria-controls="region-service">{t('Region service', 'Service régional')}</button>
+        <button type="button" data-choice="age" aria-controls="age-service">{t('Age checker', 'Contrôle de l’âge')}</button>
+      </div>
+      <div aria-live="polite">
+        <div data-pane="region" id="region-service">
+          <code>region-router</code>
+          <samp>north</samp>
+          <p>{t('The region service has permission to ask. It receives the applicant’s region.', 'Le service régional peut poser cette question. Il reçoit le nom de la région.')}</p>
+        </div>
+        <div data-pane="age" id="age-service">
+          <code>age-checker</code>
+          <samp>403 evidence.denied</samp>
+          <p>{t('The age checker can only ask about age. Registry Evidence refuses a direct API request for the region.', 'Cette application peut seulement vérifier l’âge. Même si elle interroge directement l’API, Registry Evidence refuse de lui communiquer la région.')}</p>
+        </div>
+      </div>
+    </figure>
+    <p class="deployment">{t('The', 'La commande')} <a href="https://docs.registrystack.org/tutorials/build-and-deploy-evidence-project/#check-live-dependencies" hreflang={english}><code>rstack evidence doctor</code> {t('check', '(en anglais)')}</a> {t('now names an unavailable dependency such as the signing service. It runs without querying the register.', 'indique désormais quelle dépendance est indisponible, par exemple le service de signature. Elle s’exécute sans interroger le registre.')}</p>
+  </div>
+</section>
+<style>
+  #release-preview { background: #0a0f19; border-bottom: 1px solid var(--dev-line); }
+  .dev-wrap { display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 6%; }
+  h2, h3, p, figure { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin: 16px 0; text-wrap: pretty; }
+  .dev-lead code { color: var(--dev-text); }
+  .dev-lead + p, figure p { font-size: .99rem; }
+  .dev-link { margin-top: 9px; }
+  figure { padding: clamp(18px, 2.5vw, 36px); border-radius: 12px; background: #0c1932; border: 1px solid #405b89; }
+  figcaption, figure code { font: .82rem/1.5 var(--dev-mono); color: #b0cdfb; }
+  h3 { margin-top: 12px; }
+  [data-controls] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+  button {
+    min-height: 46px; padding: 6px; border: 1px solid #4a679a; border-radius: 7px;
+    color: #c9dafe; font: 600 .95rem/1.35 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; color: white; background: #163977; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  [data-pane] { padding-top: 16px; }
+  [data-pane] + [data-pane] { border-top: 1px dashed #405b89; margin-top: 16px; }
+  [data-active] [data-pane] { margin: 0; border: none; }
+  samp { display: block; font-size: 1.28rem; font-weight: 600; color: var(--dev-green); margin: 4px 0 8px; }
+  #age-service samp { color: #ffd08b; }
+  .deployment { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid var(--dev-line); font-size: .99rem; text-wrap: pretty; }
+  .deployment a { text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 860px) {
+    .dev-wrap { grid-template-columns: minmax(0, 1fr); }
+    button { font-size: .87rem; }
+    samp { font-size: 1.1rem; }
+  }
+</style>

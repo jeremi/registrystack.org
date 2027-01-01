@@ -7,10 +7,10 @@ import AiLandingHero from '../../../components/AiLandingHero.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import SolutionFaq from '../../../components/SolutionFaq.astro';
-import { describeServiceHref } from '../../../data/contact';
+import { govTechLinks } from '../../../data/govtech';
+const studio = govTechLinks('fr');
 
-const context = 'IA pour l’accès des citoyens';
-const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
+const mcpDocsHref = 'https://docs.registrystack.org/configure/citizen-chat-assistant/';
 ---
 
 <Base
@@ -25,7 +25,6 @@ const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
       eyebrow="L’IA pour les services aux citoyens"
       heading="Permettez aux usagers de mettre à jour leurs données avec l’aide d’un assistant d’IA."
       lead="Les usagers demandent à un assistant que vous approuvez de préparer une modification, puis la vérifient et l’envoient sur votre site officiel. L’assistant ne lit que les informations que vous autorisez. Il ne peut pas déposer une demande, l’approuver ni modifier une fiche."
-      context={context}
       exampleHref="#correction-example"
       exampleLabel="Découvrez l’exemple du changement d’adresse"
       exampleNote="Exemple fictif : l’assistant d’Alex prépare un changement d’adresse ; Alex le vérifie et l’envoie sur le site de l’institution."
@@ -100,7 +99,7 @@ const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
             <p>La connexion utilise MCP (<span lang="en">Model Context Protocol</span>), un standard ouvert. Votre institution peut enregistrer un ou plusieurs assistants compatibles avec MCP et conformes aux exigences d’authentification du guide d’intégration, chez un seul fournisseur d’IA ou chez plusieurs.</p>
           </article>
         </div>
-        <p class="section-note">Pour les équipes techniques, le <a href={mcpDocsHref} hreflang="en">guide d’intégration de MCP (en anglais)</a> décrit l’authentification, le service distinct qui accorde l’accès à chaque brouillon et le site de relecture. Voir aussi <a href="/fr/architecture/headless/">comment Registry Stack s’intègre à vos interfaces existantes</a> et <a href="/fr/security/">comment il gère les accès et la responsabilité</a>. La connexion est une préversion ; la foire aux questions ci-dessous précise ce que cela implique pour la compatibilité.</p>
+        <p class="section-note">Registry MCP relie l’assistant au registre. Registry Confirmation fournit la page où l’usager vérifie et envoie sa demande. Votre institution fournit le service qui autorise l’accès à chaque brouillon. Le <a href={mcpDocsHref} hreflang="en">guide d’intégration de MCP (en anglais)</a> explique comment configurer ces services et l’authentification. Consultez aussi les pages sur <a href="/fr/architecture/headless/">vos interfaces existantes</a> et <a href="/fr/security/">le contrôle des accès</a>.</p>
       </div>
     </section>
 
@@ -118,7 +117,7 @@ const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
         {
           q: 'Qu’est-ce qui est consigné ?',
           a: 'La connexion entre l’assistant et votre registre journalise chaque action de l’assistant et son résultat. Le journal utilise des pseudonymes, et non des noms, pour les personnes et les assistants, et il ne contient pas le contenu des fiches. Base Registry Engine conserve sa propre trace de chaque demande.',
-          link: { href: 'https://docs.registrystack.org/security/#an-ai-assistant-acting-for-a-citizen', label: 'Lire le modèle de sécurité pour un assistant agissant au nom d’un citoyen (en anglais)' },
+          link: { href: 'https://docs.registrystack.org/security/#ai-assistants-acting-for-a-citizen', label: 'Lire le modèle de sécurité pour un assistant agissant au nom d’un citoyen (en anglais)' },
         },
         {
           q: 'Que fournit notre institution ?',
@@ -141,8 +140,8 @@ const mcpDocsHref = 'https://docs.registrystack.org/configure/breg-mcp/';
         <h2 id="next-title">Choisissez une demande que les usagers pourront essayer</h2>
         <p>Indiquez-nous la tâche pour laquelle les usagers ont besoin d’aide, les informations qu’elle nécessite et l’endroit où ils devront vérifier le brouillon. Nous verrons avec votre équipe comment l’évaluer.</p>
         <div class="section-links">
-          <a class="button button-primary" href={describeServiceHref(context, 'fr')} data-journey="service-inquiry">Décrivez votre service</a>
-          <a class="button button-secondary" href="/fr/pricing/">Consultez les options de mise en œuvre</a>
+          <a class="button button-primary" href={studio.project} data-journey="service-inquiry">Contacter GovTech Studio</a>
+          <a class="button button-secondary" href={studio.pricing}>Consultez les options de mise en œuvre</a>
         </div>
       </div>
     </section>

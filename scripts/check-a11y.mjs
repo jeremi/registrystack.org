@@ -1,9 +1,10 @@
-import { marketplaceMigrationEnabled } from '../src/lib/marketplace-routes.mjs';
+import { marketplaceMigrationEnabled, marketplaceRedirects } from '../src/lib/marketplace-routes.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { platformParts } from '../src/data/platform.ts';
 import { frenchPagePaths, localizedPath } from '../src/i18n.ts';
 
 const htmlPath = resolve('dist/index.html');
@@ -40,45 +41,37 @@ const { port } = server.address();
 
 const browser = await chromium.launch();
 const migrationEnabled = marketplaceMigrationEnabled(process.env.PUBLIC_MARKETPLACE_MIGRATION_ENABLED, process.env.MARKETPLACE_INDEXING_DECISION);
+const starterIds = JSON.parse(readFileSync(resolve('src/data/starters.json'), 'utf8')).starters.map(({ id }) => id);
+const starterRedirects = migrationEnabled ? marketplaceRedirects(starterIds) : {};
 const failures = [];
 
 const paths = [
   '/',
+  '/for-institutions/',
+  '/get-started/',
+  '/community/',
+  '/self-hosting/',
+  '/clients/',
+  '/examples/',
+  '/examples/check-a-fact/',
+  '/examples/review-changes/',
+  '/examples/verifiable-credentials/',
   '/products/',
-  '/products/render/',
-  '/products/messaging/',
-  '/products/base-registry/',
-  '/products/evidence-gateway/',
-  '/products/casework/',
-  '/solutions/',
+  ...platformParts.map(part => part.href),
   '/products/studio/',
   '/ai/',
-  '/ai/service-design/',
   '/ai/citizen-access/',
-  '/customization/',
   '/architecture/headless/',
   '/digital-public-infrastructure/',
   '/data-spaces/',
-  '/solutions/local-government/',
-  '/solutions/licensing/',
-  '/solutions/business-and-tax/',
-  '/solutions/people-and-social-programmes/',
-  '/solutions/land-property-and-assets/',
-  '/solutions/agriculture-food-and-environment/',
-  '/solutions/health-and-safety/',
-  '/solutions/reference-registers/',
-  '/solutions/check-a-fact/',
-  '/solutions/review-changes/',
-  '/solutions/verifiable-credentials/',
   '/starters/',
-  ...JSON.parse(readFileSync(resolve('src/data/starters.json'), 'utf8')).starters.map(({ id }) => `/starters/${id}/`),
+  ...starterIds.map((id) => `/starters/${id}/`),
   '/blog/',
   '/blog/before-you-connect-a-registry-define-the-question/',
   '/blog/choose-a-registry-interface/',
   '/blog/reconstruct-registry-access/',
   '/security/',
   '/about/',
-  '/pricing/',
   '/contact/',
   '/contact/?type=proposal',
   '/contact/?type=privacy&context=delete+tracked+information',
@@ -92,7 +85,7 @@ const paths = [
   ...[...frenchPagePaths, '/contact/?type=proposal']
     .map((path) => localizedPath(path, 'fr'))
     .filter((path) => existsSync(resolve('dist', `.${new URL(path, 'https://registrystack.org').pathname}`, 'index.html'))),
-].filter((path) => !migrationEnabled || !path.startsWith('/starters/'));
+].filter((path) => !Object.hasOwn(starterRedirects, path));
 for (const path of paths) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
   const page = await context.newPage();

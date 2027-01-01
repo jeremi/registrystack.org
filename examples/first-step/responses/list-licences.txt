@@ -1,0 +1,8 @@
+Visible licences
+  128e571b-cfed-47db-ba45-fc15982ea1a9
+    holder      Amina Diallo
+    profession  Surveyor
+    reference   SUR-0042
+    status      suspended
+
+The access rules in registry.yaml decide which records each person sees.

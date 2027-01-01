@@ -1,0 +1,169 @@
+---
+interface Props { kind: 'ai' | 'code' | 'governance' | 'sovereignty' }
+const { kind } = Astro.props;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 210" width="100%"
+  aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <g stroke="#4169bb" opacity=".5">
+    <path d="M16 128L208 48M70 169L322 64M174 201L493 68M314 199L501 121M19 96L259 196M133 70L430 194M271 57L505 155" stroke-dasharray="2 6" />
+    <path d="M57 144L67 148M57 148L67 144M442 81L452 85M442 85L452 81M338 181L348 185M338 185L348 181" stroke="#95b7ff" />
+  </g>
+  {kind === 'ai' && (
+    <g>
+      <defs>
+        <linearGradient id="pillar-ai-paper" x2=".8" y2="1">
+          <stop stop-color="#487efb" /><stop offset="1" stop-color="#122d69" />
+        </linearGradient>
+        <linearGradient id="pillar-ai-star" x2=".4" y2="1">
+          <stop stop-color="#f5fcff" /><stop offset=".6" stop-color="#94cfff" /><stop offset="1" stop-color="#527cff" />
+        </linearGradient>
+      </defs>
+      <path d="M34 115L123 78L212 115L123 152Z" stroke="#4278e6" stroke-dasharray="3 5" />
+      <path d="M130 117L263 172L446 96" stroke="#3157ae" stroke-width="12" opacity=".3" />
+      <path d="M130 117L263 172L446 96" stroke="#568bff" stroke-width="2" />
+      <path d="M167 132L186 140M420 107L438 100" stroke="#c2e3ff" stroke-width="3" />
+      <g stroke="#77a4ff" stroke-width="1.5">
+        <path d="M62 106L123 131L184 106V117L123 142L62 117Z" fill="#132e72" />
+        <path d="M62 106L123 81L184 106L123 131Z" fill="#214dba" />
+        <path d="M84 106L123 90L162 106L123 122Z" fill="#4478f9" />
+        <path d="M105 128L123 135L141 128" stroke="#b3dcff" />
+      </g>
+      <path d="M84 105V57H162V105L123 121Z" fill="#639bff" opacity=".12" />
+      <path d="M84 102V75M162 102V87M123 114V92" stroke="#90bcff" stroke-dasharray="2 4" />
+      <path d="M123 21C129 50 135 56 160 60C135 66 129 72 123 101C117 72 111 66 86 60C111 56 117 50 123 21Z" fill="url(#pillar-ai-star)" stroke="#ebf7ff" stroke-width="2" />
+      <path d="M164 22Q166 35 178 37Q166 39 164 52Q162 39 150 37Q162 35 164 22Z" fill="#ffb667" />
+      <path d="M68 70H82M75 63V77M180 70H204L225 79" stroke="#9dc7ff" stroke-width="2" />
+      <g transform="matrix(1 -.26 0 1 225 55)">
+        <path d="M-7 5V123H116V116" fill="#0a2153" stroke="#507cda" stroke-width="2" />
+        <path d="M0 0H88L119 31V117H0Z" fill="url(#pillar-ai-paper)" stroke="#a4c4ff" stroke-width="2" />
+        <path d="M88 0V31H119Z" fill="#94b9ff" stroke="#e5efff" stroke-width="1.5" />
+        <path d="M26 18L16 27L26 36M53 18L63 27L53 36M44 15L35 39" stroke="#edf6ff" stroke-width="3.5" />
+        <path d="M17 57H43M55 57H88M30 73H64M17 89H41M52 89H71" stroke="#9fc7ff" stroke-width="5" />
+        <path d="M30 73H50" stroke="#ffb667" stroke-width="5" />
+      </g>
+      <g transform="translate(353 107)">
+        <path d="M32 29L75 66" stroke="#9cc5ff" stroke-width="16" />
+        <path d="M32 29L75 66" stroke="#2759c0" stroke-width="12" />
+        <circle r="46" fill="#102451" stroke="#769cff" stroke-width="2" />
+        <circle r="39" fill="#1a4295" stroke="#d8eeff" stroke-width="3" />
+        <path d="M-28 -12Q-22 -27 -6 -30" stroke="#7fabff" stroke-width="3" />
+        <path d="M-18 0L-5 13L19 -12" stroke="#e9f7ff" stroke-width="6" />
+      </g>
+    </g>
+  )}
+  {kind === 'code' && (
+    <g>
+      <defs>
+        <linearGradient id="pillar-code-editor" x2=".7" y2="1">
+          <stop stop-color="#386ee8" /><stop offset="1" stop-color="#122a62" />
+        </linearGradient>
+        <g id="pillar-code-file" stroke-width="2">
+          <rect x="-5" y="5" width="112" height="84" rx="6" fill="#0c2051" stroke="#5685ee" />
+          <rect width="112" height="84" rx="6" fill="url(#pillar-code-editor)" stroke="#a5c8ff" />
+          <path d="M1 21H111" stroke="#6497ff" />
+          <path d="M12 11H25M32 11H37" stroke="#c3dcff" stroke-width="4" />
+          <path d="M15 36H41M52 36H90M27 66H45M56 66H79" stroke="#a6c9ff" stroke-width="4" />
+        </g>
+      </defs>
+      <path d="M40 159L469 122" stroke="#416dcc" stroke-width="2" />
+      <path d="M116 152C162 148 165 191 216 187L282 181C341 176 351 132 400 128" stroke="#143578" stroke-width="12" />
+      <path d="M116 152C162 148 165 191 216 187L282 181C341 176 351 132 400 128" stroke="#83adff" stroke-width="3" />
+      <path d="M116 152V113M258 183V142M400 128V92" stroke="#87b0ff" stroke-width="2" stroke-dasharray="3 5" />
+      <g stroke-width="3" stroke="#a8c8ff" fill="#2046a3">
+        <circle cx="116" cy="152" r="9" /><circle cx="400" cy="128" r="9" />
+        <circle cx="258" cy="183" r="10" fill="#ffb667" stroke="#ffdaac" />
+      </g>
+      <path d="M181 170L186 180L174 181M340 146L353 147L349 159M460 116L470 122L461 130" stroke="#d9eaff" stroke-width="2.5" />
+      <g transform="matrix(1 -.2 0 1 60 49)" opacity=".78">
+        <use href="#pillar-code-file" />
+        <path d="M27 51H62M72 51H89" stroke="#9bc4ff" stroke-width="4" />
+      </g>
+      <g transform="matrix(1 -.2 0 1 202 80)">
+        <use href="#pillar-code-file" />
+        <path d="M6 51H106" stroke="#143275" stroke-width="17" stroke-linecap="butt" />
+        <path d="M13 51H23M18 46V56" stroke="#ffba68" stroke-width="2.5" />
+        <path d="M34 51H70M80 51H96" stroke="#ffd195" stroke-width="4" />
+      </g>
+      <g transform="matrix(1 -.2 0 1 344 40)">
+        <use href="#pillar-code-file" />
+        <path d="M27 51H65M75 51H91" stroke="#f0f7ff" stroke-width="4" />
+        <path d="M87 10H99" stroke="#aed1ff" stroke-width="4" />
+      </g>
+      <path d="M229 35L242 45L229 55M251 35L264 45L251 55M273 35L286 45L273 55" stroke="#9dc4ff" stroke-width="3" />
+    </g>
+  )}
+  {kind === 'governance' && (
+    <g>
+      <defs>
+        <linearGradient id="pillar-governance-stamp" x2="1" y2="0">
+          <stop stop-color="#274ebb" /><stop offset=".38" stop-color="#629aff" /><stop offset=".75" stop-color="#2348a4" /><stop offset="1" stop-color="#122461" />
+        </linearGradient>
+      </defs>
+      <path d="M39 125L119 92L199 125L119 158Z" stroke="#4877d8" stroke-dasharray="4 5" />
+      <path d="M115 126L238 75L297 99" stroke="#81a6ff" stroke-width="2" />
+      <path d="M183 92L194 93L188 101" stroke="#eff7ff" stroke-width="2.5" />
+      <g transform="translate(119 82)">
+        <circle r="51" stroke="#507ee8" stroke-dasharray="2 6" stroke-width="2" />
+        <circle r="42" fill="#102554" stroke="#8fbaff" stroke-width="2" />
+        <circle cy="-9" r="14" fill="#d2e6ff" />
+        <path d="M-28 23C-23 1 23 1 28 23A36 36 0 0 1 -28 23Z" fill="#719fff" />
+      </g>
+      <path d="M163 147L304 85L439 141L298 203Z" fill="#0f2153" stroke="#446dd0" />
+      <g transform="matrix(1 .41 -1 .44 304 75)">
+        <rect width="135" height="141" rx="4" fill="#204394" stroke="#85acff" stroke-width="2" />
+        <rect x="-6" y="-6" width="135" height="141" rx="4" fill="#bcd6ff" stroke="#f0f7ff" stroke-width="2" />
+        <path d="M11 13H64" stroke="#284cb0" stroke-width="8" />
+        <path d="M11 34H47M58 34H109M11 52H69M11 92H47M58 92H74M11 111H40" stroke="#6387ca" stroke-width="6" />
+        <rect x="6" y="61" width="69" height="20" rx="3" fill="#ffca86" />
+        <path d="M12 71H30M40 71H62" stroke="#8e4e14" stroke-width="5" />
+      </g>
+      <g transform="translate(352 75)" stroke-width="2">
+        <ellipse cy="67" rx="42" ry="17" stroke="#3661bf" stroke-dasharray="3 5" />
+        <path d="M-44 14V31C-44 54 44 54 44 31V14Z" fill="#101f4f" stroke="#a7c6ff" />
+        <path d="M-45 9V23C-45 46 45 46 45 23V9Z" fill="url(#pillar-governance-stamp)" stroke="#8eb3ff" />
+        <ellipse cy="9" rx="45" ry="17" fill="#467df0" stroke="#bad9ff" />
+        <path d="M-24 7C-5 -14 -27 -21 -27 -35C-27 -66 27 -66 27 -35C27 -21 5 -14 24 7C24 20 -24 20 -24 7Z" fill="url(#pillar-governance-stamp)" stroke="#a1c8ff" />
+        <path d="M-10 -36L-2 -28L12 -42" stroke="#f3fbff" stroke-width="4" />
+        <path d="M-18 43V52M18 43V52" stroke="#94baff" stroke-dasharray="2 5" />
+      </g>
+    </g>
+  )}
+  {kind === 'sovereignty' && (
+    <g>
+      <defs>
+        <linearGradient id="pillar-sovereignty-storage" x2="1" y2="0">
+          <stop stop-color="#173575" /><stop offset=".3" stop-color="#3e70e4" /><stop offset="1" stop-color="#0f265b" />
+        </linearGradient>
+        <g id="pillar-sovereignty-server" stroke-width="1.5">
+          <path d="M-72 0L-16 -23L73 13L17 36Z" fill="#477aeb" stroke="#a8ceff" />
+          <path d="M-72 0L17 36V61L-72 25Z" fill="#163475" stroke="#8cb3ff" />
+          <path d="M17 36L73 13V38L17 61Z" fill="#0e2251" stroke="#739eff" />
+          <path d="M-59 18L-31 29" stroke="#8ec5ff" stroke-width="4" />
+          <path d="M-10 37L5 43" stroke="#ffba68" stroke-width="5" stroke-dasharray="1 7" />
+          <path d="M33 42L61 31" stroke="#436ac3" stroke-width="8" stroke-dasharray="1 5" stroke-linecap="butt" />
+        </g>
+        <g id="pillar-sovereignty-disk" stroke-width="1.5">
+          <path d="M-44 0V24C-44 46 44 46 44 24V0Z" fill="url(#pillar-sovereignty-storage)" stroke="#85afff" />
+          <ellipse rx="44" ry="16" fill="#3966c5" stroke="#b7d8ff" />
+          <path d="M-31 18L-21 21" stroke="#dbf0ff" stroke-width="3" />
+        </g>
+      </defs>
+      <path d="M22 132L150 79L298 140L170 193Z" stroke="#7caaff" stroke-width="1.5" stroke-dasharray="5 6" />
+      <path d="M43 132L150 88L277 140L170 184Z" fill="#132e6c" stroke="#376cd2" stroke-width="2" />
+      <path d="M302 138L394 100L486 138L394 176Z" fill="#122859" stroke="#4c7edb" stroke-width="1.5" />
+      <path d="M193 121L305 167L393 131" stroke="#1a459c" stroke-width="13" />
+      <path d="M193 121L305 167L393 131" stroke="#a8d2ff" stroke-width="2" />
+      <path d="M266 151L277 156M333 155L341 152" stroke="#ffb96a" stroke-width="5" />
+      <use href="#pillar-sovereignty-server" x="158" y="99" />
+      <use href="#pillar-sovereignty-server" x="158" y="70" />
+      <use href="#pillar-sovereignty-server" x="158" y="41" />
+      <path d="M119 41L142 31L198 54L175 64Z" fill="#6194ff" stroke="#c5ddff" />
+      <path d="M143 43L154 39M151 47L162 43M159 51L170 47M167 55L178 51" stroke="#2249a4" stroke-width="3" />
+      <use href="#pillar-sovereignty-disk" x="394" y="111" />
+      <use href="#pillar-sovereignty-disk" x="394" y="84" />
+      <use href="#pillar-sovereignty-disk" x="394" y="57" />
+      <ellipse cx="394" cy="57" rx="30" ry="9" stroke="#7faeff" stroke-width="1.5" />
+      <path d="M263 82H323L315 74M323 96H263L271 104" stroke="#86b5ff" stroke-width="2.5" />
+    </g>
+  )}
+</svg>

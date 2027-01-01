@@ -1,0 +1,94 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import { permitRuns as permitRunsEn } from '../../../data/flow-guide';
+import { permitRuns as permitRunsFr } from '../../../data/fr/flow-guide';
+import ProductGlyph from '../ProductGlyph.astro';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const permitRuns = locale === 'fr' ? permitRunsFr : permitRunsEn;
+---
+<figure id="permit-path" data-switch data-initial="approved">
+  <figcaption>
+    <div class="glyph"><ProductGlyph productKey="flow" compact /></div>
+    <strong>{t('Event permit', 'Autorisation de manifestation')}</strong>
+    <span>Simulation</span>
+  </figcaption>
+  <div class="application">
+    <strong>East Hall</strong>
+    <span>{t('4 May 2027', '4 mai 2027')}</span>
+    <code>{t('Application 17 · Revision 2', 'Demande 17 · Version 2')}</code>
+  </div>
+  <div class="routes" data-controls hidden role="group" aria-label={t('Permit scenario', 'Scénario de la demande')}>
+    {permitRuns.map(({ id, label }) => (
+      <button type="button" data-choice={id} aria-controls={'permit-' + id}>{label}</button>
+    ))}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {permitRuns.map(({ id, file, review, issue, end, detail }) => (
+      <div id={'permit-' + id} data-pane={id}>
+        <ol>
+          <li><span>{t('Officer’s decision', 'Décision de l’agent')}</span><code>{review}</code></li>
+          <li class:list={{ skipped: !issue }}><span>{t('Register reply', 'Réponse du registre')}</span><code>{issue ?? t('No request', 'Aucune requête')}</code></li>
+        </ol>
+        <div class="ending">
+          <span>{file} <Icon name="arrow" size={16} /></span>
+          <samp>{end}</samp>
+        </div>
+        <p>{detail}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+<style>
+  figure {
+    margin: 0; min-width: 0; padding: 0 5% 5%; border: 1px solid #4d71ac; border-radius: 16px;
+    background: #08152b; box-shadow: var(--offset-lg);
+  }
+  figcaption, .application, li, .ending, .ending span { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; }
+  figcaption { padding-block: 16px; }
+  .glyph { width: 34px; }
+  figcaption span, .application code, .ending { font: .83rem/1.5 var(--dev-mono); color: #b7ceef; }
+  figcaption span { margin-left: auto; }
+  .application {
+    background: linear-gradient(132deg, #224d9d, #142c59); border-radius: 10px; padding: 16px 5%;
+    justify-content: space-between;
+  }
+  .application strong { font-size: 1.65rem; line-height: 1.25; letter-spacing: -.035em; }
+  .application span { color: #ddecff; font-weight: 600; }
+  .application code { width: 100%; color: #d2e3ff; }
+  .routes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 20px; }
+  button {
+    background: #0c1d3c; border: 1px solid #466393; border-radius: 8px; color: #c6d9fc; min-height: 46px;
+    padding: 7px 4px; font: 600 .95rem/1.3 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { border-color: #8db4ff; background: #163977; color: white; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #8db4ff; }
+  ol { margin: 0; padding: 8px 0 0 10px; list-style: none; }
+  li { position: relative; justify-content: space-between; padding: 9px 0 9px 22px; font-size: .99rem; }
+  li::before, li:first-child::after { content: ''; position: absolute; top: 50%; left: 0; }
+  li:first-child::after { height: 100%; border-left: 2px solid #6c91cd; }
+  li::before {
+    z-index: 1; width: 10px; height: 10px; border: 2px solid #98c1ff; border-radius: 3px;
+    background: #2353a2; transform: translate(-45%, -50%) rotate(45deg);
+  }
+  li.skipped::before { border-color: #a4b7df; background: #08152b; }
+  li code { color: #bad6ff; }
+  .ending { margin-top: 8px; border-top: 1px dashed #41608f; padding-top: 15px; }
+  .ending samp { font-size: .97rem; font-weight: 600; color: var(--dev-accent); }
+  #permit-approved samp { color: var(--dev-green); }
+  p { margin: 6px 0 0; text-wrap: pretty; font-size: .98rem; }
+  [data-pane] + [data-pane] { padding-top: 10px; margin-top: 18px; border-top: 1px solid #41608f; }
+  [data-active] [data-pane] { padding-top: 0; margin-top: 0; border-top: none; }
+  @media (max-width: 520px) {
+    figcaption { padding-block: 12px; gap: 5px; font-size: .91rem; }
+    figcaption span, .application code, .ending { font-size: .76rem; }
+    .glyph { width: 26px; }
+    .application { font-size: .9rem; }
+    .application strong { font-size: 1.35rem; }
+    .routes { gap: 5px; margin-top: 14px; }
+    button { font-size: .84rem; }
+    li, p, .ending samp { font-size: .89rem; }
+  }
+</style>

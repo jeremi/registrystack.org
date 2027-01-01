@@ -1,0 +1,73 @@
+apiVersion: id.registrystack.org/formats/casework/project/v1
+kind: CaseworkProject
+project:
+  id: licence-review
+  version: "1"
+accessProfiles:
+  reviewer:
+    principalClaim: registry_principal
+    requiredScopes: ["casework:review"]
+    actsAs: staff
+  # Casework requires a supervisor profile, even when nobody uses it.
+  supervisor:
+    principalClaim: registry_principal
+    requiredScopes: ["casework:supervise"]
+    actsAs: supervisor
+  administrator:
+    principalClaim: registry_principal
+    requiredScopes: ["casework:admin"]
+    actsAs: administrator
+  register:
+    principalClaim: registry_principal
+    requiredScopes: ["casework:request"]
+    actsAs: requester
+queues:
+  reinstatements:
+    label: Licence reinstatements
+contextProviders:
+  licences:
+    capabilities: [human-display, service-status]
+    sourceNamespace: licences
+    deploymentRef: licences
+    serviceProfiles:
+      service-status: review-status
+reviewPolicies:
+  reinstatement:
+    version: "1"
+    purpose: approval
+    context:
+      mode: current-source
+      provider: licences
+      # Pins what the reviewer sees. Copied from `rstack breg generate schemas`.
+      contract:
+        id: urn:registry:breg:review-context:licences:reinstate-licence:reinstatement
+        revision: sha256:a01a38c588d1304464cc44a78ccfda906918b39f6aeebcdf4347241c8d99c1bb
+        schemaDigest: sha256:9c565d17026b76f23d4ca38fc12539bddeb36005b8589bb389f6879a5780df2f
+    stages:
+      - id: review
+        queue: reinstatements
+        decidingProfiles: [reviewer]
+        requiredApprovals: 1
+        excludeInitiator: true
+    retention:
+      terminalRetentionDays: 30
+      accountabilityRetentionDays: 90
+    displaySchema:
+      $ref: schemas/reinstate-licence.schema.json
+    outcomes:
+      approved:
+        label: Reinstate the licence
+        settlement: approved
+        reasonRequired: false
+        publicReason: optional
+trustedProducers:
+  licences:
+    profile: register
+    issuer: https://identity.solmara.example
+    subject: register
+    trustedInitiatorIssuer: https://identity.solmara.example
+    trustedInitiatorPrincipalClaim: registry_principal
+    sourceNamespaces: [licences]
+    reviewPolicies: [reinstatement]
+    retention:
+      receiptRetentionDays: 7

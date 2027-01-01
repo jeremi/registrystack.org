@@ -1,0 +1,50 @@
+--- a/registry.yaml
++++ b/registry.yaml
+@@ -37,6 +37,12 @@
+         minimumLength: 1
+         maximumLength: 254
+         classification: internal
++      - id: extension
++        type: string
++        required: false
++        minimumLength: 1
++        maximumLength: 8
++        classification: internal
+       - id: jurisdiction
+         type: string
+         required: true
+@@ -127,8 +133,8 @@
+       records:
+         - recordType: contact
+           operations: [create, get, list, patch]
+-          readableFields: [name, email, jurisdiction]
+-          writableFields: [name, email, jurisdiction]
++          readableFields: [name, email, jurisdiction, extension]
++          writableFields: [name, email, jurisdiction, extension]
+           rowBoundaries:
+             - field: jurisdiction
+               claim: jurisdiction
+--- a/dev-journeys.yaml
++++ b/dev-journeys.yaml
+@@ -13,6 +13,7 @@
+           Idempotency-Key: create-contact
+         body:
+           data:
++            extension: "042"
+             name: Example contact
+             email: contact@example.test
+             jurisdiction: zone-a
+@@ -30,4 +31,13 @@
+         expect:
+           status: 200
+           json:
++            /data/domainData/extension: "042"
+             /data/domainData/name: Example contact
++      - id: other-district-read
++        product: breg
++        as: foreign-editor
++        method: GET
++        path: "/v1/records/contacts/{{contact}}"
++        expect:
++          status: 404
++          code: resource.not-found

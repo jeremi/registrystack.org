@@ -1,0 +1,137 @@
+---
+import Icon from '../Icon.astro';
+import PillarArt from './PillarArt.astro';
+import { govTechLinks } from '../../data/govtech';
+import { appBlocks } from '../../data/screens';
+import { clerk } from '../../data/licence-example';
+import { quickstart } from '../../data/quickstart';
+import { englishHreflang, localeForPath, localizedPath, translator } from '../../i18n';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+
+interface Props { page?: 'home' | 'products' }
+const { page = 'home' } = Astro.props;
+const onProducts = page === 'products';
+const studio = govTechLinks(locale);
+const clients = [
+  ['typescript', 'TypeScript'], ['python-example', 'Python'],
+  ['node-example', 'Node.js'], ['rust', 'Rust'],
+];
+---
+<section id="applications" class="dev-section" aria-labelledby="apps-title">
+  <div class="dev-wrap">
+    <p class="dev-kicker">{t('Developer tools', 'Outils de développement')}</p>
+    <h2 id="apps-title">{onProducts ? t('Build your application.', 'Développez votre application.') : t('Start with our screens. Or build your own.', 'Adaptez nos écrans ou créez les vôtres.')}</h2>
+    <div class="ways">
+      <article>
+        <PillarArt kind="governance" />
+        <h3>App Blocks</h3>
+        {onProducts ? (
+          <>
+            <p>{t(
+              'Put the request status on the applicant’s screen and the decision on the reviewer’s. Adapt the React components and connect them to your own app server.',
+              'Permettez à l’usager de suivre sa demande et à l’agent de prendre sa décision. Adaptez les composants React et reliez-les au serveur de votre application.',
+            )}</p>
+            <p class="note">{t('The', 'Le')} <a href={appBlocks.site} hreflang={englishHreflang(appBlocks.site, locale)}>{t('component preview', 'catalogue des composants (en anglais)')}</a>
+              {t('is for Registry Stack', 'présente la préversion pour Registry Stack')} {appBlocks.catalogueRelease}.</p>
+          </>
+        ) : (
+          <>
+            <p>{t(
+              'Start with React components for applicants and staff. Copy them into your app, change them or build your own.',
+              'Intégrez à votre application les composants React destinés aux usagers et aux agents. Vous pouvez les adapter ou créer vos propres composants.',
+            )}</p>
+            <p class="note">{t('You supply the app server. The', 'Vous fournissez le serveur de l’application. Le')}
+              <a href={appBlocks.site} hreflang={englishHreflang(appBlocks.site, locale)}>{t('preview catalogue', 'catalogue en préversion (en anglais)')}</a>
+              {t('targets Registry Stack', 'concerne Registry Stack')} {appBlocks.catalogueRelease}.</p>
+          </>
+        )}
+        <a class="dev-link" href={appBlocks.gallery} hreflang={englishHreflang(appBlocks.gallery, locale)}>{t('Browse the gallery', 'Voir la galerie (en anglais)')} <Icon name="out" size={16} /></a>
+      </article>
+      <article>
+        <PillarArt kind="code" />
+        <h3>{t('APIs and SDKs', 'API et SDK')}</h3>
+        <p>{onProducts
+          ? t('Propose reinstatement from Node.js or Python. Run the ' + quickstart.release + ' example twice and check that it returns the same proposal.',
+              'Proposez la levée de la suspension en Node.js ou en Python. Lancez deux fois l’exemple de la version ' + quickstart.release + ' et vérifiez que vous obtenez la même proposition.')
+          : t('Connect your own portal. Use the HTTP APIs or follow the licence request in a client library.',
+              'Reliez votre portail au registre. Appelez directement les API HTTP ou utilisez une bibliothèque cliente pour consulter les fiches.')}</p>
+        <ul>
+          {clients.map(([fragment, name]) => <li><a href={l('/clients/#' + fragment)}>{name}</a></li>)}
+        </ul>
+        {onProducts && locale === 'fr' && <p class="note"><a href={l('/clients/#run')}>Exécuter l’exemple d’Amina</a></p>}
+        <a class="dev-link" href={l('/clients/')}>{t('Compare SDKs and APIs', 'Comparer les SDK et les API')} <Icon name="arrow" size={16} /></a>
+      </article>
+      <article>
+        <PillarArt kind="ai" />
+        <h3>{t('Build with AI', 'Développer avec l’IA')}</h3>
+        {onProducts ? (
+          <>
+            <p>{t(
+              'Give a clerk read-only access. Ask your coding assistant to propose the rule and two tests, then review the changes.',
+              'Donnez à un agent un accès en lecture seule. Demandez à votre assistant de programmation de proposer la règle et deux tests. Relisez ses modifications.',
+            )}</p>
+            <p class="note">{t(
+              'Expect ' + clerk.steps[0].status + ' when the clerk reads a licence and ' + clerk.steps[1].status + ' when they try to edit it.',
+              'Vérifiez que la consultation de la fiche renvoie le code ' + clerk.steps[0].status + ' et la tentative de modification le code ' + clerk.steps[1].status + '.',
+            )}</p>
+          </>
+        ) : (
+          <>
+            <p>{t(
+              'Ask a coding assistant to add a clerk who can read licences. Check the change in Git and test that the clerk cannot edit a record.',
+              'Demandez à votre assistant de programmation de créer un profil en lecture seule. Relisez les changements dans Git. Testez ensuite qu’un agent ayant ce profil ne peut pas modifier une fiche.',
+            )}</p>
+            <p class="note">{t('The service runs without an AI model.', 'Le service configuré fonctionne sans modèle d’IA.')}</p>
+          </>
+        )}
+        <a class="dev-link" href={l(locale === 'fr' ? '/ai/#licence-brief' : '/ai/#brief')}>{t('Try the exercise', 'Tester les droits de l’agent')} <Icon name="arrow" size={16} /></a>
+      </article>
+    </div>
+    <section class="studio" aria-labelledby="studio-link">
+      <div>
+        <h3 id="studio-link">{onProducts
+          ? t('Review a change in Service Builder', 'Examinez une modification dans Service Builder')
+          : t('Design together in Service Builder', 'Concevez votre service en équipe avec Service Builder')}</h3>
+        <p>{onProducts
+          ? t('See how a fictional council adds an inspection to a market stall permit. Service Builder checks the change before the team saves it. The optional commercial preview is available by invitation.',
+              'Dans cet exemple fictif, une commune ajoute une inspection à la procédure d’attribution d’une place au marché. Service Builder vérifie la modification avant son enregistrement. Cet outil commercial facultatif est accessible en préversion sur invitation.')
+          : t('Review the rules with programme staff and preview a service with fictional data. This optional commercial workspace is available by invitation.',
+              'Vérifiez les règles avec les responsables du programme et essayez le service avec des données fictives. Cet espace de travail commercial et facultatif est accessible en préversion sur invitation.')}</p>
+      </div>
+      <a class="dev-link" href={l('/products/studio/')}>{t('Explore the preview', 'Découvrir la préversion')} <Icon name="arrow" size={16} /></a>
+    </section>
+    {onProducts && (
+      <nav class="deployment" aria-label={t('Deployment', 'Déploiement')}>
+        <a class="dev-link" href={l('/self-hosting/')}>{t('Plan a deployment', 'Préparer le déploiement')} <Icon name="arrow" size={16} /></a>
+        <a class="dev-link" href={studio.services}>{t('Implementation support', 'Accompagnement à la mise en œuvre')} <Icon name="out" size={16} /></a>
+      </nav>
+    )}
+  </div>
+</section>
+<style>
+  #applications { background: linear-gradient(180deg, #080f1c, #060b15); }
+  h2, h3, ul { margin: 0; }
+  .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5%; margin-top: 40px; }
+  article { display: flex; flex-direction: column; align-items: flex-start; }
+  article :global(svg:first-child) { max-height: 154px; margin-bottom: 20px; }
+  h3 { font-size: 1.4rem; }
+  article p { margin: 12px 0 0; font-size: 1.02rem; }
+  .note { font-size: .92rem; color: #a7bbda; }
+  .note a, li a { text-decoration: underline; text-underline-offset: 4px; }
+  ul { display: flex; flex-wrap: wrap; column-gap: 16px; padding: 8px 0 0; list-style: none; }
+  li a { display: inline-flex; align-items: center; min-height: 34px; font-size: .94rem; }
+  article .dev-link { margin-top: auto; padding-top: 22px; }
+  .studio { margin-top: 44px; padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 12px 40px;
+    background: linear-gradient(105deg, #10274d, #0b172e); border: 1px solid #264a7f; border-radius: 12px; }
+  .studio p { max-width: 70ch; margin: 8px 0 0; font-size: 1rem; }
+  .studio a { flex-shrink: 0; }
+  .deployment { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 24px; }
+  @media (max-width: 800px) {
+    .ways { grid-template-columns: 1fr; gap: 32px; margin-top: 24px; }
+    article :global(svg:first-child) { max-height: 130px; }
+    .studio { padding: 22px; align-items: flex-start; flex-direction: column; }
+  }
+</style>

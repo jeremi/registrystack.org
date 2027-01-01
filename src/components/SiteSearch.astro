@@ -1,0 +1,187 @@
+---
+import { buildNavigation } from '../data/developer';
+import { platformParts } from '../data/platform';
+import { directorySearch, homeGuideSearch } from '../data/product-overview';
+import { solutionAreas } from '../data/solutions';
+import { solutionAreas as frenchSolutions } from '../data/fr/solutions';
+import { buildSearchIndex } from '../data/site-search';
+import { launcher } from '../data/launcher';
+import { localeForPath, translator } from '../i18n';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const label = t('Search Registry Stack', 'Rechercher sur Registry Stack');
+const directory = ['/products/', '/fr/products/'].includes(Astro.url.pathname) ? directorySearch : undefined;
+const index = buildSearchIndex(locale, {
+  navigation: buildNavigation(locale),
+  capabilities: directory ?? platformParts,
+  products: directory ?? homeGuideSearch,
+  solutions: locale === 'fr' ? frenchSolutions : solutionAreas,
+}, Boolean(launcher));
+---
+<button type="button" class="search-trigger" data-search-open aria-label={label} title={label}
+  aria-haspopup="dialog" aria-controls="site-search" aria-keyshortcuts="Control+k Meta+k" disabled>
+  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <circle cx="8" cy="8" r="6" /><path d="m12.5 12.5 5 5"/>
+  </svg>
+  <kbd aria-hidden="true">Ctrl K</kbd>
+</button>
+<dialog id="site-search" aria-label={label} data-index={JSON.stringify(index)}>
+  <div class="search-panel">
+    <div class="search-bar">
+      <input type="search" aria-label={label} placeholder={t('Search the site', 'Rechercher sur le site')}
+        autocomplete="off" spellcheck="false" maxlength="100" autofocus />
+      <button type="button" data-search-close aria-label={t('Close search', 'Fermer la recherche')}>
+        <kbd>{t('Esc', 'Échap')}</kbd>
+      </button>
+    </div>
+    <div role="status" data-suggestions={t('Suggestions', 'Suggestions')}
+      data-results={t('Results', 'Résultats')} data-empty={t('No matches', 'Aucun résultat')}></div>
+    <div data-search-results></div>
+    <button type="button" data-search-clear hidden>{t('Clear search and see suggestions', 'Effacer et afficher les suggestions')}</button>
+  </div>
+</dialog>
+
+<script>
+  import { govTechLinks } from '../data/govtech';
+  import { search, type SearchEntry } from '../data/site-search';
+
+  const trigger = document.querySelector<HTMLButtonElement>('[data-search-open]')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#site-search')!;
+  const input = dialog.querySelector('input')!;
+  const status = dialog.querySelector<HTMLElement>('[role=status]')!;
+  const results = dialog.querySelector<HTMLElement>('[data-search-results]')!;
+  const clear = dialog.querySelector<HTMLButtonElement>('[data-search-clear]')!;
+  const entries: SearchEntry[] = JSON.parse(dialog.dataset.index!);
+  const french = document.documentElement.lang === 'fr';
+  const frenchStudio = govTechLinks('fr').root;
+
+  function render() {
+    const matches = search(entries, input.value);
+    status.textContent = !input.value.trim() ? status.dataset.suggestions!
+      : matches.length ? status.dataset.results + ' (' + matches.length + ')' : status.dataset.empty!;
+    clear.hidden = matches.length > 0;
+    results.replaceChildren(...matches.map(({ href, label }) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      if (french && !href.startsWith('/fr/') && !href.startsWith(frenchStudio)) link.hreflang = 'en';
+      return link;
+    }));
+    results.scrollTop = 0;
+  }
+
+  function openSearch() {
+    if (dialog.open) {
+      input.select();
+      return;
+    }
+    if (document.querySelector('dialog[open]')) return;
+    input.value = '';
+    render();
+    for (const menu of document.querySelectorAll<HTMLDetailsElement>('.top-nav details[open]')) menu.open = false;
+    dialog.showModal();
+  }
+
+  trigger.addEventListener('click', () => {
+    trigger.focus({ preventScroll: true });
+    openSearch();
+  });
+  input.addEventListener('input', render);
+  // Same-page fragments leave this document and its modal in place.
+  results.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target instanceof HTMLAnchorElement) dialog.close();
+  });
+  clear.addEventListener('click', () => {
+    input.value = '';
+    render();
+    input.focus();
+  });
+  dialog.querySelector('[data-search-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.isComposing || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
+    const current = event.target;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dialog.close();
+    } else if (event.key === 'Enter' && current === input) {
+      event.preventDefault();
+      results.querySelector('a')?.click();
+    } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') &&
+        (current === input || current instanceof HTMLAnchorElement)) {
+      event.preventDefault();
+      const down = event.key === 'ArrowDown';
+      const next = current instanceof HTMLAnchorElement
+        ? (down ? current.nextElementSibling : current.previousElementSibling)
+        : (down ? results.firstElementChild : results.lastElementChild);
+      (next instanceof HTMLElement ? next : input).focus();
+    }
+  });
+
+  if (/Mac|iPhone|iPad/.test(navigator.userAgent)) trigger.querySelector('kbd')!.textContent = '⌘ K';
+  if (typeof dialog.showModal === 'function') trigger.disabled = false;
+</script>
+
+<style>
+  .search-trigger, .search-bar button, [data-search-clear] {
+    color: #c4d1ec; background: #0c1321; border: 1px solid #374761; cursor: pointer;
+  }
+  .search-trigger {
+    padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    gap: 7px; width: 36px; height: 36px; flex-shrink: 0;
+  }
+  .search-trigger:disabled { visibility: hidden; }
+  .search-trigger kbd { display: none; }
+  @media (min-width: 1340px) {
+    .search-trigger { width: 84px; }
+    .search-trigger kbd { display: inline; }
+  }
+  kbd { font: 400 .75rem/1 var(--registry-mono); white-space: nowrap; }
+  button:hover { background: #142443; color: white; border-color: #7397ff; }
+  button:focus-visible, #site-search :focus-visible { outline-color: #9ab5ff; }
+
+  #site-search {
+    width: min(560px, 94vw); padding: 0; margin: min(14dvh, 120px) auto auto;
+    border: 1px solid #45587c; color: #eff4fd; background: #0b1120; color-scheme: dark;
+    box-shadow: var(--offset-md); font: 400 1rem/1.4 var(--registry-font);
+  }
+  #site-search::backdrop { background: #02050cba; }
+  .search-panel { display: flex; flex-direction: column; max-height: 78dvh; padding: 12px; }
+  .search-bar { display: flex; align-items: center; gap: 10px; }
+  .search-bar input {
+    min-width: 0; flex: 1; padding: 12px; background: #060b16; color: inherit; border: 1px solid #617596;
+  }
+  .search-bar input:focus { outline: 2px solid #80a4ff; outline-offset: -1px; }
+  .search-bar input::placeholder { color: #abbbd7; }
+  .search-bar button { min-width: 44px; min-height: 40px; }
+  [role=status] { padding: 18px 10px 10px; color: #aabde2; font: 400 .8rem/1.35 var(--registry-mono); }
+  [data-search-results] { overflow-y: auto; overscroll-behavior: contain; max-height: 320px; }
+  [data-search-results] :global(a), [data-search-clear] {
+    text-align: left; padding: 12px; color: #dee8fa; overflow-wrap: anywhere;
+  }
+  [data-search-results] :global(a) {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none;
+  }
+  [data-search-results] :global(a)::after { content: '→'; color: #89acff; }
+  [data-search-results] :global(a[href^="https"])::after { content: '↗'; }
+  .search-panel:has(input:focus) [data-search-results] :global(a:first-child),
+  [data-search-results] :global(a:hover), [data-search-results] :global(a:focus-visible) {
+    background: #152d62; color: white;
+  }
+  [data-search-results] :global(a:focus-visible) { outline: 2px solid #9ab5ff; outline-offset: -2px; }
+  @media (max-width: 620px) {
+    #site-search { margin-top: 4dvh; }
+    .search-panel { max-height: 49dvh; }
+  }
+</style>

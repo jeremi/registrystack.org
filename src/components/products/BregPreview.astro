@@ -1,0 +1,93 @@
+---
+import { localeForPath, translator } from '../../i18n';
+import { quickstart } from '../../data/quickstart';
+import Icon from '../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+---
+<section id="breg-preview" aria-labelledby="breg-preview-title">
+  <div class="dev-wrap dev-section">
+    <div>
+      <p class="dev-kicker">Base Registry Engine · {quickstart.release}</p>
+      <h2 id="breg-preview-title">{t('Which documents does the applicant need?', 'Quelles pièces faut-il joindre à la demande ?')}</h2>
+      <p class="dev-lead">{t('You can ask for different documents depending on how the applicant proves their identity. The register checks the rule at submission.', 'Vous pouvez faire varier les pièces à fournir selon le justificatif d’identité choisi. Le registre vérifie la règle au dépôt de la demande.')}</p>
+      <p class="scope">{t('Version 0.63 supports new installations only. This example uses a separate rule from the licence exercise.', 'La version 0.63 est réservée aux nouvelles installations. Cet exemple utilise une règle différente de celle de l’exercice sur l’autorisation d’exercer.')}</p>
+      <figure data-switch data-initial="passport">
+        <figcaption>{t('Fictional licence application · Domestic applicant', 'Demande d’autorisation fictive · Ressortissant du pays')}</figcaption>
+        <div data-controls hidden role="group" aria-label={t('Proof of identity', 'Justificatif d’identité')}>
+          <button type="button" data-choice="passport" aria-controls="breg-passport">{t('Passport', 'Passeport')}</button>
+          <button type="button" data-choice="national-id" aria-controls="breg-national-id">{t('National ID card', 'Carte nationale d’identité')}</button>
+        </div>
+        <div aria-live="polite">
+          <p data-pane="passport" id="breg-passport">
+            <strong>{t('Passport', 'Passeport')}</strong>
+            {t('A birth certificate is not allowed. The register returns this error if the applicant includes one.', 'Le registre refuse tout acte de naissance joint à la demande et renvoie cette erreur.')}
+            <samp>422 attachment.not-allowed</samp>
+          </p>
+          <p data-pane="national-id" id="breg-national-id">
+            <strong>{t('National ID card', 'Carte nationale d’identité')}</strong>
+            {t('A birth certificate is required. The register returns this error if the applicant leaves it out.', 'L’acte de naissance est obligatoire. Si la pièce manque, le registre renvoie cette erreur.')}
+            <samp>422 attachment.required</samp>
+          </p>
+        </div>
+      </figure>
+      <a class="dev-link" href="https://docs.registrystack.org/configure/breg-proposals/#ask-for-documents-that-depend-on-the-answers" hreflang={english}>{t('Configure the document rules', 'Configurer les règles sur les pièces à fournir (en anglais)')} <Icon name="out" size={16} /></a>
+    </div>
+
+    <div class="guides">
+      <div>
+        <h3>{t('Show the rule in your form', 'Appliquer la règle dans votre formulaire')}</h3>
+        <p>{t('Read', 'Consultez')} <code>submissionSchema</code> {t('in the action’s metadata. Your form can use it to ask for the birth certificate as soon as the applicant selects a national ID card.',
+          'dans les métadonnées de l’action. Votre formulaire peut alors demander l’acte de naissance dès que la personne choisit la carte nationale d’identité.')}</p>
+        <a class="dev-link" href="https://docs.registrystack.org/reference/breg-api/#actions-in-metadata" hreflang={english}>{t('Inspect the action metadata', 'Consulter les métadonnées de l’action (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+      <div>
+        <h3>{t('Check permissions before deployment', 'Vérifier les droits avant le déploiement')}</h3>
+        <p>{t('Run', 'Lancez')} <code>rstack breg check .</code> {t('in your 0.63 project. If an officer’s profile sets', 'dans votre projet en version 0.63. Si le profil d’un agent contient')} <code>revisionAccess: true</code> {t('but omits the', 'sans mentionner l’opération')} <code>revisions</code>{t(' operation, the check flags the missing permission.', ', le contrôle signale le droit manquant.')}</p>
+        <a class="dev-link" href="https://github.com/registrystack/registry-stack/blob/v0.63.0/products/breg/CHANGELOG.md" hreflang={english}>{t('Read about the new checks', 'Découvrir les nouveaux contrôles (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+      <div>
+        <h3>{t('Plan a change to a live register', 'Préparer une modification du registre en service')}</h3>
+        <p>{t('Before adding an expiry date field, your operator can run', 'Avant d’ajouter un champ pour la date d’expiration, votre équipe d’exploitation peut lancer')} <code>rstack breg plan</code>
+          {t('with the proposed package, its digest and the active runtime configuration. The', 'avec le paquet proposé, son empreinte et la configuration en vigueur. Le rapport')} <code>openProposals</code>
+          {t('report counts submissions that can continue and those that would stop. Planning leaves the register unchanged.', 'indique combien de demandes pourraient encore aboutir et combien seraient bloquées. Cette simulation laisse le registre intact.')}</p>
+        <a class="dev-link" href="https://docs.registrystack.org/operate/breg-changes/#read-what-a-plan-does-to-open-work" hreflang={english}>{t('Check the impact on open proposals', 'Vérifier les effets sur les propositions en cours (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import '../home/interactions';
+</script>
+<style>
+  #breg-preview { background: #0a0f19; border-block: 1px solid var(--dev-line); }
+  .dev-wrap { display: grid; gap: clamp(32px, 6vw, 92px); }
+  @media (min-width: 930px) {
+    .dev-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  }
+  h2, h3, p { margin: 0; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin-top: 16px; text-wrap: pretty; }
+  .scope { margin-top: 12px; font-size: .96rem; }
+  figure {
+    margin: 24px 0 6px; padding: 20px 5%; border-radius: 12px;
+    background: var(--dev-panel); border: 1px solid #405575;
+  }
+  figcaption { font: 500 .86rem/1.5 var(--dev-mono); color: var(--dev-blue); }
+  [data-controls] { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  button {
+    min-height: 44px; padding: 6px; border: 1px solid #506486; border-radius: 7px;
+    font: 600 .96rem/1.35 var(--registry-font);
+  }
+  button:hover, button[aria-pressed=true] { background: #193975; border-color: var(--dev-blue); }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px var(--dev-blue); }
+  [data-pane] { margin-top: 18px; font-size: 1rem; }
+  strong { display: block; color: var(--dev-text); margin-bottom: 4px; }
+  [data-active] strong { display: none; }
+  samp { display: block; color: var(--dev-accent); font-size: .94rem; margin-top: 8px; }
+  .guides > div + div { border-top: 1px dashed var(--dev-line); margin-top: 18px; padding-top: 24px; }
+  .guides p { margin-top: 10px; }
+  code { color: var(--dev-text); }
+</style>

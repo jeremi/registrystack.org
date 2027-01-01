@@ -1,0 +1,98 @@
+---
+import { localeForPath, localizedPath, translator } from '../../../i18n';
+import { docs } from '../../../data/developer';
+import { catalogue } from '../../../data/product-overview';
+import { productGuides } from '../../../data/product-guides';
+import ProductGlyph from '../ProductGlyph.astro';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const english = locale === 'fr' ? 'en' : undefined;
+const casework = catalogue.find(part => part.key === 'casework')!;
+const guide = productGuides(locale)['casework'];
+const connections = [
+  {
+    key: 'base-registry',
+    detail: t('Require a review before the register applies a proposed correction. The register checks its own permissions and the current record.',
+      'Exigez un examen avant toute correction. Le registre vérifie les droits d’accès et l’état de la fiche avant de la modifier.'),
+    link: t('Connect the two APIs', 'Relier les deux API (en anglais)'), path: 'tutorials/review-breg-changes-in-casework/',
+  },
+  {
+    key: 'messaging',
+    detail: t('Your application can receive a signed reminder from Casework and ask Registry Notifications to email the team.',
+      'Votre application peut recevoir un rappel signé de Casework et demander à Registry Notifications d’envoyer un courriel à l’équipe.'),
+    link: t('Set up task reminders', 'Configurer les rappels (en anglais)'), path: 'configure/casework-task-hooks/',
+  },
+] as const;
+---
+<section id="fit" class="dev-section" aria-labelledby="fit-title">
+  <div class="dev-wrap">
+    <div>
+      <p class="dev-kicker">{t('Integration', 'Intégration')}</p>
+      <h2 id="fit-title">{t('Add a review to your application.', 'Ajoutez une étape d’examen à votre application.')}</h2>
+      <p class="dev-lead">{t('You can run Casework without a register. Your application sends a request and reads the outcome and any public reason. The reviewer’s identity and private notes stay in Casework.', 'Vous pouvez utiliser Casework sans registre. Votre application envoie une demande et reçoit la décision avec son éventuel motif public. L’identité de la personne qui a statué et ses notes privées restent dans Casework.')}</p>
+      <p>{t('If you already run a register, connect it to the result. Your register still decides whether to apply each change.', 'Si vous avez déjà un registre, transmettez-lui le résultat. Ses propres règles déterminent si la modification peut s’appliquer.')}</p>
+      <a class="dev-link" href={localizedPath('/products/#service-example', locale)}>{t('Follow the licence through the service', 'Suivre la demande de levée de la suspension')} <Icon name="arrow" size={16} /></a>
+      <div class="resources">
+        <a class="dev-button" href={casework.tutorial} hreflang={english}>{t('Run a standalone review', 'Essayer Casework seul (en anglais)')} <Icon name="out" size={16} /></a>
+        <a class="dev-link" href={guide.operations} hreflang={english}>{t('Deploy Casework', 'Déployer Casework (en anglais)')} <Icon name="out" size={16} /></a>
+      </div>
+      <div class="docs">
+        <a href={casework.reference} hreflang={english}>{t('API reference', 'Référence de l’API (en anglais)')}</a>
+        <a href={docs + 'configure/casework/'} hreflang={english}>{t('Write a review policy', 'Définir les règles d’examen (en anglais)')}</a>
+      </div>
+    </div>
+
+    <nav aria-label={t('Optional connections to Registry Casework', 'Composants facultatifs à relier à Registry Casework')}>
+      {connections.map(({ key, detail, link, path }) => {
+        const part = catalogue.find(entry => entry.key === key)!;
+        return (
+          <div class="connection">
+            <div class="glyph"><ProductGlyph productKey={key} compact /></div>
+            <div>
+              <h3><a href={localizedPath(part.href, locale)}>{part.name} <Icon name="arrow" size={17} /></a></h3>
+              <p>{detail}</p>
+              <a class="dev-link" href={docs + path} hreflang={english}>{link} <Icon name="out" size={15} /></a>
+            </div>
+          </div>
+        );
+      })}
+    </nav>
+  </div>
+</section>
+<style>
+  #fit { background: radial-gradient(ellipse at 75% 65%, #10234a, transparent 70%); }
+  .dev-wrap { display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 38px 7%; }
+  h2, h3, p { margin: 0; }
+  p { text-wrap: pretty; }
+  .dev-kicker { margin-bottom: 16px; }
+  .dev-lead { margin: 20px 0 16px; }
+  .dev-lead + p { font-size: 1.01rem; margin-bottom: 6px; }
+  .resources, .docs, .docs a { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 24px; }
+  .resources { border-top: 1px solid #2e436a; margin: 22px 0 12px; padding-top: 26px; }
+  .resources a, .connection .dev-link { font-size: .95rem; }
+  .docs a { min-height: 40px; font-size: .93rem; text-decoration: underline; text-underline-offset: .22em; }
+  .connection {
+    display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 20px 5% 10px;
+    background: #0c1932; border: 1px solid #33568e; border-radius: 12px;
+  }
+  .connection + .connection { margin-top: 14px; }
+  h3 a {
+    display: inline-flex; gap: 8px; align-items: center; min-height: 36px;
+    color: var(--dev-text); letter-spacing: -.025em; font-size: 1.16rem;
+  }
+  h3 :global(svg) { flex-shrink: 0; color: var(--dev-blue); }
+  .connection p { font-size: .99rem; margin-top: 4px; }
+  @media (max-width: 930px) {
+    .dev-wrap { grid-template-columns: minmax(0,1fr); }
+    .connection { grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 4% 8px; }
+  }
+  @media (max-width: 480px) {
+    .connection { position: relative; display: block; }
+    .glyph { position: absolute; top: 16px; width: 34px; }
+    h3 { margin-left: 42px; }
+    h3 a { font-size: 1.03rem; }
+    .docs { gap: 0 14px; }
+  }
+</style>

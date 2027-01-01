@@ -9,10 +9,10 @@ if (!existsSync(resolve('dist/index.html'))) {
   process.exit(1);
 }
 
-// The service-answer figure lives on the check-a-fact solution page and its
+// The service-answer figure lives on the check-a-fact walkthrough and its
 // French twin, and only there: one civil register answering several services.
 // Each language names the words its caption and its private fields must use.
-const figureRoute = '/solutions/check-a-fact/';
+const figureRoute = '/examples/check-a-fact/';
 const figureVersions = [
   {
     route: figureRoute,
@@ -63,11 +63,7 @@ const server = createServer(async (request, response) => {
 
 await new Promise((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
 const { port } = server.address();
-// The homepage gives one designed service illustration,
-// then links to product details and technical evaluation. The detailed service-answer figure
-// remains on its own page.
-const homeUrl = `http://127.0.0.1:${port}/`;
-const figureUrl = (route) => `http://127.0.0.1:${port}${route}`;
+const localUrl = (route) => `http://127.0.0.1:${port}${route}`;
 
 const browser = await chromium.launch();
 const failures = [];
@@ -77,7 +73,7 @@ const failures = [];
 for (const { route, captionPatterns, privateLabels } of figureVersions) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
   const page = await context.newPage();
-  await page.goto(figureUrl(route));
+  await page.goto(localUrl(route));
 
   const structureFailures = await page.evaluate(({ captionPatterns, privateLabels }) => {
     const issues = [];
@@ -170,56 +166,44 @@ for (const { route, captionPatterns, privateLabels } of figureVersions) {
   await context.close();
 }
 
-// The homepage routes readers through its three product cards.
-{
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
+// Both guides should lead to each example and its component guides without JavaScript.
+for (const locale of ['en', 'fr']) {
+  const local = (path) => localizedPath(path, locale);
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
   const page = await context.newPage();
-  await page.goto(homeUrl);
-
-  const homeFigureCount = await page.locator('figure.service-answers, figure.funnel').count();
-  if (homeFigureCount !== 0) {
-    failures.push(`expected no service-answer figure on the homepage, found ${homeFigureCount}`);
+  const guide = local('/for-institutions/');
+  await page.goto(localUrl(guide));
+  if (await page.locator('figure.home-service-mockup, figure.register-week, figure.service-answers').count()) {
+    failures.push(`${guide}: keep service illustrations on their own pages`);
   }
-
-  const homeUseCaseCards = await page.locator('.use-case, .scenario-card').count();
-  if (homeUseCaseCards !== 0) {
-    failures.push(`expected no full use-case cards on the homepage, found ${homeUseCaseCards}`);
+  for (const path of ['/get-started/', '/examples/#models', '/products/', '/self-hosting/']) {
+    if (!await page.locator(`main a[href="${local(path)}"]`).isVisible()) {
+      failures.push(`${guide}: missing evaluation link to ${local(path)}`);
+    }
   }
-
-  const homeOverviewFailures = await page.evaluate(() => {
-    const issues = [];
-    const mockup = document.querySelector('figure.home-service-mockup');
-    if (!mockup || document.querySelectorAll('figure.home-service-mockup').length !== 1) {
-      issues.push('expected exactly one designed service illustration on the homepage');
-    } else {
-      for (const attribute of ['aria-labelledby', 'aria-describedby']) {
-        const references = mockup.getAttribute(attribute)?.split(/\s+/) ?? [];
-        if (!references.length || references.some((id) => !document.getElementById(id)?.textContent.trim())) {
-          issues.push(`service illustration needs a visible ${attribute} reference`);
-        }
-      }
-      const application = mockup.querySelector('.application-panel');
-      const review = application?.querySelector('.staff-review');
-      const record = mockup.querySelector('.register-panel');
-      if (!application || !review || !record || application.contains(record)) {
-        issues.push('service illustration must distinguish application review from the register entry');
-      }
-      if (mockup.querySelector('button, input, select, textarea, [role="button"]')) {
-        issues.push('static illustration contains a nonfunctional control');
+  for (const [slug, product] of [['check-a-fact', 'evidence-gateway'], ['review-changes', 'casework'], ['verifiable-credentials', 'evidence-gateway']]) {
+    const route = local(`/examples/${slug}/`);
+    const link = page.locator(`#shared-work a[href="${route}"]`);
+    if (!await link.isVisible()) {
+      failures.push(`${guide}: missing walkthrough link to ${route}`);
+      continue;
+    }
+    await link.click();
+    if (new URL(page.url()).pathname !== route) failures.push(`${route}: unexpected destination`);
+    for (const id of ['example', 'fit']) {
+      if (!await page.locator(`main a[href="#${id}"]`).isVisible() || !await page.locator('#' + id).isVisible()) {
+        failures.push(`${route}: missing link or content for #${id}`);
       }
     }
-    if (document.querySelector('figure.register-week')) {
-      issues.push('homepage repeats the service illustration with a second animated journey');
+    const productPath = local(`/products/${product}/`);
+    if (!await page.locator(`#fit a[href="${productPath}"]`).isVisible()) {
+      failures.push(`${route}: missing guide for ${product}`);
     }
-    return issues;
-  });
-  failures.push(...homeOverviewFailures);
-
-  const solutionCards = await page.locator('.home-product-links a').count();
-  if (solutionCards !== 5) {
-    failures.push(`expected 5 homepage product detail links, found ${solutionCards}`);
+    const answer = page.locator('#faq details').first();
+    await answer.locator('summary').click();
+    if (!await answer.locator('.faq-answer').isVisible()) failures.push(`${route}: cannot open the first answer`);
+    await page.goto(localUrl(guide));
   }
-
   await context.close();
 }
 
@@ -235,7 +219,7 @@ for (const { route, viewport } of visibilityCases) {
   ]) {
     const context = await browser.newContext({ viewport, ...mode.options });
     const page = await context.newPage();
-    await page.goto(figureUrl(route));
+    await page.goto(localUrl(route));
     const visibilityFailures = await page.locator('figure.service-answers').evaluateAll((figures) => {
       if (figures.length !== 1) return ['service-answer figure is missing or duplicated'];
       if (figures[0].querySelectorAll('.record-card').length !== 1 ||

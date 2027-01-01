@@ -1,0 +1,11 @@
+apiVersion: id.registrystack.org/formats/rstack/dev/v1alpha1
+kind: RStackDev
+issuer: https://identity.solmara.example
+audiences:
+  notifications: urn:solmara:notices
+people:
+  application:
+    subject: licence-application
+    client: licence-application
+    roles: [application]
+journeyFile: journeys.yaml

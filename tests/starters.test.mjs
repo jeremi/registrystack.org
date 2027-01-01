@@ -1,8 +1,38 @@
 // Run with: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { firstSentence, sourceHost, starterHoldsText, starterLead, starterRequestHref } from '../src/data/starter-words.ts';
+import { readFileSync } from 'node:fs';
+import { firstSentence, sourceHost, starterHoldsText, starterLead, starterRequestHref, starterSnapshotScope } from '../src/data/starter-words.ts';
 import { starterOrderForArea } from '../src/data/solutions.ts';
+import catalogue from '../src/data/starters.json' with { type: 'json' };
+import upstream from '../src/upstream/starters.json' with { type: 'json' };
+
+test('the four scope notes describe the single recorded decision in the pinned catalogue', () => {
+  assert.equal(upstream.source.release, 'catalogue-2026-10-20', 'review the snapshot scope notes after a catalogue sync');
+  const scopes = [
+    ['environmental-enforcement', 'enforcement-action', 'internal', 'record-enforcement-action', /enforcement action/],
+    ['planning-register', 'planning-decision', 'internal', 'record-planning-decision', /planning decision/],
+    ['immigration-status', 'visa-authorization', 'restricted', 'record-issued-visa', /issued visas/i],
+    ['industrial-property-rights', 'industrial-property-right', 'public', 'record-granted-industrial-right', /granted industrial property rights/i],
+  ];
+  for (const [id, record, classification, action, scope] of scopes) {
+    const starter = catalogue.starters.find((entry) => entry.id === id);
+    assert.deepEqual(starter.recordTypes.map((type) => [type.id, type.classification]), [[record, classification]], id);
+    assert.deepEqual(starter.actions.map((entry) => entry.id), [action], id);
+    assert.deepEqual(starter.accessProfiles.map((role) => [role.id, role.recordTypes, role.actions]),
+      [['recorder', [record], [action]], ['reader', [record], []]], id);
+    const note = starterSnapshotScope(id);
+    assert.match(note.lead, scope, id);
+    if (classification === 'internal') {
+      assert.equal(starter.summary, starter.task, id);
+      assert.equal(starter.summary, starter.recordTypes[0].description, id);
+      assert.match(note.lead, /does not publish/, id);
+      assert.doesNotMatch(note.recordDescription, /publish/i, id);
+    }
+  }
+  assert.deepEqual(catalogue.starters.filter(({ id }) => starterSnapshotScope(id)).map(({ id }) => id).sort(),
+    scopes.map(([id]) => id).sort());
+});
 
 test('firstSentence stops at the first sentence end', () => {
   assert.equal(firstSentence('Record a licence. The example is a council.'), 'Record a licence.');
@@ -27,12 +57,21 @@ test('sourceHost names a source by its host without www', () => {
   assert.equal(sourceHost('https://datacatalogue.gov.ie/dataset/registered-teachers'), 'datacatalogue.gov.ie');
 });
 
-test('starterRequestHref routes to the contact form with the title as public context', () => {
+test('the legacy starter request helper accepts public context without personal fields', () => {
   const href = starterRequestHref('Professional licensing');
   assert.equal(href, '/contact/?type=starter&context=Professional+licensing');
   const url = new URL(href, 'https://registrystack.org');
   assert.equal(url.searchParams.has('email'), false);
   assert.equal(url.searchParams.has('message'), false);
+});
+
+test('both archive templates point to the matching model list and keep project enquiries context-free', () => {
+  for (const path of ['index', '[id]']) {
+    const source = readFileSync(new URL(`../src/pages/starters/${path}.astro`, import.meta.url), 'utf8');
+    assert.ok(source.includes("'/examples/#models-' + area.key"), path);
+    assert.ok(source.includes("govTechLinks('en').project"), path);
+    assert.doesNotMatch(source, /area\.slug|starterRequestHref|describeServiceHref|\/solutions\//);
+  }
 });
 
 test('starterHoldsText drops the sentence the lead already says', () => {

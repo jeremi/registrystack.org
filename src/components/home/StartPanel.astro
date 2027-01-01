@@ -1,0 +1,232 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { setup } from '../../data/home';
+import { quickstart } from '../../data/quickstart';
+import { launcher } from '../../data/launcher';
+import Icon from '../Icon.astro';
+import Copy from './Copy.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const active = locale === 'en' ? launcher : null;
+const choices = setup(locale, active);
+// Use the same text for display and copy. Let long release URLs wrap at slashes.
+const commandParts = /(^ *(?:rstack|curl|bash|export|npx|claude|codex)(?= )|try breg|registrystack-skills@registrystack|https:\/\/\S+)/m;
+// Names with a hyphen would otherwise break after it, and paths anywhere.
+// A line continuation stays with the last word on its line.
+const words = (text: string) => text.split(/(\S*[-/]\S*(?: \\(?=\n))?)/);
+const segments = (address: string) => address.match(/https:\/\/[^/]+\/|[^/]+\/?|\//g) ?? [];
+const agent = (id: string) => id === 'claude' || id === 'codex';
+---
+<div id="developers" class:list={['dock', 'installing', { trials: active }]} data-switch>
+  <script is:inline>
+    // Reserve the enhanced layout until the deferred scripts finish. If a
+    // module fails to load, restore the complete static version at DOM ready.
+    {
+      const dock = document.currentScript.parentElement;
+      dock.setAttribute('data-loading', '');
+      document.addEventListener('DOMContentLoaded', () => dock.removeAttribute('data-loading'), { once: true });
+    }
+  </script>
+  <div id="start-testing">
+    <div class="tool-heading">
+      <h2>{active ? 'Try Registry Stack' : t('Install Registry Stack', 'Installer Registry Stack')}</h2>
+      {active?.preview && <span class="access">Private GitHub access for npx and skills</span>}
+    </div>
+    <div class="switches" data-controls hidden role="group" aria-label={t('Choose your tool', 'Choisir un outil')}>
+      {choices.map(item => <button type="button" data-choice={item.id} aria-controls={'quick-' + item.id}>
+        {item.id === 'npx' && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <path d="m10 1.3 7.8 4.3v8.8L10 18.7l-7.8-4.3V5.6zM2.2 5.6 10 10l7.8-4.4M10 10v8.7M6 3.5l7.8 4.4v3.6"/>
+        </svg>}
+        {item.id === 'cli' && <Icon name="terminal" size={17} />}
+        {item.id === 'example' && <Icon name="play" size={16} />}
+        {item.id === 'claude' && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.3">
+          {Array.from({length: 7}, (_,i) => <path d="M10 .6V19.4" transform={'rotate(' + i * 180/7 + ' 10 10)'} />)}
+        </svg>}
+        {item.id === 'codex' && <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round">
+          <path d="m10 1.4 7.8 4.3v8.6L10 18.6l-7.8-4.3V5.7zm-4 6 3 2.7-3 2.6M10 13h4"/>
+        </svg>}
+        {item.id === 'ai' && <Icon name="spark" size={16} />}
+        {item.label}
+      </button>)}
+    </div>
+    <div data-output>
+      {choices.map(item => (
+        <div data-pane={item.id} id={'quick-' + item.id}>
+          <strong class="fallback">{item.label}</strong>
+          {item.id === 'example' ? (
+            <>
+              <p class="hint">
+                {t('First check that rstack and BReg report', 'Vérifiez que rstack et BReg indiquent la version')} {quickstart.release.slice(1)}
+                {t('and', 'et que')} <kbd>rstack doctor</kbd> {t('shows', 'affiche')} <samp>Publisher: checked</samp>.
+                {t('Then start Docker and', 'Démarrez ensuite Docker et')}
+                <a href="/examples/licence.tar.gz" download>{t('download the example', 'téléchargez l’exemple')}</a>
+                {t('into an empty folder. Run this there.', 'dans un dossier vide. Lancez la commande depuis ce dossier.')}
+              </p>
+              <div class="line command">
+                <span class="prompt" aria-hidden="true">$</span>
+                <Copy label={t('Copy example command', 'Copier la commande de l’exemple')} text />
+                <code data-copy-text>{item.code}</code>
+              </div>
+              <div class="next">
+                <a href={locale === 'fr' ? l('/get-started/#licence-start') : '/get-started/#start'}>
+                  {t('Check your result in step 3', 'Vérifier le résultat')} <Icon name="arrow" size={15} />
+                </a>
+                <a href={l('/get-started/#install')}>{t('Installation guide', 'Guide d’installation')}</a>
+              </div>
+            </>
+          ) : item.id === 'ai' && !active ? (
+            <>
+              <p class="hint">
+                {t('Open', 'Ouvrez')} <a href={locale === 'fr' ? l('/get-started/#licence') : '/get-started/#model'}>licence/first-step</a>
+                {t('in your editor. Ask your coding assistant to add a permission.', 'dans votre éditeur. Demandez à votre assistant de programmation d’ajouter un droit d’accès.')}
+              </p>
+              <div class="line command prompt-box">
+                <Copy label={t('Copy the prompt', 'Copier la consigne')} text />
+                <code data-copy-text>{item.code}</code>
+              </div>
+              <div class="next">
+                <a href={l(locale === 'fr' ? '/ai/#licence-brief' : '/ai/#brief')}>{t('Test the change', 'Tester le rôle')} <Icon name="arrow" size={15} /></a>
+                <a href={l('/ai/#model')}>{t('Design your own register', 'Concevoir votre registre')}</a>
+              </div>
+            </>
+          ) : (
+            <>
+              {item.id === 'cli' && (
+                <p class="hint">
+                  {t('This command installs', 'Cette commande installe')} {quickstart.release} {t('on a clean machine.', 'sur une machine sans Registry Stack.')}
+                  <a href={l('/get-started/#version')}>{t('Already have rstack? Use separate directories and new databases.', 'Déjà installé ? Utilisez des répertoires distincts et de nouvelles bases de données.')}</a>
+                  <a href={l('/products/#compatibility')}>{t('Upgrades are unsupported.', 'La mise à niveau n’est pas prise en charge.')}</a>
+                </p>
+              )}
+              {item.id === 'npx' && <p class="hint">Start a sample register on your computer.</p>}
+              {active && (item.id === 'claude' || item.id === 'codex') && (
+                <p class="hint">Install six Registry Stack skills for {item.label}. Then start a new session.</p>
+              )}
+              {active && item.id === 'ai' && (
+                <p class="hint">Choose your coding agent and the skills to add to your project.</p>
+              )}
+              <div class:list={['line', { command: agent(item.id) || item.id === 'cli' }]}>
+                <span class="prompt" aria-hidden="true">$</span>
+                {item.id === 'cli' && <Copy label={t('Copy installation command', 'Copier la commande d’installation')} text />}
+                {agent(item.id) && <Copy label={t('Copy command for ', 'Copier la commande pour ') + item.label} text />}
+                <code data-copy-text lang="en">{item.code.split(commandParts).map((part, index) => {
+                  if (index % 2 === 0) {
+                    return words(part).map((word, position) => position % 2 === 0 ? word
+                      : segments(word).map(segment => <span class="word">{segment}</span>));
+                  }
+                  if (part.includes('@registrystack')) return part.split(/(?=@)/).map(name => <span class="argument">{name}</span>);
+                  if (part === 'try breg') return <span class="argument">{part}</span>;
+                  if (part.startsWith('https://')) return segments(part).map(segment => <span class="path">{segment}</span>);
+                  return <b>{part}</b>;
+                })}</code>
+                {!agent(item.id) && item.id !== 'cli' && <Copy label={t('Copy command for ', 'Copier la commande pour ') + item.label} text />}
+              </div>
+              {item.id === 'npx' && <div class="next">
+                <a href="/get-started/#trials"><Icon name="terminal" size={16} />Mac or Linux, Node.js 22.20+, Git and Docker</a>
+                <a href="/get-started/#try-evidence">No Docker? Try an age check <Icon name="arrow" size={15} /></a>
+              </div>}
+              {active && (item.id === 'claude' || item.id === 'codex' || item.id === 'ai') && <div class="next">
+                <a href="/get-started/#trials">Requirements</a>
+                <a href="/ai/#skills">Explore all six skills <Icon name="arrow" size={15} /></a>
+              </div>}
+              {item.id === 'cli' && <p class="hint result">
+                {t('Continue only if rstack and BReg both report', 'Continuez uniquement si rstack et BReg indiquent la version')} {quickstart.release.slice(1)}
+                {t('and', 'et si')} <kbd>rstack doctor</kbd> {t('shows', 'affiche')} <samp>Publisher: checked</samp>.
+              </p>}
+              {item.id === 'cli' && <div class="next">
+                <a href={l('/get-started/#install')}><Icon name="terminal" size={16} />{t('Installation guide', 'Guide d’installation')}</a>
+                <a href={l(locale === 'fr' ? '/get-started/#licence' : '/get-started/#model')}>{t('Build your first register', 'Lancer votre premier registre')} <Icon name="arrow" size={15} /></a>
+              </div>}
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+<style>
+  .dock { min-width: 0; container-type: inline-size; }
+  .tool-heading { display: flex; justify-content: space-between; gap: 4px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 15px; }
+  .dock h2 { font: 600 1.12rem/1.4 var(--registry-font); letter-spacing: -.025em; margin: 0; }
+  .access { font-size: .79rem; color: #ffcc8f; }
+  .dock[data-active="cli"] .access { visibility: hidden; }
+  [data-choice=npx] svg { color: var(--dev-green); }
+  .trials .switches button { padding-inline: 6px; }
+  .trials #quick-npx .line, .trials #quick-ai .line {
+    font-size: clamp(.8rem, 2.85cqi, .925rem); align-content: center; align-items: start;
+  }
+  .argument { display: inline-block; max-width: 100%; vertical-align: top; }
+  .trials[data-loading] .line :global(.copy[hidden]) { display: inline-flex !important; visibility: hidden; }
+  .dock[data-loading]:not([data-active]) [data-pane]:not(:first-child) { display: none; }
+  .dock[data-loading] .switches[hidden] { display: flex !important; visibility: hidden; }
+  .dock:is([data-loading],[data-active]) .fallback { display: none; }
+  .fallback { display: block; margin: 22px 0 10px; font-weight: 600; }
+  .switches { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; margin: 0 0 14px; }
+  .switches button {
+    flex: 1 0 auto; display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 42px;
+    background: #0a1c3999; color: #b9cbea; border: 1px solid #35517a; border-radius: 8px;
+    font: 500 .8625rem/1.4 var(--registry-font); padding: 6px 9px; letter-spacing: -.015em;
+  }
+  [data-choice=claude] svg { color: #f39975; }
+  [data-choice=codex] svg { color: #b4adff; }
+  .switches button:hover { background: #173565; color: white; }
+  .switches button[aria-pressed=true] { background: #12366b; color: white; border-color: #569dff; box-shadow: inset 0 0 0 1px #5c95fe1c; }
+  .line {
+    display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) auto; gap: 10px;
+    padding: 19px 14px 19px 21px; min-height: 86px; color: #ebf2ff;
+    border: 1px solid #304978; border-radius: 12px; background: #060e1f; box-shadow: var(--offset-md);
+    font: 400 clamp(.86rem,3.05cqi,1.06rem)/1.65 var(--dev-mono);
+  }
+  .line code { font-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .line b { font-weight: 600; color: var(--dev-green); }
+  .hint { color: #c2d3ef; font-size: .9rem; margin: 0 0 12px; line-height: 1.5; }
+  .hint.result { margin: 14px 0 0; }
+  .line.command { position: relative; display: flow-root; padding-left: 40px; font-size: .86rem; }
+  .line.prompt-box { padding-left: 18px; }
+  .command .prompt { position: absolute; left: 19px; }
+  .command :global(.copy) { float: right; margin-left: 8px; }
+  .dock[data-loading] .command :global(.copy[hidden]) { display: inline-flex !important; visibility: hidden; }
+  .command code { display: block; color: #e1edff; }
+  .path, .word { display: inline-block; white-space: nowrap; }
+  .path { color: #a8ccff; }
+  .installing .line :global(.copy) { min-height: 34px; margin-top: -4px; }
+  .installing .next a:last-child { color: #e1edff; }
+  .installing .next a:hover { color: white; }
+  .prompt { color: #87a4ce; }
+  .line :global(.copy) {
+    justify-self: end; min-height: 38px; white-space: nowrap;
+    font: 500 .82rem/1.4 var(--registry-font); background: #121d33; border: 1px solid #324565; border-radius: 7px;
+  }
+  .line :global(.copy:hover) { background: #1c3255; border-color: #688dcc; }
+  .next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-top: 7px; }
+  .next a { display: inline-flex; align-items: center; gap: 6px; min-height: 37px; color: #a9ccff; font-size: .855rem; font-weight: 500; }
+  @container (max-width: 506px) {
+    .switches { gap: 5px; }
+    .switches button { font-size: .81rem; padding-inline: 6px; gap: 4px; }
+    .next a { font-size: .815rem; }
+  }
+  @container (max-width: 449px) {
+    .line.command { padding-left: 28px; }
+    .command .prompt { left: 12px; }
+    .switches button { flex-flow: column; padding-inline: 5px; font-size: .75rem; min-height: 58px; }
+    .line { padding: 13px 10px 13px 14px; min-height: 74px; gap: 7px; grid-template-columns: auto minmax(0,1fr) 41px; }
+    .line :global(.copy > span:not(.feedback)) { display: none; }
+  }
+  @container (max-width: 358px) {
+    .switches button, .trials .switches button { font-size: .7rem; padding-inline: 3px; }
+    .next a { font-size: .775rem; }
+    .line { font-size: .8rem; }
+  }
+  @container (max-width: 390px) {
+    .line.command { font-size: .8rem; }
+    .installing .hint { font-size: .84rem; }
+  }
+  @container (max-width: 314px) {
+    .switches button { flex: 1 0 28%; min-height: 50px; font-size: .72rem; }
+    .installing .switches button { flex-basis: auto; }
+    .line.command, #quick-cli .line { font-size: .75rem; }
+    .line { grid-template-columns: auto minmax(0,1fr) 40px; padding-left: 10px; gap: 5px; }
+  }
+</style>

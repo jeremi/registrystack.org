@@ -1,0 +1,71 @@
+apiVersion: id.registrystack.org/formats/evidence/target/v1alpha1
+assuranceProfile: local
+audit:
+  hashKeyRef: secret:file/audit-hmac-key
+  hashKeyVersion: 1
+  path: .generated/audit/evidence.jsonl
+authentication:
+  oidc:
+    evidenceAudienceClaim: evidence_audience
+    issuers:
+      primary:
+        accessTokenType: at+jwt
+        algorithms:
+          - RS256
+        allowedClients: [planning-office]
+        audience: urn:solmara:evidence
+        issuer: http://127.0.0.1:8081
+        jwksSource:
+          type: uri
+          uri: http://127.0.0.1:8081/oauth2/jwks
+        maximumTokenLifetimeSeconds: 300
+    principalClaim: sub
+    requesterTagsClaim: evidence_tags
+    requiredScopes:
+      - evidence:request
+authority: dev-authority.yaml
+connections:
+  # rstack dev supplies the address and the credentials.
+  registry:
+    endpoints:
+      registry:
+        origin: https://registry.example.invalid
+        authentication:
+          type: oauth2-private-key-jwt
+          tokenEndpoint: https://identity.example.invalid/oauth2/token
+          clientIdRef: secret:file/registry-client-id
+          clientAssertionKeyRef: secret:file/registry-client-key
+          clientAssertionAudience: https://identity.example.invalid
+          scope: licences:lookup
+          maximumCacheSeconds: 60
+id: local
+kind: EvidenceTarget
+listener:
+  bind: 127.0.0.1:8080
+  trustProxyIdentityHeaders: false
+outboundTls:
+  systemRoots: true
+  trustProfiles: {}
+package:
+  root: .generated/package
+project: licence-evidence
+rateLimits:
+  burstPerPrincipal: 16
+  failedSelectorAttemptsPerPrincipalAuthorityPerMinute: 10
+  requestsPerPrincipalPerMinute: 60
+secretProviders:
+  file:
+    root: .generated/secrets
+service:
+  issuer: urn:example:issuer:local-evidence
+  providerId: urn:example:provider:local-evidence
+  publicOrigin: http://127.0.0.1:8080
+  trustDomain: urn:example:trust:local-evidence
+signer:
+  algorithm: ES256
+  privateKeyRef: secret:file/signing-p256-private-jwk
+  publicJwkFile: .generated/secrets/signing-p256-public.jwk.json
+  type: local-jwk
+subjectBinding:
+  keyVersion: 1
+  secretRef: secret:file/subject-binding-hmac-key

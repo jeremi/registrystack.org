@@ -1,16 +1,15 @@
 ---
-import Base from '../layouts/Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+import Resource from '../layouts/Resource.astro';
+import { guides, quickstart } from '../data/quickstart';
 import { askQuestionHref } from '../data/contact';
 
 const pageTitle = 'Security | Registry Stack';
 const pageDescription =
-  'Read about the Registry Stack controls for governed changes, limited disclosure, signed answers and accountable review. See who owns each operating duty.';
-const securityDocsHref = 'https://docs.registrystack.org/spec/rs-sec-g/';
+  'Read the Registry Stack threat model, verify a release or report a vulnerability. See what each product checks and what your operator must do.';
+const securityDocsHref = 'https://docs.registrystack.org/security/';
 const securityReportHref =
   'https://github.com/registrystack/registry-stack/security/advisories/new';
-const releaseVerifyHref = 'https://github.com/registrystack/registry-stack/blob/main/release/VERIFY.md';
+const releaseVerifyHref = guides.verify;
 
 // Explain the useful control first, with implementation and operating detail
 // available through the maintained security documentation.
@@ -21,11 +20,11 @@ const properties = [
   },
   {
     title: 'Check permission before each answer',
-    body: 'Evidence Gateway checks permission for a predefined question before it consults the source. It records the authorised source access and the disclosure before it releases the answer. You define the permitted recipient, purpose, source and answer.',
+    body: 'Registry Evidence checks permission for a predefined question before it consults the source. It records the authorised source access and the disclosure before it releases the answer. You define the permitted recipient, purpose, source and answer.',
   },
   {
-    title: 'Sign each answer',
-    body: 'Evidence Gateway signs its answers. A receiving service can verify who issued the answer and whether it was altered. It can also verify the intended use and whether the answer is valid. The source owner stays responsible for the accuracy of the information. The receiving service makes its own decision.',
+    title: 'Verify a signed answer',
+    body: 'Registry Evidence can sign an answer so the receiving service can check who issued it and whether it was altered. The service can also check the intended use and validity period. The source owner stays responsible for the accuracy of the information. The receiving service makes its own decision.',
   },
   {
     title: 'Record who reviews and who decides',
@@ -40,7 +39,7 @@ const responsibilities = [
   },
   {
     title: 'Run and protect the deployment',
-    body: 'Your institution or an operator it appoints runs the software in an environment it controls. Or we run it for you. The operator manages database access, source access and credentials. It also manages audit logs, monitoring and updates. It manages backups and incident response too. Your institution’s team controls the systems the deployment connects to.',
+    body: 'Your institution can run the software or appoint an operator. GovTech Studio by Aubex offers production hosting and operations by separate quote. The operator manages database access, source access and credentials. It also manages audit logs, monitoring and updates. It handles backups and incident response. Your institution’s team controls the systems the deployment connects to.',
   },
 ];
 
@@ -51,9 +50,9 @@ const evidence = [
     description: 'The trust boundaries, the checks on each request and the controls your operator supplies.',
   },
   {
-    label: 'Security self-assessment',
-    href: 'https://docs.registrystack.org/security/self-assessment/',
-    description: 'Questions on each control for your evaluators, with references to the implementation.',
+    label: 'Product security models',
+    href: 'https://docs.registrystack.org/security/#product-security-models',
+    description: 'Check which controls each product provides, what your operator must do and which risks remain.',
   },
   {
     label: 'Release verification',
@@ -73,98 +72,92 @@ const evidence = [
 ];
 ---
 
-<Base title={pageTitle} description={pageDescription}>
-  <SiteHeader current="security" />
-
-  <main id="main-content" tabindex="-1">
-    <section class="hero" aria-labelledby="security-hero-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">Security</p>
-          <h1 id="security-hero-title">Your institution keeps authority over its register and stays accountable for it.</h1>
-          <p class="hero-lead">Registry Stack applies the access, change, review and disclosure rules that you configure. Your governance team defines those rules. Your operator protects the deployment and its records.</p>
-        </div>
+<Resource title={pageTitle} description={pageDescription}>
+  <section class="hero" aria-labelledby="security-hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1 id="security-hero-title">Security.</h1>
+          <p class="hero-lead">You can <a href={securityDocsHref}>read the threat model</a>, <a href={releaseVerifyHref}>verify the {quickstart.release} files</a> or <a href={securityReportHref}>report a vulnerability</a>.</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section" aria-labelledby="security-properties-title">
-      <div class="section-inner">
-        <div class="section-heading center">
-          <p class="eyebrow">What the software does</p>
-          <h2 id="security-properties-title">You can trace each change and each disclosure to a person or service.</h2>
-          <p><a href="/products/base-registry/">Base Registry Engine</a>, <a href="/products/evidence-gateway/">Evidence Gateway</a> and <a href="/products/casework/">Registry Casework</a> have separate responsibilities. You can use them independently. Each one enforces its own access boundary.</p>
-        </div>
-        <div class="security-properties">
-          {properties.map((item) => (
-            <article class="quiet-card">
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </article>
-          ))}
-        </div>
+  <section class="section" aria-labelledby="security-properties-title">
+    <div class="section-inner">
+      <div class="section-heading center">
+        <p class="eyebrow">What the software does</p>
+        <h2 id="security-properties-title">You can trace each change and each disclosure to a person or service.</h2>
+        <p><a href="/products/base-registry/">Base Registry Engine</a>, <a href="/products/evidence-gateway/">Registry Evidence</a> and <a href="/products/casework/">Registry Casework</a> have separate responsibilities. You can use them independently. Each one enforces its own access boundary.</p>
       </div>
-    </section>
-
-    <section class="section section-muted" aria-labelledby="security-shared-title">
-      <div class="section-inner">
-        <div class="section-heading center">
-          <p class="eyebrow">Your institution’s responsibilities</p>
-          <h2 id="security-shared-title">Each policy and operating duty for your register has a named owner.</h2>
-          <p>The software controls cover one part of the security model. Governance, source quality, identity, infrastructure and operating procedures stay part of your service.</p>
-        </div>
-        <div class="security-pair">
-          {responsibilities.map((item) => (
-            <article class="quiet-card">
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </article>
-          ))}
-        </div>
-        <p class="security-note">Your technical team limits database accounts, source connections and network access to what each deployment needs. The maintained security documentation explains the threat model, host protection, key management and audit retention.</p>
+      <div class="security-properties">
+        {properties.map((item) => (
+          <article class="quiet-card">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </article>
+        ))}
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section" aria-labelledby="security-verify-title">
-      <div class="section-inner">
-        <div class="section-heading">
-          <p class="eyebrow">For governance, security and technical review</p>
-          <h2 id="security-verify-title">You can check the controls before you adopt Registry Stack.</h2>
-          <p>Your evaluators can inspect the source code and verify the release assets. They can review the security model. They can also run tutorials locally with sample data. The maintained documentation covers threats, operating responsibilities and known limitations in more detail.</p>
-        </div>
-        <div class="security-properties">
-          {evidence.map((item) => (
-            <article class="quiet-card">
-              <h3><a href={item.href}>{item.label}</a></h3>
-              <p>{item.description}</p>
-            </article>
-          ))}
-        </div>
-        <div class="security-contact">
-          <a class="button button-secondary" href={askQuestionHref('Registry Stack security and governance')}>Ask about your requirements</a>
-        </div>
+  <section class="section section-muted" aria-labelledby="security-shared-title">
+    <div class="section-inner">
+      <div class="section-heading center">
+        <p class="eyebrow">Your institution’s responsibilities</p>
+        <h2 id="security-shared-title">Each policy and operating duty for your register has a named owner.</h2>
+        <p>Your institution keeps authority over its register and stays accountable for it. Registry Stack applies the access, change, review and disclosure rules that you configure. Your governance team defines those rules. Your operator protects the deployment and its records.</p>
+        <p>The software controls cover one part of the security model. Governance, source quality, identity, infrastructure and operating procedures stay part of your service.</p>
       </div>
-    </section>
-
-    <section class="section section-muted" aria-labelledby="security-report-title">
-      <div class="section-inner">
-        <div class="section-heading center">
-          <p class="eyebrow">Coordinated disclosure</p>
-          <h2 id="security-report-title">Report a security issue privately.</h2>
-          <p>Use GitHub private vulnerability reporting. The issue can then be investigated before it is made public. It is handled through coordinated disclosure.</p>
-        </div>
-        <div class="solution-choice-row">
-          <a class="button button-primary" href={securityReportHref}>Report a vulnerability</a>
-          <a class="button button-secondary" href={securityDocsHref}>Read the security docs</a>
-        </div>
-        <p class="security-disclosure-extra">
-          <a class="inline-cta" href="/.well-known/security.txt">See the machine-readable reporting details in security.txt &rarr;</a>
-        </p>
+      <div class="security-pair">
+        {responsibilities.map((item) => (
+          <article class="quiet-card">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </article>
+        ))}
       </div>
-    </section>
-  </main>
+      <p class="security-note">Your technical team limits database accounts, source connections and network access to what each deployment needs. The maintained security documentation explains the threat model, host protection, key management and audit retention.</p>
+    </div>
+  </section>
 
-  <SiteFooter />
-</Base>
+  <section class="section" aria-labelledby="security-verify-title">
+    <div class="section-inner">
+      <div class="section-heading">
+        <p class="eyebrow">For governance, security and technical review</p>
+        <h2 id="security-verify-title">You can check the controls before you adopt Registry Stack.</h2>
+        <p>Your evaluators can inspect the source code and verify the release assets. They can review the security model. They can also run tutorials locally with sample data. The maintained documentation covers threats, operating responsibilities and known limitations in more detail.</p>
+      </div>
+      <div class="security-properties">
+        {evidence.map((item) => (
+          <article class="quiet-card">
+            <h3><a href={item.href}>{item.label}</a></h3>
+            <p>{item.description}</p>
+          </article>
+        ))}
+      </div>
+      <div class="security-contact">
+        <a class="button button-secondary" href={askQuestionHref('Registry Stack security and governance')}>Ask about your requirements</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted" aria-labelledby="security-report-title">
+    <div class="section-inner">
+      <div class="section-heading center">
+        <p class="eyebrow">Coordinated disclosure</p>
+        <h2 id="security-report-title">Report a security issue privately.</h2>
+        <p>Use GitHub private vulnerability reporting. The issue can then be investigated before it is made public. It is handled through coordinated disclosure.</p>
+      </div>
+      <div class="solution-choice-row">
+        <a class="button button-primary" href={securityReportHref}>Report a vulnerability</a>
+        <a class="button button-secondary" href={securityDocsHref}>Read the security docs</a>
+      </div>
+      <p class="security-disclosure-extra">
+        <a class="inline-cta" href="/.well-known/security.txt">See the machine-readable reporting details in security.txt &rarr;</a>
+      </p>
+    </div>
+  </section>
+</Resource>
 
 <style>
   /* Balanced pairs keep the controls and organizational responsibilities easy
@@ -187,9 +180,8 @@ const evidence = [
 
   .security-note {
     color: var(--registry-body);
-    margin: clamp(24px, 3vw, 32px) auto 0;
+    margin: clamp(24px, 3vw, 32px) 0 0;
     max-width: 760px;
-    text-align: center;
   }
 
   .security-disclosure-extra {

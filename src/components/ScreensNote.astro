@@ -1,0 +1,14 @@
+---
+// What a reader needs to know before using App Blocks. Keep it beside every offer of the screens.
+import { localeForPath } from '../i18n';
+import { quickstart } from '../data/quickstart';
+import { appBlocks, screensNote } from '../data/screens';
+---
+<p class="note">{localeForPath(Astro.url.pathname) === 'fr' ? (
+  <>Ces captures proviennent de la préversion d’App Blocks pour Registry Stack {appBlocks.release}. Il vous faut un serveur d’application pour relier ces écrans à vos registres.</>
+) : (
+  <>{screensNote(appBlocks.release, quickstart.release)} You supply the app server that connects it to your registers.</>
+)}</p>
+<style>
+  .note { margin: 0; color: var(--dev-muted); font-size: 1rem; }
+</style>

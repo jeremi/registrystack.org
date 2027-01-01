@@ -265,7 +265,7 @@ export const sharedFamilyFaq: readonly { q: string; a: string; link?: { href: st
   {
     q: 'How can our technical team evaluate the software?',
     a: 'The component tutorials let your team test core behaviour with sample data. Your service still needs its own rules, connected applications and end-to-end tests.',
-    link: { href: '/#developers', label: 'Evaluate the software' },
+    link: { href: '/examples/#catalogue', label: 'Evaluate the software' },
   },
 ];
 

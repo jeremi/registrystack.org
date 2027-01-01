@@ -317,6 +317,15 @@ async function configureContext(context, records, {
     const request = route.request();
     const url = new URL(request.url());
 
+    // The canonical docs and marketplace fixtures include the separate
+    // aggregate analytics script. Supply only the offline test URL here.
+    if (url.href === 'https://stats.example.test/script.js' &&
+        request.method() === 'GET' && request.resourceType() === 'script' &&
+        [docsOrigin, marketplaceOrigin].includes(new URL(request.frame().url()).origin)) {
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: umamiStubScript });
+      return;
+    }
+
     if (url.href === bridgeLoadBlockerUrl && bridgeControl?.loadBlockerGate) {
       bridgeControl.loadBlockerStarted = true;
       await bridgeControl.loadBlockerGate.promise;
@@ -758,7 +767,7 @@ async function runBridgeRecoveryScenario(browser, engine) {
     await configureContext(context, records, { bridgeControl });
     const page = await context.newPage();
     await page.clock.install();
-    await page.goto(`${mainOrigin}/solutions/licensing/`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${mainOrigin}/examples/review-changes/`, { waitUntil: 'domcontentloaded' });
     const documentToken = await page.evaluate(() => {
       window.__trackingRecoveryDocument = crypto.randomUUID();
       return window.__trackingRecoveryDocument;
@@ -865,7 +874,7 @@ async function runBrokerReadyBeforeLoadScenario(browser, engine, surface) {
 
     const page = await context.newPage();
     const pageUrl = surface === 'main'
-      ? `${mainOrigin}/solutions/licensing/`
+      ? `${mainOrigin}/examples/review-changes/`
       : `${docsOrigin}/start/concepts/`;
     const panel = page.locator(surface === 'main'
       ? '[data-tracking-preferences]'
@@ -1036,7 +1045,7 @@ async function runValidatedReadRecoveryScenario(browser, engine, surface) {
     const page = await context.newPage();
     await page.clock.install();
     const pageUrl = surface === 'main'
-      ? `${mainOrigin}/solutions/licensing/`
+      ? `${mainOrigin}/examples/review-changes/`
       : `${docsOrigin}/start/concepts/`;
     const panel = page.locator(surface === 'main'
       ? '[data-tracking-preferences]'
@@ -1136,7 +1145,7 @@ async function runAmbiguousPageviewRecoveryScenario(browser, engine, surface) {
 
     const page = await context.newPage();
     const pageUrl = surface === 'main'
-      ? `${mainOrigin}/solutions/licensing/`
+      ? `${mainOrigin}/examples/review-changes/`
       : `${docsOrigin}/start/concepts/`;
     const panel = page.locator(surface === 'main'
       ? '[data-tracking-preferences]'
@@ -1285,7 +1294,7 @@ async function runSplitStartupBudgetScenario(browser, engine) {
   try {
     await configureContext(context, records, { bridgeControl });
     const page = await context.newPage();
-    await page.goto(`${mainOrigin}/solutions/licensing/`);
+    await page.goto(`${mainOrigin}/examples/review-changes/`);
     const panel = page.locator('[data-tracking-preferences]');
     await panel.waitFor({ state: 'visible' });
     await panel.getByRole('button', { name: 'Accept optional cookies' }).click();
@@ -1674,7 +1683,7 @@ async function runLegacyConsentMigrationScenario(browser, engine) {
         const page = await context.newPage();
         const panel = page.locator(surface === 'main'
           ? '[data-tracking-preferences]' : '[data-registry-shared-tracking]');
-        await page.goto(`${origin}${surface === 'main' ? '/solutions/licensing/' : '/start/concepts/'}`);
+        await page.goto(`${origin}${surface === 'main' ? '/examples/review-changes/' : '/start/concepts/'}`);
         if (action === 'reuse-ready') {
           await waitFor(() => records.pageviews.length === 1, `${engine}: ${surface} did not reuse the confirmed legacy device.`);
           assert.equal(await panel.isVisible(), false);
@@ -1736,7 +1745,7 @@ async function runMarketplaceEnrollmentScenario(browser, engine) {
   try {
     await configureContext(context, records);
     const mainPage = await context.newPage();
-    await mainPage.goto(`${mainOrigin}/solutions/licensing/`);
+    await mainPage.goto(`${mainOrigin}/examples/review-changes/`);
     const mainPanel = mainPage.locator('[data-tracking-preferences]');
     await mainPanel.waitFor({ state: 'visible' });
     await mainPanel.getByRole('button', { name: 'Accept optional cookies' }).click();
@@ -1839,11 +1848,167 @@ async function runMarketplaceEnrollmentScenario(browser, engine) {
   }
 }
 
+// The consent bar behaves the same on every page. It opens over the foot of the
+// window without moving the page, follows the header in reading order, never
+// hides the focused element, and hands focus back after a choice.
+async function checkConsentBar(browser, engine) {
+  const barSelector = '[data-tracking-preferences]';
+  for (const path of ['/', '/for-institutions/', '/security/', '/fr/']) {
+    for (const viewport of [desktopViewport, mobileViewport, { width: 320, height: 640 }]) {
+      const label = `${engine}: consent bar on ${path} at ${viewport.width}px`;
+      const records = createRecords(engine);
+      // Without smooth scrolling, each focused element is in place when measured.
+      const context = await browser.newContext({ serviceWorkers: 'block', viewport, reducedMotion: 'reduce' });
+      try {
+        await configureContext(context, records);
+        // Hold the bridge so that the page is drawn before the bar opens.
+        const bridge = Promise.withResolvers();
+        await context.route('**/tracking-bridge/**', async route => {
+          await bridge.promise;
+          await route.fallback();
+        });
+        const page = await context.newPage();
+        await page.goto(mainOrigin + path, { waitUntil: 'domcontentloaded' });
+        await page.evaluate(() => document.fonts.ready);
+        const panel = page.locator(barSelector);
+        assert.equal(await panel.isVisible(), false, `${label} opened before the bridge answered.`);
+        const positions = () => page.evaluate(() => ['main', 'main h1', 'main p', '.site-footer']
+          .map(selector => document.querySelector(selector).getBoundingClientRect().top + scrollY));
+        const before = await positions();
+        bridge.resolve();
+        await panel.waitFor({ state: 'visible' });
+        assert.deepEqual(await positions(), before, `${label} moved the page.`);
+
+        const layout = await panel.evaluate(element => {
+          const bounds = node => {
+            const { top, bottom, width, height } = node.getBoundingClientRect();
+            return { top, bottom, width, height };
+          };
+          const buttons = [...element.querySelectorAll('button')];
+          const look = button => {
+            const { backgroundColor, color, borderTopColor, fontSize, fontWeight } = getComputedStyle(button);
+            return { backgroundColor, color, borderTopColor, fontSize, fontWeight };
+          };
+          return {
+            afterHeader: element.previousElementSibling?.matches('.site-header') ?? false,
+            bar: bounds(element),
+            headingBottom: document.querySelector('main h1').getBoundingClientRect().bottom,
+            buttons: buttons.map(bounds),
+            looks: buttons.map(look),
+            innerHeight,
+          };
+        });
+        assert.ok(layout.afterHeader, `${label} must follow the header in the document.`);
+        assert.ok(Math.abs(layout.bar.bottom - layout.innerHeight) <= 1, `${label} must sit at the foot of the window.`);
+        assert.ok(layout.bar.height <= layout.innerHeight * 0.4, `${label} is ${layout.bar.height}px tall.`);
+        assert.ok(layout.headingBottom <= layout.bar.top, `${label} covers the page title.`);
+        assert.deepEqual(layout.looks[0], layout.looks[1], `${label} must give both choices the same style.`);
+        for (const side of ['width', 'height']) {
+          assert.ok(Math.abs(layout.buttons[0][side] - layout.buttons[1][side]) <= 1,
+            `${label} must give both choices the same ${side}.`);
+        }
+
+        // WebKit leaves links out of the default Tab order on macOS.
+        if (engine !== 'webkit') {
+          await page.locator('.site-header .nav-start').focus();
+          let presses = 0;
+          do {
+            await page.keyboard.press('Tab');
+            presses += 1;
+          } while (presses < 5 && !await page.evaluate(() => document.activeElement.matches('[data-tracking-reject]')));
+          assert.ok(presses <= 3, `${label} needs more than three Tab presses from the header to reach Reject.`);
+
+          // Continue to the end of the page, then go back through it.
+          for (const key of ['Tab', 'Shift+Tab']) {
+            for (let step = 0; step < 400; step += 1) {
+              await page.keyboard.press(key);
+              const focus = await page.evaluate(selector => {
+                const element = document.activeElement;
+                const bar = document.querySelector(selector);
+                if (!element || element === document.body || bar.contains(element)) return { end: true };
+                const rect = element.getBoundingClientRect();
+                const top = bar.getBoundingClientRect().top;
+                // An element taller than the space left can only show part of itself.
+                const hidden = rect.height < top / 2 ? rect.bottom > top + 1 : rect.top >= top;
+                return { hidden, name: (element.textContent || element.tagName).trim().slice(0, 60) };
+              }, barSelector);
+              if (focus.end) break;
+              assert.equal(focus.hidden, false, `${label} hides the focused element "${focus.name}".`);
+            }
+          }
+        }
+
+        // The end of the page can be scrolled clear of the bar.
+        const clearance = await page.evaluate(selector => {
+          scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+          const foot = document.querySelector('.site-footer').getBoundingClientRect().bottom;
+          return document.querySelector(selector).getBoundingClientRect().top - foot;
+        }, barSelector);
+        assert.ok(clearance >= -1, `${label} covers the end of the page by ${-clearance}px.`);
+
+        await panel.locator('[data-tracking-reject]').focus();
+        await page.keyboard.press('Enter');
+        await panel.waitFor({ state: 'hidden' });
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content',
+          `${label} must hand focus to the main content.`);
+        assert.deepEqual(await positions(), before, `${label} moved the page when it closed.`);
+        // The bridge repeats the confirmed choice. Let it settle before reopening.
+        await page.waitForTimeout(300);
+        const opener = page.locator('[data-tracking-preferences-open]');
+        await opener.focus();
+        await page.keyboard.press('Enter');
+        await panel.waitFor({ state: 'visible' });
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'tracking-preferences-title',
+          `${label} must take focus when reopened.`);
+        await panel.locator('[data-tracking-reject]').focus();
+        await page.keyboard.press('Enter');
+        await panel.waitFor({ state: 'hidden' });
+        assert.ok(await opener.evaluate(element => element === document.activeElement),
+          `${label} must return focus to the control that opened it.`);
+        assert.deepEqual(records.errors, [], `${label} raised a page error.`);
+      } finally {
+        await context.close();
+      }
+    }
+  }
+}
+
+// A developer can reach the starting actions before making a tracking choice.
+async function checkStarterAccess(browser, engine) {
+  const records = createRecords(engine);
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: mobileViewport });
+  try {
+    await configureContext(context, records);
+    const page = await context.newPage();
+    await page.goto(mainOrigin + '/');
+    const panel = page.locator('[data-tracking-preferences]');
+    await panel.waitFor({ state: 'visible' });
+    for (const viewport of [mobileViewport, desktopViewport]) {
+      await page.setViewportSize(viewport);
+      // The bar sits over the foot of the window, so check the actions
+      // themselves instead of the space above the main content.
+      const unobstructed = await page.evaluate(() => {
+        const panel = document.querySelector('[data-tracking-preferences]').getBoundingClientRect();
+        return [...document.querySelectorAll('.pitch .actions a')]
+          .every(action => action.getBoundingClientRect().bottom <= panel.top);
+      });
+      assert.ok(unobstructed, engine + ': the consent panel must leave the starting actions uncovered');
+    }
+    await page.locator('main a[href="#what-is"]').first().click();
+    assert.equal(new URL(page.url()).hash, '#what-is');
+    assert.equal(records.nativeRequests.length, 0, engine + ': a link must work before consent');
+  } finally {
+    await context.close();
+  }
+}
+
 async function runEngine(engine, browserType) {
   console.log(`${engine}: checking shared main/docs journey.`);
   const browser = await browserType.launch();
   const records = createRecords(engine);
   try {
+    await checkConsentBar(browser, engine);
+    await checkStarterAccess(browser, engine);
     const brokerReadyBeforeLoadResults = {
       main: await runBrokerReadyBeforeLoadScenario(browser, engine, 'main'),
       docs: await runBrokerReadyBeforeLoadScenario(browser, engine, 'docs'),
@@ -1916,7 +2081,7 @@ async function runEngine(engine, browserType) {
     await configureContext(context, records);
     const mainPage = await context.newPage();
     await mainPage.goto(
-      `${mainOrigin}/solutions/licensing/?utm_source=conference&utm_medium=referral&utm_campaign=external-review&utm_content=brief&email=private%40example.invalid#secret`,
+      `${mainOrigin}/examples/review-changes/?utm_source=conference&utm_medium=referral&utm_campaign=external-review&utm_content=brief&email=private%40example.invalid#secret`,
     );
     const mainPanel = mainPage.locator('[data-tracking-preferences]');
     await mainPanel.waitFor({ state: 'visible' });
@@ -1935,7 +2100,7 @@ async function runEngine(engine, browserType) {
     await mainPanel.getByRole('button', { name: 'Accept optional cookies' }).click();
     await waitFor(() => records.pageviews.length === 1, `${engine}: main acceptance did not send one pageview.`);
     const acceptedMain = records.pageviews[0];
-    assert.equal(acceptedMain.page_url, `${mainOrigin}/solutions/licensing/`);
+    assert.equal(acceptedMain.page_url, `${mainOrigin}/examples/review-changes/`);
     assert.equal(acceptedMain.utm_source, 'conference');
     assert.equal(acceptedMain.utm_medium, 'referral');
     assert.equal(acceptedMain.utm_campaign, 'external-review');
@@ -2194,7 +2359,7 @@ for (const engine of requestedBrowsers) {
 // Keep the enrollment regression independently reproducible while the default
 // command still runs every shared-tracking scenario.
 const selectedScenario = process.env.TRACKING_SCENARIO?.trim() || 'all';
-assert.ok(['all', 'marketplace-enrollment', 'legacy-migration', 'film-start'].includes(selectedScenario), `Unsupported tracking scenario: ${selectedScenario}`);
+assert.ok(['all', 'consent-bar', 'marketplace-enrollment', 'legacy-migration', 'film-start'].includes(selectedScenario), `Unsupported tracking scenario: ${selectedScenario}`);
 if (selectedScenario === 'marketplace-enrollment') {
   assert.ok(marketplaceDist, 'The marketplace enrollment scenario requires MARKETPLACE_TRACKING_DIST.');
 }
@@ -2206,6 +2371,10 @@ for (const engine of requestedBrowsers) {
     const browser = await browserType.launch();
     try {
       if (selectedScenario === 'legacy-migration') await runLegacyConsentMigrationScenario(browser, engine);
+      else if (selectedScenario === 'consent-bar') {
+        await checkConsentBar(browser, engine);
+        await checkStarterAccess(browser, engine);
+      }
       else if (selectedScenario === 'film-start') await runFilmStartScenario(browser, engine);
       else await runMarketplaceEnrollmentScenario(browser, engine);
     }
@@ -2214,7 +2383,7 @@ for (const engine of requestedBrowsers) {
 }
 
 console.log(
-  `${{ all: 'Shared tracking', 'legacy-migration': 'Legacy consent migration', 'film-start': 'Film start', 'marketplace-enrollment': 'Marketplace enrollment' }[selectedScenario]} browser checks passed in ${requestedBrowsers.join(', ')} (` +
+  `${{ all: 'Shared tracking', 'consent-bar': 'Consent bar', 'legacy-migration': 'Legacy consent migration', 'film-start': 'Film start', 'marketplace-enrollment': 'Marketplace enrollment' }[selectedScenario]} browser checks passed in ${requestedBrowsers.join(', ')} (` +
   `${docsDist ? 'canonical Registry Docs build' : 'shared-client docs fixture'}, ` +
   `${marketplaceDist ? 'canonical marketplace build' : 'marketplace journey skipped'}).`,
 );

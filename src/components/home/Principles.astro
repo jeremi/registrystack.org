@@ -1,0 +1,129 @@
+---
+import { localeForPath, localizedPath, translator } from '../../i18n';
+import { docs } from '../../data/developer';
+import Icon from '../Icon.astro';
+import Diagram from './Diagram.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const l = (href: string) => localizedPath(href, locale);
+const choices = [
+  {
+    key: 'records',
+    label: t('Define a register', 'Définir un registre'),
+    title: t('Link a facility to its operator.', 'Reliez un établissement à son exploitant.'),
+    text: t(
+      'In the facility model, the operator must be active and in the same jurisdiction. The API saves the facility and its assignment together or rejects the entire request.',
+      'Dans ce modèle, l’exploitant doit être actif et relever du même territoire que l’établissement. L’API enregistre la fiche et le lien avec l’exploitant en une seule opération ou rejette toute la demande.',
+    ),
+    link: t('See the rule in YAML', 'Voir la règle en YAML (en anglais)'),
+    href: docs + 'configure/breg/#follow-a-facility-registration',
+  },
+  {
+    key: 'answers',
+    label: t('Check a fact', 'Vérifier un fait'),
+    title: t('Keep your existing register.', 'Gardez votre registre actuel.'),
+    text: t(
+      'Give another service a signed answer to a question you approve. Registry Evidence can check a source you already run, so the other service can verify a fact without copying the record.',
+      'Donnez à un autre service une réponse signée à une question que vous autorisez. Registry Evidence consulte votre source. Le service vérifie le fait sans copier la fiche.',
+    ),
+    link: t('Try the age check', 'Essayer la vérification de l’âge'),
+    href: '#midnight',
+  },
+  {
+    key: 'review',
+    label: t('Review a change', 'Examiner un changement'),
+    title: t('Give staff the decision.', 'Confiez la décision aux agents.'),
+    text: t(
+      'Send a proposed correction to Registry Casework. An officer reviews it and Casework records the decision. The register checks its own rules before applying the change.',
+      'Envoyez une correction proposée à Registry Casework. Un agent l’examine et Casework consigne sa décision. Le registre vérifie ses règles avant d’appliquer la correction.',
+    ),
+    link: t('See the review workflow', 'Voir le circuit d’examen'),
+    href: '/products/casework/',
+  },
+  {
+    key: 'operate',
+    label: t('Run it yourself', 'Héberger le service'),
+    title: t('Deploy one component at a time.', 'Déployez chaque composant à votre rythme.'),
+    text: t(
+      'Start with one service and connect your application over HTTP. You choose the screens and the sign-in. Your team or your operator manages the infrastructure, backups and upgrades.',
+      'Commencez par un service et reliez votre application en HTTP. Vous fournissez les écrans et l’authentification. Votre équipe ou votre opérateur gère l’infrastructure, les sauvegardes et les mises à niveau.',
+    ),
+    link: t('Plan a self-hosted deployment', 'Préparer l’auto-hébergement'),
+    href: '/self-hosting/',
+  },
+] as const;
+---
+<section class="dev-section" id="how-it-works" aria-labelledby="what-title">
+  <div class="dev-wrap">
+    <div class="intro" id="registers">
+      <div>
+        <p class="dev-kicker">{t('What is Registry Stack?', 'Qu’est-ce que Registry Stack ?')}</p>
+        <h2 id="what-title">{t('From model ', 'Du modèle ')}<em>{t('to API.', 'à l’API.')}</em></h2>
+      </div>
+      <p>{t(
+        'Define records, relationships and access rules in YAML. Base Registry Engine enforces those rules on every API request and keeps a history of changes in PostgreSQL.',
+        'Décrivez vos fiches, leurs relations et les droits d’accès en YAML. Base Registry Engine applique ces règles à chaque requête de l’API et conserve l’historique des modifications dans PostgreSQL.',
+      )}</p>
+    </div>
+    <div class="principles" data-switch id="how-a-register-runs">
+      <div class="choices" data-controls hidden role="group" aria-label={t('Choose a task', 'Choisir une tâche')}>
+        {choices.map((item,index) => <button type="button" data-choice={item.key} aria-controls={'task-' + item.key}>
+          <span aria-hidden="true">[0{index + 1}]</span>{item.label}<Icon name="arrow" />
+        </button>)}
+      </div>
+      <div data-output aria-live="polite">
+        {choices.map(item => <article data-pane={item.key} id={'task-' + item.key}>
+          <Diagram type={item.key} />
+          <div>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            <a href={l(item.href)} hreflang={item.href.startsWith('https:') ? 'en' : undefined} class="dev-link">{item.link}<Icon name={item.href.startsWith('https:') ? 'out' : 'arrow'} /></a>
+          </div>
+        </article>)}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .intro { display: grid; grid-template-columns: 1.12fr 1fr; gap: 6%; align-items: end; margin-bottom: 46px; }
+  .intro h2, .intro > p, article p { margin: 0; }
+  .intro h2 { letter-spacing: -.048em; font-size: clamp(2.05rem, 4.1vw, 3.8rem); }
+  em { font-style: normal; color: #779dff; letter-spacing: inherit; }
+  .principles { border-block: 1px solid var(--dev-line); }
+  .principles[data-active] { display: grid; grid-template-columns: 31% minmax(0,1fr); }
+  .choices { display: grid; grid-template-rows: repeat(4,1fr); }
+  button {
+    display: grid; align-items: center; gap: 14px; grid-template-columns: auto minmax(0,1fr) auto;
+    min-height: 74px; padding: 13px 20px; font: 600 clamp(.97rem, 1.36vw, 1.12rem)/1.35 var(--registry-font);
+    letter-spacing: -.02em; text-align: left; color: var(--dev-muted);
+    border-left: 2px solid transparent;
+  }
+  button + button { border-top: 1px solid var(--dev-line); }
+  button:hover { background: #10182b; }
+  button span { font: .75rem var(--dev-mono); color: #9eaed1; }
+  button[aria-pressed=true] { background: #15295f; color: #fff; border-left-color: var(--dev-blue); }
+  button[aria-pressed=true] :is(span,:global(svg)) { color: var(--dev-blue); }
+  [data-output] { display: grid; border-left: 1px dashed var(--dev-line); }
+  article { display: grid; grid-template-columns: 42% 1fr; gap: 3%; align-items: center; padding: 28px 0 28px 3%; }
+  article h3 { max-width: 24ch; }
+  article p { font-size: 1rem; }
+  article a { margin-top: 12px; }
+  @media (max-width: 1000px) {
+    article { grid-template-columns: 35% 1fr; }
+    button { gap: 10px; padding-inline: 10px; }
+    button span { display: none; }
+    button { grid-template-columns: 1fr auto; }
+  }
+  @media (max-width: 760px) {
+    .intro { grid-template-columns: 1fr; gap: 16px; margin-bottom: 28px; }
+    .principles[data-active] { grid-template-columns: 1fr; }
+    .choices { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    button { font-size: .85rem; min-height: 58px; padding: 9px 12px; border-bottom: 1px solid var(--dev-line); }
+    button + button { border-top: 0; }
+    button :global(svg) { display: none; }
+    [data-output] { border-left: 0; }
+    article { grid-template-columns: 1fr; gap: 14px; padding: 20px 0; }
+    article :global(svg.diagram) { justify-self: center; max-width: 230px; }
+  }
+</style>

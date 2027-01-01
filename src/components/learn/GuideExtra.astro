@@ -1,0 +1,45 @@
+---
+import { localeForPath } from '../../i18n';
+import Icon from '../Icon.astro';
+
+interface Props { label: string; hint: string }
+const { label, hint } = Astro.props;
+---
+
+{localeForPath(Astro.url.pathname) === 'en' ? (
+  <details class="guide-extra">
+    <summary class="dev-wrap">
+      <span>{label}</span>
+      <span class="hint">{hint}</span>
+      <Icon name="down" size={18} />
+    </summary>
+    <slot />
+  </details>
+) : <slot />}
+
+<style>
+  .guide-extra {
+    background: #0c182d;
+    border-bottom: 1px solid var(--dev-line);
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    padding-block: 1.25rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: .4rem 1.25rem;
+    color: var(--dev-blue);
+    font-weight: 600;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--dev-text); }
+  summary .hint { font-size: .9375rem; font-weight: 400; color: var(--dev-muted); }
+  [open] > summary :global(svg) { transform: rotate(180deg); }
+  @media (max-width: 850px) {
+    summary { grid-template-columns: 1fr auto; }
+    summary .hint { grid-row: 2; }
+    summary :global(svg) { grid-column: 2; grid-row: 1; }
+  }
+</style>

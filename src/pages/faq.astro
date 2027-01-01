@@ -1,13 +1,13 @@
 ---
-import Base from '../layouts/Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import DocsHandoff from '../components/DocsHandoff.astro';
-import { askQuestionHref, describeServiceHref } from '../data/contact';
+import Resource from '../layouts/Resource.astro';
+import { govTechLinks } from '../data/govtech';
+import { askQuestionHref } from '../data/contact';
+import { guides, quickstart } from '../data/quickstart';
 
+const studio = govTechLinks('en');
 const pageTitle = 'FAQ | Registry Stack';
 const pageDescription =
-  'Answers for government teams about Registry Stack. Read about service fit, control of records, starting configurations, implementation, costs and support.';
+  'Choose components for a register, check who controls the records and plan a self-hosted installation. Find model access and licensing details.';
 
 // Grouped so a reader can scan to their own concern. Each answer stays short and
 // links to the page that carries the depth, so the FAQ does not become a second
@@ -18,15 +18,15 @@ const groups = [
     "items": [
       {
         "q": "What does Registry Stack help us do?",
-        "a": "Institutions use Registry Stack to maintain registers and to review requests that need a staff decision. It also lets other services check information. For example, a licensing authority can use it to keep licence records and assign renewal requests to officers. Another service can then check the recorded status of a licence.",
+        "a": "You can maintain a register and assign requests to staff. For example, an officer can review a request to correct a licence. Approval records the decision. Only an authorised person or service can then change the record.",
         "link": {
-          "label": "Explore the solution areas",
-          "href": "/solutions/"
+          "label": "Follow a licence correction",
+          "href": "/examples/review-changes/"
         }
       },
       {
         "q": "Which products do we need?",
-        "a": "Choose by the work your service needs. This can be maintaining records, reviewing requests, generating a document, sending a notice or checking information. You can use one product. Or you can connect several products with your existing systems.",
+        "a": "Choose components by task. You can use one component to maintain records or connect several to review a request and send a notice of the decision.",
         "link": {
           "label": "Compare the products",
           "href": "/products/"
@@ -34,44 +34,52 @@ const groups = [
       },
       {
         "q": "Is Registry Stack for national, regional or local government?",
-        "a": "It can support all three. A national regulator, a regional administration or a local authority can use it. Each one can adapt the records, access rules and review steps to its responsibilities. Describe the service you need, for example licensing, business registration or a farmer register.",
+        "a": "It can support all three. For example, a national regulator can keep a licence register and a local council can keep a register of public facilities. Each sets its own rules for records, access and reviews.",
         "link": {
-          "label": "Explore the solution areas",
-          "href": "/solutions/"
+          "label": "Compare register models",
+          "href": "/examples/#models"
         }
       },
       {
-        "q": "Who is behind Registry Stack?",
-        "a": "We are Aubex Consulting LLC. We build and support Registry Stack. We also offer paid implementation and technical support. We are based in San Francisco, United States.",
+        "q": "Who maintains Registry Stack?",
+        "a": "Aubex Consulting LLC builds and maintains Registry Stack. The company is based in San Francisco, United States.",
         "link": {
-          "label": "See our company details",
-          "href": "/imprint/"
+          "label": "About Aubex",
+          "href": "/about/"
         }
       },
       {
         "q": "Can we keep our existing register?",
-        "a": "Yes, if your existing system can provide the information needed. Evidence Gateway is the Registry Stack product for information checks. For example, it can let another service check a supplier’s registration status while your register stays in its current system. The implementation work checks how to connect the systems. You decide what another service may receive. The rules are configured to match.",
+        "a": "Yes, if your system can provide the information needed. For example, Registry Evidence can check a supplier’s registration status against your existing register. You configure which questions each service may ask and what each answer may contain.",
         "link": {
-          "label": "Read about Evidence Gateway",
+          "label": "Read about Registry Evidence",
           "href": "/products/evidence-gateway/"
         }
       },
       {
         "q": "What do we need to add to make a working service?",
-        "a": "The core products handle records, staff reviews and information checks. A working service also needs user screens, sign-in and connections to other systems. It also needs arrangements for hosting and support. Your own team or an implementation partner does this work. Pilot register implementation can include the parts you agree with us.",
+        "a": "Plan for screens, sign-in and connections to other systems. You can adapt the open-source screens in Registry Stack App Blocks or keep your existing application. Decide who will host and maintain the service.",
         "link": {
-          "label": "See the implementation options",
-          "href": "/pricing/"
+          "label": "Connect an existing application",
+          "href": "/architecture/headless/"
         }
       }
     ]
   },
   {
-    "heading": "Your records and implementation",
+    "heading": "Records and access",
     "items": [
       {
+        "q": "Can we load the records we already have?",
+        "a": "Yes. Check the file against the register’s rules. If creating a record requires a proposal, an operator needs to open a limited import window for the initial load. If the import stops, check its status before resuming.",
+        "link": {
+          "label": "Read how to load records",
+          "href": "https://docs.registrystack.org/operate/breg-data/"
+        }
+      },
+      {
         "q": "Who controls our records?",
-        "a": "You set the access rules. They say who may view, add or change records. They also say what other services may receive. Your institution or a provider it appoints runs the software. Or we run it for you. Your institution’s team controls the systems the deployment connects to.",
+        "a": "Your institution decides who may view, add or change records. You also decide what other services may receive. You keep that authority when you appoint an operator.",
         "link": {
           "label": "Read about security and responsibilities",
           "href": "/security/"
@@ -79,18 +87,18 @@ const groups = [
       },
       {
         "q": "What will our team need to do?",
-        "a": "You define the service rules. You approve who may access or receive information. You name the people responsible for the service and its records. You also agree how to check that the service meets your requirements. The proposal assigns the remaining delivery and handover work to your own team, to us or to another provider.",
+        "a": "Define the service rules. Approve access permissions and name who is responsible for the records. Agree on cases to test with them, including requests the register must refuse.",
         "link": {
-          "label": "Read about implementation and support",
-          "href": "/pricing/"
+          "label": "Evaluate Registry Stack with your team",
+          "href": "/for-institutions/"
         }
       },
       {
         "q": "Can we start from a spreadsheet or an existing database?",
-        "a": "Yes, with data preparation. Your own team can prepare existing data for a new register or for specific information checks. The implementation must define how fields match and how errors are checked. It must also define how the data is kept up to date. This work is agreed as part of the implementation.",
+        "a": "Yes. Match each column to a field in the register. Check a sample and correct errors before importing. If the existing system remains the source of the records, decide how to keep the data up to date.",
         "link": {
-          "label": "Read how a service is adapted",
-          "href": "/customization/"
+          "label": "Define records and access rules",
+          "href": "/products/base-registry/"
         }
       },
       {
@@ -98,7 +106,7 @@ const groups = [
         "a": "Yes, when the checks use the same source system and the same access arrangements. For example, a connection to a company register could support checks of both registration status and registered address. You still define what each check may return and who may request it. Other sources may need separate connections.",
         "link": {
           "label": "Read about information checks",
-          "href": "/solutions/check-a-fact/"
+          "href": "/examples/check-a-fact/"
         }
       },
       {
@@ -106,15 +114,15 @@ const groups = [
         "a": "The time an answer was checked is different from the time the source record was updated. The implementation needs rules for how recent the information must be, especially when it uses a copy of a register. A digital signature lets the receiving service check who issued the answer and whether it was altered. It does not prove that the source information is current or correct.",
         "link": {
           "label": "Read about information checks and dates",
-          "href": "/solutions/check-a-fact/#faq"
+          "href": "/examples/check-a-fact/#faq"
         }
       },
       {
         "q": "Can we issue verifiable credentials?",
-        "a": "Yes. For example, a professional council can issue a digitally signed statement of licence status. The professional keeps it in a digital wallet and presents it to an employer. The implementation chooses the wallet. It tests the full journey before launch, including the employer’s receiving service. A credential shows the licence status on the day it was issued. It stays valid until the expiry date you set.",
+        "a": "Yes. A professional council can issue a signed statement of licence status. The professional keeps it in a digital wallet and presents it to an employer. The implementation team selects a compatible wallet and tests it with the employer’s service. The licence can change before the credential expires. An employer who needs the current status can request a fresh check.",
         "link": {
           "label": "Read about verifiable credentials",
-          "href": "/solutions/verifiable-credentials/"
+          "href": "/examples/verifiable-credentials/"
         }
       }
     ]
@@ -124,36 +132,36 @@ const groups = [
     "items": [
       {
         "q": "What is a starting configuration?",
-        "a": "A starting configuration is also called a starter. It defines the records, the permitted changes and the access roles for one kind of register. Your own team can adapt it to your rules. It is a starting point. The screens, system connections and operating arrangements still need to be supplied.",
+        "a": "A starting configuration defines the records, permitted changes and access roles for one kind of register. You can adapt it to your rules. You still need to choose screens, connect your systems and arrange who runs the service.",
         "link": {
-          "label": "Browse starting configurations",
-          "href": "https://marketplace.registrystack.org/"
+          "label": "Browse register models",
+          "href": "/examples/#models"
         }
       },
       {
         "q": "How do we access a starting configuration?",
-        "a": "Access is free. Use the access request on the configuration’s page in the marketplace. If you are unsure which one fits, tell us what your institution needs. We review the request and reply.",
+        "a": "Access is free on request. Open the model’s page in the Marketplace. Check which version it targets before you request access.",
         "link": {
           "label": "Find a starting configuration",
           "href": "https://marketplace.registrystack.org/"
         }
       },
       {
-        "q": "Do we need to choose a configuration before we contact you?",
-        "a": "No. Describe the service, who will use it and what it needs to do. We can help you find a suitable starting configuration. We can also discuss the changes it needs.",
+        "q": "Do we need to choose a model before we start?",
+        "a": "No. You can run the licence register on your computer with sample data. You do not need to request access to a model for this exercise.",
         "link": {
-          "label": "Describe your service",
-          "href": describeServiceHref('a service that needs a starting configuration')
+          "label": "Run the first example",
+          "href": "/get-started/"
         }
       }
     ]
   },
   {
-    "heading": "Costs, evaluation and support",
+    "heading": "Licensing and evaluation",
     "items": [
       {
         "q": "Is there a software licence fee?",
-        "a": "Base Registry Engine, Evidence Gateway and Registry Casework are open source under the Apache-2.0 licence. There is no software licence fee for them. Implementation and technical support are paid services. Separate products such as Registry Studio have their own terms.",
+        "a": "Base Registry Engine, Registry Evidence (formerly Evidence Gateway), Registry Casework, Registry Document Generation, Registry Notifications, Registry Booking, Registry Manifest, Registry Document Store, Registry Flow, Registry Adapter and Registry Discovery are open source under the Apache-2.0 licence. There is no software licence fee for them. You can arrange implementation and support separately. Separate products such as Service Builder have their own terms.",
         "link": {
           "label": "Read the licensing summary",
           "href": "/terms/#terms-license-title"
@@ -163,16 +171,16 @@ const groups = [
         "q": "Do we have to buy support to use the software?",
         "a": "No. You can use the core software with your own team or a provider you choose. You are then responsible for arranging hosting and maintenance. The licence and attribution requirements still apply.",
         "link": {
-          "label": "Use Registry Stack with your own team",
-          "href": "/pricing/#self-service"
+          "label": "Check the self-hosting requirements",
+          "href": "/self-hosting/"
         }
       },
       {
         "q": "How mature is the software?",
-        "a": "Registry Stack is released in versions. Each release has published release notes and documentation. Your institution or a provider it appoints runs it. Or we run it for you. Before work starts, you agree with us in writing who is responsible for hosting, support and upgrades.",
+        "a": `Registry Stack ${quickstart.release} is a Beta. APIs and deployment requirements may change before version 1.0. We publish versioned releases for self-hosting. Use the software and documentation from the same release. Check the release notes before changing an installation.`,
         "link": {
           "label": "Read the known limitations",
-          "href": "https://docs.registrystack.org/explanation/known-limitations/"
+          "href": guides.limitations
         }
       },
       {
@@ -180,22 +188,22 @@ const groups = [
         "a": "Start with the introductory tutorials. They cover creating a small register, setting permissions and trying an information check. Your technical team can then review the documentation and the source code against your requirements. The documentation also has the setup and configuration instructions.",
         "link": {
           "label": "Choose an introductory tutorial",
-          "href": "/#developers"
+          "href": "/examples/#catalogue"
         }
       },
       {
-        "q": "What implementation and support services are available?",
-        "a": "Pilot register implementation means we implement one register and its service with your own team. We configure it to your rules and test it with your staff. The proposal states what is included. It also states whether your pilot register runs with test data or live records. Annual technical support is available for teams that implement and operate Registry Stack themselves. We agree the work, the responsibilities and the fee with you in writing before work starts.",
+        "q": "Which services cost extra?",
+        "a": "GovTech Studio by Aubex offers paid implementation and annual technical support, whether your team or your chosen operator runs the service. The hosted development and test environment uses synthetic data only. Production hosting and operations need a separate quote.",
         "link": {
-          "label": "See implementation and support pricing",
-          "href": "/pricing/"
+          "label": "See GovTech Studio pricing",
+          "href": studio.pricing
         }
       },
       {
-        "q": "Can AI help us design or adapt a service?",
-        "a": "Yes. AI can help your own team turn research and service requirements into a brief. It can use your existing forms when useful. When we implement your pilot register, we use AI to draft configuration and test cases for its records, forms and review steps. You review and approve the rules. The configured service does not need an AI model to run. Registry Studio is an authoring workspace in Preview. It includes document-assisted drafting. AI is there to help people. It is not an autonomous product.",
+        "q": "Can AI help us adapt a service?",
+        "a": "Yes. A coding assistant can draft changes to the configuration and tests. Your team reviews the changes and approves the rules. The configured service runs without an AI model.",
         "link": {
-          "label": "Read where AI fits in public services",
+          "label": "Try an exercise with a coding assistant",
           "href": "/ai/"
         }
       },
@@ -206,6 +214,21 @@ const groups = [
           "label": "Read about citizen access through an assistant",
           "href": "/ai/citizen-access/"
         }
+      }
+    ]
+  },
+  {
+    "heading": "Installation and compatibility",
+    "items": [
+      {
+        "q": "Can I upgrade an existing installation in place?",
+        "a": `No. ${quickstart.release} requires a fresh installation. Use separate directories and new databases. Keep the previous installation with its data and audit history.`,
+        "link": { "label": "Check compatibility", "href": "/products/#compatibility" }
+      },
+      {
+        "q": "What happens to open Registry Coordinator cases?",
+        "a": "Finish those cases on the original installation. Registry Flow is a Preview for new procedures in one office. It cannot import or resume Coordinator cases.",
+        "link": { "label": "Try a procedure in Registry Flow", "href": "/products/flow/" }
       }
     ]
   }
@@ -229,52 +252,52 @@ const faqSchema = {
 };
 ---
 
-<Base title={pageTitle} description={pageDescription}>
-  <SiteHeader current="faq" />
+<Resource title={pageTitle} description={pageDescription}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <section class="hero" aria-labelledby="faq-hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">FAQ</p>
+        <h1 id="faq-hero-title">Frequently asked questions.</h1>
+        <p class="hero-lead">Choose components, check who controls the records and plan how to run your service.</p>
+        <nav class="faq-topics" aria-label="Topics">
+          {groups.map((group, index) => <a href={'#faq-group-' + index}>{group.heading}</a>)}
+        </nav>
+      </div>
+    </div>
+  </section>
 
-  <main id="main-content" tabindex="-1">
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-    <section class="hero" aria-labelledby="faq-hero-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">FAQ</p>
-          <h1 id="faq-hero-title">Frequently asked questions.</h1>
-          <p class="hero-lead">Find out how Registry Stack can fit your service. See who controls your records. Learn what implementation and support involve.</p>
+  {groups.map((group, index) => (
+    <section class={index % 2 === 1 ? 'section section-muted' : 'section'} aria-labelledby={`faq-group-${index}`}>
+      <div class="section-inner">
+        <div class="section-heading">
+          <h2 id={`faq-group-${index}`}>{group.heading}</h2>
+        </div>
+        <div class="faq-list">
+          {group.items.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <div class="faq-answer">
+                <p>{item.a}</p>
+                <a class="inline-cta" href={item.link.href}>{item.link.label} &rarr;</a>
+              </div>
+            </details>
+          ))}
         </div>
       </div>
     </section>
+  ))}
 
-    {groups.map((group, index) => (
-      <section class={index % 2 === 1 ? 'section section-muted' : 'section'} aria-labelledby={`faq-group-${index}`}>
-        <div class="section-inner">
-          <div class="section-heading">
-            <h2 id={`faq-group-${index}`}>{group.heading}</h2>
-          </div>
-          <div class="faq-list">
-            {group.items.map((item) => (
-              <details class="faq-item">
-                <summary>{item.q}</summary>
-                <div class="faq-answer">
-                  <p>{item.a}</p>
-                  <a class="inline-cta" href={item.link.href}>{item.link.label} &rarr;</a>
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-    ))}
-  </main>
-
-  <DocsHandoff
-    heading="Do you still have a question?"
-    body="Tell us about the service you need and what you would like to know."
-    primaryLabel="Ask a question"
-    primaryHref={askQuestionHref()}
-    emphasis="docs"
-  />
-  <SiteFooter />
-</Base>
+  <section class="final-cta" aria-labelledby="handoff-title">
+    <div class="section-inner">
+      <h2 id="handoff-title">Another question about the software?</h2>
+      <div class="hero-actions">
+        <a class="button button-primary" href={askQuestionHref()}>Ask a question</a>
+        <a class="button button-secondary" href="/community/">Find community resources</a>
+      </div>
+    </div>
+  </section>
+</Resource>
 
 <style>
   .faq-list {

@@ -1,9 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { govTechLinks } from '../src/data/govtech.ts';
 import { extname, join, resolve } from "node:path";
 
 import {
   checkExternalLink,
   defaultLinkConcurrency,
+  htmlHrefs,
   isVerifiedBotBlock,
   mapWithConcurrency,
 } from "./check-links-http.mjs";
@@ -70,6 +72,10 @@ walk(dist);
 // the build to be correct.
 const siteOrigin = "https://registrystack.org";
 
+// The same holds for links to the example files in this repository. They reach
+// GitHub with the commit that adds them, so look for the file here instead.
+const examplesOnGitHub = /^https:\/\/github\.com\/jeremi\/registrystack\.org\/(?:blob|tree)\/main\/(examples\/[^#?]+)(?:#L(\d+)-L(\d+))?$/;
+
 const externalLinks = new Set();
 const mailtoLinks = new Set();
 const mailtoAddresses = new Set();
@@ -85,7 +91,7 @@ const resolveInternal = (pathname, file) => {
 
 for (const file of htmlFiles) {
   const html = readFileSync(file, "utf8");
-  for (const [, href] of html.matchAll(/\shref="([^"]+)"/g)) {
+  for (const href of htmlHrefs(html)) {
     if (href.startsWith("#")) continue;
     if (href.startsWith("mailto:")) {
       mailtoLinks.add(href);
@@ -96,13 +102,21 @@ for (const file of htmlFiles) {
       resolveInternal(pathname, file);
       continue;
     }
+    const example = href.match(examplesOnGitHub);
+    if (example) {
+      const [, path, , last] = example;
+      if (!existsSync(resolve(path))) failures.push(`missing example file ${path} from ${file}`);
+      else if (last && readFileSync(resolve(path), "utf8").trimEnd().split("\n").length < Number(last)) {
+        failures.push(`${path} has no line ${last}, linked from ${file}`);
+      }
+      continue;
+    }
     if (href.startsWith("http://") || href.startsWith("https://")) {
       externalLinks.add(href);
       continue;
     }
     if (href.startsWith("/")) {
-      const normalizedHref = href.replaceAll("&amp;", "&");
-      const target = new URL(normalizedHref, siteOrigin);
+      const target = new URL(href, siteOrigin);
       const { pathname } = target;
       resolveInternal(pathname, file);
       if (pathname === "/contact/" || pathname === "/fr/contact/") {
@@ -111,7 +125,7 @@ for (const file of htmlFiles) {
         const contexts = target.searchParams.getAll("context");
         if ([...target.searchParams.keys()].some((key) => !allowedParams.has(key)) ||
             types.length > 1 || contexts.length > 1) {
-          failures.push(`invalid contact route ${normalizedHref} from ${file}`);
+          failures.push(`invalid contact route ${href} from ${file}`);
           continue;
         }
         const type = types[0];
@@ -121,7 +135,7 @@ for (const file of htmlFiles) {
         }
         if (["question", "service", "starter", "privacy", "terms"].includes(type) &&
             (!contexts[0]?.trim() || contexts[0].length > 200)) {
-          failures.push(`contact route ${normalizedHref} loses its bounded context from ${file}`);
+          failures.push(`contact route ${href} loses its bounded context from ${file}`);
         }
       }
     }
@@ -131,11 +145,17 @@ for (const file of htmlFiles) {
 // Current configuration requests live in the marketplace. The main contact
 // form still accepts old starter query links, but archives must not advertise
 // an access request for the superseded snapshot.
-for (const type of ["question", "service", "proposal", "privacy", "terms"]) {
+// New commercial enquiries go to GovTech Studio. Old service and proposal
+// URLs are still accepted by the Registry Stack contact form.
+for (const type of ["question", "privacy", "terms"]) {
   if (!contactTypes.has(type)) failures.push(`missing contextual contact route for request type ${type}`);
 }
 
 const requiredExternal = [
+  ...['en', 'fr'].flatMap(locale => {
+    const studio = govTechLinks(locale, process.env.PUBLIC_GOVTECH_STUDIO_URL);
+    return [studio.project, studio.proposal, studio.pricing, studio.sectors, studio.customization, studio.builder, studio.builderAccess];
+  }),
   "https://marketplace.registrystack.org/",
   "https://docs.registrystack.org/",
   "https://github.com/registrystack/registry-stack",

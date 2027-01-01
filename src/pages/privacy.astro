@@ -167,10 +167,9 @@ const pageDescription = emailUpdates
           )}
           <h3>Server logs</h3>
           <p>
-            This site is hosted on GitHub Pages. GitHub, as the hosting provider, keeps its own
-            server logs, for example request IP addresses, to operate the service. We do not
-            configure or query those logs beyond what GitHub provides. GitHub&rsquo;s own privacy
-            statement covers that data.
+            GitHub Pages hosts registrystack.org. GitHub logs your IP address for security
+            even if you are signed out. We do not configure or query those logs beyond what
+            GitHub provides. GitHub&rsquo;s privacy statement covers that data.
           </p>
           <p>
             Our form and tracking servers also receive network addresses and browser headers
@@ -180,25 +179,44 @@ const pageDescription = emailUpdates
 
           <h2 id="privacy-govtech-title">govtech.studio</h2>
           <p>
-            Aubex Consulting LLC also operates govtech.studio, a test and demonstration service
-            that is open by invitation. It runs on servers we operate.
+            Aubex Consulting LLC also operates govtech.studio. Anyone can use the public website
+            and try the demo without an account. The demo uses scripted replies. The films play
+            directly from govtech.studio. Access to the hosted tools is by invitation.
           </p>
           <p>
-            Our servers record requests to govtech.studio and its subdomains in access logs: the
-            network address, the time, the address requested and the browser&rsquo;s user agent.
-            We use the logs to operate and secure the service. The log at the service&rsquo;s
-            public entry point is kept for 14 days. Sign-in codes and tokens are removed from
-            that log before it is written, and cookies are not recorded in it.
+            Catalogue searches and enquiry drafts stay in your browser. The browser also looks up
+            prices. Links to request a quote or switch languages can include your selected country,
+            product and plan. They do not include your draft. If you download a draft, your device
+            stores a copy. If you open it in your email app, the app receives the text. You decide
+            whether to send it.
+          </p>
+          <p>
+            GitHub Pages hosts the public website at govtech.studio.
+            <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub logs your IP address for security</a>
+            when you visit the site, even if you are signed out.
+          </p>
+          <p>
+            Aubex runs the hosted tools on separate subdomains of govtech.studio.
+            To operate and secure those tools, we log the network address, time,
+            requested address and browser user agent. We keep the access log at the
+            tools&rsquo; entry point for 14 days. We remove sign-in codes and tokens
+            before writing that log and exclude cookies.
           </p>
           <p>
             If you are invited, we hold an account for you: your name, your email address, a
             password hash and your role in each project. Sign-in is handled by an identity server
             we operate. We also keep records of your use of the service: your sign-in sessions
             and their times, the jobs you start, the actions an AI assistant takes for you
-            through the service, and your working copy of each project. Changes you commit are
-            stored in the project&rsquo;s Git history with your name and email address as author.
-            Work you have saved but not committed is also stored in the project&rsquo;s Git
-            repository, under your name and email address, about one hour after your last edit
+            through the service, and your work on each project.
+          </p>
+          <p>
+            In Service Designer, your team can read each version you save to the project.
+          </p>
+          <p>
+            If your Service Builder project uses a Git working copy, we store that copy.
+            Changes you commit appear in the project&rsquo;s Git history with your name and
+            email address as author. We also copy work you have saved but not committed to the
+            shared repository, under your name and email address, about one hour after your last edit
             and when you sign out. The other members of the project can read it there. It stays
             until you or a project owner deletes it, or the project&rsquo;s repository is deleted.
           </p>
@@ -206,11 +224,10 @@ const pageDescription = emailUpdates
             The service sets the cookies needed to sign you in and keep you signed in. Its Git
             pages also set a language preference cookie and a cookie that remembers the page to
             return to. The editor keeps two layout preferences in your browser&rsquo;s storage.
-            The service runs no analytics. Its public page shows one film in a frame served from
-            youtube-nocookie.com, so your browser contacts YouTube when you open that page.
+            The public website and the hosted tools run no analytics.
           </p>
           <p>
-            The service is for synthetic data. Do not enter information about real people.
+            Use only synthetic data in the hosted tools. Do not enter information about real people.
           </p>
 
           <h2 id="privacy-not-title">What this site does not do</h2>
@@ -229,8 +246,8 @@ const pageDescription = emailUpdates
             Optional Mautic visit tracking relies on your consent, which you can withdraw at any time. If
             you submit a website enquiry or starter access request, that exchange proceeds on the basis
             that you chose to contact us and provided your information for that purpose.
-            We keep the govtech.studio access logs on the basis of our legitimate interest in
-            operating and securing that service.
+            We keep access logs for the hosted tools on the basis of our legitimate interest in
+            operating and securing those tools.
             {emailUpdates && ' If you sign up for email updates, we send the notes on the basis of your consent, which you give by confirming your address and can withdraw at any time through the unsubscribe link.'}
           </p>
 
@@ -260,9 +277,15 @@ const pageDescription = emailUpdates
           <p>
             This site links to GitHub for source code and releases, to docs.registrystack.org for
             documentation, to marketplace.registrystack.org for reusable packs and access
-            requests, and to lab.registrystack.org, a separate hosted lab.{videoLinks && ' It also links to our video channel and to films on it, which a separate video service hosts; this site does not embed that service\u2019s player.'}
+            requests, and to lab.registrystack.org, a separate hosted lab.{videoLinks && ' It also links to our video channel and to films on it, which a separate video service hosts; the episodes pages do not embed that service\u2019s player.'}
             Each property has its own privacy notice for its other processing. Marketplace visit
             tracking also requires the additional acceptance described above.
+          </p>
+          <p>
+            The homepage film plays from YouTube, at youtube-nocookie.com. Your browser contacts
+            YouTube only when you choose to watch it. YouTube then receives your IP address and
+            browser details, and may store data in your browser, under
+            <a href="https://policies.google.com/privacy">Google&rsquo;s privacy policy</a>.
           </p>
 
           <h2 id="privacy-changes-title">Changes to this policy</h2>
@@ -274,7 +297,7 @@ const pageDescription = emailUpdates
           {changedDate ? (
             <p class="legal-effective">Effective date: {changedDate}.</p>
           ) : (
-            <p class="legal-effective">Effective date: December 9, 2026.</p>
+            <p class="legal-effective">Effective date: January 1, 2027.</p>
           )}
         </div>
       </div>

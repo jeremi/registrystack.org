@@ -1,0 +1,131 @@
+---
+import { localeForPath, translator } from '../../../i18n';
+import * as english from '../../../data/studio-guide';
+import * as french from '../../../data/fr/studio-guide';
+import Icon from '../../Icon.astro';
+
+const locale = localeForPath(Astro.url.pathname);
+const t = translator(locale);
+const { identifiers, reviewDesigns } = locale === 'fr' ? french : english;
+---
+<figure id="studio-example" data-switch data-initial="current">
+  <figcaption>
+    <Icon name="git" size={20} />
+    <strong>{t('Licence reinstatement', 'Levée de la suspension')}</strong>
+    <span>{t('Fictional illustration', 'Exemple fictif')}</span>
+  </figcaption>
+  <div class="comparison">
+    <h2>{t('Does the reviewer need a name?', 'Faut-il afficher le nom de la titulaire ?')}</h2>
+    <div data-controls hidden role="group" aria-label={t('Compare review designs', 'Comparer les deux versions de la demande')}>
+      {reviewDesigns.map(({ id, label }) => (
+        <button type="button" data-choice={id} aria-controls={'review-' + id}>{label}</button>
+      ))}
+    </div>
+    <div aria-live="polite">
+      {reviewDesigns.map(({ id, label, fields, note }) => (
+        <div data-pane={id} id={'review-' + id}>
+          <p class="fallback">{label}</p>
+          <div class="map">
+            <h3 id={'record-' + id}>{t('Licence record', 'Fiche du registre')}</h3>
+            <h3 id={'summary-' + id}>{t('Review summary', 'Demande à examiner')}</h3>
+            <dl class="record" aria-labelledby={'record-' + id}>
+              {identifiers.map(field => (
+                <div class:list={{ selected: field.key === fields[0].key }}>
+                  <dt>{field.label}</dt>
+                  <dd>{field.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div class="link" aria-hidden="true">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+                <path d={id === 'current' ? 'M0 25 C50 25 50 18 100 18' : 'M0 75 C60 75 40 18 100 18'}
+                  stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+              </svg>
+            </div>
+            <dl class="summary" aria-labelledby={'summary-' + id}>
+              {fields.map(field => (
+                <div><dt>{field.label}</dt><dd>{field.value}</dd></div>
+              ))}
+            </dl>
+          </div>
+          <p class="note">{note}</p>
+        </div>
+      ))}
+    </div>
+    <a class="dev-link" href="#fit">{t('Try the change in your project', 'Tester la modification dans votre projet')} <Icon name="down" size={15} /></a>
+  </div>
+</figure>
+<script>
+  import '../../home/interactions';
+</script>
+<style>
+  figure {
+    container-type: inline-size; min-width: 0; margin: 0; border-radius: 16px;
+    background: linear-gradient(140deg, #102858, #091832 70%);
+    border: 1px solid #4d71ac; box-shadow: var(--offset-lg);
+  }
+  figcaption, [data-controls] { display: flex; align-items: center; gap: 9px; }
+  figcaption { flex-wrap: wrap; padding: 14px 5%; border-bottom: 1px solid #365283; }
+  figcaption :global(svg) { color: #97bdff; }
+  strong { font-size: 1rem; letter-spacing: -.015em; }
+  figcaption span { font: .76rem/1.5 var(--dev-mono); color: #b6cefa; margin-left: auto; }
+  .comparison { padding: 5% 5% 3%; }
+  h2, h3, p, dl, dd { margin: 0; }
+  h2 { font-size: clamp(1.35rem, 5.2cqi, 1.9rem); letter-spacing: -.035em; line-height: 1.18; }
+  [data-controls] { margin-top: 20px; }
+  button {
+    flex: 1; background: #0a162f; color: #c4d6f5; min-height: 44px;
+    border: 1px solid #45639a; border-radius: 7px;
+    font: 600 .95rem/1.35 var(--registry-font); padding: 8px;
+  }
+  button:hover, button[aria-pressed=true] { border-color: #9dc5ff; background: #1b4388; color: white; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px #98bfff; }
+  [data-pane] { --line: #90baff; --fill: #173a78; }
+  [data-pane=proposed] { --line: var(--dev-green); --fill: #0b393e; }
+  .fallback { color: var(--line); margin-top: 18px; font-weight: 600; }
+  [data-active] .fallback { display: none; }
+  .map {
+    display: grid; grid-template-columns: minmax(0, .9fr) 15% minmax(0, 1.1fr);
+    row-gap: 10px; margin-block: 22px 18px;
+  }
+  h3 { font: 500 .81rem/1.4 var(--dev-mono); color: #b0c9f8; letter-spacing: -.02em; }
+  h3 + h3 { grid-column: 3; }
+  dl { display: grid; }
+  .record { grid-template-rows: 1fr 1fr; gap: 10px; }
+  .record div, .summary div { padding: 10px 8%; display: grid; align-content: center; }
+  .record div, .summary { border-radius: 9px; border: 1px solid #37537e; background: #0a1730; }
+  .summary { grid-template-rows: 1.15fr 1fr 1.15fr; overflow: hidden; border-color: var(--line); }
+  .summary div + div { border-top: 1px solid #2d4876; }
+  .record .selected, .summary div:first-child { background: var(--fill); border-color: var(--line); }
+  dt { overflow-wrap: anywhere; color: #bbceef; font-size: .82rem; line-height: 1.35; }
+  dd { font-size: 1.04rem; line-height: 1.35; font-weight: 600; margin-top: 3px; }
+  .selected dd, .summary div:first-child dd { color: var(--line); }
+  .summary div + div dd { font-size: .95rem; }
+  .link { position: relative; color: var(--line); }
+  .link svg { position: absolute; width: 100%; height: 100%; inset: 0; }
+  .link::before, .link::after {
+    content: ''; position: absolute; top: 25%; width: 8px; height: 8px;
+    background: currentColor; border-radius: 50%; transform: translate(-50%, -50%);
+  }
+  .link::after { left: 100%; top: 18%; }
+  [data-pane=proposed] .link::before { top: 75%; }
+  .note { color: #d3e2ff; font-size: .985rem; line-height: 1.5; text-wrap: pretty; }
+  .comparison .dev-link { gap: 7px; font-size: .93rem; margin-top: 3px; }
+  @container (max-width: 445px) {
+    figcaption { gap: 6px; padding-block: 12px; }
+    figcaption span, h3 { font-size: .71rem; }
+    strong, .note { font-size: .9rem; }
+    button, .comparison .dev-link { font-size: .85rem; }
+    .map { grid-template-columns: minmax(0, .95fr) 11% minmax(0, 1.05fr); margin-block: 18px 14px; }
+    .record div, .summary div { padding: 9px 7%; }
+    dt { font-size: .75rem; }
+    dd { font-size: .93rem; }
+    .summary div + div dd { font-size: .83rem; }
+  }
+  @container (max-width: 365px) {
+    figcaption span { width: 100%; padding-left: 26px; }
+    button { font-size: .82rem; padding-inline: 5px; }
+    dd { font-size: .85rem; }
+    .link::before, .link::after { width: 6px; height: 6px; }
+  }
+</style>
