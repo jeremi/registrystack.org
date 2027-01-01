@@ -653,8 +653,21 @@ export async function checkDeveloperJourney(browser, origin) {
         }
         if (path === '/clients/') {
           await visible('.actions a[href="#run"]');
-          assert.deepEqual(await main.locator('#run [data-copy-text]').allTextContents(),
-            [client.start, client.connect, client.runNode, client.runPython]);
+          const installOptions = main.locator('#run .commands details summary');
+          const commands = main.locator('#run [data-copy-text]:visible');
+          const stop = main.locator('#run .default-stop:visible, #run .separate-stop:visible');
+          const checkDefault = async () => {
+            assert.deepEqual(await commands.allTextContents(),
+              [client.start, client.connect, client.runNode, client.runPython]);
+            assert.deepEqual(await stop.allTextContents(), ['rstack dev stop']);
+          };
+          await checkDefault();
+          await installOptions.press('Enter');
+          assert.deepEqual(await commands.allTextContents(),
+            [client.startSeparate, client.connectSeparate, client.runNode, client.runPython]);
+          assert.deepEqual(await stop.allTextContents(), [client.stopSeparate]);
+          await installOptions.press('Enter');
+          await checkDefault();
           assert.deepEqual(await main.locator('.program code').allTextContents(), [client.node, client.python, client.output]);
           await visible('#run a[href="' + local('/get-started/#install') + '"]');
           if (lang === 'fr') {
