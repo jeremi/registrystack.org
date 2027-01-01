@@ -222,7 +222,7 @@ test('the client page shows both programs as they are in the archive', () => {
   assert.match(client.python, /f"reinstate-\{record\}-\{revision\}"/);
   const version = quickstart.release.slice(1);
   assert.equal(client.runNode, 'npm --prefix . install @registrystack/client-node@' + version + '\nnode reinstate.mjs');
-  assert.equal(client.runPython, 'uv venv &&\n  uv pip install registry-stack-client==' + version + '\nuv run --no-project python reinstate.py');
+  assert.equal(client.runPython, 'uv venv &&\n  uv pip install registry-stack-client==' + version + ' &&\n  .venv/bin/python reinstate.py');
   assert.doesNotMatch(read('src/data/licence-example.ts'), /client(?:-node@|==)\d/);
   assert.equal(client.start, getExamples + '\ncd licence/licence-register\nrstack dev start .');
   assert.match(read('examples/licence-client/connect.sh'), /source \.\.\/licence-client\/connect\.sh/);

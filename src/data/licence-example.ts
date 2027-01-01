@@ -114,7 +114,7 @@ export const client = {
   connect: 'source ../licence-client/connect.sh &&\n  cd ../licence-client',
   connectSeparate: `source ../licence-client/connect.sh ${separatePaths} &&\n  cd ../licence-client`,
   runNode: `npm --prefix . install @registrystack/client-node@${version}\nnode reinstate.mjs`,
-  runPython: `uv venv &&\n  uv pip install registry-stack-client==${version}\nuv run --no-project python reinstate.py`,
+  runPython: `uv venv &&\n  uv pip install registry-stack-client==${version} &&\n  .venv/bin/python reinstate.py`,
 };
 
 const needs = (key: keyof typeof runs) => [...(runs[key].docker ? ['Docker'] : []), ...runs[key].products].join(' · ');

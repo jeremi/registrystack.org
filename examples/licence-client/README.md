@@ -48,8 +48,8 @@ With Python:
 
 ```sh
 uv venv &&
-  uv pip install registry-stack-client==0.63.0
-uv run --no-project python reinstate.py
+  uv pip install registry-stack-client==0.63.0 &&
+  .venv/bin/python reinstate.py
 ```
 
 `output.txt` holds the output of a run with the 0.63 development build. The order of the licences and the proposal's ID can differ.
